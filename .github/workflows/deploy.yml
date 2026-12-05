@@ -1,0 +1,76 @@
+name: Deploy
+
+# Deploys the API and the website to Cloudflare Workers after every merge
+# to main, once tests, type checks, lint and the site build pass.
+# Requires the repository secret CLOUDFLARE_API_TOKEN: an account-owned token
+# with Workers Scripts:Edit, Workers KV Storage:Edit, Account Settings:Read and
+# Workers Tail:Read on the account, plus Workers Routes:Edit and Zone:Read on
+# muchasbananas.com. The account id is in each wrangler.jsonc. Wrangler is
+# pinned in the root package.json, so no unpinned code runs with the token.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun run test
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build website
+        run: bun run --cwd apps/web build
+
+      - name: Deploy API
+        working-directory: apps/api
+        run: ../../node_modules/.bin/wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Deploy website
+        working-directory: apps/web
+        run: ../../node_modules/.bin/wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # Uncached endpoints only, exact status 200 and expected content.
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          expected=$(jq -r .rulesetVersion rules/manifest.json)
+          health=$(curl -sS -o /tmp/health.json -w '%{http_code}' "https://api.muchasbananas.com/health?deploy=$GITHUB_SHA")
+          test "$health" = 200
+          test "$(jq -r .status /tmp/health.json)" = ok
+          test "$(jq -r .rulesetVersion /tmp/health.json)" = "$expected"
+          code=$(curl -sS -o /tmp/quote.json -w '%{http_code}' -X POST https://api.muchasbananas.com/v1/customs/quote \
+            -H 'content-type: application/json' \
+            -d '{"origin":{"country":"CN"},"destination":{"country":"DE"},"incoterms":"DDP","buyerType":"B2C","currency":"EUR","items":[{"id":"smoke","hs6":"900410","description":"sunglasses","originCountry":"CN","quantity":1,"unitPrice":{"amount":4000,"currency":"EUR"}}]}')
+          test "$code" = 200
+          jq -e '.totals.landedTotal.amount > 0' /tmp/quote.json > /dev/null
+          site=$(curl -sS -o /tmp/index.html -w '%{http_code}' "https://muchasbananas.com/?deploy=$GITHUB_SHA")
+          test "$site" = 200
+          grep -q "Muchas Bananas" /tmp/index.html
