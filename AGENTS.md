@@ -35,7 +35,7 @@ Each piece of evidence attached to a claim has:
 ### The quote must prove the claim
 
 - The quote must contain the claimed value. A `20%` claim needs `20%`, `20 %`, `20 per cent`, or the source language's equivalent in the quoted text. A `€150` threshold needs `EUR 150` (or equivalent).
-- Read the quote in context before using it. A recital, a historical remark, or a sentence describing the *old* law does not prove the current law. Example of what not to do: quoting "the customs duty relief for goods below EUR 150 was maintained" from Regulation (EU) 2026/382, whose Article 1 deletes that relief.
+- Read the quote in context before using it. A recital, a historical remark, or a sentence describing the *old* law does not prove the current law. Example of what not to do: quoting "the customs duty relief for goods below EUR 150 was maintained" (Regulation (EU) 2026/382, recital (2)) as proof that the relief exists. The recital describes the 2021 reform. Article 1 of the same Regulation deletes that relief ("Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted"), and Article 4 makes the deletion apply from 1 July 2026 ("It shall apply from 1 July 2026"). A claim about the relief today needs Articles 1 and 4, not the recital.
 - Check the version in force on the access date. Consolidated legal databases (EUR-Lex, RIS, legislation.gov.uk, eCFR) show the dates for each version; use them.
 - Text claims that cannot be matched by string (a scope summary like "foodstuffs, books, newspapers") must still carry a pinpoint and verbatim quote for each item listed, and must not list anything the quote does not cover.
 
@@ -49,9 +49,17 @@ Each piece of evidence attached to a claim has:
 
 Format references in OSCOLA (Oxford University Standard for the Citation of Legal Authorities). It is footnote-based and covers EU legislation, foreign statutes, pinpoints, and websites. Examples:
 
-- EU regulation: `Council Regulation (EU) 2026/382 of 11 February 2026 [...] [2026] OJ L, art 2 <https://eur-lex.europa.eu/eli/reg/2026/382/oj> accessed 5 December 2026.`
-- Foreign statute: `Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 37/2026, s 10(1) <https://www.ris.bka.gv.at/...> accessed 5 December 2026.`
+- EU regulation: `Council Regulation (EU) 2026/382 of 11 February 2026 [...] [2026] OJ L, art 1 (deletion of the relief) and art 4 (application from 1 July 2026) <https://eur-lex.europa.eu/eli/reg/2026/382/oj> accessed 5 December 2026.`
+- Foreign statute: `Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 37/2026, s 10(1) <https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10&FassungVom=2026-12-05> accessed 5 December 2026.`
 - Official web guidance: `HM Revenue & Customs, 'VAT rates' (GOV.UK) <https://www.gov.uk/vat-rates> accessed 5 December 2026.`
+
+### Transitional rule: pages not yet migrated
+
+Claim-level evidence (pinpoint, verbatim quote, capture) is being added country by country. Until a page or text has been migrated:
+
+- It must carry a visible "Unverified — evidence pending" label next to every legal or fiscal value it shows. A legacy registry citation does not remove the label.
+- No new legal claim may be published without either full evidence under this standard or that label. Adding an unlabelled, unevidenced claim is a build-breaking defect, not a follow-up.
+- Marketing and summary copy (the homepage, `llms.txt`, OpenAPI descriptions, README) must not state legal specifics (rates, thresholds, dates, scopes) beyond what a verified country page backs. Where it mentions such a fact, it must link to that page instead of restating the evidence.
 
 ### When data and source disagree
 
