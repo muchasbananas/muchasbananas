@@ -66,7 +66,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and an iossSalesVat. For EU imports under IOSS, importTax is zero and VAT on the sale is reported in iossSalesVat (lines and totals); it is included in checkoutTotal for DDP and DAP and never in dueOnDelivery.",
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and an iossSalesVat. For EU imports under IOSS, importTax is zero and VAT on the sale is reported in iossSalesVat (lines and totals); it is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": { description: "Validation error or line limit exceeded" },

@@ -303,6 +303,8 @@ export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 // API Request & Response Schemas
 // ---------------------------------------------------------------------------
 
+export const VerificationSchema = z.enum(["unverified"]);
+
 export const TraceStepSchema = z.object({
   step: z.string().min(1),
   lineId: z.string().optional(),
@@ -313,6 +315,11 @@ export const TraceStepSchema = z.object({
   readDate: IsoDateSchema.optional(),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
+  /**
+   * "unverified": the legal statement in this step has no claim-level evidence yet
+   * (AGENTS.md, "Transitional rule: pages not yet migrated").
+   */
+  verification: VerificationSchema.optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -322,6 +329,8 @@ export const UnknownItemSchema = z.object({
   field: z.string().optional(),
   message: z.string().min(1),
   severity: z.enum(["warning", "blocking"]),
+  /** Set when the message states legal rules that have no claim-level evidence yet. */
+  verification: VerificationSchema.optional(),
 });
 export type UnknownItem = z.infer<typeof UnknownItemSchema>;
 

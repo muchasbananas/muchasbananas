@@ -26,6 +26,11 @@ const IOSS_MAX_INTRINSIC_EUR_MINOR = 15000;
 
 const COMMISSION_UHF_GUIDANCE =
   "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026)";
+/** IOSS start: Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1. */
+const IOSS_START_DATE = "2021-07-01";
+/** HS chapters treated as possibly excise goods (alcoholic beverages, tobacco); no excise mapping exists. */
+const POSSIBLE_EXCISE_CHAPTERS = ["22", "24"];
+
 const VAT_DIRECTIVE_CONSOLIDATED_URL =
   "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414";
 const COMMISSION_UHF_GUIDANCE_URL =
@@ -233,10 +238,54 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const isEuImport = !isDomestic && destRule?.tariffJurisdiction === "EU";
   const euLowValuePolicy = isEuImport ? getActiveLowValuePolicy(pack, "EU", effectiveAt) : null;
   const handlingFeePolicy = isEuImport ? getActiveHandlingFeePolicy(pack, "EU", effectiveAt) : null;
-  // Only EU imports need the EUR conversion; other quotes must not depend on EUR rates.
+  // IOSS is only open to distance sales (buyerType B2C here) from 1 July 2021 (Directive (EU)
+  // 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1) in consignments up to
+  // EUR 150 (Directive 2006/112/EC, Art. 369l). Convert to EUR only when that test can matter, so
+  // other quotes never need a EUR rate.
+  const iossPossible = isEuImport && req.buyerType === "B2C" && effectiveAt >= IOSS_START_DATE;
   const withinIossLimit =
-    isEuImport &&
+    iossPossible &&
     convertMoney(subtotalAfterDiscount, currency, "EUR", fxRates) <= IOSS_MAX_INTRINSIC_EUR_MINOR;
+  // Art. 369l also excludes products subject to excise duty. The engine has no excise mapping, so
+  // HS chapters 22 (beverages, spirits) and 24 (tobacco) are treated as possibly excise goods.
+  const possibleExcise = (line: PreparedLine) =>
+    line.hs6 !== null && POSSIBLE_EXCISE_CHAPTERS.includes(line.hs6.slice(0, 2));
+  const isIossLine = (line: PreparedLine) =>
+    req.euIossImport === true && withinIossLimit && !possibleExcise(line);
+
+  if (req.euIossImport === true && isEuImport) {
+    const reasons: string[] = [];
+    if (req.buyerType !== "B2C") reasons.push("IOSS covers only distance sales (buyerType B2C)");
+    else if (effectiveAt < IOSS_START_DATE)
+      reasons.push(
+        "IOSS applies from 1 July 2021 (Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1)",
+      );
+    else if (!withinIossLimit)
+      reasons.push(
+        "IOSS covers only consignments with an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l)",
+      );
+    if (reasons.length > 0) {
+      unknowns.push({
+        code: "EU_IOSS_NOT_AVAILABLE",
+        field: "euIossImport",
+        severity: "warning",
+        verification: "unverified",
+        message: `euIossImport is true, but ${reasons.join("; ")}. The quote treats the import as non-IOSS.`,
+      });
+    } else {
+      const excise = prepared.filter(possibleExcise);
+      if (excise.length > 0) {
+        unknowns.push({
+          code: "EU_IOSS_EXCISE_ASSUMED",
+          lineId: excise.length === 1 ? excise[0]?.id : undefined,
+          field: "items",
+          severity: "warning",
+          verification: "unverified",
+          message: `Lines ${excise.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be products subject to excise duty, which IOSS does not cover (Directive 2006/112/EC, Art. 369l). The quote treats them as non-IOSS: import VAT, and a preferential rate where one applies.`,
+        });
+      }
+    }
+  }
 
   let euLowValueActive = false;
   let unionHandlingFee = 0;
@@ -260,15 +309,17 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     );
 
     if (parcelIntrinsicInPolicyCurrency <= euLowValuePolicy.maxIntrinsicValue.amount) {
-      const preferentialLines = prepared.filter(hasPreferentialRate);
+      const preferentialLines = prepared.filter(
+        (l) => hasPreferentialRate(l) && !possibleExcise(l),
+      );
       if (preferentialLines.length > 0 && req.euIossImport === undefined) {
         iossStatusEffects.push(
           `Lines ${preferentialLines.map((l) => l.id).join(", ")} qualify for a preferential rate. Outside IOSS they keep that rate; under IOSS they pay EUR 3 per item (Regulation (EU) 2026/382, Art. 2).`,
         );
       }
-      const dutiable = req.euIossImport
-        ? prepared
-        : prepared.filter((l) => !hasPreferentialRate(l));
+      // IOSS lines pay EUR 3 under Art. 2(a); other lines under Art. 2(b) unless they keep a
+      // preferential rate.
+      const dutiable = prepared.filter((l) => isIossLine(l) || !hasPreferentialRate(l));
       // Origin is part of an item only where the declaration's data requirements provide it
       // (2015/2446, Art. 1(61)). H6/H7 have no origin data element, but H7 is optional and is not
       // allowed for goods subject to prohibitions and restrictions or excise duties, which need H1
@@ -285,6 +336,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           code: "EU_ITEM_GROUPING_ASSUMED_H1",
           field: "items",
           severity: "warning",
+          verification: "unverified",
           message: `Lines ${merged.join(", ")} share HS6 code and description but differ in origin. The quote counts them as separate items, as on an H1 declaration, which has origin and is required for goods subject to prohibitions and restrictions or excise duties. Declared on H6 or H7, which have no origin data element, they would form ${withOrigin.length - withoutOrigin.length} fewer item(s) for the EUR 3 duty and the Union handling fee.`,
         });
       }
@@ -320,8 +372,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // is due on the sale instead, collected at checkout and declared in the IOSS return (guidance
   // section 9.2.1). IOSS only covers distance sales in consignments up to EUR 150 (Art. 369l);
   // above that the standard procedure applies (section 9.2.3).
-  const iossExemptImport = req.euIossImport === true && withinIossLimit && req.buyerType === "B2C";
-  let handlingFeeInVatBase = false;
+  const iossLines = prepared.filter(isIossLine);
+  const iossExemptImport = iossLines.length > 0;
 
   if (handlingFeePolicy?.appliesToBuyerTypes.includes(req.buyerType)) {
     const perItemFee = convertMoney(
@@ -351,38 +403,51 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       effectiveTo: handlingFeePolicy.effectiveTo,
     });
 
-    handlingFeeInVatBase = !iossExemptImport;
-    if (req.euIossImport === undefined && withinIossLimit && (destRule?.standardRatePct ?? 0) > 0) {
-      iossStatusEffects.push(
-        "Under IOSS the import is exempt from VAT and no import VAT is due on the Union handling fee; otherwise the fee is part of the import VAT base (Commission guidance, 5 October 2026, section 9.2).",
-      );
+    if (iossExemptImport) {
+      trace.push({
+        step: "eu_union_handling_fee_vat",
+        description: `IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. Where the fee is charged to the consumer at the moment of sale, it forms part of the taxable amount declared in the IOSS VAT return. Under IOSS the IOSS holder or its indirect representative declares the goods and pays the fee to customs (guidance section 6.4); the request does not say whether or when the fee is passed on to the consumer. The quote assumes it follows the Incoterm: ${req.incoterms === "DDP" ? "under DDP it is charged at checkout, so it is included in the IOSS sales VAT base" : "under DAP it is not charged at the moment of sale, so it is left out of the IOSS sales VAT base; if the seller charges it at checkout, it belongs in that base"}.`,
+        citation: `${COMMISSION_UHF_GUIDANCE}, sections 6.4 and 9.2.1; Directive 2006/112/EC, Art. 143(1)(ca)`,
+        sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
+      });
     }
-    trace.push(
-      iossExemptImport
-        ? {
-            step: "eu_union_handling_fee_vat",
-            description:
-              req.incoterms === "DDP"
-                ? "IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. The fee is charged to the consumer at checkout (DDP), so it is included in the IOSS sales VAT base declared in the IOSS VAT return."
-                : "IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. Under DAP the fee is not charged to the consumer at the moment of sale, so the quote leaves it out of the IOSS sales VAT base.",
-            citation: `${COMMISSION_UHF_GUIDANCE}, section 9.2.1; Directive 2006/112/EC, Art. 143(1)(ca)`,
-            sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
-          }
-        : {
-            step: "eu_union_handling_fee_vat",
-            description: `Union handling fee added to the import VAT base as an incidental expense (Directive 2006/112/EC, Arts. 73, 78 first paragraph (b) and 86(1)(b))${req.euIossImport === true ? "; IOSS does not cover consignments above EUR 150, so the standard procedure applies" : ""}.`,
-            citation: `${COMMISSION_UHF_GUIDANCE}, sections 9.2, 9.2.2 and 9.2.3`,
-            sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
-          },
+    if (iossLines.length < prepared.length) {
+      trace.push({
+        step: "eu_union_handling_fee_vat",
+        description: `Union handling fee added to the import VAT base of ${iossExemptImport ? "the non-IOSS lines" : "each line"} as an incidental expense (Directive 2006/112/EC, Arts. 73, 78 first paragraph (b) and 86(1)(b)).`,
+        citation: `${COMMISSION_UHF_GUIDANCE}, sections 9.2, 9.2.2 and 9.2.3`,
+        sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
+      });
+    }
+  }
+
+  // Whether the import uses IOSS decides where VAT is collected: as IOSS sales VAT at checkout,
+  // or as import VAT on importation (on delivery under DAP).
+  if (
+    req.euIossImport === undefined &&
+    withinIossLimit &&
+    (destRule?.standardRatePct ?? 0) > 0 &&
+    prepared.some((l) => !possibleExcise(l))
+  ) {
+    iossStatusEffects.push(
+      "Under IOSS the importation is exempt from VAT and VAT on the sale is collected at checkout (iossSalesVat); otherwise import VAT is due on importation (importTax), payable on delivery under DAP.",
     );
   }
 
   if (iossExemptImport) {
     trace.push({
+      lineId: iossLines.length === 1 ? iossLines[0]?.id : undefined,
       step: "eu_ioss_sales_vat",
-      description: `IOSS: the importation is exempt from VAT, so importTax is zero. VAT on the sale is reported as iossSalesVat at the ${destRule?.iso2 ?? ""} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${req.incoterms === "DDP" ? ", plus the duty and the Union handling fee charged at checkout" : ""}.`,
+      description: `IOSS: the importation is exempt from VAT, so importTax is zero. VAT on the sale is reported as iossSalesVat at the ${destRule?.iso2 ?? ""} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${req.incoterms === "DDP" ? ", plus the duty, the Union handling fee and any contractual brokerage charged at checkout. Brokerage is treated as an incidental expense charged by the supplier (Art. 78(b)); a repayment of expenditure incurred in the customer's name and entered in a suspense account is excluded (Art. 79(c)), which the request cannot show" : ""}.${
+        iossLines.length < prepared.length
+          ? ` Lines ${prepared
+              .filter((l) => !isIossLine(l))
+              .map((l) => l.id)
+              .join(", ")} are not covered by IOSS and carry import VAT.`
+          : ""
+      }`,
       citation:
-        "Directive 2006/112/EC, Arts. 73, 78, 143(1)(ca) and 369n; European Commission guidance of 5 October 2026, section 9.2.1",
+        "Directive 2006/112/EC, Arts. 73, 78, 79(c), 143(1)(ca), 369l and 369n; European Commission guidance of 5 October 2026, section 9.2.1",
       sourceUrl: VAT_DIRECTIVE_CONSOLIDATED_URL,
     });
   }
@@ -392,6 +457,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       code: "EU_IOSS_STATUS_UNKNOWN",
       field: "euIossImport",
       severity: "warning",
+      verification: "unverified",
       message: `${iossStatusEffects.join(" ")} Assumed non-IOSS; pass euIossImport.`,
     });
   }
@@ -437,6 +503,22 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       }
     }
   }
+
+  // Contractual brokerage the seller collects at checkout under DDP is part of the IOSS sales VAT
+  // base (Art. 78(b)); spread it over the lines by customs value.
+  const brokerageAtCheckout =
+    iossExemptImport && req.incoterms === "DDP" && req.carrierBrokerage?.contractual
+      ? convertMoney(
+          req.carrierBrokerage.contractual.amount,
+          req.carrierBrokerage.contractual.currency,
+          currency,
+          fxRates,
+        )
+      : 0;
+  const brokerageShares = shareOut(
+    brokerageAtCheckout,
+    prepared.map((l) => l.customsValueNet),
+  );
 
   // Step 5: Compute per-line duty and import tax
   const lineOutputs: QuoteLineOutput[] = [];
@@ -656,12 +738,14 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       if (isDomestic && rawItem.taxMode === "gross") {
         // Domestic gross price already includes local VAT
         lineImportTax = 0;
-      } else if (iossExemptImport) {
+      } else if (isIossLine(line)) {
         // VAT on the sale, not on the importation: the consideration charged to the customer
-        // (Directive 2006/112/EC, Arts. 73 and 78). Under DDP the duty and the handling fee are
-        // charged at checkout, so they are part of it (guidance section 9.2.1).
+        // (Directive 2006/112/EC, Arts. 73 and 78). Under DDP the duty, the handling fee and any
+        // contractual brokerage are charged at checkout, so they are part of it (guidance 9.2.1).
         const chargedAtCheckout =
-          req.incoterms === "DDP" ? lineDuty + (handlingFeeByLine.get(line.id) ?? 0) : 0;
+          req.incoterms === "DDP"
+            ? lineDuty + (handlingFeeByLine.get(line.id) ?? 0) + (brokerageShares[i] ?? 0)
+            : 0;
         lineIossSalesVat = percentOf(
           line.customsValueNet + line.allocatedShipping + chargedAtCheckout,
           importTaxRatePct,
@@ -682,7 +766,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
             taxBase = line.customsValueNet;
             break;
         }
-        if (handlingFeeInVatBase) taxBase += handlingFeeByLine.get(line.id) ?? 0;
+        taxBase += handlingFeeByLine.get(line.id) ?? 0;
         lineImportTax = percentOf(taxBase, importTaxRatePct);
       }
     }
@@ -774,6 +858,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       code: "REDUCED_VAT_RATE_NOT_EVALUATED",
       field: "items",
       severity: "warning",
+      verification: "unverified",
       message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
     });
   }
@@ -925,7 +1010,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       payer: req.incoterms === "DDP" ? "merchant" : "buyer",
     },
     ...(carrierBrokerageOut ? { carrierBrokerage: carrierBrokerageOut } : {}),
-    trace,
+    // No trace step carries claim-level evidence yet, so every step is labelled unverified.
+    trace: trace.map((t) => ({ ...t, verification: "unverified" as const })),
     unknowns,
   };
 }
