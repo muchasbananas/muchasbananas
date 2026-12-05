@@ -1,32 +1,105 @@
 ---
-import Layout from "../layouts/Layout.astro";
+// Full-page Scalar API reference. This page deliberately does not use the
+// site Layout: Scalar is a full-page app with its own sidebar, search and
+// styles, and the site's Tailwind base styles would interfere with it.
+// A slim header in plain CSS keeps the site navigation; Scalar offsets its
+// sticky sidebar by --scalar-custom-header-height.
+import { RULES_MANIFEST } from "../lib/rules";
+
+const navLinks = [
+  { href: "/customs", label: "Customs" },
+  { href: "/docs", label: "API Docs", active: true },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/shipping", label: "Shipping" },
+];
+
+const scalarConfig = {
+  theme: "default",
+  darkMode: false,
+  forceDarkModeState: "light",
+  hideDarkModeToggle: true,
+  hideModels: false,
+  showDeveloperTools: "never",
+  defaultHttpClient: { targetKey: "shell", clientKey: "curl" },
+  customCss: `
+    :root, .light-mode {
+      --scalar-background-1: #ffffff;
+      --scalar-background-2: #fafafa;
+      --scalar-background-3: #f5f5f5;
+      --scalar-color-1: #0a0a0a;
+      --scalar-color-2: #525252;
+      --scalar-color-3: #737373;
+      --scalar-border-color: #e5e5e5;
+      --scalar-color-accent: #171717;
+    }
+    /* The request URL bar scrolls sideways. With classic (always visible)
+       scrollbars its scrollbar covers most of the 26px bar and clips the URL. */
+    .scroll-timeline-x { scrollbar-width: none; }
+    .scroll-timeline-x::-webkit-scrollbar { display: none; }
+  `,
+};
 ---
 
-<Layout title="API Documentation — Muchas Bananas" activeNav="docs">
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div class="space-y-1">
-        <h1 class="text-2xl font-semibold tracking-tight">API Reference</h1>
-        <p class="text-sm text-muted-foreground">
-          Interactive OpenAPI 3.1 reference powered by Scalar (<code class="font-mono text-xs">https://api.muchasbananas.com/v1/openapi.json</code>).
-        </p>
+<!doctype html>
+<html lang="en" class="light-mode" style="color-scheme: light;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive OpenAPI 3.1 reference for the Muchas Bananas customs and landed-cost API." />
+    <title>API Reference — Muchas Bananas</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <style is:global>
+      :root { --scalar-custom-header-height: 56px; }
+      body { margin: 0; background: #fff; color: #0a0a0a; }
+      .mb-header {
+        position: sticky; top: 0; z-index: 1000; height: 56px; box-sizing: border-box;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 0 16px; background: #fff; border-bottom: 1px solid #e5e5e5;
+        font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .mb-header a { color: #737373; text-decoration: none; }
+      .mb-header a:hover, .mb-header a[aria-current="page"] { color: #0a0a0a; }
+      .mb-left, .mb-nav, .mb-right { display: flex; align-items: center; gap: 20px; }
+      .mb-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+      .mb-header a.mb-brand, .mb-header a.mb-button { color: #0a0a0a; }
+      .mb-nav a[aria-current="page"] { font-weight: 500; }
+      .mb-right { gap: 10px; }
+      .mb-badge, .mb-button {
+        display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+        border: 1px solid #e5e5e5; border-radius: 6px; font-size: 12px; white-space: nowrap;
+      }
+      .mb-badge { border-radius: 999px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .mb-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+      .mb-button { font-weight: 500; }
+      @media (max-width: 760px) { .mb-nav, .mb-badge { display: none; } }
+      @media (max-width: 420px) { .mb-openapi { display: none; } .mb-header { padding: 0 12px; } }
+    </style>
+  </head>
+  <body>
+    <header class="mb-header">
+      <div class="mb-left">
+        <a href="/" class="mb-brand">
+          <img src="/logo.svg" alt="" width="28" height="28" />
+          Muchas Bananas
+        </a>
+        <nav class="mb-nav" aria-label="Main">
+          {navLinks.map((l) => <a href={l.href} aria-current={l.active ? "page" : undefined}>{l.label}</a>)}
+        </nav>
       </div>
-      <a
-        href="https://api.muchasbananas.com/v1/openapi.json"
-        target="_blank"
-        rel="noreferrer"
-        class="inline-flex h-8 items-center justify-center rounded-md border bg-background px-3 text-xs font-medium shadow-xs hover:bg-accent transition-colors w-fit font-mono"
-      >
-        Download openapi.json
-      </a>
-    </div>
-
-    <div class="overflow-hidden rounded-lg border bg-background shadow-xs">
-      <iframe
-        src="/docs-frame/"
-        title="Muchas Bananas OpenAPI 3.1 Reference"
-        class="h-[82vh] min-h-[720px] w-full border-0 bg-white"
-      ></iframe>
-    </div>
-  </div>
-</Layout>
+      <div class="mb-right">
+        <a class="mb-badge" href="https://api.muchasbananas.com/v1/customs/coverage" target="_blank" rel="noreferrer">
+          <span class="mb-dot"></span>v{RULES_MANIFEST.rulesetVersion}
+        </a>
+        <a class="mb-button mb-openapi" href="https://api.muchasbananas.com/v1/openapi.json" target="_blank" rel="noreferrer">openapi.json</a>
+        <a class="mb-button" href="https://github.com/MuchasBananas/muchasbananas" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <script
+      is:inline
+      id="api-reference"
+      data-url="https://api.muchasbananas.com/v1/openapi.json"
+      data-configuration={JSON.stringify(scalarConfig)}
+    ></script>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.87.0"></script>
+  </body>
+</html>
