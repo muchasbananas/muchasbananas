@@ -81,6 +81,10 @@ export const TariffEntrySchema = z.object({
 });
 export type TariffEntry = z.infer<typeof TariffEntrySchema>;
 
+/**
+ * Temporary flat customs duty per item on low-value distance sales
+ * (Council Regulation (EU) 2026/382, Art. 2; Delegated Regulation (EU) 2015/2446, Art. 1(24)).
+ */
 export const LowValuePolicySchema = z.object({
   id: z.string().min(1),
   citation: z.string().min(1),
@@ -88,17 +92,25 @@ export const LowValuePolicySchema = z.object({
   effectiveFrom: IsoDateSchema,
   effectiveTo: IsoDateSchema.nullable(),
   maxIntrinsicValue: MoneyInputSchema,
-  perSubheadingDuty: MoneyInputSchema,
-  unionHandlingFee: z
-    .object({
-      amount: z.number().int().nonnegative(),
-      currency: CurrencyCodeSchema,
-      effectiveFrom: IsoDateSchema,
-      effectiveTo: IsoDateSchema.nullable(),
-    })
-    .optional(),
+  perItemDuty: MoneyInputSchema,
+  appliesToBuyerTypes: z.array(z.enum(["B2C", "B2B"])).min(1),
 });
 export type LowValuePolicy = z.infer<typeof LowValuePolicySchema>;
+
+/**
+ * Fee per item on goods sold in distance sales (Regulation (EU) 2026/2108, Art. 20(2);
+ * amount set by Delegated Regulation (EU) 2026/2152, Art. 1).
+ */
+export const HandlingFeePolicySchema = z.object({
+  id: z.string().min(1),
+  citation: z.string().min(1),
+  sourceUrl: z.string().url(),
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+  perItemFee: MoneyInputSchema,
+  appliesToBuyerTypes: z.array(z.enum(["B2C", "B2B"])).min(1),
+});
+export type HandlingFeePolicy = z.infer<typeof HandlingFeePolicySchema>;
 
 export const TariffFileSchema = z.object({
   jurisdiction: TariffJurisdictionSchema,
@@ -108,6 +120,7 @@ export const TariffFileSchema = z.object({
   effectiveTo: IsoDateSchema.nullable(),
   defaultCurrency: CurrencyCodeSchema,
   lowValuePolicy: LowValuePolicySchema.optional(),
+  handlingFeePolicy: HandlingFeePolicySchema.optional(),
   entries: z.record(Hs6Schema, TariffEntrySchema),
 });
 export type TariffFile = z.infer<typeof TariffFileSchema>;
@@ -195,6 +208,8 @@ export const DeMinimisThresholdSchema = z.object({
   amount: z.number().int().nonnegative(),
   currency: CurrencyCodeSchema,
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
+  effectiveFrom: IsoDateSchema.optional(),
+  effectiveTo: IsoDateSchema.nullable().optional(),
   citationIds: z.array(z.string().min(1)).min(1),
 });
 export type DeMinimisThreshold = z.infer<typeof DeMinimisThresholdSchema>;
@@ -363,6 +378,8 @@ export const QuoteRequestSchema = z.object({
   shipping: MoneyInputSchema.optional(),
   preferentialOriginProof: z.boolean().default(true),
   carrierBrokerage: CarrierBrokerageInputSchema.optional(),
+  /** Whether the import is VAT-exempt under the EU Import One-Stop Shop (Directive 2006/112/EC, Art. 143(1)(ca)). */
+  euIossImport: z.boolean().optional(),
   items: z.array(QuoteItemInputSchema).min(1),
 });
 export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
@@ -384,7 +401,7 @@ export const QuoteLineOutputSchema = z.object({
     "mfn",
     "fta",
     "ch99_stacked",
-    "eu_low_value_per_subheading",
+    "eu_low_value_per_item",
     "de_minimis_relief",
     "domestic",
     "unknown",
@@ -392,6 +409,7 @@ export const QuoteLineOutputSchema = z.object({
   duty: MoneyOutputSchema,
   importTaxRatePct: z.number(),
   importTax: MoneyOutputSchema,
+  unionHandlingFee: MoneyOutputSchema,
   lineLandedTotal: MoneyOutputSchema,
 });
 export type QuoteLineOutput = z.infer<typeof QuoteLineOutputSchema>;

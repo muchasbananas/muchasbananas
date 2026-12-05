@@ -207,18 +207,24 @@ export async function ingestEuXi(ctx: IngestContext): Promise<SourceIngestResult
     defaultCurrency: "EUR",
     lowValuePolicy: {
       id: "eu-2026-low-value-duty",
-      citation: "OJ:L_202600382",
+      citation:
+        "Council Regulation (EU) 2026/382, Art. 2; Delegated Regulation (EU) 2015/2446, Art. 1(24) as amended by Delegated Regulation (EU) 2026/1022",
       sourceUrl: "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
       effectiveFrom: "2026-07-01",
-      effectiveTo: null,
+      effectiveTo: "2028-06-30",
       maxIntrinsicValue: { amount: 15000, currency: "EUR" },
-      perSubheadingDuty: { amount: 300, currency: "EUR" },
-      unionHandlingFee: {
-        amount: 200,
-        currency: "EUR",
-        effectiveFrom: "2026-11-01",
-        effectiveTo: null,
-      },
+      perItemDuty: { amount: 300, currency: "EUR" },
+      appliesToBuyerTypes: ["B2C"],
+    },
+    handlingFeePolicy: {
+      id: "eu-union-handling-fee",
+      citation:
+        "Regulation (EU) 2026/2108, Art. 20(2); Commission Delegated Regulation (EU) 2026/2152, Art. 1",
+      sourceUrl: "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj",
+      effectiveFrom: "2026-11-01",
+      effectiveTo: null,
+      perItemFee: { amount: 200, currency: "EUR" },
+      appliesToBuyerTypes: ["B2C"],
     },
     entries,
   });

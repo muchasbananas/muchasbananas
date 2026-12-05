@@ -19,10 +19,12 @@ import {
   type CitationsRegistry,
   CitationsRegistrySchema,
   type CountryVatRule,
+  type DeMinimisThreshold,
   type FdaEyewearOverlay,
   FdaEyewearOverlaySchema,
   type FxSnapshot,
   FxSnapshotSchema,
+  type HandlingFeePolicy,
   type LowValuePolicy,
   type Manifest,
   ManifestSchema,
@@ -167,6 +169,29 @@ export function getActiveLowValuePolicy(
     return null;
   }
   return policy;
+}
+
+export function getActiveHandlingFeePolicy(
+  pack: RulePack,
+  jurisdiction: TariffJurisdiction,
+  asOf: string,
+): HandlingFeePolicy | null {
+  const policy = pack.tariffs[jurisdiction].handlingFeePolicy;
+  if (!policy || !isEffectiveAt(asOf, policy.effectiveFrom, policy.effectiveTo)) {
+    return null;
+  }
+  return policy;
+}
+
+/** Returns the threshold only if it is in force on `asOf`; undated thresholds always are. */
+export function activeThreshold(
+  threshold: DeMinimisThreshold | null,
+  asOf: string,
+): DeMinimisThreshold | null {
+  if (!threshold) return null;
+  const from = threshold.effectiveFrom ?? "0000-01-01";
+  const to = threshold.effectiveTo ?? null;
+  return isEffectiveAt(asOf, from, to) ? threshold : null;
 }
 
 export function getActiveUsCh99Rules(

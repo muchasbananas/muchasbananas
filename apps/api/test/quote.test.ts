@@ -28,7 +28,7 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.basis).toBe("estimate");
     expect(res.rulesetVersion).toBe("2026.12.05");
     expect(res.effectiveAt).toBe("2026-12-05");
-    expect(res.unknowns).toEqual([]);
+    expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
 
     const line = res.lines[0];
     expect(line).toBeDefined();
@@ -39,7 +39,9 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(line?.allocatedShipping.amount).toBe(1200);
     // 19% of (200.00 + 12.00 + 0.00) = 40.28 EUR
     expect(line?.importTax.amount).toBe(4028);
-    expect(line?.lineLandedTotal.amount).toBe(25228);
+    // B2C distance sale: EUR 2 Union handling fee per item from 2026-11-01, regardless of value
+    expect(line?.unionHandlingFee.amount).toBe(200);
+    expect(line?.lineLandedTotal.amount).toBe(25428);
 
     expect(res.totals.subtotalBeforeDiscount.amount).toBe(22000);
     expect(res.totals.discount.amount).toBe(2000);
@@ -47,9 +49,10 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.totals.shipping.amount).toBe(1200);
     expect(res.totals.duty.amount).toBe(0);
     expect(res.totals.importTax.amount).toBe(4028);
-    expect(res.totals.checkoutTotal.amount).toBe(25228);
+    expect(res.totals.unionHandlingFee.amount).toBe(200);
+    expect(res.totals.checkoutTotal.amount).toBe(25428);
     expect(res.totals.dueOnDelivery.amount).toBe(0);
-    expect(res.totals.landedTotal.amount).toBe(25228);
+    expect(res.totals.landedTotal.amount).toBe(25428);
     expect(res.collection.payer).toBe("merchant");
     expect(res.trace.some((t) => t.sourceUrl?.includes("trade-tariff.service.gov.uk"))).toBe(true);
   });
@@ -86,78 +89,162 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.trace.some((t) => t.step === "origin_vat_strip")).toBe(true);
   });
 
-  it("assesses EU 2026 €3 duty PER DISTINCT SUBHEADING on parcels <= €150 (OJ:L_202600382)", () => {
-    // Two distinct subheadings (900410 + 900150) -> €6 duty + €2 Union handling fee
-    const multiSubheading = quoteLandedCost({
-      asOf: "2026-12-05",
-      origin: { country: "CH" },
-      destination: { country: "DE" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "EUR",
-      shipping: { amount: 1000, currency: "EUR" },
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "sunglasses",
-          hs6: "900410",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 8000, currency: "EUR" },
-          taxMode: "net",
-        },
-        {
-          id: "rx_lenses",
-          hs6: "900150",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 6000, currency: "EUR" },
-          taxMode: "net",
-        },
-      ],
+  describe("EU low-value consignments (Reg. (EU) 2026/382) and Union handling fee (Reg. (EU) 2026/2152)", () => {
+    const parcel = (overrides: Partial<Parameters<typeof quoteLandedCost>[0]> = {}) =>
+      quoteLandedCost({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: "DE" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "EUR",
+        preferentialOriginProof: true,
+        items: [
+          {
+            id: "sunglasses",
+            hs6: "900410",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 8000, currency: "EUR" },
+            taxMode: "net",
+          },
+          {
+            id: "rx_lenses",
+            hs6: "900150",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 6000, currency: "EUR" },
+            taxMode: "net",
+          },
+        ],
+        ...overrides,
+      });
+
+    const usShirt = (id: string, amount: number) => ({
+      id,
+      hs6: "610910",
+      originCountry: "US",
+      quantity: 1,
+      unitPrice: { amount, currency: "EUR" },
+      taxMode: "net" as const,
     });
 
-    expect(multiSubheading.totals.subtotal.amount).toBe(14000); // €140 <= €150
-    expect(multiSubheading.totals.duty.amount).toBe(600); // €3 * 2 distinct subheadings = €6
-    expect(multiSubheading.totals.unionHandlingFee.amount).toBe(200); // €2 active from 2026-11-01
-    expect(multiSubheading.lines[0]?.dutyMethod).toBe("eu_low_value_per_subheading");
-    expect(multiSubheading.lines[0]?.duty.amount).toBe(300);
-    expect(multiSubheading.lines[1]?.duty.amount).toBe(300);
-    expect(multiSubheading.trace.some((t) => t.citation === "OJ:L_202600382")).toBe(true);
-
-    // Two lines with the SAME subheading (900410) -> €3 total duty shared proportionally
-    const sameSubheading = quoteLandedCost({
-      asOf: "2026-08-15", // Before Nov 1, 2026 Union handling fee
-      origin: { country: "CH" },
-      destination: { country: "FR" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "EUR",
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "sg_black",
-          hs6: "900410",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 5000, currency: "EUR" },
-          taxMode: "net",
-        },
-        {
-          id: "sg_tortoise",
-          hs6: "900410",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 5000, currency: "EUR" },
-          taxMode: "net",
-        },
-      ],
+    it("charges EUR 3 per item on B2C distance sales <= EUR 150 with no preferential rate", () => {
+      const res = parcel({
+        items: [
+          usShirt("shirt", 6000),
+          { ...usShirt("sunglasses", 6000), hs6: "900410", originCountry: "CN" },
+        ],
+      });
+      expect(res.lines.map((l) => l.dutyMethod)).toEqual([
+        "eu_low_value_per_item",
+        "eu_low_value_per_item",
+      ]);
+      expect(res.totals.duty.amount).toBe(600);
+      // Handling fee is EUR 2 per item, not per parcel
+      expect(res.totals.unionHandlingFee.amount).toBe(400);
+      expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
     });
 
-    expect(sameSubheading.totals.duty.amount).toBe(300); // Single subheading -> €3 total
-    expect(sameSubheading.lines[0]?.duty.amount).toBe(150);
-    expect(sameSubheading.lines[1]?.duty.amount).toBe(150);
-    expect(sameSubheading.totals.unionHandlingFee.amount).toBe(0); // Not yet effective in Aug 2026
+    it("lets non-IOSS lines with a preferential rate keep it (2015/2446 Art. 1(24) as amended)", () => {
+      const res = parcel({ euIossImport: false });
+      expect(res.lines.map((l) => l.dutyMethod)).toEqual(["fta", "fta"]);
+      expect(res.totals.duty.amount).toBe(0);
+      expect(res.unknowns.some((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")).toBe(false);
+    });
+
+    it("charges IOSS imports EUR 3 per item even when a preference exists (2026/382 Art. 2(a))", () => {
+      const res = parcel({ euIossImport: true });
+      expect(res.lines.map((l) => l.duty.amount)).toEqual([300, 300]);
+      expect(
+        res.trace.some((t) => t.citation?.startsWith("Council Regulation (EU) 2026/382, Art. 2")),
+      ).toBe(true);
+    });
+
+    it("flags unknown IOSS status when it changes the result, assuming non-IOSS", () => {
+      const res = parcel();
+      expect(res.totals.duty.amount).toBe(0);
+      expect(res.unknowns.find((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")?.message).toContain(
+        "sunglasses, rx_lenses",
+      );
+    });
+
+    it("charges B2B imports <= EUR 150 the normal tariff: not a distance sale", () => {
+      const res = parcel({ buyerType: "B2B", items: [usShirt("shirt", 10000)] });
+      expect(res.lines[0]?.dutyMethod).toBe("mfn");
+      expect(res.lines[0]?.duty.amount).toBe(1200);
+    });
+
+    it("counts goods sharing classification, description and origin as one item (2015/2446 Art. 1(61))", () => {
+      const same = parcel({
+        asOf: "2026-08-15",
+        items: [usShirt("a", 5000), { ...usShirt("b", 2000), quantity: 3 }],
+      });
+      expect(same.totals.duty.amount).toBe(300);
+      expect(same.lines.map((l) => l.duty.amount)).toEqual([136, 164]);
+      expect(same.totals.unionHandlingFee.amount).toBe(0); // fee applies from 2026-11-01
+
+      const descriptions = parcel({
+        items: [
+          { ...usShirt("a", 5000), description: "T-shirt, black" },
+          { ...usShirt("b", 5000), description: "T-shirt, white" },
+        ],
+      });
+      expect(descriptions.totals.duty.amount).toBe(600);
+
+      const origins = parcel({
+        items: [usShirt("a", 5000), { ...usShirt("b", 5000), originCountry: "CN" }],
+      });
+      expect(origins.totals.duty.amount).toBe(600);
+    });
+
+    it("keeps the EUR 150 duty relief only before it was deleted on 2026-07-01 (Art. 1, Art. 4)", () => {
+      const items = [
+        {
+          id: "shirt",
+          hs6: "610910",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 10000, currency: "EUR" },
+          taxMode: "net" as const,
+        },
+      ];
+      const before = parcel({ asOf: "2026-06-30", items });
+      expect(before.lines[0]?.dutyMethod).toBe("de_minimis_relief");
+      expect(before.totals.duty.amount).toBe(0);
+
+      const after = parcel({ asOf: "2026-07-01", items });
+      expect(after.lines[0]?.dutyMethod).toBe("eu_low_value_per_item");
+      expect(after.totals.duty.amount).toBe(300);
+
+      // The temporary measure ends on 1 July 2028; the normal tariff applies from then
+      const ended = parcel({ asOf: "2028-07-01", items });
+      expect(ended.lines[0]?.dutyMethod).toBe("mfn");
+      expect(ended.totals.duty.amount).toBe(1200);
+    });
+
+    it("charges the handling fee on B2C distance sales of any value, never on B2B", () => {
+      const items = [
+        {
+          id: "frame",
+          hs6: "900490",
+          originCountry: "CH",
+          quantity: 1,
+          unitPrice: { amount: 50000, currency: "EUR" },
+          taxMode: "net" as const,
+        },
+      ];
+      expect(parcel({ items }).totals.unionHandlingFee.amount).toBe(200);
+      const b2b = parcel({ items, buyerType: "B2B" });
+      expect(b2b.totals.unionHandlingFee.amount).toBe(0);
+      expect(b2b.unknowns.some((u) => u.code === "EU_HANDLING_FEE_VAT_BASE")).toBe(false);
+    });
+
+    it("keeps line totals summing to the landed total when the handling fee applies", () => {
+      const res = parcel({ euIossImport: true });
+      const sum = res.lines.reduce((acc, l) => acc + l.lineLandedTotal.amount, 0);
+      expect(sum).toBe(res.totals.landedTotal.amount);
+    });
   });
 
   it("stacks US Chapter 99 rules with add, cap_total, and bitemporal override modes", () => {

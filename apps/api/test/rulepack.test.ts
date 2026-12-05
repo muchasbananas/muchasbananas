@@ -42,7 +42,10 @@ describe("bitemporal RulePack loader & fixtures", () => {
 
     // EU low-value policy activates 2026-07-01
     expect(getActiveLowValuePolicy(pack, "EU", "2026-06-30")).toBeNull();
-    expect(getActiveLowValuePolicy(pack, "EU", "2026-07-01")?.citation).toBe("OJ:L_202600382");
+    expect(getActiveLowValuePolicy(pack, "EU", "2026-07-01")?.perItemDuty.amount).toBe(300);
+    // Temporary measure runs "until 1 July 2028" (Reg. (EU) 2026/382, Art. 2)
+    expect(getActiveLowValuePolicy(pack, "EU", "2028-06-30")).not.toBeNull();
+    expect(getActiveLowValuePolicy(pack, "EU", "2028-07-01")).toBeNull();
 
     // US Ch.99 CH rules switch from 10% add to 5% override on 2026-07-01
     const chMay = getActiveUsCh99Rules(pack, "CH", "900410", "2026-05-01");

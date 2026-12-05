@@ -45,7 +45,7 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
     });
 
     expect(res.lines[0]?.hs6).toBe("900490");
-    expect(res.unknowns).toEqual([]);
+    expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
     expect(res.trace.some((t) => t.step === "vertical_classify")).toBe(true);
   });
 

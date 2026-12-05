@@ -1,5 +1,11 @@
 import { convertMoney } from "./money.js";
-import { getCountryRule, getTariffEntry, loadDefaultRulePack, type RulePack } from "./rulepack.js";
+import {
+  activeThreshold,
+  getCountryRule,
+  getTariffEntry,
+  loadDefaultRulePack,
+  type RulePack,
+} from "./rulepack.js";
 import {
   type Blocker,
   type CarrierHint,
@@ -124,14 +130,15 @@ export function evaluateShipmentRequirements(
       sourceUrl: destRule.sourceUrl,
     });
 
-    if (destRule.deMinimis.simplifiedEntry) {
+    const simplifiedEntry = activeThreshold(destRule.deMinimis.simplifiedEntry, effectiveAt);
+    if (simplifiedEntry) {
       const valueInSimplCurr = convertMoney(
         netGoodsValueMinor,
         currency,
-        destRule.deMinimis.simplifiedEntry.currency,
+        simplifiedEntry.currency,
         fxRates,
       );
-      if (valueInSimplCurr <= destRule.deMinimis.simplifiedEntry.amount) {
+      if (valueInSimplCurr <= simplifiedEntry.amount) {
         requiredDocuments.push({
           code: "CN23",
           name: "CN23 Customs Declaration",

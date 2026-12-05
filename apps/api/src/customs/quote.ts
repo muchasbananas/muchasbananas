@@ -1,5 +1,7 @@
 import { convertMoney, money, percentOf, shareOut, stripIncludedVat } from "./money.js";
 import {
+  activeThreshold,
+  getActiveHandlingFeePolicy,
   getActiveLowValuePolicy,
   getActiveUsCh99Rules,
   getCountryRule,
@@ -26,6 +28,7 @@ export interface QuoteOptions {
 interface PreparedLine {
   id: string;
   hs6: string | null;
+  description: string | null;
   nationalCode: string | null;
   originCountry: string | null;
   quantity: number;
@@ -157,6 +160,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     prepared.push({
       id: item.id,
       hs6: resolvedHs6,
+      description: item.description?.trim().toLowerCase() || null,
       nationalCode: nationalHint,
       originCountry: resolvedOrigin,
       quantity: item.quantity,
@@ -207,17 +211,32 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     line.allocatedShipping = allocatedShippings[i] ?? 0;
   }
 
-  // Step 3: Evaluate EU 2026 Low-Value Policy (OJ:L_202600382) if applicable
-  const euLowValuePolicy =
-    !isDomestic && destRule?.tariffJurisdiction === "EU"
-      ? getActiveLowValuePolicy(pack, "EU", effectiveAt)
-      : null;
+  // Step 3: EU low-value consignments and Union handling fee.
+  // From 1 July 2026 the EUR 150 duty relief is deleted (Council Regulation (EU) 2026/382, Art. 1).
+  // Until 1 July 2028, Art. 2 charges EUR 3 per item instead where the goods are imported under
+  // IOSS (Art. 2(a)) or are "goods in postal consignment" (Art. 2(b)). Delegated Regulation
+  // (EU) 2015/2446, Art. 1(24), as amended by Delegated Regulation (EU) 2026/1022, defines those
+  // as any B2C distance-sale goods in a consignment <= EUR 150, excluding IOSS goods and goods that
+  // benefit from preferential measures. Net effect for B2C: EUR 3 per item, except non-IOSS lines
+  // that take a preferential rate. B2B imports are not distance sales and pay the normal tariff.
+  const isEuImport = !isDomestic && destRule?.tariffJurisdiction === "EU";
+  const euLowValuePolicy = isEuImport ? getActiveLowValuePolicy(pack, "EU", effectiveAt) : null;
+  const handlingFeePolicy = isEuImport ? getActiveHandlingFeePolicy(pack, "EU", effectiveAt) : null;
+  const euItems = isEuImport ? groupEuItems(prepared) : [];
 
   let euLowValueActive = false;
   let unionHandlingFee = 0;
   const euLowValueDutyByLine = new Map<string, number>();
+  const handlingFeeByLine = new Map<string, number>();
 
-  if (euLowValuePolicy) {
+  const hasPreferentialRate = (line: PreparedLine): boolean => {
+    if (!line.hs6 || !line.originCountry || !req.preferentialOriginProof) return false;
+    const entry = getTariffEntry(pack, "EU", line.hs6, effectiveAt);
+    const fta = entry?.ftaRates[line.originCountry];
+    return Boolean(entry && fta && fta.ratePct < entry.mfnRatePct);
+  };
+
+  if (euLowValuePolicy?.appliesToBuyerTypes.includes(req.buyerType)) {
     const parcelIntrinsicInPolicyCurrency = convertMoney(
       subtotalAfterDiscount,
       currency,
@@ -226,74 +245,79 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     );
 
     if (parcelIntrinsicInPolicyCurrency <= euLowValuePolicy.maxIntrinsicValue.amount) {
-      euLowValueActive = true;
-
-      // Group lines by distinct tariff subheading category (HS6)
-      const groups = new Map<string, PreparedLine[]>();
-      for (const line of prepared) {
-        const key = line.hs6 ?? `unknown:${line.id}`;
-        const existing = groups.get(key);
-        if (existing) {
-          existing.push(line);
-        } else {
-          groups.set(key, [line]);
-        }
+      const preferentialLines = prepared.filter(hasPreferentialRate);
+      if (preferentialLines.length > 0 && req.euIossImport === undefined) {
+        unknowns.push({
+          code: "EU_IOSS_STATUS_UNKNOWN",
+          field: "euIossImport",
+          severity: "warning",
+          message: `Lines ${preferentialLines.map((l) => l.id).join(", ")} qualify for a preferential rate. Outside IOSS they keep that rate; under IOSS they pay EUR 3 per item (Regulation (EU) 2026/382, Art. 2). Assumed non-IOSS; pass euIossImport.`,
+        });
       }
-
-      const perSubheadingDutyQuote = convertMoney(
-        euLowValuePolicy.perSubheadingDuty.amount,
-        euLowValuePolicy.perSubheadingDuty.currency,
+      const dutiable = req.euIossImport
+        ? prepared
+        : prepared.filter((l) => !hasPreferentialRate(l));
+      const perItemDuty = convertMoney(
+        euLowValuePolicy.perItemDuty.amount,
+        euLowValuePolicy.perItemDuty.currency,
         currency,
         fxRates,
       );
-
-      for (const [subheading, groupLines] of groups.entries()) {
+      for (const item of groupEuItems(dutiable)) {
+        euLowValueActive = true;
         const shares = shareOut(
-          perSubheadingDutyQuote,
-          groupLines.map((l) => l.customsValueNet),
+          perItemDuty,
+          item.lines.map((l) => l.customsValueNet),
         );
-        for (let i = 0; i < groupLines.length; i++) {
-          const gl = groupLines[i];
-          if (gl) {
-            euLowValueDutyByLine.set(gl.id, shares[i] ?? 0);
-          }
-        }
+        item.lines.forEach((l, i) => {
+          euLowValueDutyByLine.set(l.id, shares[i] ?? 0);
+        });
         trace.push({
           step: "eu_low_value_duty",
           ruleId: euLowValuePolicy.id,
-          description: `EU low-value parcel <= €150: assessed €3 temporary customs duty for distinct subheading category ${subheading}.`,
+          description: `EU distance sale <= EUR 150${req.euIossImport ? " (IOSS)" : ""}: EUR 3 customs duty for one item (lines ${item.lines.map((l) => l.id).join(", ")}). Items are grouped by HS6 code, description and origin; the customs declaration may classify at a finer level, which can increase the item count.`,
           citation: euLowValuePolicy.citation,
           sourceUrl: euLowValuePolicy.sourceUrl,
           effectiveFrom: euLowValuePolicy.effectiveFrom,
           effectiveTo: euLowValuePolicy.effectiveTo,
         });
       }
-
-      if (
-        euLowValuePolicy.unionHandlingFee &&
-        isEffectiveAt(
-          effectiveAt,
-          euLowValuePolicy.unionHandlingFee.effectiveFrom,
-          euLowValuePolicy.unionHandlingFee.effectiveTo,
-        )
-      ) {
-        unionHandlingFee = convertMoney(
-          euLowValuePolicy.unionHandlingFee.amount,
-          euLowValuePolicy.unionHandlingFee.currency,
-          currency,
-          fxRates,
-        );
-        trace.push({
-          step: "eu_union_handling_fee",
-          ruleId: `${euLowValuePolicy.id}:handling`,
-          description: "EU low-value parcel <= €150: assessed €2 Union handling fee.",
-          citation: euLowValuePolicy.citation,
-          sourceUrl: euLowValuePolicy.sourceUrl,
-          effectiveFrom: euLowValuePolicy.unionHandlingFee.effectiveFrom,
-          effectiveTo: euLowValuePolicy.unionHandlingFee.effectiveTo,
-        });
-      }
     }
+  }
+
+  if (handlingFeePolicy?.appliesToBuyerTypes.includes(req.buyerType)) {
+    const perItemFee = convertMoney(
+      handlingFeePolicy.perItemFee.amount,
+      handlingFeePolicy.perItemFee.currency,
+      currency,
+      fxRates,
+    );
+    unionHandlingFee = perItemFee * euItems.length;
+    for (const item of euItems) {
+      const shares = shareOut(
+        perItemFee,
+        item.lines.map((l) => l.customsValueNet),
+      );
+      item.lines.forEach((l, i) => {
+        handlingFeeByLine.set(l.id, shares[i] ?? 0);
+      });
+    }
+    unknowns.push({
+      code: "EU_HANDLING_FEE_VAT_BASE",
+      field: "totals.unionHandlingFee",
+      severity: "warning",
+      message:
+        "Import VAT was computed without the Union handling fee. Charges due by reason of importation can form part of the import VAT base (Directive 2006/112/EC, Art. 86(1)(b)); whether this fee does has not been verified.",
+    });
+    trace.push({
+      step: "eu_union_handling_fee",
+      ruleId: handlingFeePolicy.id,
+      description: `EU distance sale: Union handling fee of EUR 2 per item x ${euItems.length} item(s).`,
+      citation: handlingFeePolicy.citation,
+      sourceUrl: handlingFeePolicy.sourceUrl,
+      effectiveFrom: handlingFeePolicy.effectiveFrom,
+      effectiveTo: handlingFeePolicy.effectiveTo,
+    });
   }
 
   // Step 4: Parcel-level duty & VAT de minimis checks (intrinsic / cif)
@@ -301,7 +325,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   let parcelVatDeMinimis = false;
 
   if (!isDomestic && destRule) {
-    const dutyThreshold = destRule.deMinimis.dutyRelief;
+    const dutyThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
     if (dutyThreshold && !euLowValueActive && dutyThreshold.basis !== "tax_amount") {
       const basisVal =
         dutyThreshold.basis === "cif"
@@ -319,7 +343,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       }
     }
 
-    const vatThreshold = destRule.deMinimis.vatRelief;
+    const vatThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
     if (vatThreshold && vatThreshold.basis !== "tax_amount") {
       const basisVal =
         vatThreshold.basis === "cif"
@@ -355,9 +379,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       dutyRatePct = 0;
       dutyMethod = "domestic";
       lineDuty = 0;
-    } else if (euLowValueActive) {
+    } else if (euLowValueDutyByLine.has(line.id)) {
       dutyRatePct = null;
-      dutyMethod = "eu_low_value_per_subheading";
+      dutyMethod = "eu_low_value_per_item";
       lineDuty = euLowValueDutyByLine.get(line.id) ?? 0;
       if (line.hs6 && destRule?.tariffJurisdiction) {
         const entry = getTariffEntry(pack, destRule.tariffJurisdiction, line.hs6, effectiveAt);
@@ -582,16 +606,14 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       duty: money(lineDuty, currency),
       importTaxRatePct,
       importTax: money(lineImportTax, currency),
-      lineLandedTotal: money(
-        line.customsValueNet + line.allocatedShipping + lineDuty + lineImportTax,
-        currency,
-      ),
+      unionHandlingFee: money(handlingFeeByLine.get(line.id) ?? 0, currency),
+      lineLandedTotal: money(0, currency),
     });
   }
 
   // Step 6: Parcel-level tax_amount de minimis (e.g., Switzerland CHF 5 minimum collection threshold)
   if (!isDomestic && destRule) {
-    const dutyTaxAmountThreshold = destRule.deMinimis.dutyRelief;
+    const dutyTaxAmountThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
     if (dutyTaxAmountThreshold && dutyTaxAmountThreshold.basis === "tax_amount") {
       const totalDutyMinor = lineOutputs.reduce((acc, l) => acc + l.duty.amount, 0);
       if (totalDutyMinor > 0) {
@@ -605,10 +627,6 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           for (const l of lineOutputs) {
             l.duty = money(0, currency);
             l.dutyMethod = "de_minimis_relief";
-            l.lineLandedTotal = money(
-              l.customsValueNet.amount + l.allocatedShipping.amount + l.importTax.amount,
-              currency,
-            );
           }
           trace.push({
             step: "duty_tax_amount_de_minimis",
@@ -620,7 +638,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       }
     }
 
-    const vatTaxAmountThreshold = destRule.deMinimis.vatRelief;
+    const vatTaxAmountThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
     if (vatTaxAmountThreshold && vatTaxAmountThreshold.basis === "tax_amount") {
       const totalVatMinor = lineOutputs.reduce((acc, l) => acc + l.importTax.amount, 0);
       if (totalVatMinor > 0) {
@@ -633,10 +651,6 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         if (vatInThresholdCurr <= vatTaxAmountThreshold.amount) {
           for (const l of lineOutputs) {
             l.importTax = money(0, currency);
-            l.lineLandedTotal = money(
-              l.customsValueNet.amount + l.allocatedShipping.amount + l.duty.amount,
-              currency,
-            );
           }
           trace.push({
             step: "vat_tax_amount_de_minimis",
@@ -647,6 +661,17 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         }
       }
     }
+  }
+
+  for (const l of lineOutputs) {
+    l.lineLandedTotal = money(
+      l.customsValueNet.amount +
+        l.allocatedShipping.amount +
+        l.duty.amount +
+        l.importTax.amount +
+        l.unionHandlingFee.amount,
+      currency,
+    );
   }
 
   // Step 7: Carrier brokerage 3-tier certainty separation
@@ -782,4 +807,28 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     trace,
     unknowns,
   };
+}
+
+interface EuItem {
+  key: string;
+  lines: PreparedLine[];
+}
+
+/**
+ * Groups lines into "items": goods sharing the same tariff classification, description and
+ * origin (Regulation (EU) 2026/2108, Art. 5(78)). Classification is known here at HS6 only.
+ */
+function groupEuItems(lines: readonly PreparedLine[]): EuItem[] {
+  const groups = new Map<string, PreparedLine[]>();
+  for (const line of lines) {
+    const key = [
+      line.hs6 ?? `unclassified:${line.id}`,
+      line.description ?? "",
+      line.originCountry ?? "",
+    ].join("|");
+    const existing = groups.get(key);
+    if (existing) existing.push(line);
+    else groups.set(key, [line]);
+  }
+  return [...groups].map(([key, groupLines]) => ({ key, lines: groupLines }));
 }
