@@ -380,7 +380,23 @@ export const QuoteRequestSchema = z.object({
   carrierBrokerage: CarrierBrokerageInputSchema.optional(),
   /** Whether the import is VAT-exempt under the EU Import One-Stop Shop (Directive 2006/112/EC, Art. 143(1)(ca)). */
   euIossImport: z.boolean().optional(),
-  items: z.array(QuoteItemInputSchema).min(1),
+  /** Line ids key every per-line result, so they must be unique. */
+  items: z
+    .array(QuoteItemInputSchema)
+    .min(1)
+    .superRefine((items, ctx) => {
+      const seen = new Set<string>();
+      items.forEach((item, index) => {
+        if (seen.has(item.id)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [index, "id"],
+            message: `Duplicate line id "${item.id}"; each item needs a unique id.`,
+          });
+        }
+        seen.add(item.id);
+      });
+    }),
 });
 export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
 

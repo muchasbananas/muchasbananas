@@ -45,7 +45,7 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
     });
 
     expect(res.lines[0]?.hs6).toBe("900490");
-    expect(res.unknowns).toEqual([]);
+    expect(res.unknowns.map((u) => u.code)).toEqual(["REDUCED_VAT_RATE_NOT_EVALUATED"]);
     expect(res.trace.some((t) => t.step === "vertical_classify")).toBe(true);
   });
 
