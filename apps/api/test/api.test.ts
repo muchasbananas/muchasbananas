@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { SERVICE_BINDING_CALL } from "../src/env.js";
 import { app } from "../src/index.js";
 import { resetRateLimitStateForTests } from "../src/middleware/caller.js";
 
@@ -94,7 +95,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(country.country.standardRatePct).toBe(19);
   });
 
-  it("enforces anonymous line limit (5 lines) and internal Service Binding bypass", async () => {
+  it("enforces the anonymous line limit and trusts the service entrypoint", async () => {
     const items = Array.from({ length: 6 }, (_, i) => ({
       id: `item_${i}`,
       hs6: "900410",
@@ -103,7 +104,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       unitPrice: { amount: 5000, currency: "EUR" },
     }));
 
-    const anonRes = await app.request("/v1/customs/quote", {
+    const request = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -112,21 +113,19 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
         currency: "EUR",
         items,
       }),
-    });
+    };
+    const anonRes = await app.request("/v1/customs/quote", request);
     expect(anonRes.status).toBe(400);
 
-    const internalRes = await app.request("/v1/customs/quote", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-mb-service-binding": "1",
-      },
-      body: JSON.stringify({
-        origin: { country: "CH" },
-        destination: { country: "DE" },
-        currency: "EUR",
-        items,
-      }),
+    const publicRes = await app.request("/v1/customs/quote", {
+      ...request,
+      headers: { ...request.headers, "x-mb-service-binding": "1" },
+    });
+    expect(publicRes.status).toBe(400);
+    expect(publicRes.headers.get("X-RateLimit-Limit")).toBe("30");
+
+    const internalRes = await app.request("/v1/customs/quote", request, {
+      [SERVICE_BINDING_CALL]: true,
     });
     expect(internalRes.status).toBe(200);
     expect(internalRes.headers.get("X-RateLimit-Limit")).toBe("10000");

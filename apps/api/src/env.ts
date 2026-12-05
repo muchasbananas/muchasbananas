@@ -1,10 +1,13 @@
 import type { Caller } from "./middleware/caller.js";
 
+export const SERVICE_BINDING_CALL = Symbol("serviceBindingCall");
+
 export interface RateLimiterBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
 export interface Env {
+  [SERVICE_BINDING_CALL]?: true;
   FX_KV?: KVNamespace;
   RATE_LIMITER?: RateLimiterBinding;
   INTERNAL_API_KEY?: string;

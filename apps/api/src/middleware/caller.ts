@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-import type { AppVariables, Env } from "../env.js";
+import { type AppVariables, type Env, SERVICE_BINDING_CALL } from "../env.js";
 
 export interface Caller {
   tier: "anonymous" | "internal" | "free_key" | "pro" | "business";
@@ -100,7 +100,7 @@ export function resolveCaller(req: Request, env?: Env): Caller {
   const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length).trim() : "";
 
   // Service Binding or internal bearer key bypasses public anonymous rate limits
-  const isServiceBinding = req.headers.get("x-mb-service-binding") === "1";
+  const isServiceBinding = env?.[SERVICE_BINDING_CALL] === true;
   if (
     isServiceBinding ||
     (token.startsWith("mb_internal_") && env?.INTERNAL_API_KEY && token === env.INTERNAL_API_KEY)

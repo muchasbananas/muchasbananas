@@ -236,7 +236,7 @@ export interface Caller {
 When `apps/api` is live in production, any Cloudflare Workers storefront (e.g. `bananaoptics.com`) integrates cleanly:
 
 1. **Cloudflare Service Binding** (preferred when on the same Cloudflare account) or HTTPS `https://api.muchasbananas.com/v1/customs/*` with an internal key:
-   - Zero public rate-limit contention and `<1ms` latency via Service Binding.
+   - Bind to service `muchasbananas-api` with entrypoint `CustomsService`. Call `fetch()` on the binding with a fully qualified URL. Cloudflare selects the named entrypoint for binding calls, which use the internal tier.
    - Storefront calls `POST /v1/customs/quote` at cart/checkout (or caches PDP estimates per market/product) and `POST /v1/customs/requirements` before checkout submission & label creation.
 2. **Store-side responsibilities**:
    - Store the frozen quote response (`trade_snapshot`) on every order at checkout so historical orders & refunds replay identically.
