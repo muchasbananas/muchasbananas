@@ -53,13 +53,25 @@ const { guide, withdrawn } = Astro.props as Props;
         )}
 
         <div class={guide.evidenceStatus === "unverified" ? "space-y-8 p-4 sm:p-5" : "space-y-8"}>
-          <p class="text-sm text-muted-foreground leading-relaxed">{guide.summary}</p>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            {guide.evidenceStatus === "unverified" && <span class="font-medium text-foreground">{UNVERIFIED_LABEL}: </span>}
+            {guide.summary}
+          </p>
 
           <section class="space-y-3">
-            <h2 class="text-lg font-semibold tracking-tight">Key Rules &amp; API Behavior</h2>
+            <h2 class="text-lg font-semibold tracking-tight">
+              Key Rules &amp; API Behavior{guide.evidenceStatus === "unverified" ? ` (${UNVERIFIED_LABEL})` : ""}
+            </h2>
             <ul class="space-y-2.5 text-sm text-foreground">
               {guide.bullets.map((b) => (
-                <li class="rounded-md border p-3.5 text-xs leading-relaxed">{b}</li>
+                <li class="rounded-md border p-3.5 text-xs leading-relaxed">
+                  {guide.evidenceStatus === "unverified" && (
+                    <span class="mb-1.5 inline-block rounded border border-amber-500/60 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium">
+                      {UNVERIFIED_LABEL}
+                    </span>
+                  )}
+                  <span class="block">{b}</span>
+                </li>
               ))}
             </ul>
           </section>
