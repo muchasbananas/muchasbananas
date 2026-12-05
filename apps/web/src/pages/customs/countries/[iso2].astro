@@ -48,7 +48,7 @@ import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 
 <Layout
   title={`${country.name} (${country.iso2}) Import VAT, Duty & De Minimis Guide — Muchas Bananas`}
-  description={`Official ${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base (${country.valuationBase}), 3-way de minimis thresholds, and checkout buyer ID rules.`}
+  description={`${country.name} (${country.iso2}) import ${country.taxName}, valuation base, de minimis thresholds and checkout buyer IDs. Unverified: evidence pending.`}
   activeNav="customs"
 >
   <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
@@ -262,7 +262,7 @@ import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
               <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                 <span class="rounded border px-1.5 py-0.5">
                   {citation.quoteVerifiedAt
-                    ? `Verbatim verified ${citation.quoteVerifiedAt}`
+                    ? `Quote matched ${citation.quoteVerifiedAt}`
                     : "Manual (WAF/SPA)"}
                 </span>
               </div>
