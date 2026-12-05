@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import {
+  getActiveLowValuePolicy,
+  getActiveUsCh99Rules,
+  getCountryRule,
+  getTariffEntry,
+  isEffectiveAt,
+  loadDefaultRulePack,
+} from "../src/customs/rulepack.js";
+
+describe("bitemporal RulePack loader & fixtures", () => {
+  const pack = loadDefaultRulePack();
+
+  it("loads manifest, Top-7 tariff jurisdictions, and 38 countries", () => {
+    expect(pack.manifest.rulesetVersion).toBe("2026.12.05");
+    expect(pack.manifest.jurisdictions).toEqual(["EU", "GB", "US", "JP", "CA", "SG", "CH"]);
+    expect(Object.keys(pack.vatAndDeMinimis.countries)).toHaveLength(38);
+    expect(getCountryRule(pack, "DE")?.standardRatePct).toBe(19);
+    const ch = getCountryRule(pack, "CH");
+    expect(ch?.standardRatePct).toBe(8.1);
+    expect(ch?.reducedRates.map((r) => r.ratePct)).toEqual([2.6, 3.8]);
+    expect(ch?.checkoutBuyerIds.find((f) => f.field === "vat_number")?.required).toBe(false);
+    expect(getCountryRule(pack, "ZZ")).toBeNull();
+  });
+
+  it("contains only openFDA-verified Class 1 ophthalmic codes (never HQJ/HQA)", () => {
+    const codes = Object.keys(pack.fdaEyewear.productCodes).sort();
+    expect(codes).toEqual(["HOI", "HQG", "HQY", "HQZ"]);
+    expect(pack.fdaEyewear.productCodes.HQJ).toBeUndefined();
+    expect(pack.fdaEyewear.productCodes.HQA).toBeUndefined();
+    for (const record of Object.values(pack.fdaEyewear.productCodes)) {
+      expect(record.deviceClass).toBe("1");
+      expect(record.exempt510k).toBe(true);
+    }
+  });
+
+  it("evaluates bitemporal effective dates accurately", () => {
+    expect(isEffectiveAt("2026-07-01", "2026-07-01", null)).toBe(true);
+    expect(isEffectiveAt("2026-06-30", "2026-07-01", null)).toBe(false);
+    expect(isEffectiveAt("2026-06-30", "2025-04-05", "2026-06-30")).toBe(true);
+    expect(isEffectiveAt("2026-07-01", "2025-04-05", "2026-06-30")).toBe(false);
+
+    // EU low-value policy activates 2026-07-01
+    expect(getActiveLowValuePolicy(pack, "EU", "2026-06-30")).toBeNull();
+    expect(getActiveLowValuePolicy(pack, "EU", "2026-07-01")?.citation).toBe("OJ:L_202600382");
+
+    // US Ch.99 CH rules switch from 10% add to 5% override on 2026-07-01
+    const chMay = getActiveUsCh99Rules(pack, "CH", "900410", "2026-05-01");
+    expect(chMay.map((r) => r.stackMode)).toEqual(["add"]);
+    const chDec = getActiveUsCh99Rules(pack, "CH", "900410", "2026-12-05");
+    expect(chDec.map((r) => r.stackMode)).toEqual(["override"]);
+
+    // Tariff lookup returns null for unknown HS6
+    expect(getTariffEntry(pack, "EU", "900410", "2026-12-05")?.mfnRatePct).toBe(2.9);
+    expect(getTariffEntry(pack, "EU", "999999", "2026-12-05")).toBeNull();
+  });
+});

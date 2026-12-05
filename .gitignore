@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.astro/
+.wrangler/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Logs & caches
+*.log
+.turbo/
+.cache/
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db

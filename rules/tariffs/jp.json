@@ -1,0 +1,83 @@
+{
+  "jurisdiction": "JP",
+  "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/index.htm",
+  "readDate": "2026-12-05",
+  "effectiveFrom": "2026-04-01",
+  "effectiveTo": null,
+  "defaultCurrency": "JPY",
+  "entries": {
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses",
+      "nationalCode": "9004.10-000",
+      "mfnRatePct": 5.3,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "Japan-Switzerland EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "Japan-EU EPA", "proofRequired": "origin_declaration" },
+        "IT": { "ratePct": 0, "program": "Japan-EU EPA", "proofRequired": "origin_declaration" },
+        "GB": { "ratePct": 0, "program": "Japan-UK CEPA", "proofRequired": "origin_declaration" },
+        "SG": {
+          "ratePct": 0,
+          "program": "Japan-Singapore EPA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/data/e_90.htm",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like, corrective, protective or other",
+      "nationalCode": "9004.90-000",
+      "mfnRatePct": 5.3,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "Japan-Switzerland EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "Japan-EU EPA", "proofRequired": "origin_declaration" },
+        "IT": { "ratePct": 0, "program": "Japan-EU EPA", "proofRequired": "origin_declaration" },
+        "GB": { "ratePct": 0, "program": "Japan-UK CEPA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/data/e_90.htm",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of materials other than glass",
+      "nationalCode": "9001.50-000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/data/e_90.htm",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    "610910": {
+      "hs6": "610910",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
+      "nationalCode": "6109.10-010",
+      "mfnRatePct": 10.9,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "Japan-Switzerland EPA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/data/e_61.htm",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    }
+  }
+}

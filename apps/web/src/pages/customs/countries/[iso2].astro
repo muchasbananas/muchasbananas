@@ -1,0 +1,283 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { CITATIONS, formatMinor, VAT_COUNTRIES } from "../../../lib/rules";
+
+export function getStaticPaths() {
+  return Object.values(VAT_COUNTRIES).map((country) => ({
+    params: { iso2: country.iso2.toLowerCase() },
+    props: { country },
+  }));
+}
+
+const { country } = Astro.props;
+
+// Build Wikipedia-style ordered footnote numbers [1], [2], [3]...
+const orderedIds: string[] = [];
+const idToNum = new Map<string, number>();
+
+function register(ids?: readonly string[]): number[] {
+  const nums: number[] = [];
+  for (const id of ids ?? []) {
+    let num = idToNum.get(id);
+    if (num === undefined) {
+      num = orderedIds.length + 1;
+      orderedIds.push(id);
+      idToNum.set(id, num);
+    }
+    nums.push(num);
+  }
+  return nums;
+}
+
+const stdNums = register(country.standardRateCitationIds);
+const reducedNums = (country.reducedRates ?? []).map((r: any) => register(r.citationIds));
+const dutyDmNums = country.deMinimis.dutyRelief ? register(country.deMinimis.dutyRelief.citationIds) : [];
+const vatDmNums = country.deMinimis.vatRelief ? register(country.deMinimis.vatRelief.citationIds) : [];
+const simpDmNums = country.deMinimis.simplifiedEntry
+  ? register(country.deMinimis.simplifiedEntry.citationIds)
+  : [];
+const buyerIdNums = country.checkoutBuyerIds.map((b: any) => register(b.citationIds));
+
+const footnotes = orderedIds
+  .map((id, idx) => ({ num: idx + 1, citation: CITATIONS[id] }))
+  .filter((f): f is { num: number; citation: NonNullable<(typeof CITATIONS)[string]> } =>
+    Boolean(f.citation),
+  );
+---
+
+<Layout
+  title={`${country.name} (${country.iso2}) Import VAT, Duty & De Minimis Guide — Muchas Bananas`}
+  description={`Official ${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base (${country.valuationBase}), 3-way de minimis thresholds, and checkout buyer ID rules.`}
+  activeNav="customs"
+>
+  <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
+    <header>
+      <a href="/customs" class="inline-block mb-6 text-xs text-muted-foreground hover:text-foreground">
+        &larr; All Customs Coverage
+      </a>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{country.iso2}</span>
+          <span class="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-mono">{country.currency}</span>
+          {country.tariffJurisdiction && (
+            <span class="rounded-full border px-2.5 py-0.5 text-xs font-mono text-muted-foreground">
+              Tariff Schedule: {country.tariffJurisdiction}
+            </span>
+          )}
+        </div>
+        <h1 class="text-3xl font-semibold tracking-tight">{country.name} Customs &amp; {country.taxName} Guide</h1>
+      </div>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">Standard {country.taxName} Rate</p>
+        <p class="mt-1 text-2xl font-semibold font-mono">
+          {country.standardRatePct}%
+          {stdNums.map((n) => (
+            <sup class="ml-0.5 text-xs font-normal">
+              <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground underline-offset-2 hover:underline">
+                [{n}]
+              </a>
+            </sup>
+          ))}
+        </p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">Tax Valuation Base</p>
+        <p class="mt-1 text-lg font-semibold font-mono">{country.valuationBase}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">Origin Declaration Threshold</p>
+        <p class="mt-1 text-lg font-semibold font-mono">
+          {country.originDeclarationThreshold
+            ? formatMinor(country.originDeclarationThreshold.amount, country.originDeclarationThreshold.currency)
+            : "N/A"}
+        </p>
+      </div>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight">{country.taxName} Rate Schedule</h2>
+      <div class="rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Rate</th>
+              <th class="px-4 py-2.5 text-left font-medium">Category</th>
+              <th class="px-4 py-2.5 text-left font-medium">Scope</th>
+              <th class="px-4 py-2.5 text-left font-medium">Import Goods</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y text-xs">
+            <tr>
+              <td class="px-4 py-3 font-mono font-semibold">
+                {country.standardRatePct}%
+                {stdNums.map((n) => (
+                  <sup class="ml-0.5 font-normal">
+                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                  </sup>
+                ))}
+              </td>
+              <td class="px-4 py-3 font-medium">Standard</td>
+              <td class="px-4 py-3 text-muted-foreground">Default rate for most taxable goods and services</td>
+              <td class="px-4 py-3 font-mono">Yes</td>
+            </tr>
+            {(country.reducedRates ?? []).map((r: any, idx: number) => (
+              <tr>
+                <td class="px-4 py-3 font-mono font-semibold">
+                  {r.ratePct}%
+                  {(reducedNums[idx] ?? []).map((n: number) => (
+                    <sup class="ml-0.5 font-normal">
+                      <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                    </sup>
+                  ))}
+                </td>
+                <td class="px-4 py-3 font-medium">{r.label}</td>
+                <td class="px-4 py-3 text-muted-foreground">{r.scope}</td>
+                <td class="px-4 py-3 font-mono text-muted-foreground">
+                  {r.appliesToImportGoods ? "Yes" : "No"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {"taxNotes" in country && country.taxNotes && (
+        <p class="text-xs text-muted-foreground leading-relaxed">{country.taxNotes}</p>
+      )}
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight">3-Way De Minimis Thresholds</h2>
+      <div class="rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Threshold Type</th>
+              <th class="px-4 py-2.5 text-left font-medium">Limit</th>
+              <th class="px-4 py-2.5 text-left font-medium">Valuation Basis</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y text-xs">
+            <tr>
+              <td class="px-4 py-3 font-medium">Duty Relief</td>
+              <td class="px-4 py-3 font-mono">
+                {country.deMinimis.dutyRelief
+                  ? formatMinor(country.deMinimis.dutyRelief.amount, country.deMinimis.dutyRelief.currency)
+                  : "None (0)"}
+                {dutyDmNums.map((n) => (
+                  <sup class="ml-0.5">
+                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                  </sup>
+                ))}
+              </td>
+              <td class="px-4 py-3 font-mono text-muted-foreground">
+                {country.deMinimis.dutyRelief?.basis ?? "—"}
+              </td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium">{country.taxName} Relief</td>
+              <td class="px-4 py-3 font-mono">
+                {country.deMinimis.vatRelief
+                  ? formatMinor(country.deMinimis.vatRelief.amount, country.deMinimis.vatRelief.currency)
+                  : "None (0)"}
+                {vatDmNums.map((n) => (
+                  <sup class="ml-0.5">
+                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                  </sup>
+                ))}
+              </td>
+              <td class="px-4 py-3 font-mono text-muted-foreground">
+                {country.deMinimis.vatRelief?.basis ?? "—"}
+              </td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium">Simplified Entry</td>
+              <td class="px-4 py-3 font-mono">
+                {country.deMinimis.simplifiedEntry
+                  ? formatMinor(country.deMinimis.simplifiedEntry.amount, country.deMinimis.simplifiedEntry.currency)
+                  : "—"}
+                {simpDmNums.map((n) => (
+                  <sup class="ml-0.5">
+                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                  </sup>
+                ))}
+              </td>
+              <td class="px-4 py-3 font-mono text-muted-foreground">
+                {country.deMinimis.simplifiedEntry?.basis ?? "—"}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {country.checkoutBuyerIds.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold tracking-tight">Checkout Buyer ID Requirements</h2>
+        <div class="space-y-2">
+          {country.checkoutBuyerIds.map((field: any, idx: number) => (
+            <div class="rounded-md border p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-medium text-foreground">{field.label}</span>
+                <span class="ml-2 font-mono text-muted-foreground">({field.field})</span>
+                {(buyerIdNums[idx] ?? []).map((n: number) => (
+                  <sup class="ml-1 font-mono">
+                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                  </sup>
+                ))}
+              </div>
+              <div class="flex items-center gap-2 font-mono">
+                <span class="rounded border px-2 py-0.5">{field.appliesTo}</span>
+                <span class="rounded bg-secondary px-2 py-0.5">
+                  {field.required ? "required" : "optional"}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
+      <p class="font-medium text-foreground">Query via API</p>
+      <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/countries/{country.iso2}</code></pre>
+    </section>
+
+    <section class="border-t pt-6 space-y-3" id="references">
+      <h2 class="text-base font-semibold tracking-tight">References &amp; Official Sources</h2>
+      <ol class="space-y-3 text-xs">
+        {footnotes.map(({ num, citation }) => (
+          <li id={`ref-${num}`} class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-semibold text-foreground">[{num}]</span>
+                <span class="font-medium text-foreground">{citation.authority}</span>
+              </div>
+              <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                <span class="rounded border px-1.5 py-0.5">
+                  {citation.quoteVerifiedAt
+                    ? `Verbatim verified ${citation.quoteVerifiedAt}`
+                    : "Manual (WAF/SPA)"}
+                </span>
+              </div>
+            </div>
+            <p class="font-mono text-muted-foreground">{citation.law}</p>
+            <blockquote class="border-l-2 pl-3 italic text-muted-foreground leading-relaxed">
+              &ldquo;{citation.verbatimQuote}&rdquo;
+            </blockquote>
+            <a
+              href={citation.url}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
+            >
+              {citation.url}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Layout>

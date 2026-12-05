@@ -1,0 +1,29 @@
+{
+  "name": "muchasbananas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p tools/ingest/tsconfig.json",
+    "ingest": "bun run tools/ingest/src/ingest.ts",
+    "ingest:dry-run": "bun run tools/ingest/src/ingest.ts --dry-run",
+    "ingest:health": "bun run tools/ingest/src/health.ts",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^3.1.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

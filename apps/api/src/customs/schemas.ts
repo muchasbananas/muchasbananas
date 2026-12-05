@@ -1,0 +1,636 @@
+import { z } from "zod";
+
+export const Iso2Schema = z
+  .string()
+  .regex(/^[A-Z]{2}$/, "Must be a 2-letter uppercase ISO 3166-1 alpha-2 country code");
+
+export const CurrencyCodeSchema = z
+  .string()
+  .regex(/^[A-Z]{3}$/, "Must be a 3-letter uppercase ISO 4217 currency code");
+
+export const IsoDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be an ISO date in YYYY-MM-DD format");
+
+export const Hs6Schema = z
+  .string()
+  .regex(/^\d{6}$/, "Must be a 6-digit Harmonized System (HS6) code");
+
+export const TariffJurisdictionSchema = z.enum(["EU", "GB", "US", "JP", "CA", "SG", "CH"]);
+export type TariffJurisdiction = z.infer<typeof TariffJurisdictionSchema>;
+
+export const IncotermsSchema = z.enum(["DDP", "DAP"]);
+export type Incoterms = z.infer<typeof IncotermsSchema>;
+
+export const BuyerTypeSchema = z.enum(["B2C", "B2B"]);
+export type BuyerType = z.infer<typeof BuyerTypeSchema>;
+
+export const TaxModeSchema = z.enum(["net", "gross"]);
+export type TaxMode = z.infer<typeof TaxModeSchema>;
+
+export const MoneyInputSchema = z.object({
+  amount: z.number().int(),
+  currency: CurrencyCodeSchema,
+});
+export type MoneyInput = z.infer<typeof MoneyInputSchema>;
+
+export const MoneyOutputSchema = z.object({
+  amount: z.number().int(),
+  currency: CurrencyCodeSchema,
+  decimals: z.number().int().min(0).max(3),
+});
+export type MoneyOutput = z.infer<typeof MoneyOutputSchema>;
+
+// ---------------------------------------------------------------------------
+// RulePack Schemas (Bitemporal)
+// ---------------------------------------------------------------------------
+
+export const FeedHealthEntrySchema = z.object({
+  status: z.enum(["ok", "stale", "error"]),
+  lastUpdated: z.string(),
+  sourceUrl: z.string().url(),
+});
+
+export const ManifestSchema = z.object({
+  rulesetVersion: z.string().min(1),
+  knownAt: z.string().min(1),
+  jurisdictions: z.array(TariffJurisdictionSchema),
+  verticals: z.array(z.string()),
+  feedHealth: z.record(z.string(), FeedHealthEntrySchema),
+});
+export type Manifest = z.infer<typeof ManifestSchema>;
+
+export const FtaRateSchema = z.object({
+  ratePct: z.number().min(0),
+  program: z.string().min(1),
+  proofRequired: z.string().optional(),
+  docCode: z.string().optional(),
+});
+export type FtaRate = z.infer<typeof FtaRateSchema>;
+
+export const TariffEntrySchema = z.object({
+  hs6: Hs6Schema,
+  description: z.string().min(1),
+  nationalCode: z.string().min(1),
+  mfnRatePct: z.number().min(0),
+  ftaRates: z.record(Iso2Schema, FtaRateSchema).default({}),
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+});
+export type TariffEntry = z.infer<typeof TariffEntrySchema>;
+
+export const LowValuePolicySchema = z.object({
+  id: z.string().min(1),
+  citation: z.string().min(1),
+  sourceUrl: z.string().url(),
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+  maxIntrinsicValue: MoneyInputSchema,
+  perSubheadingDuty: MoneyInputSchema,
+  unionHandlingFee: z
+    .object({
+      amount: z.number().int().nonnegative(),
+      currency: CurrencyCodeSchema,
+      effectiveFrom: IsoDateSchema,
+      effectiveTo: IsoDateSchema.nullable(),
+    })
+    .optional(),
+});
+export type LowValuePolicy = z.infer<typeof LowValuePolicySchema>;
+
+export const TariffFileSchema = z.object({
+  jurisdiction: TariffJurisdictionSchema,
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+  defaultCurrency: CurrencyCodeSchema,
+  lowValuePolicy: LowValuePolicySchema.optional(),
+  entries: z.record(Hs6Schema, TariffEntrySchema),
+});
+export type TariffFile = z.infer<typeof TariffFileSchema>;
+
+export const UsCh99StackModeSchema = z.enum(["add", "cap_total", "override"]);
+export type UsCh99StackMode = z.infer<typeof UsCh99StackModeSchema>;
+
+export const UsCh99RuleSchema = z.object({
+  id: z.string().min(1),
+  heading: z.string().min(1),
+  title: z.string().min(1),
+  origins: z.array(Iso2Schema).min(1),
+  hsPrefixes: z.array(z.string().min(1)).min(1),
+  ratePct: z.number().min(0),
+  stackMode: UsCh99StackModeSchema,
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+  citation: z.string().min(1),
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+});
+export type UsCh99Rule = z.infer<typeof UsCh99RuleSchema>;
+
+export const UsCh99OverlaySchema = z.object({
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+  rules: z.array(UsCh99RuleSchema),
+});
+export type UsCh99Overlay = z.infer<typeof UsCh99OverlaySchema>;
+
+export const CitationSchema = z.object({
+  id: z.string().min(1),
+  authority: z.string().min(1),
+  law: z.string().min(1),
+  url: z.string().url(),
+  readDate: IsoDateSchema,
+  method: z.enum(["gov_api_ingest", "official_law"]),
+  verbatimQuote: z.string().min(15),
+  quoteVerifiedAt: IsoDateSchema.nullable(),
+});
+export type Citation = z.infer<typeof CitationSchema>;
+
+export const CitationsRegistrySchema = z.object({
+  readDate: IsoDateSchema,
+  citations: z.record(z.string(), CitationSchema),
+});
+export type CitationsRegistry = z.infer<typeof CitationsRegistrySchema>;
+
+export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
+  ".admin.ch",
+  ".europa.eu",
+  ".gov.uk",
+  ".usitc.gov",
+  ".cbp.gov",
+  ".fda.gov",
+  ".ecfr.gov",
+  ".customs.go.jp",
+  ".nta.go.jp",
+  ".cbsa-asfc.gc.ca",
+  ".canada.ca",
+  ".gov.sg",
+  ".iras.gov.sg",
+  ".toll.no",
+  ".skatteetaten.no",
+  ".abf.gov.au",
+  ".ato.gov.au",
+  ".customs.govt.nz",
+  ".ird.govt.nz",
+  ".customs.go.kr",
+  ".gov.il",
+];
+
+export function isOfficialGovUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return OFFICIAL_GOV_DOMAIN_SUFFIXES.some(
+      (suffix) => host === suffix.slice(1) || host.endsWith(suffix),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const DeMinimisThresholdSchema = z.object({
+  amount: z.number().int().nonnegative(),
+  currency: CurrencyCodeSchema,
+  basis: z.enum(["intrinsic", "cif", "tax_amount"]),
+  citationIds: z.array(z.string().min(1)).min(1),
+});
+export type DeMinimisThreshold = z.infer<typeof DeMinimisThresholdSchema>;
+
+export const CheckoutBuyerIdSchema = z.object({
+  field: z.string().min(1),
+  label: z.string().min(1),
+  appliesTo: z.enum(["B2C", "B2B", "ALL"]),
+  required: z.boolean(),
+  pattern: z.string().optional(),
+  citationIds: z.array(z.string().min(1)).min(1).optional(),
+});
+export type CheckoutBuyerId = z.infer<typeof CheckoutBuyerIdSchema>;
+
+export const ReducedVatEntrySchema = z.object({
+  ratePct: z.number().min(0),
+  category: z.enum(["reduced", "super_reduced", "special", "zero", "provincial"]),
+  label: z.string().min(1),
+  scope: z.string().min(1),
+  appliesToImportGoods: z.boolean(),
+  citationIds: z.array(z.string().min(1)).min(1),
+});
+export type ReducedVatEntry = z.infer<typeof ReducedVatEntrySchema>;
+
+export const CountryVatRuleSchema = z.object({
+  iso2: Iso2Schema,
+  name: z.string().min(1),
+  currency: CurrencyCodeSchema,
+  tariffJurisdiction: TariffJurisdictionSchema.nullable(),
+  taxName: z.string().min(1),
+  standardRatePct: z.number().min(0),
+  standardRateCitationIds: z.array(z.string().min(1)).min(1),
+  reducedRates: z.array(ReducedVatEntrySchema).default([]),
+  taxNotes: z.string().optional(),
+  valuationBase: z.enum(["cif_plus_duty", "fob_plus_duty", "cif", "goods_only"]),
+  deMinimis: z.object({
+    dutyRelief: DeMinimisThresholdSchema.nullable(),
+    vatRelief: DeMinimisThresholdSchema.nullable(),
+    simplifiedEntry: DeMinimisThresholdSchema.nullable(),
+  }),
+  originDeclarationThreshold: MoneyInputSchema.nullable(),
+  checkoutBuyerIds: z.array(CheckoutBuyerIdSchema),
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+});
+export type CountryVatRule = z.infer<typeof CountryVatRuleSchema>;
+
+export const VatAndDeMinimisOverlaySchema = z.object({
+  readDate: IsoDateSchema,
+  sourceUrl: z.string().url(),
+  countries: z.record(Iso2Schema, CountryVatRuleSchema),
+});
+export type VatAndDeMinimisOverlay = z.infer<typeof VatAndDeMinimisOverlaySchema>;
+
+export const FdaProductCodeSchema = z.object({
+  productCode: z.string().min(1),
+  deviceName: z.string().min(1),
+  regulationNumber: z.string().min(1),
+  deviceClass: z.string().min(1),
+  exempt510k: z.boolean(),
+  dropBallRequired: z.boolean(),
+  appliesTo: z.array(z.string()),
+});
+export type FdaProductCode = z.infer<typeof FdaProductCodeSchema>;
+
+export const FdaEyewearOverlaySchema = z.object({
+  sourceUrl: z.string().url(),
+  readDate: IsoDateSchema,
+  effectiveFrom: IsoDateSchema,
+  effectiveTo: IsoDateSchema.nullable(),
+  dropBallRegulation: z.object({
+    citation: z.string().min(1),
+    sourceUrl: z.string().url(),
+    summary: z.string().min(1),
+  }),
+  productCodes: z.record(z.string(), FdaProductCodeSchema),
+});
+export type FdaEyewearOverlay = z.infer<typeof FdaEyewearOverlaySchema>;
+
+export const FxSnapshotSchema = z.object({
+  base: CurrencyCodeSchema,
+  readDate: IsoDateSchema,
+  knownAt: z.string().min(1),
+  sourceUrl: z.string().url(),
+  ecbCrossCheckUrl: z.string().url().optional(),
+  rates: z.record(CurrencyCodeSchema, z.number().positive()),
+});
+export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
+
+// ---------------------------------------------------------------------------
+// API Request & Response Schemas
+// ---------------------------------------------------------------------------
+
+export const TraceStepSchema = z.object({
+  step: z.string().min(1),
+  lineId: z.string().optional(),
+  ruleId: z.string().optional(),
+  description: z.string().min(1),
+  citation: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+  readDate: IsoDateSchema.optional(),
+  effectiveFrom: IsoDateSchema.optional(),
+  effectiveTo: IsoDateSchema.nullable().optional(),
+});
+export type TraceStep = z.infer<typeof TraceStepSchema>;
+
+export const UnknownItemSchema = z.object({
+  code: z.string().min(1),
+  lineId: z.string().optional(),
+  field: z.string().optional(),
+  message: z.string().min(1),
+  severity: z.enum(["warning", "blocking"]),
+});
+export type UnknownItem = z.infer<typeof UnknownItemSchema>;
+
+export const QuoteItemInputSchema = z.object({
+  id: z.string().min(1),
+  hs6: Hs6Schema.optional(),
+  description: z.string().optional(),
+  originCountry: Iso2Schema.nullable().optional(),
+  quantity: z.number().int().positive(),
+  unitPrice: MoneyInputSchema,
+  taxMode: TaxModeSchema.default("net"),
+  netWeightGrams: z.number().positive().optional(),
+  vertical: z.string().optional(),
+  verticalAttrs: z.record(z.string(), z.unknown()).optional(),
+});
+export type QuoteItemInput = z.infer<typeof QuoteItemInputSchema>;
+
+export const CarrierBrokerageInputSchema = z.object({
+  contractual: MoneyInputSchema.optional(),
+  observedVariable: z
+    .object({
+      min: MoneyInputSchema,
+      max: MoneyInputSchema,
+      median: MoneyInputSchema,
+      sampleSize: z.number().int().positive(),
+    })
+    .optional(),
+  contingent: z
+    .array(
+      z.object({
+        code: z.string().min(1),
+        description: z.string().min(1),
+        amount: MoneyInputSchema,
+      }),
+    )
+    .optional(),
+});
+export type CarrierBrokerageInput = z.infer<typeof CarrierBrokerageInputSchema>;
+
+export const QuoteRequestSchema = z.object({
+  asOf: IsoDateSchema.optional(),
+  origin: z.object({
+    country: Iso2Schema,
+    originVatRate: z.number().min(0).max(50).optional(),
+  }),
+  destination: z.object({
+    country: Iso2Schema,
+    region: z.string().nullable().optional(),
+  }),
+  incoterms: IncotermsSchema.default("DDP"),
+  buyerType: BuyerTypeSchema.default("B2C"),
+  currency: CurrencyCodeSchema,
+  discount: MoneyInputSchema.optional(),
+  shipping: MoneyInputSchema.optional(),
+  preferentialOriginProof: z.boolean().default(true),
+  carrierBrokerage: CarrierBrokerageInputSchema.optional(),
+  items: z.array(QuoteItemInputSchema).min(1),
+});
+export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
+
+export const QuoteLineOutputSchema = z.object({
+  id: z.string(),
+  hs6: Hs6Schema.nullable(),
+  nationalCode: z.string().nullable(),
+  originCountry: Iso2Schema.nullable(),
+  quantity: z.number().int().positive(),
+  unitNet: MoneyOutputSchema,
+  subtotal: MoneyOutputSchema,
+  originVatStripped: MoneyOutputSchema,
+  discount: MoneyOutputSchema,
+  customsValueNet: MoneyOutputSchema,
+  allocatedShipping: MoneyOutputSchema,
+  dutyRatePct: z.number().nullable(),
+  dutyMethod: z.enum([
+    "mfn",
+    "fta",
+    "ch99_stacked",
+    "eu_low_value_per_subheading",
+    "de_minimis_relief",
+    "domestic",
+    "unknown",
+  ]),
+  duty: MoneyOutputSchema,
+  importTaxRatePct: z.number(),
+  importTax: MoneyOutputSchema,
+  lineLandedTotal: MoneyOutputSchema,
+});
+export type QuoteLineOutput = z.infer<typeof QuoteLineOutputSchema>;
+
+export const CarrierBrokerageOutputSchema = z.object({
+  contractual: MoneyOutputSchema.nullable(),
+  observedVariable: z
+    .object({
+      min: MoneyOutputSchema,
+      max: MoneyOutputSchema,
+      median: MoneyOutputSchema,
+      sampleSize: z.number().int().positive(),
+    })
+    .nullable(),
+  contingent: z.array(
+    z.object({
+      code: z.string(),
+      description: z.string(),
+      amount: MoneyOutputSchema,
+    }),
+  ),
+});
+export type CarrierBrokerageOutput = z.infer<typeof CarrierBrokerageOutputSchema>;
+
+export const QuoteTotalsOutputSchema = z.object({
+  subtotalBeforeDiscount: MoneyOutputSchema,
+  discount: MoneyOutputSchema,
+  subtotal: MoneyOutputSchema,
+  originVatStripped: MoneyOutputSchema,
+  shipping: MoneyOutputSchema,
+  duty: MoneyOutputSchema,
+  unionHandlingFee: MoneyOutputSchema,
+  importTax: MoneyOutputSchema,
+  brokerageContractual: MoneyOutputSchema,
+  checkoutTotal: MoneyOutputSchema,
+  dueOnDelivery: MoneyOutputSchema,
+  landedTotal: MoneyOutputSchema,
+});
+export type QuoteTotalsOutput = z.infer<typeof QuoteTotalsOutputSchema>;
+
+export const CollectionOutputSchema = z.object({
+  collectedAtCheckout: z.array(z.string()),
+  expectedAtImport: z.array(z.string()),
+  payer: z.enum(["merchant", "buyer", "mixed"]),
+});
+export type CollectionOutput = z.infer<typeof CollectionOutputSchema>;
+
+export const QuoteResponseSchema = z.object({
+  basis: z.literal("estimate"),
+  rulesetVersion: z.string(),
+  effectiveAt: IsoDateSchema,
+  knownAt: z.string(),
+  incoterms: IncotermsSchema,
+  buyerType: BuyerTypeSchema,
+  currency: CurrencyCodeSchema,
+  lines: z.array(QuoteLineOutputSchema),
+  totals: QuoteTotalsOutputSchema,
+  collection: CollectionOutputSchema,
+  carrierBrokerage: CarrierBrokerageOutputSchema.optional(),
+  trace: z.array(TraceStepSchema),
+  unknowns: z.array(UnknownItemSchema),
+});
+export type QuoteResponse = z.infer<typeof QuoteResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// Requirements & Compliance Schemas
+// ---------------------------------------------------------------------------
+
+export const CarrierHintSchema = z.object({
+  code: z.string().min(1),
+  label: z.string().min(1),
+  value: z.string().min(1),
+  citation: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+});
+export type CarrierHint = z.infer<typeof CarrierHintSchema>;
+
+export const RequiredDocumentSchema = z.object({
+  code: z.string().min(1),
+  name: z.string().min(1),
+  required: z.boolean(),
+  reason: z.string().min(1),
+  citation: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+});
+export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
+
+export const BlockerSchema = z.object({
+  code: z.string().min(1),
+  lineId: z.string().optional(),
+  message: z.string().min(1),
+  remediation: z.string().min(1),
+  citation: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+});
+export type Blocker = z.infer<typeof BlockerSchema>;
+
+export const RequirementsRequestSchema = z.object({
+  asOf: IsoDateSchema.optional(),
+  origin: z.object({
+    country: Iso2Schema,
+    originVatRate: z.number().min(0).max(50).optional(),
+  }),
+  destination: z.object({
+    country: Iso2Schema,
+    region: z.string().nullable().optional(),
+  }),
+  incoterms: IncotermsSchema.default("DDP"),
+  buyerType: BuyerTypeSchema.default("B2C"),
+  currency: CurrencyCodeSchema,
+  shipping: MoneyInputSchema.optional(),
+  discount: MoneyInputSchema.optional(),
+  buyerIdsProvided: z.record(z.string(), z.string()).optional(),
+  dapConsentConfirmed: z.boolean().optional(),
+  merchantCompliance: z
+    .object({
+      fdaEstablishmentRegistration: z.string().optional(),
+      dropBallLotEvidenceId: z.string().optional(),
+      euAuthorisedRep: z.string().optional(),
+      euImporterName: z.string().optional(),
+      euDeclarationOfConformityId: z.string().optional(),
+      rexOrApprovedExporterNumber: z.string().optional(),
+    })
+    .optional(),
+  items: z.array(QuoteItemInputSchema).min(1),
+});
+export type RequirementsRequest = z.infer<typeof RequirementsRequestSchema>;
+
+export const RequirementsResponseSchema = z.object({
+  rulesetVersion: z.string(),
+  effectiveAt: IsoDateSchema,
+  knownAt: z.string(),
+  checkoutFields: z.array(CheckoutBuyerIdSchema),
+  carrierHints: z.array(CarrierHintSchema),
+  requiredDocuments: z.array(RequiredDocumentSchema),
+  blockers: z.array(BlockerSchema),
+  trace: z.array(TraceStepSchema),
+  unknowns: z.array(UnknownItemSchema),
+});
+export type RequirementsResponse = z.infer<typeof RequirementsResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// Customs Documents Schemas
+// ---------------------------------------------------------------------------
+
+export const PartyAddressSchema = z.object({
+  name: z.string().min(1),
+  company: z.string().optional(),
+  street: z.string().min(1),
+  city: z.string().min(1),
+  postalCode: z.string().min(1),
+  country: Iso2Schema,
+  email: z.string().email().optional(),
+  phone: z.string().optional(),
+  taxId: z.string().optional(),
+  eori: z.string().optional(),
+});
+export type PartyAddress = z.infer<typeof PartyAddressSchema>;
+
+export const CustomsDocumentsRequestSchema = z.object({
+  orderId: z.string().min(1),
+  invoiceNumber: z.string().min(1),
+  asOf: IsoDateSchema.optional(),
+  shipper: PartyAddressSchema,
+  consignee: PartyAddressSchema,
+  quoteRequest: QuoteRequestSchema,
+  merchantCompliance: RequirementsRequestSchema.shape.merchantCompliance,
+});
+export type CustomsDocumentsRequest = z.infer<typeof CustomsDocumentsRequestSchema>;
+
+export const CommercialInvoiceLineSchema = z.object({
+  lineId: z.string(),
+  description: z.string(),
+  hs6: Hs6Schema.nullable(),
+  nationalCode: z.string().nullable(),
+  originCountry: Iso2Schema.nullable(),
+  quantity: z.number().int().positive(),
+  unitValueNet: MoneyOutputSchema,
+  lineValueNet: MoneyOutputSchema,
+  netWeightGrams: z.number().positive().nullable(),
+});
+
+export const CustomsDocumentsBundleSchema = z.object({
+  rulesetVersion: z.string(),
+  effectiveAt: IsoDateSchema,
+  knownAt: z.string(),
+  commercialInvoice: z.object({
+    invoiceNumber: z.string(),
+    orderId: z.string(),
+    date: IsoDateSchema,
+    incoterms: IncotermsSchema,
+    currency: CurrencyCodeSchema,
+    shipper: PartyAddressSchema,
+    consignee: PartyAddressSchema,
+    lines: z.array(CommercialInvoiceLineSchema),
+    goodsSubtotalNet: MoneyOutputSchema,
+    shipping: MoneyOutputSchema,
+    totalInvoiceValue: MoneyOutputSchema,
+  }),
+  cn23: z.object({
+    category: z.literal("sale_of_goods"),
+    totalNetWeightGrams: z.number().nonnegative(),
+    totalCustomsValue: MoneyOutputSchema,
+    items: z.array(
+      z.object({
+        description: z.string(),
+        quantity: z.number().int().positive(),
+        netWeightGrams: z.number().nonnegative(),
+        value: MoneyOutputSchema,
+        hs6: Hs6Schema.nullable(),
+        originCountry: Iso2Schema.nullable(),
+      }),
+    ),
+  }),
+  originDeclaration: z
+    .object({
+      eligible: z.boolean(),
+      program: z.string(),
+      statementText: z.string(),
+      requiresFormalCertificate: z.boolean(),
+      exporterRef: z.string().nullable(),
+      coveredLineIds: z.array(z.string()),
+    })
+    .nullable(),
+  fdaDropBallCertificate: z
+    .object({
+      regulation: z.literal("21 CFR 801.410"),
+      fdaEstablishmentRegistration: z.string().nullable(),
+      lotEvidenceId: z.string().nullable(),
+      coveredLines: z.array(
+        z.object({
+          lineId: z.string(),
+          productCode: z.string(),
+          testingMethod: z.enum(["statistical_batch", "individual_glass"]),
+        }),
+      ),
+      declarationText: z.string(),
+    })
+    .nullable(),
+  blockers: z.array(BlockerSchema),
+});
+export type CustomsDocumentsBundle = z.infer<typeof CustomsDocumentsBundleSchema>;

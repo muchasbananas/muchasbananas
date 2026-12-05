@@ -1,0 +1,37 @@
+import type { APIRoute } from "astro";
+import { COMPLIANCE_GUIDES, RULES_MANIFEST, VAT_COUNTRIES } from "../lib/rules";
+
+export const GET: APIRoute = () => {
+  const lines = [
+    "# Muchas Bananas",
+    "",
+    "> Open-source (MIT), API-first cross-border commerce platform for landed cost, normalized government tariffs, 38-country VAT/GST & de minimis, and compliance checklists.",
+    "",
+    `- Website: https://muchasbananas.com`,
+    `- API Base URL: https://api.muchasbananas.com/v1`,
+    `- OpenAPI 3.1 Spec: https://api.muchasbananas.com/v1/openapi.json`,
+    `- Interactive Docs: https://muchasbananas.com/docs`,
+    `- RulePack Version: ${RULES_MANIFEST.rulesetVersion}`,
+    `- Known At: ${RULES_MANIFEST.knownAt}`,
+    "",
+    "## Endpoints",
+    "- POST https://api.muchasbananas.com/v1/customs/quote — Full per-line & total landed cost (integer minor units, origin VAT stripping, FX, MFN/FTA/US Ch.99/EU €3-per-subheading duty, CIF+Duty VAT, trace[] citations, unknowns[])",
+    "- POST https://api.muchasbananas.com/v1/customs/requirements — Checkout buyer IDs (KR PCCC, EU B2B VAT/EORI), DAP consent, carrier hints, required documents, and vertical compliance blockers",
+    "- GET  https://api.muchasbananas.com/v1/customs/tariffs/:jurisdiction/:hs — Normalized tariff lookup (EU, GB, US, JP, CA, SG, CH)",
+    "- GET  https://api.muchasbananas.com/v1/customs/countries/:iso2 — 38-country VAT/GST, valuation base, and 3-way de minimis lookup",
+    "- GET  https://api.muchasbananas.com/v1/customs/coverage — RulePack version, coverage counts, verticals, and feed health",
+    "",
+    "## Compliance Guides",
+    ...COMPLIANCE_GUIDES.map(
+      (g) => `- https://muchasbananas.com/customs/compliance/${g.slug} — ${g.title}`,
+    ),
+    "",
+    `## Supported Countries (${Object.keys(VAT_COUNTRIES).length})`,
+    Object.keys(VAT_COUNTRIES).sort().join(", "),
+    "",
+  ];
+
+  return new Response(lines.join("\n"), {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+};

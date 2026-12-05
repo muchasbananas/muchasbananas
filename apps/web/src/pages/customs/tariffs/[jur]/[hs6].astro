@@ -1,0 +1,129 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+import { TARIFF_FILES, type TariffJurKey } from "../../../../lib/rules";
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { jur: string; hs6: string };
+    props: {
+      jur: TariffJurKey;
+      entry: (typeof TARIFF_FILES)[TariffJurKey]["entries"][keyof (typeof TARIFF_FILES)[TariffJurKey]["entries"]];
+    };
+  }> = [];
+
+  for (const jur of Object.keys(TARIFF_FILES) as TariffJurKey[]) {
+    const file = TARIFF_FILES[jur];
+    for (const [hs6, entry] of Object.entries(file.entries)) {
+      paths.push({
+        params: { jur: jur.toLowerCase(), hs6 },
+        props: { jur, entry: entry as any },
+      });
+    }
+  }
+  return paths;
+}
+
+const { jur, entry } = Astro.props;
+const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
+  [string, { ratePct: number; program: string; proofRequired?: string; docCode?: string }]
+>;
+---
+
+<Layout
+  title={`${jur} Tariff HS ${entry.hs6} (${entry.mfnRatePct}% MFN) — Muchas Bananas`}
+  description={`Normalized ${jur} customs duty rate for HS6 ${entry.hs6} (${entry.description}): ${entry.mfnRatePct}% MFN and ${ftaList.length} preferential FTA partner origins.`}
+  activeNav="customs"
+>
+  <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
+    <header>
+      <a href="/customs" class="inline-block mb-6 text-xs text-muted-foreground hover:text-foreground">
+        &larr; All Customs Coverage
+      </a>
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 pt-1">
+          <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{jur}</span>
+          <span class="rounded bg-secondary px-2 py-0.5 text-xs font-mono">HS6 {entry.hs6}</span>
+          <span class="text-xs font-mono text-muted-foreground">National: {entry.nationalCode}</span>
+        </div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{entry.description}</h1>
+      </div>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">MFN Duty Rate</p>
+        <p class="mt-1 text-2xl font-semibold font-mono">
+          {entry.mfnRatePct}%<sup class="ml-0.5 text-xs font-normal"><a href="#ref-1" class="text-muted-foreground hover:text-foreground">[1]</a></sup>
+        </p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">FTA Partner Origins</p>
+        <p class="mt-1 text-2xl font-semibold font-mono">
+          {ftaList.length}<sup class="ml-0.5 text-xs font-normal"><a href="#ref-1" class="text-muted-foreground hover:text-foreground">[1]</a></sup>
+        </p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs text-muted-foreground">Effective From</p>
+        <p class="mt-1 text-lg font-semibold font-mono">{entry.effectiveFrom}</p>
+      </div>
+    </div>
+
+    {ftaList.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold tracking-tight">Preferential FTA Rates</h2>
+        <div class="rounded-lg border overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+              <tr>
+                <th class="px-4 py-2.5 text-left font-medium">Origin</th>
+                <th class="px-4 py-2.5 text-left font-medium">Rate</th>
+                <th class="px-4 py-2.5 text-left font-medium">Agreement</th>
+                <th class="px-4 py-2.5 text-left font-medium">Doc / Proof</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y text-xs">
+              {ftaList.map(([iso2, fta]) => (
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-semibold">{iso2}</td>
+                  <td class="px-4 py-2.5 font-mono">{fta.ratePct}%</td>
+                  <td class="px-4 py-2.5">{fta.program}</td>
+                  <td class="px-4 py-2.5 font-mono text-muted-foreground">
+                    {fta.docCode ? `${fta.docCode} · ` : ""}{fta.proofRequired ?? "origin_declaration"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
+      <p class="font-medium text-foreground">Query via API</p>
+      <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/tariffs/{jur}/{entry.hs6}</code></pre>
+    </section>
+
+    <section class="border-t pt-6 space-y-3" id="references">
+      <h2 class="text-base font-semibold tracking-tight">References &amp; Official Sources</h2>
+      <ol class="space-y-3 text-xs">
+        <li id="ref-1" class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-semibold text-foreground">[1]</span>
+              <span class="font-medium text-foreground">{jur} Official Customs Tariff Schedule (HS {entry.hs6})</span>
+            </div>
+            <span class="font-mono text-[11px] text-muted-foreground">verified {entry.readDate}</span>
+          </div>
+          <a
+            href={entry.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
+          >
+            {entry.sourceUrl}
+          </a>
+        </li>
+      </ol>
+    </section>
+  </div>
+</Layout>

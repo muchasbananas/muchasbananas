@@ -1,0 +1,105 @@
+---
+import "../styles/global.css";
+import { RULES_MANIFEST } from "../lib/rules";
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: "home" | "customs" | "docs" | "pricing" | "shipping";
+}
+
+const {
+  title,
+  description = "Open-source, API-first cross-border commerce platform — landed cost, tariffs, VAT/GST, de minimis, and compliance with official government citations.",
+  activeNav,
+} = Astro.props;
+
+const navLinks = [
+  { href: "/customs", label: "Customs", key: "customs" },
+  { href: "/docs", label: "API Docs", key: "docs" },
+  { href: "/pricing", label: "Pricing", key: "pricing" },
+  { href: "/shipping", label: "Shipping", key: "shipping" },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  </head>
+  <body class="min-h-screen bg-background text-foreground flex flex-col">
+    <header class="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div class="flex items-center gap-6">
+          <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-base">
+            <img src="/logo.svg" alt="Muchas Bananas" width="36" height="36" class="h-9 w-9 shrink-0" />
+            <span>Muchas Bananas</span>
+          </a>
+          <nav class="hidden md:flex items-center gap-5 text-sm">
+            {navLinks.map((link) => (
+              <a
+                href={link.href}
+                class:list={[
+                  "transition-colors hover:text-foreground",
+                  activeNav === link.key ? "text-foreground font-medium" : "text-muted-foreground",
+                ]}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="https://api.muchasbananas.com/v1/customs/coverage"
+            target="_blank"
+            rel="noreferrer"
+            class="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            v{RULES_MANIFEST.rulesetVersion}
+          </a>
+          <a
+            href="https://github.com/MuchasBananas/muchasbananas"
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex h-8 items-center justify-center rounded-md border bg-background px-3 text-xs font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            GitHub
+          </a>
+          <a
+            href="/docs"
+            class="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
+          >
+            API Reference
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t bg-background">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="flex flex-col gap-1">
+          <p class="font-medium text-foreground">Muchas Bananas — MIT Open-Source Cross-Border Commerce APIs</p>
+          <p>Informational landed-cost estimates &amp; merchant compliance checklists (basis: "estimate"). Every rate cites its official government source.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/docs" class="hover:text-foreground transition-colors">Docs</a>
+          <a href="https://api.muchasbananas.com/v1/openapi.json" class="hover:text-foreground transition-colors">OpenAPI 3.1</a>
+          <a href="/llms.txt" class="hover:text-foreground transition-colors">llms.txt</a>
+          <a href="/sitemap.xml" class="hover:text-foreground transition-colors">Sitemap</a>
+          <a href="https://github.com/MuchasBananas/muchasbananas" class="hover:text-foreground transition-colors">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

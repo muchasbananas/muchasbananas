@@ -1,0 +1,241 @@
+import { loadDefaultRulePack } from "./customs/rulepack.js";
+
+export function buildOpenApiSpec() {
+  const pack = loadDefaultRulePack();
+
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "Muchas Bananas API",
+      version: pack.manifest.rulesetVersion,
+      description:
+        'Open-source, API-first cross-border commerce platform — Landed Cost, Tariffs, VAT/GST, De Minimis & Compliance. Informational estimates with official government citations (`basis: "estimate"`).',
+      license: {
+        name: "MIT",
+        url: "https://github.com/MuchasBananas/muchasbananas/blob/main/LICENSE",
+      },
+    },
+    servers: [
+      {
+        url: "https://api.muchasbananas.com",
+        description: "Production Cloudflare Edge API",
+      },
+    ],
+    tags: [
+      {
+        name: "Customs",
+        description: "Landed cost quotes, compliance requirements, tariffs, and country rules",
+      },
+      { name: "Meta", description: "Coverage, health, and OpenAPI specification" },
+    ],
+    paths: {
+      "/v1/customs/quote": {
+        post: {
+          tags: ["Customs"],
+          summary: "Calculate landed cost quote",
+          description:
+            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99/EU €3-per-subheading duty, CIF+Duty VAT/GST, and 3-way de minimis.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/QuoteRequest" },
+                example: {
+                  asOf: "2026-12-05",
+                  origin: { country: "CH", originVatRate: 8.1 },
+                  destination: { country: "DE", region: null },
+                  incoterms: "DDP",
+                  buyerType: "B2C",
+                  currency: "EUR",
+                  discount: { amount: 2000, currency: "EUR" },
+                  shipping: { amount: 1200, currency: "EUR" },
+                  items: [
+                    {
+                      id: "line_1",
+                      hs6: "900490",
+                      originCountry: "CH",
+                      quantity: 1,
+                      unitPrice: { amount: 22000, currency: "EUR" },
+                      taxMode: "net",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Landed cost estimate with trace[] citations and explicit unknowns[]",
+              content: { "application/json": { schema: { type: "object" } } },
+            },
+            "400": { description: "Validation error or line limit exceeded" },
+            "429": { description: "Anonymous rate limit or 20 unique HS6/day cap exceeded" },
+          },
+        },
+      },
+      "/v1/customs/requirements": {
+        post: {
+          tags: ["Customs"],
+          summary: "Evaluate shipment compliance & checkout requirements",
+          description:
+            "Returns required checkout buyer IDs (e.g. KR PCCC, EU B2B VAT/EORI), DAP consent, carrier/EDI hints (e.g. IL Y864, US openFDA codes), required documents, and pre-ship blockers.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/RequirementsRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Shipment requirements and compliance blockers" },
+            "400": { description: "Validation error" },
+          },
+        },
+      },
+      "/v1/customs/tariffs/{jurisdiction}/{hs}": {
+        get: {
+          tags: ["Customs"],
+          summary: "Normalized tariff lookup",
+          parameters: [
+            {
+              name: "jurisdiction",
+              in: "path",
+              required: true,
+              schema: { type: "string", enum: ["EU", "GB", "US", "JP", "CA", "SG", "CH"] },
+            },
+            {
+              name: "hs",
+              in: "path",
+              required: true,
+              schema: { type: "string", example: "900410" },
+            },
+            {
+              name: "asOf",
+              in: "query",
+              required: false,
+              schema: { type: "string", format: "date", example: "2026-12-05" },
+            },
+          ],
+          responses: {
+            "200": { description: "Normalized MFN, FTA origins, low-value policy, and source URL" },
+            "404": { description: "Tariff entry not found" },
+          },
+        },
+      },
+      "/v1/customs/countries/{iso2}": {
+        get: {
+          tags: ["Customs"],
+          summary: "Country VAT/GST, valuation base & 3-way de minimis lookup",
+          parameters: [
+            {
+              name: "iso2",
+              in: "path",
+              required: true,
+              schema: { type: "string", example: "DE" },
+            },
+          ],
+          responses: {
+            "200": { description: "Country tax and de minimis metadata" },
+            "404": { description: "Country not found" },
+          },
+        },
+      },
+      "/v1/customs/coverage": {
+        get: {
+          tags: ["Meta"],
+          summary: "RulePack coverage, version, and feed freshness health",
+          responses: {
+            "200": { description: "Coverage metadata and feed health status" },
+          },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        Money: {
+          type: "object",
+          required: ["amount", "currency"],
+          properties: {
+            amount: {
+              type: "integer",
+              description: "Integer minor units (e.g. 22000 for €220.00)",
+            },
+            currency: { type: "string", pattern: "^[A-Z]{3}$", example: "EUR" },
+          },
+        },
+        QuoteRequest: {
+          type: "object",
+          required: ["origin", "destination", "currency", "items"],
+          properties: {
+            asOf: { type: "string", format: "date" },
+            origin: {
+              type: "object",
+              required: ["country"],
+              properties: {
+                country: { type: "string", pattern: "^[A-Z]{2}$" },
+                originVatRate: { type: "number" },
+              },
+            },
+            destination: {
+              type: "object",
+              required: ["country"],
+              properties: {
+                country: { type: "string", pattern: "^[A-Z]{2}$" },
+                region: { type: ["string", "null"] },
+              },
+            },
+            incoterms: { type: "string", enum: ["DDP", "DAP"], default: "DDP" },
+            buyerType: { type: "string", enum: ["B2C", "B2B"], default: "B2C" },
+            currency: { type: "string", pattern: "^[A-Z]{3}$" },
+            discount: { $ref: "#/components/schemas/Money" },
+            shipping: { $ref: "#/components/schemas/Money" },
+            preferentialOriginProof: { type: "boolean", default: true },
+            items: {
+              type: "array",
+              minItems: 1,
+              items: {
+                type: "object",
+                required: ["id", "quantity", "unitPrice"],
+                properties: {
+                  id: { type: "string" },
+                  hs6: { type: "string", pattern: "^\\d{6}$" },
+                  originCountry: { type: ["string", "null"] },
+                  quantity: { type: "integer", minimum: 1 },
+                  unitPrice: { $ref: "#/components/schemas/Money" },
+                  taxMode: { type: "string", enum: ["net", "gross"], default: "net" },
+                  vertical: { type: "string", example: "eyewear" },
+                  verticalAttrs: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+        RequirementsRequest: {
+          type: "object",
+          required: ["origin", "destination", "currency", "items"],
+          properties: {
+            asOf: { type: "string", format: "date" },
+            origin: {
+              type: "object",
+              required: ["country"],
+              properties: { country: { type: "string" } },
+            },
+            destination: {
+              type: "object",
+              required: ["country"],
+              properties: { country: { type: "string" } },
+            },
+            incoterms: { type: "string", enum: ["DDP", "DAP"], default: "DDP" },
+            buyerType: { type: "string", enum: ["B2C", "B2B"], default: "B2C" },
+            currency: { type: "string" },
+            buyerIdsProvided: { type: "object", additionalProperties: { type: "string" } },
+            dapConsentConfirmed: { type: "boolean" },
+            merchantCompliance: { type: "object" },
+            items: { type: "array", minItems: 1, items: { type: "object" } },
+          },
+        },
+      },
+    },
+  };
+}

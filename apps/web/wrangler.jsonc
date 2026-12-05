@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "account_id": "7e717796355ed6d0649cc59f7c745fa4",
+  "name": "muchasbananas-web",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "muchasbananas.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.muchasbananas.com",
+      "custom_domain": true
+    }
+  ]
+}

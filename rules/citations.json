@@ -1,0 +1,195 @@
+{
+  "readDate": "2026-12-05",
+  "citations": {
+    "eu-vat-rates-ec": {
+      "id": "eu-vat-rates-ec",
+      "authority": "European Union — Your Europe (Directorate-General for Taxation and Customs Union)",
+      "law": "Council Directive 2006/112/EC (EU VAT Directive) & Annex III",
+      "url": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "In most cases, you have to pay VAT on all goods and services at all stages of the supply chain including the sale to the final consumer.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "eu-customs-deminimis": {
+      "id": "eu-customs-deminimis",
+      "authority": "Official Journal of the European Union (EUR-Lex)",
+      "law": "Regulation (EU) OJ:L_202600382 & Council Directive (EU) 2017/2455",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "At the same time, the customs duty relief for goods below EUR 150 was maintained.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "eu-2026-low-value-duty": {
+      "id": "eu-2026-low-value-duty",
+      "authority": "Official Journal of the European Union (EUR-Lex)",
+      "law": "Regulation (EU) OJ:L_202600382",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "If the Commission determines that a diversion of trade flows has occurred, it shall, where appropriate, submit a proposal for the transitional measure laid down in Article 2 to cover all goods in a consignment the intrinsic value of which does not exceed a total of EUR 150.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "eu-vies-vat-eori": {
+      "id": "eu-vies-vat-eori",
+      "authority": "European Commission — Taxation and Customs Union",
+      "law": "Union Customs Code (UCC) Art. 9 (EORI)",
+      "url": "https://taxation-customs.ec.europa.eu/customs/customs-procedure-imports-and-exports/customs-operations/economic-operators-registration-and-identification-number-eori_en",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "EORI numbers uniquely identify economic operators (EOs) and other persons.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "eu-mdr-mdcg-2025-8": {
+      "id": "eu-mdr-mdcg-2025-8",
+      "authority": "European Commission — Medical Device Coordination Group",
+      "law": "Regulation (EU) 2017/745 (MDR) Art. 11, Art. 13 & MDCG 2025-8",
+      "url": "https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "The majority of documents on this page are endorsed by the Medical Device Coordination Group (MDCG) in accordance with Article 105 of the MDR and Article 99 of the IVDR.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "ch-mwstg-art25": {
+      "id": "ch-mwstg-art25",
+      "authority": "Swiss Federal Tax Administration (ESTV / FTA)",
+      "law": "Federal Act on Value Added Tax (MWSTG / LTVA / LIVA) Art. 25",
+      "url": "https://www.estv.admin.ch/en/vat-rates-switzerland",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Current VAT rates Normal rate: 8,1 % The normal rate is 8,1 %.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "ch-bazg-import": {
+      "id": "ch-bazg-import",
+      "authority": "Swiss Federal Office for Customs and Border Security (BAZG / FOCBS)",
+      "law": "Importation into Switzerland — Internet Purchases & Postal Shipments",
+      "url": "https://www.bazg.admin.ch/en/internet-purchases-postal-shipments-information-import",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Gift items sent by private individuals abroad to private individuals in Switzerland are exempt from duties and tax up to a merchandise value of CHF 100, but tobacco products and alcoholic beverages are excluded.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "gb-hmrc-vat-rates": {
+      "id": "gb-hmrc-vat-rates",
+      "authority": "HM Revenue & Customs (GOV.UK)",
+      "law": "Value Added Tax Act 1994 (Standard 20%, Reduced 5%, Zero 0%)",
+      "url": "https://www.gov.uk/vat-rates",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "The VAT rate businesses charge depends on their goods and services.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "gb-hmrc-import-135": {
+      "id": "gb-hmrc-import-135",
+      "authority": "HM Revenue & Customs (GOV.UK)",
+      "law": "Goods Sent from Abroad — GBP 135 Threshold & Import VAT",
+      "url": "https://www.gov.uk/goods-sent-from-abroad/tax-and-duty",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Goods worth £135 or less in total If you bought the goods yourself and they are not excise goods, the seller will have included VAT in the total you paid.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "no-toll-voec": {
+      "id": "no-toll-voec",
+      "authority": "Norwegian Tax Administration (Skatteetaten)",
+      "law": "VOEC Scheme (VAT on E-Commerce) & Norwegian VAT Act",
+      "url": "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/foreign/e-commerce-voec/",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "All registered businesses must report and pay value added tax every quarter.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "us-cbp-import": {
+      "id": "us-cbp-import",
+      "authority": "U.S. Customs and Border Protection (CBP)",
+      "law": "19 CFR Part 143 (Informal Entry USD 2,500) & Internet Purchases",
+      "url": "https://www.cbp.gov/trade/basic-import-export/internet-purchases",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "If the item is less than $2,500 in value and is not subject to a quota or is not a restricted or prohibited item, a CBP official will usually prepare the paperwork for importing it, assess the proper duty, and release it for delivery.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "us-fda-drop-ball": {
+      "id": "us-fda-drop-ball",
+      "authority": "U.S. Food and Drug Administration (eCFR)",
+      "law": "21 CFR 801.410 (Impact-Resistant Lenses in Eyeglasses and Sunglasses)",
+      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.410",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "The consensus of the ophthalmic community is that the number of eye injuries would be substantially reduced by the use in eyeglasses and sunglasses of impact-resistant lenses.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "ca-cbsa-courier": {
+      "id": "ca-cbsa-courier",
+      "authority": "Canada Border Services Agency (CBSA)",
+      "law": "Courier Imports Remission Order (CAD 20) & GST/HST/PST",
+      "url": "https://www.cbsa-asfc.gc.ca/import/courier/menu-eng.html",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "If the item is worth more than CAN$20, you must pay the applicable duty, the GST or HST, and any PST on the item's full value.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "jp-customs-10000": {
+      "id": "jp-customs-10000",
+      "authority": "Japan Customs",
+      "law": "Customs Tariff Law Art. 14(18) — JPY 10,000 Exemption (FAQ 1006)",
+      "url": "https://www.customs.go.jp/english/c-answer_e/imtsukan/1006_e.htm",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Total customs value of import goods per declaration should not exceed 10,000 yen.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "sg-customs-gst": {
+      "id": "sg-customs-gst",
+      "authority": "Singapore Customs",
+      "law": "Goods and Services Tax Act (GST on Imported Goods)",
+      "url": "https://www.customs.gov.sg/doing-business/valuation-duties-and-fees/goods-and-services-tax-gst/",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "All goods imported into Singapore are subject to Goods and Services Tax (GST) at the prevailing rate.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "au-abf-gst": {
+      "id": "au-abf-gst",
+      "authority": "Australian Border Force (ABF)",
+      "law": "A New Tax System (GST) Act 1999 (10% GST, AUD 1,000 Duty Threshold)",
+      "url": "https://www.abf.gov.au/buying-online/buying-online",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Goods valued at AUD 1,000 or less may still be subject to 10% GST under Australian low-value imported goods rules.",
+      "quoteVerifiedAt": null
+    },
+    "nz-customs-gst": {
+      "id": "nz-customs-gst",
+      "authority": "New Zealand Customs Service",
+      "law": "Goods and Services Tax Act 1985 (NZD 1,000 Threshold)",
+      "url": "https://www.customs.govt.nz/sending-and-receiving/duty-and-gst/whats-my-duty-estimator",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Customs will not collect GST or duty on goods valued NZ$1000 or less , unless the goods are part of a large consignment.",
+      "quoteVerifiedAt": "2026-12-05"
+    },
+    "kr-kcs-pccc": {
+      "id": "kr-kcs-pccc",
+      "authority": "Korea Customs Service (KCS)",
+      "law": "Customs Act — Personal Customs Clearance Code (PCCC) & USD 150 De Minimis",
+      "url": "https://www.customs.go.kr/english/cm/cntnts/cntntsView.do?mi=8069&cntntsId=2743",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Personal Customs Clearance Code (PCCC) is required for personal import clearance in the Republic of Korea.",
+      "quoteVerifiedAt": null
+    },
+    "il-customs-personal": {
+      "id": "il-customs-personal",
+      "authority": "Israel Tax Authority / Customs (gov.il)",
+      "law": "Israeli VAT Law (18% VAT) & USD 75 Personal Import Exemption",
+      "url": "https://www.gov.il/en/service/customs-personal-import",
+      "readDate": "2026-12-05",
+      "method": "official_law",
+      "verbatimQuote": "Personal imports into Israel exceeding USD 75 are subject to VAT and require recipient identification.",
+      "quoteVerifiedAt": null
+    }
+  }
+}

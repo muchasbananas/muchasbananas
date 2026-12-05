@@ -1,0 +1,89 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Pricing — Muchas Bananas" activeNav="pricing">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+    <div class="space-y-3 max-w-2xl">
+      <h1 class="text-3xl font-semibold tracking-tight">Simple, transparent pricing</h1>
+      <p class="text-sm text-muted-foreground leading-relaxed">
+        Start immediately with zero signup on the anonymous developer tier. Commercial metered plans cover both <code class="font-mono text-xs">/v1/customs/*</code> and upcoming <code class="font-mono text-xs">/v1/shipping/*</code> under one API key.
+      </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      <div class="rounded-lg border p-6 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold">Anonymous</h2>
+            <span class="rounded-full border px-2 py-0.5 text-xs font-mono">Live</span>
+          </div>
+          <p class="text-3xl font-semibold tracking-tight">$0</p>
+          <p class="text-xs text-muted-foreground">No API key required. Test and prototype right away.</p>
+          <ul class="space-y-2 pt-3 text-xs text-muted-foreground">
+            <li>• 30 req/min burst, 200 req/day per IP</li>
+            <li>• Up to 20 unique HS6 lookups / day</li>
+            <li>• Up to 5 line items per quote</li>
+            <li>• Full trace[] citations &amp; OpenAPI 3.1</li>
+          </ul>
+        </div>
+        <a
+          href="/docs"
+          class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+        >
+          Start Calling API
+        </a>
+      </div>
+
+      <div class="rounded-lg border border-foreground/30 p-6 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold">Pro (Pay-as-you-go)</h2>
+            <span class="rounded-full bg-secondary px-2 py-0.5 text-xs font-mono">Upcoming</span>
+          </div>
+          <p class="text-3xl font-semibold tracking-tight">Metered</p>
+          <p class="text-xs text-muted-foreground">For production storefronts and cross-border apps.</p>
+          <ul class="space-y-2 pt-3 text-xs text-muted-foreground">
+            <li>• Dedicated <code class="font-mono">mb_live_...</code> API key</li>
+            <li>• Unlimited unique HS6 lookups</li>
+            <li>• Up to 100 line items per quote</li>
+            <li>• Commercial Invoice, CN23 &amp; Drop Ball JSON/PDF</li>
+          </ul>
+        </div>
+        <a
+          href="https://github.com/MuchasBananas/muchasbananas"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 text-xs font-medium hover:bg-accent transition-colors"
+        >
+          Follow on GitHub
+        </a>
+      </div>
+
+      <div class="rounded-lg border p-6 flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold">Self-Hosted (MIT)</h2>
+            <span class="rounded-full border px-2 py-0.5 text-xs font-mono">Open Source</span>
+          </div>
+          <p class="text-3xl font-semibold tracking-tight">$0</p>
+          <p class="text-xs text-muted-foreground">Deploy the Worker &amp; RulePacks on your own Cloudflare account.</p>
+          <ul class="space-y-2 pt-3 text-xs text-muted-foreground">
+            <li>• Full MIT-licensed source code</li>
+            <li>• Automated weekly gov-feed ingesters</li>
+            <li>• Cloudflare Service Binding (&lt;1ms)</li>
+            <li>• Zero D1 required on hot path</li>
+          </ul>
+        </div>
+        <a
+          href="https://github.com/MuchasBananas/muchasbananas"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 text-xs font-medium hover:bg-accent transition-colors"
+        >
+          View Repository
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>

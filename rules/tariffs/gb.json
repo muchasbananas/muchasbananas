@@ -1,0 +1,118 @@
+{
+  "jurisdiction": "GB",
+  "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2",
+  "readDate": "2026-12-05",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "defaultCurrency": "GBP",
+  "entries": {
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses",
+      "nationalCode": "9004109100",
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK-Switzerland Trade Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "FR": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" },
+        "SG": { "ratePct": 0, "program": "UK-Singapore FTA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9004109100",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like, corrective, protective or other",
+      "nationalCode": "9004901000",
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK-Switzerland Trade Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9004901000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of materials other than glass, unmounted",
+      "nationalCode": "9001504100",
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK-Switzerland Trade Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
+        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9001504100",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900311": {
+      "hs6": "900311",
+      "description": "Frames and mountings for spectacles, of plastics",
+      "nationalCode": "9003110000",
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK-Switzerland Trade Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9003110000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "610910": {
+      "hs6": "610910",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
+      "nationalCode": "6109100010",
+      "mfnRatePct": 12.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK-Switzerland Trade Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/6109100010",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "851713": {
+      "hs6": "851713",
+      "description": "Smartphones",
+      "nationalCode": "8517130000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/8517130000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  }
+}

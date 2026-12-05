@@ -1,0 +1,49 @@
+{
+  "sourceUrl": "https://api.fda.gov/device/classification.json?search=regulation_number:(886.5840+OR+886.5842+OR+886.5844+OR+886.5850)",
+  "readDate": "2026-12-05",
+  "effectiveFrom": "2024-01-01",
+  "effectiveTo": null,
+  "dropBallRegulation": {
+    "citation": "21 CFR 801.410",
+    "sourceUrl": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.410",
+    "summary": "Impact-resistant lenses in eyeglasses and sunglasses require FDA Drop Ball testing (5/8-inch steel ball from 50 inches). Plastic/polycarbonate lenses may use statistical batch testing; glass lenses require individual testing."
+  },
+  "productCodes": {
+    "HQG": {
+      "productCode": "HQG",
+      "deviceName": "Lens, Spectacle (Prescription)",
+      "regulationNumber": "21 CFR 886.5844",
+      "deviceClass": "1",
+      "exempt510k": true,
+      "dropBallRequired": true,
+      "appliesTo": ["rx_spectacles", "rx_lenses", "rx_inserts"]
+    },
+    "HQZ": {
+      "productCode": "HQZ",
+      "deviceName": "Frame, Spectacle",
+      "regulationNumber": "21 CFR 886.5842",
+      "deviceClass": "1",
+      "exempt510k": true,
+      "dropBallRequired": false,
+      "appliesTo": ["frames_only"]
+    },
+    "HQY": {
+      "productCode": "HQY",
+      "deviceName": "Sunglasses (Non-Prescription Including Photosensitive)",
+      "regulationNumber": "21 CFR 886.5850",
+      "deviceClass": "1",
+      "exempt510k": true,
+      "dropBallRequired": true,
+      "appliesTo": ["sunglasses_non_rx", "photochromic_non_rx"]
+    },
+    "HOI": {
+      "productCode": "HOI",
+      "deviceName": "Spectacles, Magnifying",
+      "regulationNumber": "21 CFR 886.5840",
+      "deviceClass": "1",
+      "exempt510k": true,
+      "dropBallRequired": true,
+      "appliesTo": ["reading_glasses"]
+    }
+  }
+}

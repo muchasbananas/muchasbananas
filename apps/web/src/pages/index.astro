@@ -1,0 +1,117 @@
+---
+import { LandedCostPlayground } from "../components/LandedCostPlayground";
+import Layout from "../layouts/Layout.astro";
+import { RULES_MANIFEST, VAT_COUNTRIES } from "../lib/rules";
+
+const curlSnippet = `curl -s https://api.muchasbananas.com/v1/customs/quote \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "asOf": "2026-12-05",
+    "origin": { "country": "CH", "originVatRate": 8.1 },
+    "destination": { "country": "DE" },
+    "incoterms": "DDP",
+    "buyerType": "B2C",
+    "currency": "EUR",
+    "discount": { "amount": 2000, "currency": "EUR" },
+    "shipping": { "amount": 1200, "currency": "EUR" },
+    "items": [{
+      "id": "line_1",
+      "hs6": "900490",
+      "originCountry": "CH",
+      "quantity": 1,
+      "unitPrice": { "amount": 22000, "currency": "EUR" },
+      "taxMode": "net"
+    }]
+  }'`;
+---
+
+<Layout title="Muchas Bananas — Open Cross-Border Commerce APIs" activeNav="home">
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <div class="max-w-3xl space-y-5">
+      <div class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
+        <span class="font-mono text-foreground font-medium">MIT Open Source</span>
+        <span>·</span>
+        <span>RulePack v{RULES_MANIFEST.rulesetVersion}</span>
+        <span>·</span>
+        <span>{Object.keys(VAT_COUNTRIES).length} countries</span>
+      </div>
+
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">
+        Cross-border customs &amp; landed cost APIs, without black-box math.
+      </h1>
+
+      <p class="text-base text-muted-foreground sm:text-lg leading-relaxed">
+        One edge API for landed cost quotes, MFN/FTA tariffs, US Chapter 99 stacking, EU 2026 €3-per-subheading low-value duties, 38-country VAT/GST &amp; de minimis, and merchant compliance checklists. Every rate cites its official government URL.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/docs"
+          class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
+        >
+          Read API Docs
+        </a>
+        <a
+          href="/customs"
+          class="inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
+        >
+          Browse Tariffs &amp; Countries
+        </a>
+        <a
+          href="/llms.txt"
+          class="inline-flex h-9 items-center justify-center rounded-md px-3 text-sm text-muted-foreground hover:text-foreground transition-colors font-mono"
+        >
+          /llms.txt
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 rounded-lg border bg-muted/30 p-4 sm:p-5">
+      <div class="mb-2 flex items-center justify-between text-xs text-muted-foreground">
+        <span class="font-mono">POST https://api.muchasbananas.com/v1/customs/quote</span>
+        <span>No API key required for anonymous tier</span>
+      </div>
+      <pre class="overflow-x-auto text-xs font-mono leading-relaxed text-foreground"><code>{curlSnippet}</code></pre>
+    </div>
+  </section>
+
+  <section class="border-t bg-muted/20 py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold tracking-tight">Try the live API</h2>
+        <p class="text-sm text-muted-foreground">
+          Run a real landed-cost calculation against <code className="font-mono text-xs">api.muchasbananas.com</code> and inspect every government citation.
+        </p>
+      </div>
+      <LandedCostPlayground client:load />
+    </div>
+  </section>
+
+  <section class="border-t py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-lg border p-5 space-y-2">
+          <p class="text-xs font-mono text-muted-foreground">01 · EXACT MATH</p>
+          <h3 class="font-semibold text-sm">Integer minor units &amp; shareOut()</h3>
+          <p class="text-sm text-muted-foreground">
+            BigInt-backed currency math, origin VAT stripping on gross exports, and remainder-safe discount &amp; shipping allocation so line totals always sum to cart totals.
+          </p>
+        </div>
+        <div class="rounded-lg border p-5 space-y-2">
+          <p class="text-xs font-mono text-muted-foreground">02 · ZERO SILENT GUESSES</p>
+          <h3 class="font-semibold text-sm">Bitemporal citations &amp; unknowns[]</h3>
+          <p class="text-sm text-muted-foreground">
+            Missing tariff cells or origin countries are returned explicitly in <code class="font-mono text-xs">unknowns[]</code> or <code class="font-mono text-xs">blockers[]</code> — never silently defaulted to 0%.
+          </p>
+        </div>
+        <div class="rounded-lg border p-5 space-y-2">
+          <p class="text-xs font-mono text-muted-foreground">03 · PLUGGABLE VERTICALS</p>
+          <h3 class="font-semibold text-sm">Universal core + eyewear Pack #1</h3>
+          <p class="text-sm text-muted-foreground">
+            Works for any HS6 code out of the box, with industry rules isolated behind <code class="font-mono text-xs">VerticalPack</code> — starting with optical HS, openFDA Class 1 codes, Drop Ball, and EU MDR.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

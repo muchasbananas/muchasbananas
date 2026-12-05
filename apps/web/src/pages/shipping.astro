@@ -1,0 +1,38 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Unified Shipping API (Preview) — Muchas Bananas" activeNav="shipping">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+    <div class="space-y-3">
+      <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-mono text-muted-foreground">
+        Phase 4 Roadmap · Same Base URL &amp; Key
+      </span>
+      <h1 class="text-3xl font-semibold tracking-tight">Unified Customs + Shipping API</h1>
+      <p class="text-sm text-muted-foreground leading-relaxed">
+        Shipping endpoints live under the exact same gateway (<code class="font-mono text-xs">https://api.muchasbananas.com/v1/shipping/*</code>), OpenAPI 3.1 spec, and <code class="font-mono text-xs">mb_live_...</code> API key as <code class="font-mono text-xs">/v1/customs/*</code>.
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border p-5 space-y-1.5">
+        <code class="text-xs font-mono font-medium">POST /v1/shipping/rates</code>
+        <p class="text-xs text-muted-foreground">
+          Carrier rates, remote-area surcharges, and DDP/DAP landed cost combined in one response.
+        </p>
+      </div>
+      <div class="rounded-lg border p-5 space-y-1.5">
+        <code class="text-xs font-mono font-medium">POST /v1/shipping/shipments</code>
+        <p class="text-xs text-muted-foreground">
+          Label generation, electronic customs EDI (PLT/ETD), and commercial documents in one call.
+        </p>
+      </div>
+      <div class="rounded-lg border p-5 space-y-1.5">
+        <code class="text-xs font-mono font-medium">GET /v1/shipping/tracking/:id</code>
+        <p class="text-xs text-muted-foreground">
+          Normalized cross-border tracking events including customs clearance holds and release milestones.
+        </p>
+      </div>
+    </div>
+  </div>
+</Layout>

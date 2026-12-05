@@ -1,0 +1,40 @@
+---
+const scalarConfig = {
+  theme: "default",
+  darkMode: false,
+  forceDarkModeState: "light",
+  hideDarkModeToggle: true,
+  hideModels: false,
+  defaultHttpClient: { targetKey: "shell", clientKey: "curl" },
+  customCss: `
+    :root, .light-mode {
+      --scalar-background-1: #ffffff;
+      --scalar-background-2: #fafafa;
+      --scalar-background-3: #f5f5f5;
+      --scalar-color-1: #0a0a0a;
+      --scalar-color-2: #525252;
+      --scalar-color-3: #737373;
+      --scalar-border-color: #e5e5e5;
+      --scalar-color-accent: #171717;
+    }
+    body { background: #ffffff !important; color: #0a0a0a !important; margin: 0; }
+  `,
+};
+---
+
+<!doctype html>
+<html lang="en" class="light-mode" style="color-scheme: light;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muchas Bananas OpenAPI Reference</title>
+  </head>
+  <body style="margin: 0; background: #ffffff; color: #0a0a0a;">
+    <script
+      id="api-reference"
+      data-url="https://api.muchasbananas.com/v1/openapi.json"
+      data-configuration={JSON.stringify(scalarConfig)}
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  </body>
+</html>

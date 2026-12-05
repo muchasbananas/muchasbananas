@@ -1,0 +1,73 @@
+name: Weekly Government Tariff & Compliance Ingest
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in --dry-run mode without writing files or opening a PR"
+        type: boolean
+        default: false
+      sources:
+        description: "Optional comma-separated source subset (e.g. eu-xi,uk-gt,usitc,usitc-ch99,openfda,japan-html,canada-cbsa,fx)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run government feed ingesters
+        id: ingest
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ inputs.sources }}" ]; then
+            ARGS="$ARGS --source=${{ inputs.sources }}"
+          fi
+          bun run tools/ingest/src/ingest.ts $ARGS | tee ingest-report.txt
+
+      - name: Verify RulePack health, types, lint, and tests
+        run: |
+          bun run typecheck
+          bun run lint
+          bun run test
+          bun run ingest:health
+          bun run tools/ingest/src/verify-citations.ts --verify-quotes
+
+      - name: Open RulePack diff PR
+        if: inputs.dry_run != true
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(rules): weekly government tariff & compliance update"
+          branch: chore/weekly-rules-ingest
+          delete-branch: true
+          title: "chore(rules): weekly government tariff & compliance update"
+          body: |
+            Automated weekly government feed ingestion PR.
+
+            - Verified against Zod 4 RulePack schemas
+            - Checked with `bun run typecheck`, `bun run lint`, `bun run test`, and `bun run ingest:health`
+            - Please review any US Chapter 99 live heading diffs in `rules/overlays/us-ch99-live-headings.json` before merging.
+          labels: |
+            rules-update
+            automated

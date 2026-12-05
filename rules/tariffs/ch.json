@@ -1,0 +1,54 @@
+{
+  "jurisdiction": "CH",
+  "sourceUrl": "https://www.tares.admin.ch/",
+  "readDate": "2026-12-05",
+  "effectiveFrom": "2024-01-01",
+  "effectiveTo": null,
+  "defaultCurrency": "CHF",
+  "entries": {
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses (Swiss industrial tariff abolition effective 2024-01-01)",
+      "nationalCode": "9004.1000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.bazg.admin.ch/bazg/en/home/topics/abolition-of-industrial-tariffs.html",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2024-01-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like (Swiss industrial tariff abolition effective 2024-01-01)",
+      "nationalCode": "9004.9000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.bazg.admin.ch/bazg/en/home/topics/abolition-of-industrial-tariffs.html",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2024-01-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of materials other than glass",
+      "nationalCode": "9001.5000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.bazg.admin.ch/bazg/en/home/topics/abolition-of-industrial-tariffs.html",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2024-01-01",
+      "effectiveTo": null
+    },
+    "610910": {
+      "hs6": "610910",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
+      "nationalCode": "6109.1000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.bazg.admin.ch/bazg/en/home/topics/abolition-of-industrial-tariffs.html",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2024-01-01",
+      "effectiveTo": null
+    }
+  }
+}

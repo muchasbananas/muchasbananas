@@ -1,0 +1,54 @@
+{
+  "jurisdiction": "SG",
+  "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/duties-and-dutiable-goods/",
+  "readDate": "2026-12-05",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "defaultCurrency": "SGD",
+  "entries": {
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses (non-excise goods: 0% customs duty in Singapore)",
+      "nationalCode": "90041000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/duties-and-dutiable-goods/",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like (non-excise goods: 0% customs duty in Singapore)",
+      "nationalCode": "90049010",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/duties-and-dutiable-goods/",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of materials other than glass",
+      "nationalCode": "90015000",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/duties-and-dutiable-goods/",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "610910": {
+      "hs6": "610910",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
+      "nationalCode": "61091010",
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/duties-and-dutiable-goods/",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  }
+}

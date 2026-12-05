@@ -1,0 +1,2227 @@
+{
+  "readDate": "2026-12-05",
+  "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+  "countries": {
+    "AT": {
+      "iso2": "AT",
+      "name": "Austria",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 20,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^ATU\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        },
+        {
+          "field": "eori",
+          "label": "EU EORI Number",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^AT[A-Z0-9]{1,15}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Reduced (13%)",
+          "scope": "Cultural events, domestic flights, plants, wine from farm",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 10,
+          "category": "reduced",
+          "label": "Reduced (10%)",
+          "scope": "Foodstuffs, books, newspapers, pharmaceuticals, passenger transport",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "BE": {
+      "iso2": "BE",
+      "name": "Belgium",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^BE0?\\d{9,10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Intermediate (12%)",
+          "scope": "Restaurant meals, certain agricultural inputs, social housing",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 6,
+          "category": "reduced",
+          "label": "Reduced (6%)",
+          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices/aids",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "BG": {
+      "iso2": "BG",
+      "name": "Bulgaria",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 20,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^BG\\d{9,10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Hotel accommodation, books, baby food and diapers",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "HR": {
+      "iso2": "HR",
+      "name": "Croatia",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 25,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^HR\\d{11}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Reduced (13%)",
+          "scope": "Accommodation, certain foodstuffs, child car seats",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Super-Reduced (5%)",
+          "scope": "Bread, milk, books, prescription medicines, medical implants",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "CY": {
+      "iso2": "CY",
+      "name": "Cyprus",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 19,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^CY\\d{8}[A-Z]$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Restaurants, accommodation, passenger transport",
+          "appliesToImportGoods": false,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Foodstuffs, books, pharmaceuticals, medical equipment for disabled",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "CZ": {
+      "iso2": "CZ",
+      "name": "Czechia",
+      "currency": "CZK",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^CZ\\d{8,10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Reduced (12%)",
+          "scope": "Foodstuffs, pharmaceuticals, medical devices, child seats",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Books (printed and e-books)",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "DK": {
+      "iso2": "DK",
+      "name": "Denmark",
+      "currency": "DKK",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 25,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^DK\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Newspapers (Denmark has no general reduced VAT rate)",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "EE": {
+      "iso2": "EE",
+      "name": "Estonia",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 24,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^EE\\d{9}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Reduced (13%)",
+          "scope": "Accommodation services",
+          "appliesToImportGoods": false,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Books, press publications, listed pharmaceuticals and medical devices",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "FI": {
+      "iso2": "FI",
+      "name": "Finland",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 25.5,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^FI\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 14,
+          "category": "reduced",
+          "label": "Reduced (14%)",
+          "scope": "Foodstuffs, animal feed, books, pharmaceuticals, sports/cultural services",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 10,
+          "category": "reduced",
+          "label": "Reduced (10%)",
+          "scope": "Newspapers and periodicals",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "FR": {
+      "iso2": "FR",
+      "name": "France",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 20,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^FR[A-Z0-9]{2}\\d{9}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 10,
+          "category": "reduced",
+          "label": "Intermediate (10%)",
+          "scope": "Prepared food, restaurants, non-reimbursable medicines, passenger transport",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5.5,
+          "category": "reduced",
+          "label": "Reduced (5.5%)",
+          "scope": "Basic foodstuffs, books, equipment for disabled persons",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 2.1,
+          "category": "super_reduced",
+          "label": "Super-Reduced (2.1%)",
+          "scope": "Reimbursable prescription pharmaceuticals, press publications",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "DE": {
+      "iso2": "DE",
+      "name": "Germany",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 19,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^DE\\d{9}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        },
+        {
+          "field": "eori",
+          "label": "EU EORI Number",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^DE\\d{7,15}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 7,
+          "category": "reduced",
+          "label": "Reduced (7%)",
+          "scope": "Basic foodstuffs, books, newspapers, certain medical/orthopedic aids (standard spectacles remain 19%)",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "GR": {
+      "iso2": "GR",
+      "name": "Greece",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 24,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^EL\\d{9}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Reduced (13%)",
+          "scope": "Basic foodstuffs, non-alcoholic beverages, accommodation, baby items",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 6,
+          "category": "reduced",
+          "label": "Super-Reduced (6%)",
+          "scope": "Pharmaceuticals, books, newspapers, medical equipment for disabled",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "HU": {
+      "iso2": "HU",
+      "name": "Hungary",
+      "currency": "HUF",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 27,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^HU\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 18,
+          "category": "reduced",
+          "label": "Reduced (18%)",
+          "scope": "Dairy, bakery products, commercial accommodation",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Super-Reduced (5%)",
+          "scope": "Books, pharmaceuticals, listed medical devices, basic meats/milk",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "IE": {
+      "iso2": "IE",
+      "name": "Ireland",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 23,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^IE\\d[A-Z0-9+*]\\d{5}[A-Z]{1,2}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13.5,
+          "category": "reduced",
+          "label": "Reduced (13.5%)",
+          "scope": "Energy, building services, hospitality",
+          "appliesToImportGoods": false,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Second Reduced (9%)",
+          "scope": "Newspapers, e-books, sports facilities",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Basic food, printed books, children's clothing & footwear, oral medicines",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "IT": {
+      "iso2": "IT",
+      "name": "Italy",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 22,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^IT\\d{11}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 10,
+          "category": "reduced",
+          "label": "Reduced (10%)",
+          "scope": "Selected foodstuffs, medicines, hospitality",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Certain herbs, social/health cooperative services",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 4,
+          "category": "super_reduced",
+          "label": "Super-Reduced (4%)",
+          "scope": "Staple foods, books, newspapers, corrective prescription spectacles & contact lenses (medical devices)",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "LV": {
+      "iso2": "LV",
+      "name": "Latvia",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^LV\\d{11}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Reduced (12%)",
+          "scope": "Pharmaceuticals, medical devices, infant food, accommodation",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Books, newspapers, fresh domestic fruits & vegetables",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "LT": {
+      "iso2": "LT",
+      "name": "Lithuania",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^LT(\\d{9}|\\d{12})$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Books, accommodation, passenger transport",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Prescription pharmaceuticals and reimbursed medical aids",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "LU": {
+      "iso2": "LU",
+      "name": "Luxembourg",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 17,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^LU\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 14,
+          "category": "reduced",
+          "label": "Intermediate (14%)",
+          "scope": "Certain wines, printed advertising, solid mineral fuels",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 8,
+          "category": "reduced",
+          "label": "Reduced (8%)",
+          "scope": "Electricity, gas, flowers, hairdressing",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 3,
+          "category": "super_reduced",
+          "label": "Super-Reduced (3%)",
+          "scope": "Foodstuffs, books, pharmaceuticals, children's clothing & footwear",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "MT": {
+      "iso2": "MT",
+      "name": "Malta",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 18,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^MT\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Reduced (12%)",
+          "scope": "Pleasure boat hiring, certain healthcare services",
+          "appliesToImportGoods": false,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 7,
+          "category": "reduced",
+          "label": "Reduced (7%)",
+          "scope": "Tourist accommodation, sports facilities",
+          "appliesToImportGoods": false,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Books, medical accessories, confectionery",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Basic food and prescription medicines",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "NL": {
+      "iso2": "NL",
+      "name": "Netherlands",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^NL\\d{9}B\\d{2}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Foodstuffs, water, books, medicines, medical aids",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "PL": {
+      "iso2": "PL",
+      "name": "Poland",
+      "currency": "PLN",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 23,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^PL\\d{10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 8,
+          "category": "reduced",
+          "label": "Reduced (8%)",
+          "scope": "Pharmaceuticals, listed medical devices, hospitality, passenger transport",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Basic foodstuffs, books, baby items",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "PT": {
+      "iso2": "PT",
+      "name": "Portugal",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 23,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^PT\\d{9}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Intermediate (13%)",
+          "scope": "Restaurant food, certain wines, musical instruments",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 6,
+          "category": "reduced",
+          "label": "Reduced (6%)",
+          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices & corrective lenses",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "RO": {
+      "iso2": "RO",
+      "name": "Romania",
+      "currency": "RON",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 19,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^RO\\d{2,10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9,
+          "category": "reduced",
+          "label": "Reduced (9%)",
+          "scope": "Foodstuffs, medicines, orthopedic products, hotel accommodation",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Books, newspapers, magazines, firewood",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "SK": {
+      "iso2": "SK",
+      "name": "Slovakia",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 23,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^SK\\d{10}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 19,
+          "category": "reduced",
+          "label": "Reduced (19%)",
+          "scope": "Selected foodstuffs and electricity",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Super-Reduced (5%)",
+          "scope": "Basic foodstuffs, books, pharmaceuticals, listed medical devices",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "SI": {
+      "iso2": "SI",
+      "name": "Slovenia",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 22,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^SI\\d{8}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 9.5,
+          "category": "reduced",
+          "label": "Reduced (9.5%)",
+          "scope": "Foodstuffs, medicines, medical equipment for disabled, hospitality",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Super-Reduced (5%)",
+          "scope": "Books, newspapers, and periodicals",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "ES": {
+      "iso2": "ES",
+      "name": "Spain",
+      "currency": "EUR",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 21,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^ES[A-Z0-9]\\d{7}[A-Z0-9]$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 10,
+          "category": "reduced",
+          "label": "Reduced (10%)",
+          "scope": "Foodstuffs, hospitality, prescription spectacles, contact lenses & medical devices",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 4,
+          "category": "super_reduced",
+          "label": "Super-Reduced (4%)",
+          "scope": "Staple foods (bread, milk, fruit), books, human medicines",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "SE": {
+      "iso2": "SE",
+      "name": "Sweden",
+      "currency": "SEK",
+      "tariffJurisdiction": "EU",
+      "taxName": "VAT",
+      "standardRatePct": 25,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "EUR",
+          "basis": "intrinsic",
+          "citationIds": ["eu-customs-deminimis"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "EU VAT ID",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^SE\\d{12}$",
+          "citationIds": ["eu-vies-vat-eori"]
+        }
+      ],
+      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Reduced (12%)",
+          "scope": "Foodstuffs, restaurants, hotels",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        },
+        {
+          "ratePct": 6,
+          "category": "reduced",
+          "label": "Reduced (6%)",
+          "scope": "Books, newspapers, passenger transport, cultural events",
+          "appliesToImportGoods": true,
+          "citationIds": ["eu-vat-rates-ec"]
+        }
+      ],
+      "standardRateCitationIds": ["eu-vat-rates-ec"]
+    },
+    "GB": {
+      "iso2": "GB",
+      "name": "United Kingdom",
+      "currency": "GBP",
+      "tariffJurisdiction": "GB",
+      "taxName": "VAT",
+      "standardRatePct": 20,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 13500,
+          "currency": "GBP",
+          "basis": "intrinsic",
+          "citationIds": ["gb-hmrc-import-135"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 13500,
+          "currency": "GBP",
+          "basis": "intrinsic",
+          "citationIds": ["gb-hmrc-import-135"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "UK VAT Registration Number",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^GB(\\d{9}|\\d{12}|GD\\d{3}|HA\\d{3})$",
+          "citationIds": ["gb-hmrc-import-135"]
+        },
+        {
+          "field": "eori",
+          "label": "UK EORI Number",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^GB\\d{12}$",
+          "citationIds": ["gb-hmrc-import-135"]
+        }
+      ],
+      "sourceUrl": "https://www.gov.uk/goods-sent-from-abroad/tax-and-duty",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 5,
+          "category": "reduced",
+          "label": "Reduced (5%)",
+          "scope": "Domestic fuel/power, children's car seats, mobility aids",
+          "appliesToImportGoods": true,
+          "citationIds": ["gb-hmrc-vat-rates"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Most foodstuffs, printed books, children's clothing & footwear, prescribed medicines",
+          "appliesToImportGoods": true,
+          "citationIds": ["gb-hmrc-vat-rates"]
+        }
+      ],
+      "standardRateCitationIds": ["gb-hmrc-vat-rates"]
+    },
+    "CH": {
+      "iso2": "CH",
+      "name": "Switzerland",
+      "currency": "CHF",
+      "tariffJurisdiction": "CH",
+      "taxName": "VAT",
+      "standardRatePct": 8.1,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 500,
+          "currency": "CHF",
+          "basis": "tax_amount",
+          "citationIds": ["ch-bazg-import"]
+        },
+        "vatRelief": {
+          "amount": 500,
+          "currency": "CHF",
+          "basis": "tax_amount",
+          "citationIds": ["ch-bazg-import"]
+        },
+        "simplifiedEntry": {
+          "amount": 100000,
+          "currency": "CHF",
+          "basis": "intrinsic",
+          "citationIds": ["ch-bazg-import"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "Swiss UID / MWST",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^CHE-?\\d{3}\\.?\\d{3}\\.?\\d{3}(\\s?(MWST|TVA|IVA))?$",
+          "citationIds": ["ch-bazg-import"]
+        }
+      ],
+      "sourceUrl": "https://www.bazg.admin.ch/bazg/en/home/information-individuals/online-shopping--mail-and-courier-consignments/importation-into-switzerland.html",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 2.6,
+          "category": "reduced",
+          "label": "Reduced (2.6%)",
+          "scope": "Foodstuffs, non-alcoholic beverages, books, newspapers, magazines, medicines",
+          "appliesToImportGoods": true,
+          "citationIds": ["ch-mwstg-art25"]
+        },
+        {
+          "ratePct": 3.8,
+          "category": "special",
+          "label": "Special — Accommodation (3.8%)",
+          "scope": "Hotel and lodging services (not applicable to physical goods imports)",
+          "appliesToImportGoods": false,
+          "citationIds": ["ch-mwstg-art25"]
+        }
+      ],
+      "taxNotes": "Switzerland levies 8.1% standard MWST/TVA/IVA on most imported goods and 2.6% on foodstuffs, books, and medicines. Import VAT of CHF 5 or less is waived (tax_amount de minimis). Swiss UID/MWST is optional at checkout.",
+      "standardRateCitationIds": ["ch-mwstg-art25"]
+    },
+    "NO": {
+      "iso2": "NO",
+      "name": "Norway",
+      "currency": "NOK",
+      "tariffJurisdiction": null,
+      "taxName": "VAT",
+      "standardRatePct": 25,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 300000,
+          "currency": "NOK",
+          "basis": "intrinsic",
+          "citationIds": ["no-toll-voec"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 300000,
+          "currency": "NOK",
+          "basis": "intrinsic",
+          "citationIds": ["no-toll-voec"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "vat_number",
+          "label": "Norwegian Org / MVA Number",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^NO\\d{9}MVA$",
+          "citationIds": ["no-toll-voec"]
+        }
+      ],
+      "sourceUrl": "https://www.toll.no/en/online-shopping/voec",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 15,
+          "category": "reduced",
+          "label": "Reduced (15%)",
+          "scope": "Foodstuffs and non-alcoholic beverages",
+          "appliesToImportGoods": true,
+          "citationIds": ["no-toll-voec"]
+        },
+        {
+          "ratePct": 12,
+          "category": "reduced",
+          "label": "Low Rate (12%)",
+          "scope": "Passenger transport, accommodation, cinemas",
+          "appliesToImportGoods": false,
+          "citationIds": ["no-toll-voec"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Books and newspapers",
+          "appliesToImportGoods": true,
+          "citationIds": ["no-toll-voec"]
+        }
+      ],
+      "standardRateCitationIds": ["no-toll-voec"]
+    },
+    "US": {
+      "iso2": "US",
+      "name": "United States",
+      "currency": "USD",
+      "tariffJurisdiction": "US",
+      "taxName": "Federal Import Tax",
+      "standardRatePct": 0,
+      "valuationBase": "fob_plus_duty",
+      "deMinimis": {
+        "dutyRelief": null,
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 250000,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["us-cbp-import"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [
+        {
+          "field": "ein_or_ssn",
+          "label": "Importer EIN / SSN (Formal Entry > $2,500)",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^\\d{2}-?\\d{7}$",
+          "citationIds": ["us-cbp-import"]
+        }
+      ],
+      "sourceUrl": "https://www.cbp.gov/trade/basic-import-export/internet-purchases",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 0,
+          "category": "provincial",
+          "label": "State & Local Sales Tax (0%–10%+)",
+          "scope": "Not collected by US CBP at the border; assessed at retail checkout based on destination state/local nexus",
+          "appliesToImportGoods": false,
+          "citationIds": ["us-cbp-import"]
+        }
+      ],
+      "taxNotes": "The US has no federal VAT/GST at import. State and local sales tax applies at retail checkout where the seller has economic nexus.",
+      "standardRateCitationIds": ["us-cbp-import"]
+    },
+    "CA": {
+      "iso2": "CA",
+      "name": "Canada",
+      "currency": "CAD",
+      "tariffJurisdiction": "CA",
+      "taxName": "GST",
+      "standardRatePct": 5,
+      "valuationBase": "fob_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 2000,
+          "currency": "CAD",
+          "basis": "intrinsic",
+          "citationIds": ["ca-cbsa-courier"]
+        },
+        "vatRelief": {
+          "amount": 2000,
+          "currency": "CAD",
+          "basis": "intrinsic",
+          "citationIds": ["ca-cbsa-courier"]
+        },
+        "simplifiedEntry": {
+          "amount": 330000,
+          "currency": "CAD",
+          "basis": "intrinsic",
+          "citationIds": ["ca-cbsa-courier"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [
+        {
+          "field": "bn_rm",
+          "label": "CBSA Business Number (BN15)",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^\\d{9}RM\\d{4}$",
+          "citationIds": ["ca-cbsa-courier"]
+        }
+      ],
+      "sourceUrl": "https://www.cbsa-asfc.gc.ca/import/courier/menu-eng.html",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 13,
+          "category": "provincial",
+          "label": "Ontario HST (13%)",
+          "scope": "Combined federal GST (5%) + provincial portion (8%) in ON",
+          "appliesToImportGoods": true,
+          "citationIds": ["ca-cbsa-courier"]
+        },
+        {
+          "ratePct": 15,
+          "category": "provincial",
+          "label": "Atlantic HST (15%)",
+          "scope": "Combined HST in NB, NL, NS, and PE",
+          "appliesToImportGoods": true,
+          "citationIds": ["ca-cbsa-courier"]
+        },
+        {
+          "ratePct": 14.975,
+          "category": "provincial",
+          "label": "Quebec GST + QST (14.975%)",
+          "scope": "5% federal GST + 9.975% QST in QC (BC/MB/SK levy separate PST)",
+          "appliesToImportGoods": true,
+          "citationIds": ["ca-cbsa-courier"]
+        },
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Basic groceries, prescription drugs, listed medical devices (including prescription eyewear)",
+          "appliesToImportGoods": true,
+          "citationIds": ["ca-cbsa-courier"]
+        }
+      ],
+      "taxNotes": "Federal GST is 5% nationwide; provincial HST/PST/QST depends on the destination province.",
+      "standardRateCitationIds": ["ca-cbsa-courier"]
+    },
+    "JP": {
+      "iso2": "JP",
+      "name": "Japan",
+      "currency": "JPY",
+      "tariffJurisdiction": "JP",
+      "taxName": "Consumption Tax",
+      "standardRatePct": 10,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 10000,
+          "currency": "JPY",
+          "basis": "intrinsic",
+          "citationIds": ["jp-customs-10000"]
+        },
+        "vatRelief": {
+          "amount": 10000,
+          "currency": "JPY",
+          "basis": "intrinsic",
+          "citationIds": ["jp-customs-10000"]
+        },
+        "simplifiedEntry": {
+          "amount": 200000,
+          "currency": "JPY",
+          "basis": "cif",
+          "citationIds": ["jp-customs-10000"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [],
+      "sourceUrl": "https://www.customs.go.jp/english/c-answer_e/imtsukan/1006_e.htm",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 8,
+          "category": "reduced",
+          "label": "Reduced (8%)",
+          "scope": "Food and non-alcoholic beverages, subscription newspapers",
+          "appliesToImportGoods": true,
+          "citationIds": ["jp-customs-10000"]
+        }
+      ],
+      "standardRateCitationIds": ["jp-customs-10000"]
+    },
+    "SG": {
+      "iso2": "SG",
+      "name": "Singapore",
+      "currency": "SGD",
+      "tariffJurisdiction": "SG",
+      "taxName": "GST",
+      "standardRatePct": 9,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": null,
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 40000,
+          "currency": "SGD",
+          "basis": "cif",
+          "citationIds": ["sg-customs-gst"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [
+        {
+          "field": "uen",
+          "label": "Singapore UEN",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^[A-Z0-9]{9,10}$",
+          "citationIds": ["sg-customs-gst"]
+        }
+      ],
+      "sourceUrl": "https://www.customs.gov.sg/businesses/valuation-duties-taxes-fees/goods-and-services-tax-gst/",
+      "readDate": "2026-12-05",
+      "reducedRates": [],
+      "taxNotes": "Singapore applies a single 9% GST rate on taxable imports (non-excise goods have 0% customs duty).",
+      "standardRateCitationIds": ["sg-customs-gst"]
+    },
+    "AU": {
+      "iso2": "AU",
+      "name": "Australia",
+      "currency": "AUD",
+      "tariffJurisdiction": null,
+      "taxName": "GST",
+      "standardRatePct": 10,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 100000,
+          "currency": "AUD",
+          "basis": "intrinsic",
+          "citationIds": ["au-abf-gst"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 100000,
+          "currency": "AUD",
+          "basis": "intrinsic",
+          "citationIds": ["au-abf-gst"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [
+        {
+          "field": "abn",
+          "label": "Australian Business Number (ABN)",
+          "appliesTo": "B2B",
+          "required": false,
+          "pattern": "^\\d{11}$",
+          "citationIds": ["au-abf-gst"]
+        }
+      ],
+      "sourceUrl": "https://www.abf.gov.au/buying-online/buying-online",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "GST-Free (0%)",
+          "scope": "Basic unprocessed food, listed medical aids and appliances",
+          "appliesToImportGoods": true,
+          "citationIds": ["au-abf-gst"]
+        }
+      ],
+      "standardRateCitationIds": ["au-abf-gst"]
+    },
+    "NZ": {
+      "iso2": "NZ",
+      "name": "New Zealand",
+      "currency": "NZD",
+      "tariffJurisdiction": null,
+      "taxName": "GST",
+      "standardRatePct": 15,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 100000,
+          "currency": "NZD",
+          "basis": "intrinsic",
+          "citationIds": ["nz-customs-gst"]
+        },
+        "vatRelief": null,
+        "simplifiedEntry": {
+          "amount": 100000,
+          "currency": "NZD",
+          "basis": "intrinsic",
+          "citationIds": ["nz-customs-gst"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [],
+      "sourceUrl": "https://www.customs.govt.nz/personal/duty-and-gst/whats-my-duty-estimator/",
+      "readDate": "2026-12-05",
+      "reducedRates": [],
+      "taxNotes": "New Zealand applies a single broad-based 15% GST rate on nearly all imported goods.",
+      "standardRateCitationIds": ["nz-customs-gst"]
+    },
+    "KR": {
+      "iso2": "KR",
+      "name": "South Korea",
+      "currency": "KRW",
+      "tariffJurisdiction": null,
+      "taxName": "VAT",
+      "standardRatePct": 10,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 15000,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["kr-kcs-pccc"]
+        },
+        "vatRelief": {
+          "amount": 15000,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["kr-kcs-pccc"]
+        },
+        "simplifiedEntry": {
+          "amount": 15000,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["kr-kcs-pccc"]
+        }
+      },
+      "originDeclarationThreshold": null,
+      "checkoutBuyerIds": [
+        {
+          "field": "pccc",
+          "label": "Personal Customs Clearance Code (PCCC)",
+          "appliesTo": "B2C",
+          "required": true,
+          "pattern": "^P\\d{12}$",
+          "citationIds": ["kr-kcs-pccc"]
+        },
+        {
+          "field": "business_reg_no",
+          "label": "Korean Business Registration Number",
+          "appliesTo": "B2B",
+          "required": true,
+          "pattern": "^\\d{3}-?\\d{2}-?\\d{5}$",
+          "citationIds": ["kr-kcs-pccc"]
+        }
+      ],
+      "sourceUrl": "https://www.customs.go.kr/english/cm/cntnts/cntntsView.do?mi=8069&cntntsId=2743",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "VAT-Exempt (0%)",
+          "scope": "Unprocessed foodstuffs, books, newspapers, certain medical services",
+          "appliesToImportGoods": true,
+          "citationIds": ["kr-kcs-pccc"]
+        }
+      ],
+      "standardRateCitationIds": ["kr-kcs-pccc"]
+    },
+    "IL": {
+      "iso2": "IL",
+      "name": "Israel",
+      "currency": "ILS",
+      "tariffJurisdiction": null,
+      "taxName": "VAT",
+      "standardRatePct": 18,
+      "valuationBase": "cif_plus_duty",
+      "deMinimis": {
+        "dutyRelief": {
+          "amount": 7500,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["il-customs-personal"]
+        },
+        "vatRelief": {
+          "amount": 7500,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["il-customs-personal"]
+        },
+        "simplifiedEntry": {
+          "amount": 100000,
+          "currency": "USD",
+          "basis": "intrinsic",
+          "citationIds": ["il-customs-personal"]
+        }
+      },
+      "originDeclarationThreshold": {
+        "amount": 600000,
+        "currency": "EUR"
+      },
+      "checkoutBuyerIds": [
+        {
+          "field": "national_id",
+          "label": "Israeli Teudat Zehut / Company ID",
+          "appliesTo": "ALL",
+          "required": true,
+          "pattern": "^\\d{9}$",
+          "citationIds": ["il-customs-personal"]
+        }
+      ],
+      "sourceUrl": "https://www.gov.il/en/service/customs-personal-import",
+      "readDate": "2026-12-05",
+      "reducedRates": [
+        {
+          "ratePct": 0,
+          "category": "zero",
+          "label": "Zero-Rated (0%)",
+          "scope": "Eilat Free Trade Zone and specific statutory exemptions",
+          "appliesToImportGoods": false,
+          "citationIds": ["il-customs-personal"]
+        }
+      ],
+      "standardRateCitationIds": ["il-customs-personal"]
+    }
+  }
+}
