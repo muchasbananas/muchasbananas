@@ -45,6 +45,12 @@ jobs:
       - name: Build website
         run: bun run --cwd apps/web build
 
+      # Every footnote's quote must highlight in its archived copy, with no archived script run.
+      - name: Test the evidence viewer
+        run: |
+          tools/evidence/node_modules/.bin/playwright install --with-deps chromium
+          bun run test:viewer
+
       - name: Deploy API
         working-directory: apps/api
         run: |

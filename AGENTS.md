@@ -30,7 +30,7 @@ Each piece of evidence attached to a claim has:
 4. **Translation** when the original is not English, labelled "(author's translation)".
 5. **Access date**: the date the source was fetched (`YYYY-MM-DD`). Re-fetching updates it.
 6. **Version in force**: for consolidated law, the amending act and the date from which the quoted version applies (`as amended by BGBl. I Nr. 37/2026, in force from 2026-07-01`).
-7. **Highlighted capture**: a cropped screenshot of the source with the quoted words highlighted, plus a saved copy of the fetched page and its SHA-256 hash, produced by the capture tool, never edited by hand.
+7. **Archived copy**: a saved copy of the fetched source and its SHA-256 hash, produced by the capture tool, never edited by hand. Readers see the quote highlighted in that archived copy, rendered on demand. A screenshot is optional, for sources whose archived copy cannot be rendered.
 
 ### The quote must prove the claim
 
@@ -74,16 +74,16 @@ The source wins. Do not keep a value because it was there before, because anothe
 
 ### Unreachable sources
 
-If a source blocks automated fetching (WAF, single-page app), do not mark it verified. Capture it manually through a real browser session, or find an equally primary source that can be fetched. A quote that has never been matched against the live page must not be published as verbatim.
+If a source blocks automated fetching (WAF, single-page app), do not mark it verified. Archive it manually through a real browser session, or find an equally primary source that can be fetched. A quote that has never been matched against the live page must not be published as verbatim.
 
 ### Updating pages
 
 When you add or change any published fact on a verified page (for unverified pages, see above):
 
 1. Fetch the primary source and confirm the value in the version in force today.
-2. Run the capture tool to produce the highlighted crop, page copy, and hash.
+2. Run the capture tool to archive the page copy and its hash, and to check that the viewer highlights every quote in that copy. Mark a source `screenshot: true` only if its archived copy cannot be rendered meaningfully; the tool then also stores a screenshot.
 3. Add the evidence to the claim, with pinpoint, quote, translation, and access date.
-4. Run the tests. For every verified page, the build must fail if any displayed value lacks evidence, if a quote does not contain its claimed value, if a quote is not in the section its pinpoint names, if a capture file is missing, or if a source URL is not an official government or legal domain.
+4. Run the tests. For every verified page, the build must fail if any displayed value lacks evidence, if a quote does not contain its claimed value, if a quote is not verbatim in the archived copy or not in the section its pinpoint names, if an archived copy is missing, does not match its SHA-256, or is not served where the viewer reads it, if a source marked `screenshot: true` lacks its screenshot, or if a source URL is not an official government or legal domain.
 5. Never weaken, skip, or special-case these checks to make a build pass. Fix the data or the evidence.
 
 ## Handling correction suggestions
@@ -97,11 +97,11 @@ Readers report wrong facts through the "Suggest a correction" form (`.github/ISS
 3. Check that the source meets the citation standard above: official government or legal domain, primary, with a pinpoint.
 4. Check the version in force today. A sentence from a repealed, amended, or not-yet-applicable version does not prove the current law.
 5. Check that the quote proves the proposed value, in context, as set out in "The quote must prove the claim".
-6. If you cannot fetch the source, follow "Unreachable sources". Do not treat the reporter's screenshot as a capture.
+6. If you cannot fetch the source, follow "Unreachable sources". Do not treat the reporter's screenshot as evidence: only the capture tool's archived copy is.
 
 ### If the source confirms the suggestion
 
-1. On a verified page, follow "Updating pages": run the capture tool, add the full evidence, run the tests. On an unverified page, follow the correction rule in "Verified and unverified pages".
+1. On a verified page, follow "Updating pages": run the capture tool to archive the source, add the full evidence, run the tests. On an unverified page, follow the correction rule in "Verified and unverified pages".
 2. Open a pull request that links the issue (`Refs #123`) and lists the source, pinpoint, quote, version in force, and access date.
 3. Never merge. A human reviews and merges.
 

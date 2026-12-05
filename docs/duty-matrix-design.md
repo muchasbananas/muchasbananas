@@ -75,7 +75,7 @@ What we observed on each TARIC surface:
   - The library listing through the REST API returned 401 or 404 without a session, and the UI is a single-page app. **The exact monthly file URLs were not retrieved: UNVERIFIED.**
   - The explainer PDF ("Explanations for the TARIC database extractions", Rev. 11, 9 June 2026; fetched from `circabc.europa.eu/sd/a/3d892b27-…/Explanation for the Taric database extractions.pdf`) names "Duties Import 01-99.xlsx", measure conditions, quotas, legal bases, Meursing tables, and others.
   - Per the explainer, the extracts reflect "the first day of the month" and "contain all applicable data on the reference day and all data applicable after that day".
-- **Consultation HTML.** `measures.jsp` is rendered client-side and our curl returned only scaffolding. It is useful only as a **deep link** for humans. It is not parsed and not used for captures, which come from archived artifacts (§3.1).
+- **Consultation HTML.** `measures.jsp` is rendered client-side and our curl returned only scaffolding. It is useful only as a **deep link** for humans. It is not parsed and not used as evidence, which comes from archived artifacts (§3.1).
 - **CN 2026 legal text.**
   - The OJ PDF `https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202501926` is 14,185,342 bytes and 1,105 pages, sha256 prefix `103bc36c6357d67e`.
   - Example rows: `9004 10 10 – – With lenses optically worked …  2,9  p/st` and, in Annex 2, the 0702 00 entry-price bands (`8,8 + 1,7 €/100 kg/net (1)` …).
@@ -90,7 +90,7 @@ XI and TARIC agreed on the sampled codes:
 | both | 107 | 3.000 EUR from 2026-11-01 | €3.00 from 2026-11-01 |
 | both | 800 | 2.000 EUR from 2026-11-01 | €2.00 from 2026-11-01 |
 
-Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk source, once the CIRCABC file URLs are confirmed. Keep the SOAP service for per-code verification and capture. Use the CN regulation PDF for the MFN legal pinpoint. Run XI as an automated divergence detector, and never use it as a citation.
+Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk source, once the CIRCABC file URLs are confirmed. Keep the SOAP service for per-code verification and archiving. Use the CN regulation PDF for the MFN legal pinpoint. Run XI as an automated divergence detector, and never use it as a citation.
 
 ### 1.3 GB
 
@@ -143,7 +143,7 @@ Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk
 - The BAZG data page lists 29 XLSX files, including `duty_rates_chapter_01_to_30.xlsx` (10.7 MB), `_31_to_63`, `_64_to_83`, `_84_to_97`, `tariff_8_digit.xlsx`, `FTA_Free_Trade_Agreements_List_Rules.xlsx`, and file descriptions.
 - Duty rows have these columns: TN8, ZCO code (relief code), rate type NT/PR, country-group number and name, calculated rate (CHF), validity from/to, assessment basis (e.g. `per 100 kg gross`), direct-transport flag, and seasonal period.
 - `tariff_8_digit.xlsx` has 10,203 TN8 rows. Chapters 01–30 have 47 country groups.
-- xtares (`xtares.admin.ch`) is a session-based web application with no stable per-code URL that we observed. Highlighted capture needs a scripted browser session.
+- xtares (`xtares.admin.ch`) is a session-based web application with no stable per-code URL that we observed. Archiving a page from it needs a scripted browser session.
 - The legal source is the Zolltarifgesetz (SR 632.10) Annex 1 (Generaltarif, PDF per FAQ) plus the FTA ordinances on Fedlex. **Pinpoints not collected.**
 - Many specific duties are assessed on **gross** weight, including packaging. This is a distinct input from net mass.
 
@@ -213,8 +213,8 @@ export const ProvenanceSchema = z.object({
     versionId: z.string(),                // "2026HTSRev23", "CELEX:32025R1926", "TARIC extract 2026-12-01", e-Gov revision id
     applicableFrom: IsoDate,
   }),
-  capture: Sha256.nullable(),             // AGENTS.md item 7: highlighted crop rendered from `artifact` at `locator`;
-                                          // `artifact` is the saved copy. null => value is not served (unknown)
+  capture: Sha256.nullable(),             // optional screenshot (AGENTS.md item 7), only for an artifact that cannot be
+                                          // rendered; readers otherwise see `artifact` highlighted at `locator` on demand
   parser: z.string(),             // "ingest/eu-taric@<git sha>"
 });
 
@@ -383,7 +383,7 @@ The engine runs these steps:
 8. **Evaluate `DutyExpr`.**
    - Compute exactly, in minor units of the jurisdiction currency, and use FX for specific amounts in a foreign currency. EU specific duties are in EUR. CH is in CHF. US uses cents or dollars.
    - Any `unparsed`, `agriComponent` without a Meursing code, or condition of kind `unsupported` makes the line's duty `unknown` with a reason. It is never 0.
-9. **Trace.** Each applied measure emits a `trace[]` step with the measure id, outcome index, inputs used, the `knownAt` used, and its evidence: artifact hash, locator, `extractedText`, version in force, legal act, and capture (§3). A measure without that evidence is not applied; the line is unknown.
+9. **Trace.** Each applied measure emits a `trace[]` step with the measure id, outcome index, inputs used, the `knownAt` used, and its evidence: artifact hash, locator, `extractedText`, version in force, legal act, and viewer link (§3). A measure without that evidence is not applied; the line is unknown.
 
 Some measures need inputs beyond today's request:
 
@@ -404,7 +404,7 @@ Some measures need inputs beyond today's request:
 
 ## 3. Evidence for bulk-ingested data
 
-AGENTS.md applies to every served value, including API `trace[]` output, and requires for each one a source, pinpoint, verbatim quote, access date, version in force, and a highlighted capture with a saved copy and hash. Bulk data gets no exception. What changes is only how the evidence is produced: mechanically, from archived source files, instead of by hand from live pages.
+AGENTS.md applies to every served value, including API `trace[]` output, and requires for each one a source, pinpoint, verbatim quote, access date, version in force, and an archived copy with its hash, in which readers see the quote highlighted. Bulk data gets no exception. What changes is only how the evidence is produced: mechanically, from archived source files, instead of by hand from live pages.
 
 ### 3.1 Mechanism
 
@@ -415,16 +415,16 @@ AGENTS.md applies to every served value, including API `trace[]` output, and req
 3. **Version in force.** Each value records `inForce` (the source revision and the date it applies from, e.g. HTS 2026 Revision 23 from 2026-11-10); the access date is the artifact's `retrievedAt`. Each value also records, where the source names one, its legal act and pinpoint:
    - EU: TARIC `regulation_id` mapped to CELEX/ELI; for MFN cells, a second locator to the CN8 row in the CN regulation PDF.
    - US: the HTS revision PDF page. CA: the consolidated PDF page. JP: e-Gov revision id and table row. CH: the Generaltarif PDF. SG: the Customs (Duties) Order First Schedule.
-   - A value whose source is competent-authority data without a mechanically derived legal pinpoint is labelled "authority data", not "law" (AGENTS.md source rank 2). It still needs the locator, version and capture.
-4. **Capture from the archive, not from a live page.** The capture tool renders the highlighted crop from the archived artifact at the locator (PDF page region, XLSX row, HTML node, JSON value) and stores the crop and the artifact copy by hash. A live deep link, even with a date parameter such as TARIC `SimDate`, can show a later correction for the same date, so it is never evidence; `deepLink` is a navigation aid only. Sources without a stable per-code page (CH xtares, SG, CA) need no special case, because the capture comes from the archived file.
-5. **Serve only evidenced values.** A value is served only when items 2–4 are complete: on a published page, in `llms.txt`, in a compliance guide, and in any API response or `trace[]` step. Captures are produced in batch at ingest. A value still waiting for its capture evaluates to unknown, with a reason in `unknowns[]`. The build fails if a displayed value lacks any element. The API refuses to apply a measure that lacks any element.
+   - A value whose source is competent-authority data without a mechanically derived legal pinpoint is labelled "authority data", not "law" (AGENTS.md source rank 2). It still needs the archived artifact, locator and version.
+4. **Highlight from the archive, on demand, not from a live page.** The evidence is the archived artifact, its hash and the locator. Readers see the quote highlighted in that artifact at the locator (PDF page region, XLSX row, HTML node, JSON value), rendered on demand by the evidence viewer from the hash-addressed archive; nothing is rendered in batch and no crop is stored. A screenshot is stored only for an artifact that cannot be rendered meaningfully. A live deep link, even with a date parameter such as TARIC `SimDate`, can show a later correction for the same date, so it is never evidence; `deepLink` is a navigation aid only. Sources without a stable per-code page (CH xtares, SG, CA) need no special case, because the highlight comes from the archived file.
+5. **Serve only evidenced values.** A value is served only when items 2–4 are complete: on a published page, in `llms.txt`, in a compliance guide, and in any API response or `trace[]` step. Its archived artifact must be stored and servable at its hash, and the verifier must have located its quote there. A value whose artifact or locator is missing or unverified evaluates to unknown, with a reason in `unknowns[]`. The build fails if a displayed value lacks any element. The API refuses to apply a measure that lacks any element.
 6. **Independent cross-checks.** Run these on each ingest:
    - EU TARIC against UK XI
    - JP schedule against e-Gov statute
    - UK API against the reference document, for MFN
    - US JSON against the PDF, for a sample
 
-   **Legal overrides need their own evidence.** Where a legal act settles a disagreement with a feed row (for example TARIC dates measure 107 from 2026-11-01, while Regulation 2026/382 arts 2 and 4 apply the duty from 2026-07-01), the overriding value is evidenced by the legal act, archived like any other artifact: a `Provenance` entry with `field: "validFrom"`, the archived OJ text, a locator to the operative sentence ("It shall apply from 1 July 2026."), `extractedText`, version in force and capture. The gate checks each field against the provenance entry that names it, so a capture of the TARIC row cannot back the July date. The TARIC row's provenance is kept on the measure as a recorded disagreement (`supersededBy: "validFrom"`) and is never shown as support for the served value. `trace[]` cites the legal-act evidence that drove the quote. Where no legal act settles the disagreement, the value is withdrawn from quoting and publication, with an `unknowns[]` reason.
+   **Legal overrides need their own evidence.** Where a legal act settles a disagreement with a feed row (for example TARIC dates measure 107 from 2026-11-01, while Regulation 2026/382 arts 2 and 4 apply the duty from 2026-07-01), the overriding value is evidenced by the legal act, archived like any other artifact: a `Provenance` entry with `field: "validFrom"`, the archived OJ text, a locator to the operative sentence ("It shall apply from 1 July 2026."), `extractedText` and version in force. The gate checks each field against the provenance entry that names it, so the TARIC row's evidence cannot back the July date. The TARIC row's provenance is kept on the measure as a recorded disagreement (`supersededBy: "validFrom"`) and is never shown as support for the served value. `trace[]` cites the legal-act evidence that drove the quote. Where no legal act settles the disagreement, the value is withdrawn from quoting and publication, with an `unknowns[]` reason.
 7. **Drift and staleness.** `health.ts` records per-source `sourceVersion` and last success. A value whose source is older than the source's cadence plus a grace period is quoted with `stale: true`, and is never silently treated as current.
 
 ### 3.2 Proposed AGENTS.md additions
@@ -436,21 +436,21 @@ Add a section "Bulk tariff data" after "Updating pages". It adds rules for bulk 
 > 1. Ingest only from the source listed for that jurisdiction in `docs/duty-matrix-design.md` §1. A replica published by another authority, such as the UK XI tariff for EU measures, may serve only as a cross-check and is never a citation.
 > 2. Store every fetched response unmodified, addressed by its SHA-256 hash, with the request URL, retrieval time, HTTP status, and source version. Never edit an archived response.
 > 3. Every value records the verbatim source text it was parsed from, a locator into the archived response (sheet/row/column, JSON pointer, XPath, or PDF page and line), and the source version in force. The build re-extracts at the locator and fails if the text differs or does not contain the claimed value.
-> 4. The capture tool produces the highlighted capture from the archived response at the locator, never from a live page. A live URL is not evidence, even with a date parameter.
-> 5. A value without a complete citation and capture is not served anywhere. The quote API returns it as unknown.
+> 4. Readers see the quote highlighted in the archived response at the locator, rendered on demand from the hash-addressed archive, never from a live page. A live URL is not evidence, even with a date parameter. A screenshot is stored only for a response that cannot be rendered meaningfully.
+> 5. A value without a complete citation and a stored, servable archived response is not served anywhere. The quote API returns it as unknown.
 > 6. Every measure records its legal act. Where the source names one (TARIC `regulation_id`, HTS revision, statute revision), link the official text of that act. Values without a mechanically derived legal pinpoint are labelled "authority data", not "law".
 > 7. A duty that the parser cannot represent exactly is stored as `unparsed` and quoted as unknown. Never approximate a specific, compound, or conditional duty as a percentage. Never treat a missing row as 0 or as duty-free.
 > 8. If two official sources disagree for a value and no legal act settles it, remove the value from quotes and publication, record the disagreement in `unknowns[]`, and report it. Do not pick one.
 > 9. A source that is older than its declared cadence plus grace marks its values `stale`. Never present stale data as current.
 > 10. Ingest code is evidence. Changes to a parser must ship with fixture tests on archived responses that cover every duty-expression type the parser emits.
 
-Item 7 of "What a citation must contain" needs no change: the capture is still "produced by the capture tool, never edited by hand". Rule 4 above only fixes its input to the archived artifact.
+Item 7 of "What a citation must contain" already makes the archived copy and its hash the evidence, with the highlight rendered on demand and a screenshot only where the copy cannot be rendered. Rule 4 above applies that to bulk artifacts.
 
 ## 4. Phased plan
 
 | Phase | Scope | Work | Size (observed unless marked) |
 |---|---|---|---|
-| 0 | Model + evidence infra | `MeasureSchema`, `DutyExpr` evaluator with exact arithmetic, raw archive + locator verifier, capture tool that renders from archived artifacts in batch, bitemporal `GoodsCode`/`GeoGroup`, quote API inputs (`nationalCode`, `netMassKg`, `grossMassKg`, `quantity`, `supplementaryUnits`, `documents`, `manufacturer`). Migrate the current 4–6 entries per file into measures, with the EU €3 measure valid from 2026-07-01 (§0 item 5) | — |
+| 0 | Model + evidence infra | `MeasureSchema`, `DutyExpr` evaluator with exact arithmetic, raw archive + locator verifier, on-demand viewer that highlights the locator in the archived artifact (HTML now; PDF, XLSX and JSON to add), bitemporal `GoodsCode`/`GeoGroup`, quote API inputs (`nationalCode`, `netMassKg`, `grossMassKg`, `quantity`, `supplementaryUnits`, `documents`, `manufacturer`). Migrate the current 4–6 entries per file into measures, with the EU €3 measure valid from 2026-07-01 (§0 item 5) | — |
 | 1a | EU | TARIC monthly extract (confirm CIRCABC file URLs) + daily deltas; parser for TARIC duty strings (`%`, `EUR`, `EUR DTN`, `MIN`/`MAX`, `Cond:` chains, EA/ADSZ/ADFM); CN 2026 PDF locator for MFN; XI divergence check | CN8 9,776; HS6 5,616; declarable ~16.8k (XI count as proxy); measures: **estimate 10^5–10^6** incl. AD additional codes and controls (not measured); daily delta ~450 measure rows (2026-12-04) |
 | 1b | GB | UK API `/uk/api/` with developer-portal OAuth key; enumerate 21 sections → 16,794 declarable codes → commodity calls (≈ 22 min at 750 req/min); same TARIC-style parser on structured components | 16,794 codes; 64 measures on one sampled code (0702009907), so **estimate 10^5–10^6** |
 | 2a | US | One `exportList` JSON per revision; parse general/special/other columns + program letters (`other` → `non_mfn_base` with a General Note 3(b) `GeoGroup`); Ch. 99 from notes; AD/CVD as blocker flag only | 6,858 HTS8, 19,949 HTS10, 3,112 Ch. 99 rows, ~1,800 non-ad-valorem general rates |
@@ -492,7 +492,7 @@ Risks:
 2. **Storage.** Choose between per-code KV blobs, R2 objects, or D1. DESIGN.md currently says "Zero D1 on the hot path".
 3. **Scope of trade remedies.** Compute AD/CVD where the source is structured (EU, GB), and only flag them in the US and CA? Or flag them everywhere? This includes whether they stack on the EU €3 duty (§2.3 step 3).
 4. **Excise at import beyond SG.** SG excise is modelled as `excise_at_import` (§1.8). Should CH and JP excise collected at import be measures too, or stay with the VAT overlays?
-5. **Evidence rules.** Accept the §3.2 additions? Every served value needs a capture rendered from the archive, so values wait as unknown until the batch capture for their source has run. The cost is compute and storage for 10^5–10^6 crops per jurisdiction, not hand work.
+5. **Evidence rules.** Accept the §3.2 additions? Every served value needs its archived artifact and a verified locator, so values wait as unknown until the archive and verifier have run for their source. Highlights are rendered on demand from the archive, so there is no batch of 10^5–10^6 crops to render or store.
 6. **Credentials.** Register a UK developer-portal key, and an EU Login if CIRCABC monthly files turn out to need a session. Both involve account details that only the maintainer should supply.
 7. **Public raw archive.** May the raw archive be public? This depends on the unconfirmed CA, CH, SG, and US licence terms.
 8. **XI.** Keep `eu-xi.ts` as a cross-check job, or remove it after TARIC ingest lands?

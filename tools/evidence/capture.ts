@@ -1,10 +1,17 @@
 /**
  * Captures evidence for a country page: fetches every cited source once, archives the exact bytes
- * with their SHA-256, then renders that archived response (not a second live fetch), highlights
- * each quote and screenshots it.
+ * with their SHA-256, and proves that every quote is in the archived copy: in the build's visible
+ * text, in the section its pinpoint names, and in the DOM the evidence viewer (/evidence/view/)
+ * highlights it in. Readers see the quote highlighted in that archived copy, rendered on demand.
  *
  *   bun tools/evidence/capture.ts AT                  capture all evidence for AT
+ *   bun tools/evidence/capture.ts AT --screenshots    also store a PNG of every highlighted quote
  *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's visible text (to pick quotes)
+ *
+ * Screenshots are optional. A source marked `screenshot: true` in rules/evidence/sources.json
+ * (one whose archived copy cannot be rendered meaningfully) always gets them; `--screenshots`
+ * takes them for every source in the run. A screenshot renders the archived response (not a
+ * second live fetch), so it shows exactly the snapshot it is captioned with.
  *
  * All or nothing: every file is written to a staging directory first. On any failure the tool
  * exits non-zero and leaves the snapshots, images and rules/evidence/captures.json untouched.
@@ -42,6 +49,7 @@ import {
   normalizeText,
   quoteInPinpoint,
 } from "../../apps/api/src/customs/evidence.ts";
+import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
 const SOURCES_PATH = resolve(ROOT, "rules/evidence/sources.json");
@@ -54,100 +62,28 @@ const sources = Object.fromEntries(
   ).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
 
-interface HighlightResult {
-  ok: boolean;
-  error?: string;
-  clip?: { x: number; y: number; width: number; height: number };
+/**
+ * Runs markQuote() in `page` on `html` parsed with DOMParser, exactly as the viewer does, and
+ * returns its result. The function is sent as source text, so it runs without bundling.
+ */
+async function markInViewerDom(page: Page, html: string, args: MarkQuoteArgs) {
+  return (await page.evaluate(
+    `(() => {
+      const markQuote = ${markQuote.toString()};
+      const doc = new DOMParser().parseFromString(${JSON.stringify(html)}, "text/html");
+      return markQuote(doc, ${JSON.stringify(args)});
+    })()`,
+  )) as ReturnType<typeof markQuote>;
 }
 
-/** Runs in the page. Must match normalizeText() and HIDDEN_CLASSES in evidence.ts. */
-function highlightInPage(args: {
-  quote: string;
-  emphasis: string[];
-  hidden: string[];
-}): HighlightResult {
-  const norm = (s: string) => s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
-  const isHidden = (el: Element | null): boolean => {
-    for (let e = el; e; e = e.parentElement) {
-      if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(e.tagName)) return true;
-      if (args.hidden.some((c) => e.classList.contains(c))) return true;
-    }
-    return false;
-  };
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (!isHidden(n.parentElement)) nodes.push(n as Text);
-  }
-  // Concatenate with a virtual space between nodes, collapsing whitespace, keeping a map back.
-  let text = "";
-  const map: ({ node: number; offset: number } | null)[] = [];
-  const push = (ch: string, pos: { node: number; offset: number } | null) => {
-    if (/\s/.test(ch)) {
-      if (text.length === 0 || text.endsWith(" ")) return;
-      text += " ";
-      map.push(pos);
-      return;
-    }
-    text += ch;
-    map.push(pos);
-  };
-  nodes.forEach((node, ni) => {
-    push(" ", null);
-    const data = node.data;
-    for (let i = 0; i < data.length; i++) {
-      const raw = data[i] ?? "";
-      if (raw === "­") continue;
-      push(/[   ]/.test(raw) ? " " : raw, { node: ni, offset: i });
-    }
-  });
-  const q = norm(args.quote);
-  const start = text.indexOf(q);
-  if (start < 0) return { ok: false, error: "quote not found in visible text" };
-  const emph = new Array<boolean>(q.length).fill(false);
-  for (const e of args.emphasis) {
-    const at = q.indexOf(norm(e));
-    if (at < 0) return { ok: false, error: `emphasis not in quote: ${e}` };
-    for (let i = at; i < at + norm(e).length; i++) emph[i] = true;
-  }
-  // Runs of characters per node with the same emphasis flag.
-  type Run = { node: number; from: number; to: number; emph: boolean };
-  const runs: Run[] = [];
-  for (let i = 0; i < q.length; i++) {
-    const pos = map[start + i];
-    if (!pos) continue;
-    const last = runs[runs.length - 1];
-    if (last && last.node === pos.node && last.to === pos.offset && last.emph === emph[i]) {
-      last.to = pos.offset + 1;
-    } else if (last && last.node === pos.node && last.emph === emph[i] && pos.offset > last.to) {
-      // Collapsed whitespace inside one node: extend over it.
-      last.to = pos.offset + 1;
-    } else {
-      runs.push({ node: pos.node, from: pos.offset, to: pos.offset + 1, emph: !!emph[i] });
-    }
-  }
-  const wrappers: HTMLElement[] = [];
-  // Wrap from the end so earlier offsets in the same node stay valid.
-  for (const r of [...runs].reverse()) {
-    const node = nodes[r.node];
-    if (!node) continue;
-    const range = document.createRange();
-    range.setStart(node, r.from);
-    range.setEnd(node, r.to);
-    const w = document.createElement(r.emph ? "mark" : "span");
-    w.setAttribute("data-evidence", "");
-    w.style.background = r.emph ? "#ffd43b" : "#fff3bf";
-    w.style.color = "#000";
-    if (r.emph) w.style.fontWeight = "700";
-    w.style.boxShadow = r.emph ? "0 0 0 1px #f08c00" : "none";
-    range.surroundContents(w);
-    wrappers.push(w);
-  }
+/** Runs in the page after markQuote(): the screenshot clip around the marks and their blocks. */
+function clipAroundMarks() {
   for (const el of document.querySelectorAll<HTMLElement>("body *")) {
     const pos = getComputedStyle(el).position;
     if (pos === "fixed" || pos === "sticky") el.style.visibility = "hidden";
   }
-  wrappers[wrappers.length - 1]?.scrollIntoView({ block: "center" });
+  const marks = [...document.querySelectorAll<HTMLElement>("mark[data-evidence]")];
+  marks[marks.length - 1]?.scrollIntoView({ block: "center" });
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = 0;
@@ -159,24 +95,21 @@ function highlightInPage(args: {
     maxX = Math.max(maxX, r.right + scrollX);
     maxY = Math.max(maxY, r.bottom + scrollY);
   };
-  for (const w of wrappers) {
+  for (const w of marks) {
     add(w.getBoundingClientRect());
     const block = w.closest("p, li, td, dd, div");
     const br = block?.getBoundingClientRect();
     if (br && br.height < 900 && br.width < 1300) add(br);
   }
-  if (!Number.isFinite(minX)) return { ok: false, error: "highlight has no layout box" };
+  if (!Number.isFinite(minX)) return null;
   const pad = 20;
   const x = Math.max(0, minX - pad);
   const y = Math.max(0, minY - pad);
   return {
-    ok: true,
-    clip: {
-      x,
-      y,
-      width: Math.min(document.documentElement.scrollWidth - x, maxX - minX + 2 * pad),
-      height: Math.min(1600, maxY - minY + 2 * pad),
-    },
+    x,
+    y,
+    width: Math.min(document.documentElement.scrollWidth - x, maxX - minX + 2 * pad),
+    height: Math.min(1600, maxY - minY + 2 * pad),
   };
 }
 
@@ -238,7 +171,7 @@ function publishFile(from: string, to: string) {
   renameSync(tmp, to);
 }
 
-async function capture(country: string) {
+async function capture(country: string, allScreenshots: boolean) {
   const docs = loadCountries();
   const doc = docs.find((d) => d.country === country);
   if (!doc) throw new Error(`No rules/evidence/claims/${country}.json`);
@@ -274,6 +207,7 @@ async function capture(country: string) {
     });
     for (const [sourceId, refs] of refsBySource) {
       const page = await context.newPage();
+      const viewerPage = await context.newPage();
       try {
         const { source, body, contentType, visible, finalUrl } = await fetchSource(page, sourceId);
         const sha256 = createHash("sha256").update(body).digest("hex");
@@ -287,13 +221,17 @@ async function capture(country: string) {
         }
         console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
 
+        const html = body.toString("utf8");
+        const screenshots = allScreenshots || source.screenshot;
         // Screenshots render the archived bytes: the document request is answered from `body`,
         // so the capture shows exactly the snapshot whose hash and date it is captioned with.
         const documentUrl = new URL(source.captureUrl).href;
-        await page.route(
-          (url) => url.href === documentUrl,
-          (route) => route.fulfill({ status: 200, contentType, body }),
-        );
+        if (screenshots) {
+          await page.route(
+            (url) => url.href === documentUrl,
+            (route) => route.fulfill({ status: 200, contentType, body }),
+          );
+        }
         for (const [key, ref] of refs) {
           if (!visible.includes(normalizeText(ref.quote))) {
             failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
@@ -303,20 +241,33 @@ async function capture(country: string) {
             failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
             continue;
           }
-          // Fresh DOM for every quote so earlier highlights never leak into a capture.
-          await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
-          const result = await page.evaluate(highlightInPage, {
+          const args: MarkQuoteArgs = {
             quote: ref.quote,
             emphasis: ref.emphasis,
             hidden: [...HIDDEN_CLASSES],
-          });
-          if (!result.ok || !result.clip) {
-            failures.push(`${key}: ${result.error}`);
+          };
+          const inViewer = await markInViewerDom(viewerPage, html, args);
+          if (!inViewer.ok) {
+            failures.push(`${key}: the viewer cannot highlight it: ${inViewer.error}`);
+            continue;
+          }
+          if (!screenshots) {
+            console.log(`  [verified] ${ref.pinpoint}`);
+            continue;
+          }
+          // Fresh DOM for every quote so earlier highlights never leak into a capture.
+          await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
+          const marked = (await page.evaluate(
+            `(${markQuote.toString()})(document, ${JSON.stringify(args)})`,
+          )) as ReturnType<typeof markQuote>;
+          const clip = marked.ok ? await page.evaluate(clipAroundMarks) : null;
+          if (!clip) {
+            failures.push(`${key}: ${marked.error ?? "highlight has no layout box"}`);
             continue;
           }
           const imageRel = imagePathFor(key, sha256);
           const imageTmp = join(staging, `${key}.png`);
-          await page.screenshot({ path: imageTmp, clip: result.clip, fullPage: true });
+          await page.screenshot({ path: imageTmp, clip, fullPage: true });
           staged.push({ from: imageTmp, to: resolve(ROOT, imageRel) });
           next.images[key] = {
             path: imageRel,
@@ -331,6 +282,7 @@ async function capture(country: string) {
         failures.push(`${sourceId}: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
         await page.close();
+        await viewerPage.close();
       }
     }
   } finally {
@@ -382,11 +334,13 @@ async function capture(country: string) {
 }
 
 const args = process.argv.slice(2);
+const country = args.find((a) => /^[A-Z]{2}$/.test(a));
+const unknown = args.filter((a) => a !== country && a !== "--screenshots");
 if (args[0] === "--dump" && args[1]) {
   await dump(args[1]);
-} else if (args[0] && /^[A-Z]{2}$/.test(args[0])) {
-  await capture(args[0]);
+} else if (country && unknown.length === 0) {
+  await capture(country, args.includes("--screenshots"));
 } else {
-  console.error("Usage: bun tools/evidence/capture.ts <ISO2> | --dump <sourceId>");
+  console.error("Usage: bun tools/evidence/capture.ts <ISO2> [--screenshots] | --dump <sourceId>");
   process.exit(2);
 }

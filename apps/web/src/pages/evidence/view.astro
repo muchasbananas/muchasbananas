@@ -1,0 +1,260 @@
+---
+/**
+ * Evidence viewer: /evidence/view/?ref=<evidenceKey>. Shows one quote highlighted in the archived
+ * copy of its source, rendered in the reader's browser from the snapshot the build checked:
+ *
+ * 1. reads the source's citation and quotes from /evidence/sources/<sourceId>.json;
+ * 2. fetches /evidence/archive/<sha256>.html.gz, decompresses it, and refuses to show it unless
+ *    its SHA-256 equals the name;
+ * 3. parses it with DOMParser (which runs no scripts), wraps the quote in <mark> with
+ *    markQuote() (the same visible-text rules as the build), and strips scripts, frames, links
+ *    and event handlers;
+ * 4. shows it in an iframe sandboxed without allow-scripts, under a Content-Security-Policy that
+ *    loads nothing from the network, scrolled to the first mark.
+ */
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Archived source with the quote highlighted — Muchas Bananas"
+  description="A quotation highlighted in the archived copy of its source, as fetched on the access date."
+  activeNav="customs"
+  noindex
+>
+  <div class="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 space-y-4">
+    <section id="ev-header" class="rounded-lg border p-4 space-y-3 text-xs" aria-live="polite">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full border border-amber-600/40 bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">
+          Archived copy, not the live page
+        </span>
+        <span id="ev-hash-status" class="text-muted-foreground"></span>
+      </div>
+      <h1 id="ev-title" class="text-base font-semibold leading-snug text-foreground">Loading the archived source…</h1>
+      <dl id="ev-meta" class="hidden grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
+        <dt class="text-muted-foreground">Source</dt>
+        <dd><a id="ev-url" class="underline underline-offset-2 break-all" target="_blank" rel="noreferrer"></a></dd>
+        <dt class="text-muted-foreground">Accessed</dt>
+        <dd id="ev-accessed"></dd>
+        <dt class="text-muted-foreground">Version in force</dt>
+        <dd id="ev-version"></dd>
+        <dt class="text-muted-foreground">SHA-256</dt>
+        <dd id="ev-sha" class="font-mono break-all"></dd>
+      </dl>
+      <blockquote id="ev-quote" class="hidden border-l-2 pl-3 leading-relaxed"></blockquote>
+      <p id="ev-translation" class="hidden pl-3 italic text-muted-foreground" lang="en"></p>
+      <p id="ev-links" class="hidden flex flex-wrap gap-x-4 gap-y-1">
+        <a id="ev-live" class="underline underline-offset-2" target="_blank" rel="noreferrer">
+          Check the live page today &rarr;
+        </a>
+        <a id="ev-download" class="underline underline-offset-2 text-muted-foreground">Download the archived copy (gzip)</a>
+      </p>
+      <p id="ev-status" role="status" class="text-muted-foreground"></p>
+    </section>
+
+    <noscript>
+      <p class="rounded-md border p-4 text-xs">
+        The viewer needs JavaScript to decompress the archived copy and highlight the quote. The
+        archived copy itself never runs any script.
+      </p>
+    </noscript>
+
+    <iframe
+      id="ev-frame"
+      sandbox=""
+      referrerpolicy="no-referrer"
+      title="Archived copy of the source with the quote highlighted"
+      class="hidden h-[75vh] w-full rounded-lg border bg-white"></iframe>
+  </div>
+</Layout>
+
+<script>
+  import type { SourceIndex } from "../../../../api/src/customs/evidence";
+  import { markQuote } from "../../lib/evidence-highlight";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const status = $("ev-status");
+
+  class ViewerError extends Error {}
+
+  const longDate = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+
+  async function fetchOk(url: string): Promise<Response> {
+    const res = await fetch(url);
+    if (!res.ok) throw new ViewerError(`Could not load ${url} (HTTP ${res.status}).`);
+    return res;
+  }
+
+  /** The archive is a gzip; a proxy that already decoded it hands over the page itself. */
+  async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+    if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+    if (typeof DecompressionStream === "undefined") {
+      throw new ViewerError("This browser cannot decompress the archived copy. Download it instead.");
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function sha256Hex(bytes: Uint8Array): Promise<string> {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  /** Removes everything that could run, load or navigate. The sandbox and CSP block it anyway. */
+  function neutralise(doc: Document, baseUrl: string) {
+    for (const el of doc.querySelectorAll(
+      "script, iframe, frame, frameset, object, embed, applet, portal, base, link, meta",
+    )) {
+      el.remove();
+    }
+    for (const el of doc.querySelectorAll("*")) {
+      for (const attr of [...el.attributes]) {
+        if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+    // Links would leave the archive inside the frame; keep their target as a tooltip.
+    for (const a of doc.querySelectorAll("a[href], area[href]")) {
+      const href = a.getAttribute("href") ?? "";
+      try {
+        a.setAttribute("title", new URL(href, baseUrl).href);
+      } catch {
+        // Unparseable link: drop it.
+      }
+      a.removeAttribute("href");
+    }
+    for (const form of doc.querySelectorAll("form")) form.removeAttribute("action");
+  }
+
+  function frameHead(doc: Document, hidden: readonly string[]) {
+    const charset = doc.createElement("meta");
+    charset.setAttribute("charset", "utf-8");
+    const csp = doc.createElement("meta");
+    csp.setAttribute("http-equiv", "Content-Security-Policy");
+    csp.setAttribute(
+      "content",
+      "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:",
+    );
+    const style = doc.createElement("style");
+    style.textContent = `
+      html { background: #fff; color: #111; }
+      body { font: 15px/1.55 system-ui, sans-serif; max-width: 62rem; margin: 1.5rem auto; padding: 0 1.25rem; }
+      table { border-collapse: collapse; } td, th { border: 1px solid #ddd; padding: 2px 6px; vertical-align: top; }
+      img { max-width: 100%; }
+      ol, ul { list-style: none; padding-left: 1.5em; }
+      noscript, ${hidden.map((c) => `.${CSS.escape(c)}`).join(", ")} { display: none !important; }
+      #mb-quote { scroll-margin-top: 30vh; }
+    `;
+    doc.head.prepend(charset, csp, style);
+  }
+
+  function showQuote(quote: string, emphasis: readonly string[], lang: string) {
+    const marks = new Array<boolean>(quote.length).fill(false);
+    for (const e of emphasis) {
+      const at = quote.indexOf(e);
+      if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
+    }
+    const el = $("ev-quote");
+    el.lang = lang;
+    el.append("“");
+    let i = 0;
+    while (i < quote.length) {
+      let j = i;
+      while (j < quote.length && marks[j] === marks[i]) j++;
+      const text = quote.slice(i, j);
+      if (marks[i]) {
+        const m = document.createElement("mark");
+        m.className = "bg-yellow-200 px-0.5 font-semibold text-foreground";
+        m.textContent = text;
+        el.append(m);
+      } else {
+        el.append(text);
+      }
+      i = j;
+    }
+    el.append("” ");
+    const note = document.createElement("span");
+    note.className = "text-muted-foreground";
+    note.textContent = "(emphasis added)";
+    el.append(note);
+    el.classList.remove("hidden");
+  }
+
+  async function main() {
+    const key = new URLSearchParams(location.search).get("ref") ?? "";
+    const sourceId = /^([a-z0-9-]+)--[0-9a-f]{14}$/.exec(key)?.[1];
+    if (!sourceId) throw new ViewerError("This link does not name a piece of evidence.");
+
+    const index = (await (await fetchOk(`/evidence/sources/${sourceId}.json`)).json()) as SourceIndex;
+    const ref = index.refs[key];
+    if (!ref) throw new ViewerError("This piece of evidence is not published any more.");
+
+    document.title = `${ref.pinpoint}, ${index.oscola} — archived copy — Muchas Bananas`;
+    $("ev-title").textContent = `${index.oscola}, ${ref.pinpoint}`;
+    const url = $<HTMLAnchorElement>("ev-url");
+    url.href = index.url;
+    url.textContent = index.url;
+    $("ev-accessed").textContent = longDate(index.snapshot.fetchedAt);
+    $("ev-version").textContent = index.versionInForce;
+    $("ev-sha").textContent = index.snapshot.sha256;
+    $("ev-meta").classList.remove("hidden");
+    showQuote(ref.quote, ref.emphasis, index.language);
+    if (ref.translation) {
+      $("ev-translation").textContent = `“${ref.translation}” (author's translation)`;
+      $("ev-translation").classList.remove("hidden");
+    }
+    $<HTMLAnchorElement>("ev-live").href = ref.liveUrl;
+    const download = $<HTMLAnchorElement>("ev-download");
+    download.href = index.snapshot.href;
+    download.download = `${index.sourceId}-${index.snapshot.sha256.slice(0, 16)}.html.gz`;
+    $("ev-links").classList.remove("hidden");
+
+    status.textContent = "Loading the archived copy…";
+    const raw = new Uint8Array(await (await fetchOk(index.snapshot.href)).arrayBuffer());
+    const bytes = await gunzip(raw);
+    const sha = await sha256Hex(bytes);
+    if (sha !== index.snapshot.sha256) {
+      throw new ViewerError(
+        `The archived copy does not match its SHA-256 (got ${sha}), so it is not shown.`,
+      );
+    }
+    $("ev-hash-status").textContent = "SHA-256 checked in your browser";
+    const head = new TextDecoder("latin1").decode(bytes.subarray(0, 5));
+    if (head === "%PDF-") {
+      throw new ViewerError(
+        "This archived copy is a PDF. The viewer renders HTML archives only; download the copy to read it.",
+      );
+    }
+
+    const doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(bytes), "text/html");
+    const result = markQuote(doc, { quote: ref.quote, emphasis: ref.emphasis, hidden: index.hidden });
+    if (!result.ok) {
+      throw new ViewerError(`The quote could not be found in the archived copy (${result.error}).`);
+    }
+    doc.querySelector("mark[data-evidence]")?.setAttribute("id", "mb-quote");
+    neutralise(doc, index.snapshot.finalUrl);
+    frameHead(doc, index.hidden);
+
+    const html = `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`;
+    const blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const frame = $<HTMLIFrameElement>("ev-frame");
+    frame.src = `${blobUrl}#mb-quote`;
+    frame.classList.remove("hidden");
+    status.textContent =
+      "The quote is highlighted below, in the copy we archived on the access date. Its scripts are disabled, and it loads nothing from the internet.";
+    status.dataset.state = "ready";
+  }
+
+  main().catch((err: unknown) => {
+    status.textContent =
+      err instanceof ViewerError ? err.message : `The archived copy could not be shown: ${String(err)}`;
+    status.dataset.state = "error";
+    status.classList.add("text-red-700");
+  });
+</script>

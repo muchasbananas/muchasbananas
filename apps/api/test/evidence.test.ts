@@ -5,9 +5,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
+  archivePath,
+  type CapturesManifest,
   CapturesManifestSchema,
   type Claim,
   type CountryEvidence,
@@ -15,6 +17,8 @@ import {
   countryRefs,
   derivedDisplay,
   ENUM_COLUMNS,
+  type EvidenceRef,
+  type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
   htmlToVisibleText,
@@ -22,7 +26,10 @@ import {
   quoteInPinpoint,
   resolvePath,
   STATUS_COLUMNS,
+  servedEvidence,
+  sourceIndex,
   statusProblems,
+  viewerPath,
 } from "../src/customs/evidence.js";
 import { COUNTRY_EVIDENCE, claimsForOutput, countryPageUrl } from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
@@ -44,18 +51,144 @@ const countries: CountryEvidence[] = readdirSync(resolve(ROOT, "rules/evidence/c
   .filter((f) => f.endsWith(".json"))
   .map((f) => CountryEvidenceSchema.parse(readJson(`rules/evidence/claims/${f}`)));
 
+/** Cloudflare Workers static assets: largest file served. */
+const MAX_ASSET_BYTES = 25 * 1024 * 1024;
+
+const readRepoFile = (rel: string) => readFileSync(resolve(ROOT, rel));
+
+interface Archive {
+  manifest: CapturesManifest;
+  srcs: Record<string, EvidenceSource | undefined>;
+  readFile: (rel: string) => Buffer;
+}
+const archive: Archive = { manifest: captures, srcs: sources, readFile: readRepoFile };
+
+/**
+ * The archived snapshot of a source, checked: listed in the manifest, named by its hash, small
+ * enough to serve, and decompressing to exactly the bytes its SHA-256 names. Returns the page's
+ * visible text, or the problems.
+ */
+function readSnapshot(
+  sourceId: string,
+  { manifest, readFile }: Archive = archive,
+): { text: string } | { problems: string[] } {
+  const snap = manifest.snapshots[sourceId];
+  if (!snap) return { problems: [`${sourceId}: no archived snapshot`] };
+  const problems: string[] = [];
+  const named = `rules/evidence/snapshots/${sourceId}-${snap.sha256.slice(0, 16)}.html.gz`;
+  if (snap.path !== named) problems.push(`${sourceId}: snapshot path must be ${named}`);
+  let gz: Buffer;
+  try {
+    gz = readFile(snap.path);
+  } catch {
+    return { problems: [...problems, `${sourceId}: snapshot file missing: ${snap.path}`] };
+  }
+  if (gz.length > MAX_ASSET_BYTES) problems.push(`${sourceId}: snapshot too large to serve`);
+  let bytes: Buffer;
+  try {
+    bytes = gunzipSync(gz);
+  } catch {
+    return { problems: [...problems, `${sourceId}: snapshot is not a valid gzip`] };
+  }
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  if (sha !== snap.sha256)
+    problems.push(`${sourceId}: snapshot SHA-256 is ${sha}, not ${snap.sha256}`);
+  return problems.length > 0 ? { problems } : { text: htmlToVisibleText(bytes.toString("utf8")) };
+}
+
 const snapshotText = new Map<string, string>();
 function visibleSnapshot(sourceId: string): string {
   const cached = snapshotText.get(sourceId);
   if (cached !== undefined) return cached;
-  const snap = captures.snapshots[sourceId];
-  if (!snap) throw new Error(`No snapshot for ${sourceId}`);
-  const bytes = gunzipSync(readFileSync(resolve(ROOT, snap.path)));
-  const sha = createHash("sha256").update(bytes).digest("hex");
-  if (sha !== snap.sha256) throw new Error(`Snapshot ${sourceId} sha256 mismatch`);
-  const text = htmlToVisibleText(bytes.toString("utf8"));
-  snapshotText.set(sourceId, text);
-  return text;
+  const read = readSnapshot(sourceId);
+  if ("problems" in read) throw new Error(read.problems.join("; "));
+  snapshotText.set(sourceId, read.text);
+  return read.text;
+}
+
+/**
+ * Everything one quote needs to be published: a known official source; an intact archived
+ * snapshot; the quote verbatim in it, inside the section its pinpoint names; emphasis inside the
+ * quote; a translation for a non-English source; the snapshot and quote served where the viewer
+ * reads them; and a screenshot only if the source requires one.
+ */
+function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
+  const where = `${ref.sourceId} ${ref.pinpoint}`;
+  const source = a.srcs[ref.sourceId];
+  if (!source) return [`${where}: unknown source`];
+  const problems: string[] = [];
+  if (!isOfficialGovUrl(source.url) || !isOfficialGovUrl(source.captureUrl)) {
+    problems.push(`${where}: source is not on an official government or legal domain`);
+  }
+  if (source.language !== "en" && !ref.translation) {
+    problems.push(`${where}: non-English quote needs a translation`);
+  }
+  const q = normalizeText(ref.quote);
+  for (const e of ref.emphasis) {
+    if (!q.includes(normalizeText(e))) problems.push(`${where}: emphasis "${e}" not in quote`);
+  }
+  const read =
+    a === archive ? { text: visibleSnapshot(ref.sourceId) } : readSnapshot(ref.sourceId, a);
+  if ("problems" in read) return [...problems, ...read.problems];
+  if (!read.text.includes(q)) problems.push(`${where}: quote not verbatim in archived source`);
+  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote) !== true) {
+    problems.push(
+      `${where}: quote not inside the section its pinpoint names (or pinpoint form not supported)`,
+    );
+  }
+  problems.push(...servingProblems(ref, a));
+  if (source.screenshot) problems.push(...screenshotProblems(ref, a));
+  return problems;
+}
+
+/**
+ * The viewer (apps/web/src/pages/evidence/view.astro) can show this quote: its link names the
+ * source, the site serves the source's index with this quote, and the index points at the
+ * archive path the site serves this snapshot under (apps/web/src/pages/evidence/archive).
+ */
+function servingProblems(ref: EvidenceRef, a: Archive): string[] {
+  const key = evidenceKey(ref);
+  const where = `${ref.sourceId} ${ref.pinpoint}`;
+  const problems: string[] = [];
+  const link = viewerPath(ref);
+  // The viewer's own parse of its link (view.astro).
+  const linked = /^([a-z0-9-]+)--[0-9a-f]{14}$/.exec(
+    new URL(link, "https://x").searchParams.get("ref") ?? "",
+  );
+  if (linked?.[1] !== ref.sourceId) problems.push(`${where}: viewer link ${link} names no source`);
+  const served = servedEvidence(countries, a.srcs, a.manifest)[ref.sourceId];
+  const snap = a.manifest.snapshots[ref.sourceId];
+  if (!served || !snap) return [...problems, `${where}: source not served`];
+  const index = sourceIndex(served);
+  const entry = index.refs[key];
+  if (!entry || entry.quote !== ref.quote || entry.pinpoint !== ref.pinpoint) {
+    problems.push(`${where}: quote not in the served source index`);
+  }
+  if (index.snapshot.href !== archivePath(snap.sha256) || index.snapshot.sha256 !== snap.sha256) {
+    problems.push(`${where}: served index points at another snapshot`);
+  }
+  return problems;
+}
+
+/** For a source marked `screenshot: true`: a PNG from its current snapshot, intact. */
+function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
+  const where = `${ref.sourceId} ${ref.pinpoint}`;
+  const image = a.manifest.images[evidenceKey(ref)];
+  const snap = a.manifest.snapshots[ref.sourceId];
+  if (!image) return [`${where}: source requires a screenshot; none captured`];
+  let png: Buffer;
+  try {
+    png = a.readFile(image.path);
+  } catch {
+    return [`${where}: screenshot file missing: ${image.path}`];
+  }
+  const problems: string[] = [];
+  if (createHash("sha256").update(png).digest("hex") !== image.sha256) {
+    problems.push(`${where}: screenshot differs from its recorded SHA-256`);
+  }
+  if (image.snapshotSha256 !== snap?.sha256)
+    problems.push(`${where}: screenshot of an older snapshot`);
+  return problems;
 }
 
 /** "4.9" also as "4,9"; whole-number match only (no 150 inside 1500). */
@@ -250,30 +383,109 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
   });
 
-  it("cites each corrigendum: verbatim, in its pinpoint, captured, and reflected in the citation", () => {
+  it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
     const corrected = Object.values(sources).filter((s) => s.correctedBy.length > 0);
     expect(corrected.map((s) => s.id)).toContain("eu-reg-del-2026-1022");
     for (const source of corrected) {
       for (const ref of source.correctedBy) {
         const where = `${source.id} corrected by ${ref.sourceId} ${ref.pinpoint}`;
-        expect(sources[ref.sourceId], `${where}: unknown source`).toBeDefined();
-        const text = visibleSnapshot(ref.sourceId);
-        expect(text.includes(normalizeText(ref.quote)), `${where}: quote not verbatim`).toBe(true);
-        expect(quoteInPinpoint(text, ref.pinpoint, ref.quote), `${where}: pinpoint`).toBe(true);
+        expect(refProblems(ref), where).toEqual([]);
         for (const e of ref.emphasis) {
           expect(ref.quote.includes(e), `${where}: emphasis "${e}" not in quote`).toBe(true);
           expect(source.oscola.includes(e), `${where}: citation lacks the corrected "${e}"`).toBe(
             true,
           );
         }
-        const image = captures.images[evidenceKey(ref)];
-        expect(image, `${where}: no capture`).toBeDefined();
-        expect(existsSync(resolve(ROOT, image?.path ?? "")), `${where}: capture file`).toBe(true);
       }
     }
   });
 
-  it("captures each image from the current archived snapshot of its source", () => {
+  it("serves every cited snapshot at its hash-addressed path, within the static-asset limits", () => {
+    const served = servedEvidence(countries, sources, captures);
+    const refs = countries.flatMap((doc) => countryRefs(doc, sources));
+    expect(Object.keys(served).sort()).toEqual([...new Set(refs.map((r) => r.sourceId))].sort());
+    for (const ref of refs) expect(servingProblems(ref, archive), ref.sourceId).toEqual([]);
+    for (const [id, { snapshot }] of Object.entries(served)) {
+      expect(archivePath(snapshot.sha256), id).toBe(`/evidence/archive/${snapshot.sha256}.html.gz`);
+      expect(readSnapshot(id), id).toHaveProperty("text");
+    }
+  });
+
+  it("fails the gate when a snapshot byte or its recorded hash changes, and not when a PNG is deleted", () => {
+    const at = countries.find((c) => c.country === "AT");
+    expect(at).toBeDefined();
+    const refs = countryRefs(at as CountryEvidence, sources);
+    const ref = refs.find((r) => r.sourceId === "at-ustg-s10") as EvidenceRef;
+    const snap = captures.snapshots["at-ustg-s10"];
+    if (!snap) throw new Error("no snapshot for at-ustg-s10");
+    const path = snap.path;
+
+    // One byte of the archived page changed (re-gzipped, so the file is still a valid gzip).
+    const page = gunzipSync(readRepoFile(path));
+    const at4 = page.indexOf("4,9%");
+    expect(at4).toBeGreaterThan(0);
+    const edited = Buffer.from(page);
+    edited[at4] = "5".charCodeAt(0);
+    const byteChanged: Archive = {
+      ...archive,
+      readFile: (rel) => (rel === path ? gzipSync(edited) : readRepoFile(rel)),
+    };
+    expect(refProblems(ref, byteChanged).join()).toMatch(/SHA-256 is [0-9a-f]{64}, not/);
+
+    // A byte of the gzip file itself changed.
+    const gz = Buffer.from(readRepoFile(path));
+    gz[gz.length - 9] = (gz[gz.length - 9] ?? 0) ^ 0xff;
+    const gzChanged: Archive = {
+      ...archive,
+      readFile: (rel) => (rel === path ? gz : readRepoFile(rel)),
+    };
+    expect(refProblems(ref, gzChanged)).not.toEqual([]);
+
+    // The recorded hash changed.
+    const otherHash = `${snap.sha256.slice(0, 63)}${snap.sha256.endsWith("0") ? "1" : "0"}`;
+    const hashChanged: Archive = {
+      ...archive,
+      manifest: {
+        ...captures,
+        snapshots: {
+          ...captures.snapshots,
+          "at-ustg-s10": { ...snap, sha256: otherHash },
+        },
+      },
+    };
+    expect(refProblems(ref, hashChanged).join()).toMatch(/SHA-256 is [0-9a-f]{64}, not/);
+
+    // The snapshot file deleted.
+    const deleted: Archive = {
+      ...archive,
+      readFile: (rel) => {
+        if (rel === path) throw new Error("ENOENT");
+        return readRepoFile(rel);
+      },
+    };
+    expect(refProblems(ref, deleted).join()).toMatch(/snapshot file missing/);
+
+    // Every PNG deleted: nothing fails, because no source requires a screenshot.
+    const noPngs: Archive = {
+      ...archive,
+      manifest: { ...captures, images: {} },
+      readFile: (rel) => {
+        if (rel.endsWith(".png")) throw new Error("ENOENT");
+        return readRepoFile(rel);
+      },
+    };
+    for (const r of refs) expect(refProblems(r, noPngs), `${r.sourceId} ${r.pinpoint}`).toEqual([]);
+
+    // A source that keeps screenshots still fails without its PNG.
+    const s10 = sources["at-ustg-s10"] as EvidenceSource;
+    const requiresPng: Archive = {
+      ...noPngs,
+      srcs: { ...sources, "at-ustg-s10": { ...s10, screenshot: true } },
+    };
+    expect(refProblems(ref, requiresPng).join()).toMatch(/requires a screenshot/);
+  });
+
+  it("keeps each optional screenshot paired with the current archived snapshot of its source", () => {
     const keys = new Set(
       countries.flatMap((doc) => countryRefs(doc, sources).map((ref) => evidenceKey(ref))),
     );
@@ -454,47 +666,16 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
           for (const ref of claim.evidence) {
             const where = `${id} ${ref.sourceId} ${ref.pinpoint}`;
-            const source = sources[ref.sourceId];
-            expect(source, `${where}: unknown source`).toBeDefined();
             const q = normalizeText(ref.quote);
             // One footnote may back a claim only if its quote proves part of that claim.
             const proves = claim.mustQuote.some((g) =>
               g.some((alt) => q.includes(normalizeText(alt))),
             );
             expect(proves, `${where}: quote proves nothing this claim states`).toBe(true);
-            for (const e of ref.emphasis) {
-              expect(q.includes(normalizeText(e)), `${where}: emphasis "${e}" not in quote`).toBe(
-                true,
-              );
-            }
-            if (source?.language !== "en") {
-              expect(
-                ref.translation,
-                `${where}: non-English quote needs a translation`,
-              ).toBeTruthy();
-            }
             expect(
-              visibleSnapshot(ref.sourceId).includes(q),
-              `${where}: quote not verbatim in archived source`,
-            ).toBe(true);
-            expect(
-              quoteInPinpoint(visibleSnapshot(ref.sourceId), ref.pinpoint, ref.quote),
-              `${where}: quote not inside the section its pinpoint names (null: pinpoint form not supported)`,
-            ).toBe(true);
-
-            const key = evidenceKey(ref);
-            const image = captures.images[key];
-            expect(
-              image,
-              `${where}: no capture (run bun tools/evidence/capture.ts ${doc.country})`,
-            ).toBeDefined();
-            expect(image?.capturedAt && image.capturedAt <= today, `${where}: capture date`).toBe(
-              true,
-            );
-            expect(
-              existsSync(resolve(ROOT, image?.path ?? "")),
-              `${where}: capture file missing`,
-            ).toBe(true);
+              refProblems(ref),
+              `${where} (run bun tools/evidence/capture.ts ${doc.country})`,
+            ).toEqual([]);
           }
         });
       }

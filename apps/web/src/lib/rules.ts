@@ -197,6 +197,8 @@ import {
   CountryEvidenceSchema,
   type EvidenceSource,
   EvidenceSourceSchema,
+  type ServedSource,
+  servedEvidence,
 } from "../../../api/src/customs/evidence";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
@@ -215,4 +217,11 @@ export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntr
     const doc = CountryEvidenceSchema.parse(m.default);
     return [doc.country, doc];
   }),
+);
+
+/** Every cited source with its archived snapshot, as served under /evidence/. */
+export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
+  Object.values(COUNTRY_EVIDENCE),
+  EVIDENCE_SOURCES,
+  EVIDENCE_CAPTURES,
 );
