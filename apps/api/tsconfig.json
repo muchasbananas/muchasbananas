@@ -5,5 +5,5 @@
     "rootDir": "../..",
     "baseUrl": "."
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "../../rules/**/*.json"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "../../rules/**/*.json", "../../package.json"]
 }

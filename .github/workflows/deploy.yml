@@ -47,7 +47,10 @@ jobs:
 
       - name: Deploy API
         working-directory: apps/api
-        run: ../../node_modules/.bin/wrangler deploy
+        run: |
+          ../../node_modules/.bin/wrangler deploy \
+            --define "__BUILD_TIME__:\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"" \
+            --define "__GIT_SHA__:\"${GITHUB_SHA::7}\""
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
@@ -66,6 +69,8 @@ jobs:
           test "$health" = 200
           test "$(jq -r .status /tmp/health.json)" = ok
           test "$(jq -r .rulesetVersion /tmp/health.json)" = "$expected"
+          test "$(jq -r .version /tmp/health.json)" = "$(jq -r .version package.json)"
+          test "$(jq -r .build.commit /tmp/health.json)" = "${GITHUB_SHA::7}"
           code=$(curl -sS -o /tmp/quote.json -w '%{http_code}' -X POST https://api.muchasbananas.com/v1/customs/quote \
             -H 'content-type: application/json' \
             -d '{"origin":{"country":"CN"},"destination":{"country":"DE"},"incoterms":"DDP","buyerType":"B2C","currency":"EUR","items":[{"id":"smoke","hs6":"900410","description":"sunglasses","originCountry":"CN","quantity":1,"unitPrice":{"amount":4000,"currency":"EUR"}}]}')
@@ -74,3 +79,4 @@ jobs:
           site=$(curl -sS -o /tmp/index.html -w '%{http_code}' "https://muchasbananas.com/?deploy=$GITHUB_SHA")
           test "$site" = 200
           grep -q "Muchas Bananas" /tmp/index.html
+          grep -q "commit ${GITHUB_SHA::7}" /tmp/index.html

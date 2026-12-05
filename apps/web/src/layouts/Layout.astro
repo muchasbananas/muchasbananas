@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { RULES_MANIFEST } from "../lib/rules";
+import { BUILD_INFO, BUILD_SUMMARY } from "../lib/build";
 
 interface Props {
   title: string;
@@ -59,13 +59,14 @@ const navLinks = [
 
         <div class="flex items-center gap-3">
           <a
-            href="https://api.muchasbananas.com/v1/customs/coverage"
+            href={BUILD_INFO.commit ? `https://github.com/MuchasBananas/muchasbananas/commit/${BUILD_INFO.commit}` : "https://github.com/MuchasBananas/muchasbananas"}
             target="_blank"
             rel="noreferrer"
+            title={BUILD_SUMMARY}
             class="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-            v{RULES_MANIFEST.rulesetVersion}
+            v{BUILD_INFO.version}
           </a>
           <a
             href="https://github.com/MuchasBananas/muchasbananas"
@@ -93,6 +94,7 @@ const navLinks = [
       <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div class="flex flex-col gap-1">
           <p class="font-medium text-foreground">Muchas Bananas — MIT Open-Source Cross-Border Commerce APIs</p>
+          <p class="font-mono" title={BUILD_INFO.builtAt}>{BUILD_SUMMARY}</p>
           <p>Informational landed-cost estimates &amp; merchant compliance checklists (basis: "estimate"), not legal or tax advice. Country and guide pages list their sources; check them before relying on a value. Values marked "Unverified — evidence pending" have not yet been checked against primary sources.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">

@@ -1,4 +1,5 @@
 import { loadDefaultRulePack } from "./customs/rulepack.js";
+import { APP_VERSION } from "./version.js";
 
 export function buildOpenApiSpec() {
   const pack = loadDefaultRulePack();
@@ -7,7 +8,8 @@ export function buildOpenApiSpec() {
     openapi: "3.1.0",
     info: {
       title: "Muchas Bananas API",
-      version: pack.manifest.rulesetVersion,
+      version: APP_VERSION,
+      "x-ruleset-version": pack.manifest.rulesetVersion,
       description:
         'Open-source, API-first cross-border commerce platform — Landed Cost, Tariffs, VAT/GST, De Minimis & Compliance. Informational estimates with official government citations (`basis: "estimate"`).',
       license: {

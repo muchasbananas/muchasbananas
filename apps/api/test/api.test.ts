@@ -27,6 +27,28 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(spec.paths["/v1/customs/quote"]).toBeDefined();
   });
 
+  it("reports the release version, build and data version", async () => {
+    const pkg = (await import("../../../package.json")).default as { version: string };
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(-rc\.\d+)?$/);
+
+    const health = await app.request("/health");
+    expect(health.headers.get("X-API-Version")).toBe(pkg.version);
+    const body = (await health.json()) as {
+      version: string;
+      build: { time: string | null; commit: string | null };
+      rulesetVersion: string;
+    };
+    expect(body.version).toBe(pkg.version);
+    expect(body.build).toEqual({ time: null, commit: null });
+    expect(body.rulesetVersion).toBe("2026.12.05");
+
+    const spec = (await (await app.request("/v1/openapi.json")).json()) as {
+      info: { version: string; "x-ruleset-version": string };
+    };
+    expect(spec.info.version).toBe(pkg.version);
+    expect(spec.info["x-ruleset-version"]).toBe("2026.12.05");
+  });
+
   it("handles POST /v1/customs/quote, POST /v1/customs/requirements, GET tariffs & countries", async () => {
     const quoteRes = await app.request("/v1/customs/quote", {
       method: "POST",
