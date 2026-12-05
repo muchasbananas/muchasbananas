@@ -45,6 +45,7 @@ import {
   EvidenceSourceSchema,
   evidenceKey,
   HIDDEN_CLASSES,
+  HIDDEN_STYLE,
   htmlToVisibleText,
   normalizeText,
   quoteInPinpoint,
@@ -113,9 +114,59 @@ function clipAroundMarks() {
   };
 }
 
+const ASIDE = process.env.ASIDE_BIN ?? `${process.env.HOME}/.local/bin/aside`;
+
+/**
+ * Fetches a page through a real browser session (the Aside browser), for sites that refuse
+ * automated clients. Archives the DOM the browser rendered: that is the text a reader saw. It
+ * waits until the page's text shows `versionQuote` (the page date the archive must prove), not
+ * for a fixed time, so a slow page is not archived half-rendered.
+ */
+function fetchViaBrowser(url: string, versionQuote: string) {
+  const script = `const ev = await openTab(${JSON.stringify(url)});
+await ev.waitForFunction((q) => {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const parts = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (!["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(n.parentElement?.tagName ?? "")) parts.push(n.nodeValue);
+  }
+  return parts.join(" ").replace(/[\\s\\u00a0]+/g, " ").includes(q);
+}, ${JSON.stringify(normalizeText(versionQuote))}, { timeout: 90000 });
+const evHtml = await ev.content();
+console.log("<<<EVIDENCE " + ev.url() + " " + Buffer.from(evHtml, "utf8").toString("base64") + " EVIDENCE>>>");
+await closeTab(ev);`;
+  const run = Bun.spawnSync([ASIDE, "repl", script], { stdout: "pipe", stderr: "pipe" });
+  const out = run.stdout.toString();
+  const m = /<<<EVIDENCE (\S+) ([A-Za-z0-9+/=]+) EVIDENCE>>>/.exec(out);
+  if (run.exitCode !== 0 || !m?.[1] || !m[2]) {
+    throw new Error(
+      `browser fetch failed for ${url}: ${out.slice(0, 300)} ${run.stderr.toString()}`,
+    );
+  }
+  const body = Buffer.from(m[2], "base64");
+  if (
+    /<title>[^<]*(?:Just a moment|Attention Required|page not found|לא נמצא)/i.test(
+      body.toString("utf8"),
+    )
+  ) {
+    throw new Error(`browser fetch of ${url} returned a challenge or error page`);
+  }
+  return { body, finalUrl: m[1] };
+}
+
 async function fetchSource(page: Page, id: string) {
   const source = sources[id];
   if (!source) throw new Error(`Unknown source ${id}`);
+  if (source.fetchedVia === "browser") {
+    const { body, finalUrl } = fetchViaBrowser(source.captureUrl, source.versionQuote);
+    return {
+      source,
+      body,
+      contentType: "text/html; charset=utf-8",
+      visible: htmlToVisibleText(body.toString("utf8")),
+      finalUrl,
+    };
+  }
   // Official sites rate-limit (RIS answers 503, EUR-Lex 429) or answer with a bot challenge
   // (EUR-Lex: HTTP 202 and a JavaScript page that sets a cookie). Wait and fetch again; never
   // archive a challenge page (the versionQuote check would also reject it).
@@ -200,13 +251,20 @@ async function capture(country: string, allScreenshots: boolean) {
 
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({
+    const contextOptions = {
       viewport: { width: 1200, height: 900 },
       deviceScaleFactor: 1.5,
       locale: "en-GB",
-    });
+    };
+    const context = await browser.newContext(contextOptions);
+    // A browser-archived page is the DOM after its scripts ran; running them again offline
+    // would rebuild or blank it, so its screenshots render it as archived.
+    const staticContext = await browser.newContext({ ...contextOptions, javaScriptEnabled: false });
     for (const [sourceId, refs] of refsBySource) {
-      const page = await context.newPage();
+      const page = await (sources[sourceId]?.fetchedVia === "browser"
+        ? staticContext
+        : context
+      ).newPage();
       const viewerPage = await context.newPage();
       try {
         const { source, body, contentType, visible, finalUrl } = await fetchSource(page, sourceId);
@@ -237,7 +295,7 @@ async function capture(country: string, allScreenshots: boolean) {
             failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
             continue;
           }
-          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote) !== true) {
+          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote, html) !== true) {
             failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
             continue;
           }
@@ -245,6 +303,7 @@ async function capture(country: string, allScreenshots: boolean) {
             quote: ref.quote,
             emphasis: ref.emphasis,
             hidden: [...HIDDEN_CLASSES],
+            hiddenStyle: HIDDEN_STYLE.source,
           };
           const inViewer = await markInViewerDom(viewerPage, html, args);
           if (!inViewer.ok) {
@@ -257,6 +316,15 @@ async function capture(country: string, allScreenshots: boolean) {
           }
           // Fresh DOM for every quote so earlier highlights never leak into a capture.
           await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
+          // A full-page screenshot widens the viewport to the page's width, which moves
+          // right-aligned (Hebrew) text that overflows sideways; widen first so the clip
+          // measured below is where the text is painted.
+          for (let i = 0; i < 3; i++) {
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            const view = page.viewportSize();
+            if (!view || wide <= view.width) break;
+            await page.setViewportSize({ width: wide, height: view.height });
+          }
           const marked = (await page.evaluate(
             `(${markQuote.toString()})(document, ${JSON.stringify(args)})`,
           )) as ReturnType<typeof markQuote>;

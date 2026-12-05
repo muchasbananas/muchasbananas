@@ -27,7 +27,7 @@ describe("quoteLandedCost() core customs engine", () => {
     });
 
     expect(res.basis).toBe("estimate");
-    expect(res.rulesetVersion).toBe("2026.12.05");
+    expect(res.rulesetVersion).toBe("2026.12.05.1");
     expect(res.effectiveAt).toBe("2026-12-05");
     // DE has a reduced VAT rate for imported goods that the engine does not map goods to
     expect(res.unknowns.map((u) => u.code)).toEqual(["REDUCED_VAT_RATE_NOT_EVALUATED"]);

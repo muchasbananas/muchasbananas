@@ -41,7 +41,7 @@ import Layout from "../../layouts/Layout.astro";
         <dd id="ev-sha" class="font-mono break-all"></dd>
       </dl>
       <blockquote id="ev-quote" class="hidden border-l-2 pl-3 leading-relaxed"></blockquote>
-      <p id="ev-translation" class="hidden pl-3 italic text-muted-foreground" lang="en"></p>
+      <p id="ev-translation" class="hidden pl-3 italic text-muted-foreground" lang="en" dir="ltr"></p>
       <p id="ev-links" class="hidden flex flex-wrap gap-x-4 gap-y-1">
         <a id="ev-live" class="underline underline-offset-2" target="_blank" rel="noreferrer">
           Check the live page today &rarr;
@@ -164,14 +164,21 @@ import Layout from "../../layouts/Layout.astro";
     doc.head.prepend(charset, csp, style);
   }
 
+  const RTL_LANGUAGES = ["he", "ar", "fa", "ur", "yi"];
+
   function showQuote(quote: string, emphasis: readonly string[], lang: string) {
     const marks = new Array<boolean>(quote.length).fill(false);
     for (const e of emphasis) {
       const at = quote.indexOf(e);
       if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
     }
-    const el = $("ev-quote");
+    // The quote keeps its own language and reading direction (Hebrew is right to left); the
+    // note after it stays in the page's English, left to right.
+    const block = $("ev-quote");
+    const el = document.createElement("span");
     el.lang = lang;
+    el.dir = RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr";
+    block.append(el);
     el.append("“");
     let i = 0;
     while (i < quote.length) {
@@ -188,12 +195,12 @@ import Layout from "../../layouts/Layout.astro";
       }
       i = j;
     }
-    el.append("” ");
+    el.append("”");
     const note = document.createElement("span");
     note.className = "text-muted-foreground";
     note.textContent = "(emphasis added)";
-    el.append(note);
-    el.classList.remove("hidden");
+    block.append(" ", note);
+    block.classList.remove("hidden");
   }
 
   async function main() {
@@ -244,7 +251,12 @@ import Layout from "../../layouts/Layout.astro";
     }
 
     const doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(bytes), "text/html");
-    const result = markQuote(doc, { quote: ref.quote, emphasis: ref.emphasis, hidden: index.hidden });
+    const result = markQuote(doc, {
+      quote: ref.quote,
+      emphasis: ref.emphasis,
+      hidden: index.hidden,
+      hiddenStyle: index.hiddenStyle,
+    });
     if (!result.ok) {
       throw new ViewerError(`The quote could not be found in the archived copy (${result.error}).`);
     }

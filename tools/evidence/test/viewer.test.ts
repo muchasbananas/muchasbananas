@@ -1,7 +1,8 @@
 /**
  * The evidence viewer (/evidence/view/) in a real browser, against the built site:
  * - every quote any built page links opens the viewer, which highlights exactly the quote in
- *   the archived copy and scrolls to it, quickly enough under CPU throttling;
+ *   the archived copy, in text a reader sees, and scrolls to it, quickly enough under CPU
+ *   throttling; a right-to-left quote is shown right to left;
  * - nothing in an archived copy runs, even when it is shown without being cleaned first;
  * - a snapshot that does not match its hash is refused.
  *
@@ -200,6 +201,11 @@ describe("evidence viewer", () => {
               .join(""),
           );
           expect(normalizeText(marked)).toBe(normalizeText(quote));
+          // Every mark is rendered text, not a copy hidden in a display:none tooltip.
+          expect(
+            await marks.evaluateAll((ms) => ms.every((m) => m.getClientRects().length > 0)),
+            `${ref}: highlight in hidden text`,
+          ).toBe(true);
           expect(await frame.locator("#mb-quote").count()).toBe(1);
           // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
           // the deadline; left() throws once it has passed, so a late result never counts.
@@ -222,6 +228,9 @@ describe("evidence viewer", () => {
         expect(header).toContain("SHA-256 checked in your browser");
         expect(header).toContain(index.versionInForce);
         expect(header).toContain(index.refs[ref]?.pinpoint ?? "\u0000");
+        const quoted = page.locator("#ev-quote > span[lang]");
+        expect(await quoted.getAttribute("lang"), ref).toBe(index.language);
+        expect(await quoted.getAttribute("dir"), ref).toBe(index.language === "he" ? "rtl" : "ltr");
         const live = await page.locator("#ev-live").getAttribute("href");
         expect(live?.startsWith(`${index.url}#:~:text=`)).toBe(true);
       } finally {

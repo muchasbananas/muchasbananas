@@ -1,3 +1,4 @@
+import { COUNTRY_EVIDENCE } from "./evidence-pack.js";
 import { convertMoney, money, percentOf, shareOut, stripIncludedVat } from "./money.js";
 import {
   activeThreshold,
@@ -12,6 +13,7 @@ import {
 } from "./rulepack.js";
 import {
   type CarrierBrokerageOutput,
+  type DeMinimisThreshold,
   type QuoteLineOutput,
   type QuoteRequest,
   QuoteRequestSchema,
@@ -592,10 +594,42 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // Step 4: Parcel-level duty & VAT de minimis checks (intrinsic / cif)
   let parcelDutyDeMinimis = false;
   let parcelVatDeMinimis = false;
+  // Messages that state a destination's rules are unverified unless its page has claim-level
+  // evidence for them.
+  const destVerification =
+    destRule && COUNTRY_EVIDENCE[destRule.iso2] ? {} : { verification: "unverified" as const };
+
+  // A relief's conditions besides its amount: who may claim it and which goods it excludes.
+  const excludedFromRelief = new Map<string, { reliefs: string[]; prefixes: string[] }>();
+  const unclassifiedForRelief = new Set<string>();
+  const reliefConditionsMet = (threshold: DeMinimisThreshold, name: string): boolean => {
+    if (threshold.appliesToBuyerTypes && !threshold.appliesToBuyerTypes.includes(req.buyerType)) {
+      return false;
+    }
+    const prefixes = threshold.excludedHsPrefixes ?? [];
+    let met = true;
+    for (const l of prepared) {
+      if (prefixes.length > 0 && !l.hs6) unclassifiedForRelief.add(l.id);
+      const hit = prefixes.filter((prefix) => l.hs6?.startsWith(prefix));
+      if (hit.length === 0) continue;
+      const entry = excludedFromRelief.get(l.id) ?? { reliefs: [], prefixes: [] };
+      entry.reliefs.push(name);
+      entry.prefixes.push(...hit);
+      excludedFromRelief.set(l.id, entry);
+      met = false;
+    }
+    return met;
+  };
+  const appliedReliefs: DeMinimisThreshold[] = [];
 
   if (!isDomestic && destRule) {
     const dutyThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
-    if (dutyThreshold && !euLowValueActive && dutyThreshold.basis !== "tax_amount") {
+    if (
+      dutyThreshold &&
+      !euLowValueActive &&
+      dutyThreshold.basis !== "tax_amount" &&
+      reliefConditionsMet(dutyThreshold, "duty")
+    ) {
       const basisVal =
         dutyThreshold.basis === "cif"
           ? subtotalAfterDiscount + totalShipping
@@ -603,6 +637,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const basisConverted = convertMoney(basisVal, currency, dutyThreshold.currency, fxRates);
       if (basisConverted <= dutyThreshold.amount) {
         parcelDutyDeMinimis = true;
+        appliedReliefs.push(dutyThreshold);
         trace.push({
           step: "duty_de_minimis",
           description: `Parcel value is within ${destRule.iso2} duty de minimis (${dutyThreshold.basis}).`,
@@ -613,7 +648,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
 
     const vatThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
-    if (vatThreshold && vatThreshold.basis !== "tax_amount") {
+    if (
+      vatThreshold &&
+      vatThreshold.basis !== "tax_amount" &&
+      reliefConditionsMet(vatThreshold, destRule.taxName)
+    ) {
       const basisVal =
         vatThreshold.basis === "cif"
           ? subtotalAfterDiscount + totalShipping
@@ -621,6 +660,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const basisConverted = convertMoney(basisVal, currency, vatThreshold.currency, fxRates);
       if (basisConverted <= vatThreshold.amount) {
         parcelVatDeMinimis = true;
+        appliedReliefs.push(vatThreshold);
         trace.push({
           step: "vat_de_minimis",
           description: `Parcel value is within ${destRule.iso2} ${destRule.taxName} de minimis (${vatThreshold.basis}).`,
@@ -628,6 +668,53 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           readDate: destRule.readDate,
         });
       }
+    }
+
+    if (excludedFromRelief.size > 0) {
+      const entries = [...excludedFromRelief.values()];
+      const reliefs = [...new Set(entries.flatMap((e) => e.reliefs))].join(" and ");
+      const prefixes = [...new Set(entries.flatMap((e) => e.prefixes))].join(", ");
+      unknowns.push({
+        code: "DE_MINIMIS_EXCLUDED_GOODS",
+        field: "items",
+        severity: "warning",
+        ...destVerification,
+        message: `Lines ${[...excludedFromRelief.keys()].join(", ")} have HS codes under ${prefixes}, which may hold goods the ${destRule.iso2} ${reliefs} low-value relief excludes. No ${reliefs} relief was applied to this consignment; check the goods and whether the rest of the consignment still qualifies.`,
+      });
+    }
+
+    const unclassified = [...unclassifiedForRelief].filter((id) => !excludedFromRelief.has(id));
+    if (unclassified.length > 0 && appliedReliefs.some((t) => t.excludedHsPrefixes)) {
+      unknowns.push({
+        code: "DE_MINIMIS_EXCLUSION_NOT_EVALUATED",
+        field: "items",
+        severity: "warning",
+        ...destVerification,
+        message: `Lines ${unclassified.join(", ")} have no HS code, so the quote could not check them against the goods the ${destRule.iso2} low-value relief excludes. The relief was applied; it does not apply if these lines hold excluded goods.`,
+      });
+    }
+
+    if (effectiveDiscount > 0 && appliedReliefs.some((t) => t.someDiscountsNotDeducted)) {
+      unknowns.push({
+        code: "DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT",
+        field: "discount",
+        severity: "warning",
+        ...destVerification,
+        message: `The quote deducted the discount before testing the ${destRule.iso2} low-value relief. ${destRule.iso2} does not deduct some discounts (for example vouchers, loyalty points or compensation for an earlier order) from the value it tests; if this discount is one of them, the value before the discount counts and the relief applied here may not apply.`,
+      });
+    }
+
+    const appliedWindows = appliedReliefs.flatMap((t) =>
+      t.aggregatesShipmentsWithinHours ? [t.aggregatesShipmentsWithinHours] : [],
+    );
+    if (appliedWindows.length > 0) {
+      unknowns.push({
+        code: "SPLIT_CONSIGNMENT_NOT_EVALUATED",
+        field: "items",
+        severity: "warning",
+        ...destVerification,
+        message: `${destRule.iso2} treats packages sent by the same supplier to the same importer up to ${Math.max(...appliedWindows)} hours apart as one consignment and taxes their combined value. The quote sees this shipment only: if other packages to this buyer were or will be sent within that window, the relief applied here may not apply.`,
+      });
     }
   }
 
@@ -999,6 +1086,22 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       severity: "warning",
       verification: "unverified",
       message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
+    });
+  }
+
+  // Import taxes the engine does not compute, unless an applied relief exempts the consignment
+  // from all of them.
+  if (
+    destRule?.otherImportTaxes &&
+    !isDomestic &&
+    !appliedReliefs.some((t) => t.coversOtherImportTaxes)
+  ) {
+    unknowns.push({
+      code: "OTHER_IMPORT_TAXES_NOT_EVALUATED",
+      field: "items",
+      severity: "warning",
+      ...destVerification,
+      message: `${destRule.iso2} may also levy ${destRule.otherImportTaxes.join(" and ")} on these goods. The quote does not compute it, so its totals may be too low.`,
     });
   }
 

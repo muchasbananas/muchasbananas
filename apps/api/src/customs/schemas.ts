@@ -211,6 +211,33 @@ export const DeMinimisThresholdSchema = z.object({
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
+  /** Buyer types the relief is open to; absent means every buyer (e.g. own-use imports only). */
+  appliesToBuyerTypes: z.array(BuyerTypeSchema).min(1).optional(),
+  /**
+   * HS chapters, headings or subheadings the relief does not cover. The engine applies no
+   * relief to a consignment containing such a line and returns a warning, because whether the
+   * excluded goods count towards the threshold is not modelled.
+   */
+  excludedHsPrefixes: z
+    .array(z.string().regex(/^\d{2,6}$/))
+    .min(1)
+    .optional(),
+  /**
+   * Shipments from the same supplier to the same importer this many hours apart or less are one
+   * consignment. A quote sees one shipment only, so the engine warns when it applies the relief.
+   */
+  aggregatesShipmentsWithinHours: z.number().int().positive().optional(),
+  /**
+   * The relief exempts the consignment from every import tax, including the country's
+   * `otherImportTaxes`, so the engine does not warn about those when it applies the relief.
+   */
+  coversOtherImportTaxes: z.literal(true).optional(),
+  /**
+   * Some discounts (e.g. vouchers or loyalty points) are not deducted from the value tested
+   * against the threshold. The quote cannot tell which kind a request's discount is, so it warns
+   * when it applies the relief to a discounted consignment.
+   */
+  someDiscountsNotDeducted: z.literal(true).optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
@@ -254,6 +281,8 @@ export const CountryVatRuleSchema = z.object({
     vatRelief: DeMinimisThresholdSchema.nullable(),
     simplifiedEntry: DeMinimisThresholdSchema.nullable(),
   }),
+  /** Import taxes besides duty and VAT that the engine does not compute (e.g. Israeli purchase tax). */
+  otherImportTaxes: z.array(z.string().min(1)).min(1).optional(),
   originDeclarationThreshold: MoneyInputSchema.nullable(),
   checkoutBuyerIds: z.array(CheckoutBuyerIdSchema),
   sourceUrl: z.string().url(),

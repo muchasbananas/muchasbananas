@@ -31,7 +31,12 @@ import {
   statusProblems,
   viewerPath,
 } from "../src/customs/evidence.js";
-import { COUNTRY_EVIDENCE, claimsForOutput, countryPageUrl } from "../src/customs/evidence-pack.js";
+import {
+  COUNTRY_EVIDENCE,
+  claimsForOutput,
+  countryPageUrl,
+  linkOutputToClaims,
+} from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -71,7 +76,7 @@ const archive: Archive = { manifest: captures, srcs: sources, readFile: readRepo
 function readSnapshot(
   sourceId: string,
   { manifest, readFile }: Archive = archive,
-): { text: string } | { problems: string[] } {
+): { text: string; html: string } | { problems: string[] } {
   const snap = manifest.snapshots[sourceId];
   if (!snap) return { problems: [`${sourceId}: no archived snapshot`] };
   const problems: string[] = [];
@@ -93,18 +98,26 @@ function readSnapshot(
   const sha = createHash("sha256").update(bytes).digest("hex");
   if (sha !== snap.sha256)
     problems.push(`${sourceId}: snapshot SHA-256 is ${sha}, not ${snap.sha256}`);
-  return problems.length > 0 ? { problems } : { text: htmlToVisibleText(bytes.toString("utf8")) };
+  if (problems.length > 0) return { problems };
+  const html = bytes.toString("utf8");
+  return { text: htmlToVisibleText(html), html };
 }
 
-const snapshotText = new Map<string, string>();
-function visibleSnapshot(sourceId: string): string {
-  const cached = snapshotText.get(sourceId);
+const snapshotCache = new Map<string, { text: string; html: string }>();
+function archived(sourceId: string): { text: string; html: string } {
+  const cached = snapshotCache.get(sourceId);
   if (cached !== undefined) return cached;
   const read = readSnapshot(sourceId);
   if ("problems" in read) throw new Error(read.problems.join("; "));
-  snapshotText.set(sourceId, read.text);
-  return read.text;
+  snapshotCache.set(sourceId, read);
+  return read;
 }
+const visibleSnapshot = (sourceId: string) => archived(sourceId).text;
+/** Whether `quote` lies in the section `pinpoint` names in the archived copy of `sourceId`. */
+const inPinpoint = (sourceId: string, pinpoint: string, quote: string) => {
+  const { text, html } = archived(sourceId);
+  return quoteInPinpoint(text, pinpoint, quote, html);
+};
 
 /**
  * Everything one quote needs to be published: a known official source; an intact archived
@@ -127,11 +140,10 @@ function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
   for (const e of ref.emphasis) {
     if (!q.includes(normalizeText(e))) problems.push(`${where}: emphasis "${e}" not in quote`);
   }
-  const read =
-    a === archive ? { text: visibleSnapshot(ref.sourceId) } : readSnapshot(ref.sourceId, a);
+  const read = a === archive ? archived(ref.sourceId) : readSnapshot(ref.sourceId, a);
   if ("problems" in read) return [...problems, ...read.problems];
   if (!read.text.includes(q)) problems.push(`${where}: quote not verbatim in archived source`);
-  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote) !== true) {
+  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.html) !== true) {
     problems.push(
       `${where}: quote not inside the section its pinpoint names (or pinpoint form not supported)`,
     );
@@ -231,10 +243,20 @@ const GERMAN_MONTHS = [
 /** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
 const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
+const CURRENCY_CODES = [...Intl.supportedValuesOf("currency"), "NIS"].filter(
+  (c) => c !== "EUR" && c !== "USD",
+);
+const CURRENCY_AMOUNT = new RegExp(
+  `\\b(${CURRENCY_CODES.join("|")}) ?(\\d+(?:[.,]\\d+)?)|(\\d+(?:[.,]\\d+)?) ?(${CURRENCY_CODES.join("|")})\\b`,
+  "g",
+);
+
 /**
  * Every value a reader sees in a claim (its label and its displayed text) must appear in the
  * claim's quotes with its unit:
- * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count)
+ * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count);
+ *   "USD 75" needs "USD 75", "$75", "75$" or "75 דולר"; any other ISO currency code (and NIS)
+ *   needs that code next to the number ("NIS 75" is not proven by "75$")
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
  * - dates: "1 July 2026" needs "1 July 2026", "01.07.2026" or "1. Juli 2026"
  * Any other number (an article, annex or CN code) must appear in the quotes as a whole number.
@@ -262,6 +284,20 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     const n = num(a ?? b ?? "");
     return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b)`]);
   });
+  const usd = /(?:USD|\$) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:USD\b|\$)/g;
+  rest = rest.replace(usd, (whole, a?: string, b?: string) => {
+    const n = num(a ?? b ?? "");
+    return check(whole, [`(?:USD|\\$) ?${n}`, `${n} ?(?:USD\\b|\\$|דולר)`]);
+  });
+  // Any other currency, by ISO code (and NIS for the shekel): its code must be quoted with it.
+  rest = rest.replace(
+    CURRENCY_AMOUNT,
+    (whole, code1?: string, a?: string, b?: string, code2?: string) => {
+      const n = num(a ?? b ?? "");
+      const code = code1 ?? code2 ?? "";
+      return check(whole, [`${code} ?${n}`, `${n} ?${code}\\b`]);
+    },
+  );
   rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
     check(whole, [`${num(n)} ?%`, `${num(n)} (?:per cent|Prozent)`]),
   );
@@ -326,7 +362,7 @@ function displayProblems(doc: CountryEvidence, resolve: (path: string) => unknow
 
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("has at least one fully evidenced country", () => {
-    expect(countries.map((c) => c.country)).toContain("AT");
+    expect(countries.map((c) => c.country)).toEqual(expect.arrayContaining(["AT", "IL"]));
   });
 
   it("serves every evidenced country from the API", () => {
@@ -347,6 +383,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     ]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
+    expect(unquotedNumbers("up to USD 75", "שערכם הכולל עד 75$ - פטור")).toEqual([]);
+    expect(unquotedNumbers("up to USD 500", 'אינו עולה על 500 דולר ארה"ב')).toEqual([]);
+    expect(unquotedNumbers("up to USD 150", "בהפרש של עד 150 שעות")).toEqual(["USD 150"]);
+    expect(unquotedNumbers("up to USD 75", "אינו עולה על 750 דולר")).toEqual(["USD 75"]);
+    expect(unquotedNumbers("above NIS 75", "שערכם הכולל עד 75$ - פטור")).toEqual(["NIS 75"]);
+    expect(unquotedNumbers("above GBP 135", "not exceeding GBP 135")).toEqual([]);
+    expect(unquotedNumbers("above 135 GBP", "not exceeding £135")).toEqual(["135 GBP"]);
   });
 
   it("rejects the historical €22 exemption displayed as €23 (quotes contain 'Article 23')", () => {
@@ -381,6 +424,84 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const maintained = "the customs duty relief for goods below EUR 150 was maintained";
     expect(quoteInPinpoint(reg382, "recital 2", maintained)).toBe(true);
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
+  });
+
+  it("resolves gov.il and Israeli tariff pinpoints to the section they name, and rejects wrong ones", () => {
+    const sec = "עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים";
+    const info = "il-ita-personal-import-info";
+    expect(inPinpoint(info, 'section "כללי" (General)', sec)).toBe(true);
+    // A sentence from another section of the same page.
+    expect(inPinpoint(info, 'section "כללי" (General)', "יבוא רכב הינו תהליך מורכב")).toBe(false);
+    expect(inPinpoint(info, 'section "כללי" (General)', "טובין שערכם אינו עולה על 200$")).toBe(
+      false,
+    );
+    expect(inPinpoint(info, 'section "יבוא רכב" (Vehicle import)', sec)).toBe(false);
+    expect(inPinpoint(info, 'section "No such section"', sec)).toBe(null);
+    expect(inPinpoint(info, 'section "General"', sec)).toBe(null);
+    expect(inPinpoint(info, "ch 1", sec)).toBe(null);
+    // Without the HTML the section cannot be located.
+    expect(quoteInPinpoint(visibleSnapshot(info), 'section "כללי" (General)', sec)).toBe(null);
+
+    const ch4 = "il-ita-guide-ch4";
+    const q75 = "משלוח המכיל חפצים שערכם הכולל עד 75$ - פטור לחלוטין מתשלום מסי יבוא.";
+    expect(inPinpoint(ch4, "ch 4", q75)).toBe(true);
+    expect(inPinpoint(ch4, "ch 5", q75)).toBe(null);
+    expect(inPinpoint(ch4, "ch 99", q75)).toBe(null);
+    // A chapter-menu entry and the page header are not chapter text.
+    expect(inPinpoint(ch4, "ch 4", "יבוא משלוח שערכו מעל $1,000")).toBe(false);
+    expect(inPinpoint(ch4, "ch 4", "מדריך זה מרכז את כל המידע")).toBe(false);
+
+    const vh = "il-ita-vat-history";
+    expect(inPinpoint(vh, "list of rate changes", '1.1.25 עלה המע"מ ל-18%')).toBe(true);
+    expect(inPinpoint(vh, "list of rate changes", 'בדף זה מרוכזים שינויי שיעור המע"מ')).toBe(false);
+
+    const t02 = "il-tariff-9802000000";
+    const q02 = 'ובלבד שמחיר העסקה שלהם אינו עולה על 75 דולר ארה"ב';
+    expect(inPinpoint(t02, "First Addition, item 98.02 (discount code 9802000000)", q02)).toBe(
+      true,
+    );
+    // Item number and code disagree.
+    expect(inPinpoint(t02, "First Addition, item 98.99 (discount code 9802000000)", q02)).toBe(
+      null,
+    );
+    expect(
+      inPinpoint(t02, "First Addition, item 98.02 (discount code 9802000000) whole page", q02),
+    ).toBe(null);
+    // The item text is not its parent group's.
+    expect(inPinpoint(t02, "First Addition, item 90.00 (discount code 9000000000)", q02)).toBe(
+      false,
+    );
+    const leaf = "il-tariff-9803300000";
+    const q03 = 'אינו עולה על 500 דולר ארה"ב';
+    const rate = "כללי פטור כל אחד 11/11/2019 31/12/2069";
+    expect(inPinpoint(leaf, "First Addition, item 98.03 (discount code 9803000000)", q03)).toBe(
+      true,
+    );
+    expect(inPinpoint(leaf, "First Addition, item 98.03, discount code 9803300000", q03)).toBe(
+      false,
+    );
+    expect(
+      inPinpoint(leaf, "First Addition, item 98.03, discount code 9803300000, customs rate", rate),
+    ).toBe(true);
+    // The rates table belongs to the page's own item only.
+    expect(
+      inPinpoint(leaf, "First Addition, item 98.03, discount code 9803000000, customs rate", rate),
+    ).toBe(null);
+    expect(
+      inPinpoint(
+        "il-tariff-9803101000",
+        "First Addition, item 98.03, discount code 9803102000, customs rate",
+        rate,
+      ),
+    ).toBe(null);
+    // The purchase-tax table is not the customs rate.
+    expect(
+      inPinpoint(
+        leaf,
+        "First Addition, item 98.03, discount code 9803300000, customs rate",
+        'מס קניה שיעור מס יחידת מידה תמ"א',
+      ),
+    ).toBe(false);
   });
 
   it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
@@ -523,9 +644,71 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       expect(taxPaths, `${doc.country}: tax step`).toEqual(
         expect.arrayContaining(["country.standardRatePct", "country.valuationBase"]),
       );
-      expect(tax.every((c) => c.kind === "fact")).toBe(true);
       for (const c of tax) {
         expect(c.url).toBe(`${countryPageUrl(doc.country)}#claim-${encodeURIComponent(c.id)}`);
+      }
+      // The step is verified only if a fact claim proves every value it states.
+      const step = linkOutputToClaims({
+        step: "destination_tax_summary",
+        sourceUrl: countryPageUrl(doc.country),
+        verification: "unverified" as const,
+      });
+      expect(step.verification, doc.country).toBe(
+        tax.every((c) => c.kind === "fact") ? undefined : "unverified",
+      );
+    }
+  });
+
+  it("keeps an output unverified when a value it relies on has no fact claim", () => {
+    const at = countryPageUrl("AT");
+    const step = {
+      step: "destination_tax_summary",
+      sourceUrl: at,
+      verification: "unverified" as const,
+    };
+    expect(linkOutputToClaims(step).verification).toBeUndefined();
+    const doc = COUNTRY_EVIDENCE.AT;
+    if (!doc) throw new Error("AT evidence missing");
+    const base = Object.entries(doc.claims).find(([, c]) =>
+      c.binds.some((b) => b.path === "country.valuationBase"),
+    );
+    expect(base).toBeDefined();
+    const [id, claim] = base ?? ["", doc.claims[""]];
+    if (!claim) return;
+    // Unbinding the base (or proving it only by policy) must not leave the step verified.
+    for (const changed of [
+      { ...claim, binds: [] },
+      { ...claim, kind: "policy" as const, evidence: [], policyNote: "x" },
+    ]) {
+      COUNTRY_EVIDENCE.AT = { ...doc, claims: { ...doc.claims, [id]: changed } };
+      try {
+        expect(linkOutputToClaims(step).verification, JSON.stringify(changed.binds)).toBe(
+          "unverified",
+        );
+      } finally {
+        COUNTRY_EVIDENCE.AT = doc;
+      }
+    }
+  });
+
+  it("keeps the rule data null where a page omits a value as null", () => {
+    for (const doc of countries) {
+      for (const o of doc.omitted) {
+        if (o.overlayValue !== null) continue;
+        expect(
+          resolvePath({ country: overlay.countries[doc.country] }, o.path),
+          `${doc.country} ${o.path}`,
+        ).toBeNull();
+      }
+    }
+  });
+
+  it("names the omitted value as null in the data when its reason says so", () => {
+    for (const doc of countries) {
+      for (const o of doc.omitted) {
+        if (/overlay value is null/.test(o.reason)) {
+          expect(o.overlayValue, `${doc.country} ${o.path}: set overlayValue: null`).toBeNull();
+        }
       }
     }
   });
@@ -537,7 +720,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
   });
 
-  it("archives every source byte-for-byte, proves its version in force, and is not dated in the future", () => {
+  it("archives every source as fetched (HTTP response bytes, or the DOM a browser rendered), proves its version in force, and is not dated in the future", () => {
     for (const [id, snap] of Object.entries(captures.snapshots)) {
       const source = sources[id];
       expect(source, `snapshot for unknown source ${id}`).toBeDefined();
@@ -612,16 +795,31 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       });
 
       it("fails the build for reviewers' display mutations", () => {
-        if (doc.country !== "AT") return;
-        const mutations: [string, string, string][] = [
-          ["AT.vat.r4_9.import", "Yes", "No"],
-          ["AT.buyer.vat.appliesTo", "B2B", "B2C"],
-          ["AT.buyer.vat.required", "Optional", "Required by law"],
-          ["AT.vat.standard.category", "Standard", "Reduced"],
-          ["AT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
-          ["AT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
-          ["AT.vat.r13.category", "4.9% and 10%", "4.9% and 13%"],
-        ];
+        const byCountry: Record<string, [string, string, string][]> = {
+          AT: [
+            ["AT.vat.r4_9.import", "Yes", "No"],
+            ["AT.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["AT.buyer.vat.required", "Optional", "Required by law"],
+            ["AT.vat.standard.category", "Standard", "Reduced"],
+            ["AT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["AT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+            ["AT.vat.r13.category", "4.9% and 10%", "4.9% and 13%"],
+          ],
+          IL: [
+            ["IL.vat.standard.import", "Yes", "No"],
+            ["IL.buyer.id.appliesTo", "All buyers", "B2B"],
+            ["IL.buyer.id.required", "Required", "Optional"],
+            // The figures the audit found wrong or disputed: the old USD 75 duty relief, and the
+            // USD 150 and USD 130 orders the Knesset rejected.
+            ["IL.lv.dutyRelief.status", "up to USD 500", "up to USD 75"],
+            ["IL.lv.allTaxes.status", "USD 75", "USD 150"],
+            ["IL.lv.allTaxes.status", "USD 75", "USD 130"],
+            ["IL.lv.split.status", "72 hours", "96 hours"],
+          ],
+        };
+        const mutations = byCountry[doc.country];
+        expect(mutations, `${doc.country}: no display mutations defined`).toBeDefined();
+        if (!mutations) return;
         for (const [id, from, to] of mutations) {
           const claim = doc.claims[id];
           expect(claim?.display, id).toContain(from);

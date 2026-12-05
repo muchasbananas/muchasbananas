@@ -216,6 +216,143 @@
       "language": "de",
       "versionInForce": "Authentic text as promulgated in the Federal Law Gazette on 10 June 2026",
       "versionQuote": "Ausgegeben am 10. Juni 2026 Teil I"
+    },
+    "il-tariff-9802000000": {
+      "id": "il-tariff-9802000000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30051&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30051&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803101000": {
+      "id": "il-tariff-9803101000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30056&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30056&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803102000": {
+      "id": "il-tariff-9803102000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30057&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30057&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803109000": {
+      "id": "il-tariff-9803109000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30058&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30058&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803201000": {
+      "id": "il-tariff-9803201000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30059&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30059&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803209000": {
+      "id": "il-tariff-9803209000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30060&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30060&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-tariff-9803300000": {
+      "id": "il-tariff-9803300000",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority, customs tariff book (Shaar Olami)",
+      "oscola": "צו תעריף המכס והפטורים ומס קנייה על טובין, התשע\"ז-2017 (Customs Tariff and Exemptions and Purchase Tax on Goods Order 5777-2017) (Israel), First Addition, as published in the Israel Tax Authority customs tariff book (Shaar Olami)",
+      "url": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30055&isDiscountCode=True",
+      "captureUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30055&isDiscountCode=True",
+      "language": "he",
+      "versionInForce": "Tariff book as queried for 5 December 2026: נכון לתאריך 05/12/2026 is the query date, not an amendment date, and the page names no amending order. Each rate row is dated by its own validity columns (בתוקף מ, בתוקף עד)",
+      "versionQuote": "נכון לתאריך 05/12/2026"
+    },
+    "il-ita-guide-ch3": {
+      "id": "il-ita-guide-ch3",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority (gov.il), official guidance",
+      "oscola": "Israel Tax Authority, 'מדריך לייבוא אישי באמצעות דואר חבילות או חברות שילוח' (Guide to personal import by parcel post or shipping companies) (gov.il, updated 21 June 2026)",
+      "url": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=3",
+      "captureUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=3",
+      "language": "he",
+      "fetchedVia": "browser",
+      "versionInForce": "Guidance as updated on 21 June 2026 (page date: תאריך עדכון 21.06.2026)",
+      "versionQuote": "תאריך עדכון: 21.06.2026"
+    },
+    "il-ita-guide-ch4": {
+      "id": "il-ita-guide-ch4",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority (gov.il), official guidance",
+      "oscola": "Israel Tax Authority, 'מדריך לייבוא אישי באמצעות דואר חבילות או חברות שילוח' (Guide to personal import by parcel post or shipping companies) (gov.il, updated 21 June 2026)",
+      "url": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=4",
+      "captureUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=4",
+      "language": "he",
+      "fetchedVia": "browser",
+      "versionInForce": "Guidance as updated on 21 June 2026 (page date: תאריך עדכון 21.06.2026)",
+      "versionQuote": "תאריך עדכון: 21.06.2026"
+    },
+    "il-ita-guide-ch5": {
+      "id": "il-ita-guide-ch5",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority (gov.il), official guidance",
+      "oscola": "Israel Tax Authority, 'מדריך לייבוא אישי באמצעות דואר חבילות או חברות שילוח' (Guide to personal import by parcel post or shipping companies) (gov.il, updated 21 June 2026)",
+      "url": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=5",
+      "captureUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=5",
+      "language": "he",
+      "fetchedVia": "browser",
+      "versionInForce": "Guidance as updated on 21 June 2026 (page date: תאריך עדכון 21.06.2026)",
+      "versionQuote": "תאריך עדכון: 21.06.2026"
+    },
+    "il-ita-vat-history": {
+      "id": "il-ita-vat-history",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority (gov.il), official guidance",
+      "oscola": "Israel Tax Authority, 'היסטורית שיעורי מס ערך מוסף' (History of VAT rates) (gov.il, updated 26 December 2024)",
+      "url": "https://www.gov.il/he/pages/vat-history",
+      "captureUrl": "https://www.gov.il/he/pages/vat-history",
+      "language": "he",
+      "fetchedVia": "browser",
+      "versionInForce": "Page as updated on 26 December 2024 (page date: תאריך עדכון 26.12.2024)",
+      "versionQuote": "תאריך עדכון: 26.12.2024"
+    },
+    "il-ita-personal-import-info": {
+      "id": "il-ita-personal-import-info",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Israel Tax Authority (gov.il), official guidance",
+      "oscola": "Israel Tax Authority, 'מידע לתושב ישראלי המבקש לייבא טובין ביבוא אישי' (Information for Israeli residents wishing to import goods by personal import) (gov.il, updated 11 November 2019)",
+      "url": "https://www.gov.il/he/pages/customs-personal-import-general-info",
+      "captureUrl": "https://www.gov.il/he/pages/customs-personal-import-general-info",
+      "language": "he",
+      "fetchedVia": "browser",
+      "versionInForce": "Page as updated on 11 November 2019 (page date: תאריך עדכון 11.11.2019)",
+      "versionQuote": "תאריך עדכון: 11.11.2019"
     }
   }
 }

@@ -29,7 +29,13 @@ export const EvidenceSourceSchema = z.object({
   url: z.string().url(),
   /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
   captureUrl: z.string().url(),
-  language: z.enum(["en", "de"]),
+  language: z.enum(["en", "de", "he"]),
+  /**
+   * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
+   * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
+   * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
+   */
+  fetchedVia: z.enum(["http", "browser"]).default("http"),
   /** Version of the text in force when fetched, in words. */
   versionInForce: z.string().min(1),
   /** Text that must appear in the fetched page to prove `versionInForce`. */
@@ -104,6 +110,8 @@ export const CountryEvidenceSchema = z.object({
         path: z.string(),
         label: z.string().regex(/^[^\d€$£%]+$/, "omitted label must not state a value"),
         reason: z.string(),
+        /** Set when the rule data must hold null here; the check fails if it holds a value. */
+        overlayValue: z.null().optional(),
       }),
     )
     .default([]),
@@ -147,6 +155,12 @@ export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
 
 /** Classes the sources use for screen-reader-only duplicates of the visible text. */
 export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
+
+/**
+ * An inline `display:none` hides an element from readers (the Israeli tariff book repeats each
+ * item's text in a hidden tooltip). The capture tool applies the same rule to the live DOM.
+ */
+export const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none\b/i;
 
 export function normalizeText(s: string): string {
   return s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
@@ -230,7 +244,13 @@ export function htmlToVisibleText(html: string): string {
     }
     if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
     const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
-    stack.push({ tag, hidden: cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) });
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
   }
   return normalizeText(out.join(""));
 }
@@ -310,8 +330,8 @@ export function englishDate(iso: string): string {
  * Checks a status cell against its data: a bound `effectiveTo` on or before `today` must read
  * "Abolished from <the next day>"; one in the future or absent must not say "Abolished"; a bound
  * null (no relief) must read "Abolished …" or "None". The cell must also contain one of its
- * `mustQuote` phrases ("EUR 3" may be shown as "€3"), so a reworded status that no quote states
- * fails.
+ * `mustQuote` phrases ("EUR 3" may be shown as "€3"; "75$" and "75 דולר" as "USD 75"), so a
+ * reworded status that no quote states fails.
  */
 export function statusProblems(
   claim: Claim,
@@ -342,6 +362,8 @@ export function statusProblems(
   const asShown = (t: string) =>
     normalizeText(t)
       .replace(/\bEUR (\d)/g, "€$1")
+      .replace(/\bUSD (\d)/g, "$$$1")
+      .replace(/(\d+(?:[.,]\d+)?) ?(?:\$|דולר)/g, "$$$1")
       .toLowerCase();
   const display = asShown(shown);
   if (!claim.mustQuote.flat().some((alt) => display.includes(asShown(alt)))) {
@@ -432,6 +454,15 @@ const nextItemHeading = (n: string) => {
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
+ *   `First Addition, item AA.BB, discount code AABBNNNNNN`: the text of the item with that code,
+ *   whose first four digits must be the item number. With `, customs rate` appended: the customs
+ *   rates table, which the page shows only for its own item, so the code must be that item's.
+ * - gov.il guides: `ch N`: the chapter the page shows. Needs the page's HTML: entry N of the
+ *   chapter menu must be the current page, and the chapter text must start with its heading.
+ * - gov.il pages with an in-page table of contents: `section "<heading>" (<gloss>)`: from that
+ *   heading to the next one. Needs the HTML (the contents' links and their anchors).
+ * - gov.il VAT history: `list of rate changes`: from the first dated rate change to the last.
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
@@ -446,7 +477,7 @@ const nextItemHeading = (n: string) => {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+export function pinpointSpans(text: string, pinpoint: string, html?: string): Span[] | null {
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -516,6 +547,37 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   if (annexItem?.[1]) {
     return headingSpans(text, body(), itemHeading(annexItem[1]), nextItemHeading(annexItem[1]));
   }
+  const tariff =
+    /^First Addition, item (\d\d)\.(\d\d)(?: \(discount code (\d{10})\)|, discount code (\d{10}))(, customs rate)?$/.exec(
+      pinpoint,
+    );
+  if (tariff)
+    return tariffItemSpans(
+      text,
+      `${tariff[1]}${tariff[2]}`,
+      tariff[3] ?? tariff[4] ?? "",
+      Boolean(tariff[5]),
+    );
+  const chapter = /^ch (\d+)$/.exec(pinpoint);
+  if (chapter?.[1])
+    return html === undefined ? null : guideChapterSpans(text, html, Number(chapter[1]));
+  const tocSection = /^section "([^"]+)"(?: \([^()]+\))?$/.exec(pinpoint);
+  if (tocSection?.[1]) {
+    return html === undefined ? null : tocSectionSpans(text, html, normalizeText(tocSection[1]));
+  }
+  if (pinpoint === "list of rate changes") {
+    const page = govIlBody(text);
+    if (!page) return null;
+    const changes = [
+      ...text
+        .slice(page[0], page[1])
+        .matchAll(/\d{1,2}\.\d{1,2}\.\d{2} (?:עלה|ירד) המע"מ ל-? ?\d+(?:\.\d+)?%/g),
+    ];
+    const first = changes[0];
+    const last = changes[changes.length - 1];
+    if (!first || !last) return null;
+    return [[page[0] + first.index, page[0] + last.index + last[0].length]];
+  }
   const section = /^s \d+[a-z]?\((\d+[a-z]?)\)(?: no (\d+))?/.exec(pinpoint);
   if (section?.[1]) {
     const paragraphs = headingSpans(
@@ -533,9 +595,113 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   return null;
 }
 
+/** gov.il pages: the body, between the share row ("שתפו:") and the related links or footer. */
+function govIlBody(text: string): Span | null {
+  const marker = " שתפו: ";
+  const at = text.indexOf(marker);
+  if (at < 0) return null;
+  const start = at + marker.length;
+  const end = text.slice(start).search(/ (?:עוד באותו נושא|מידע שימושי) /);
+  return end < 0 ? null : [start, start + end];
+}
+
+/**
+ * A gov.il guide chapter: the guide's chapter menu (nav "Guide chapters") lists the chapters in
+ * order, and marks the one the page shows with aria-current="page". Chapter N is resolved only
+ * if menu entry N is the current one; its span runs from its heading, after the menu, to the end
+ * of the body, so a menu entry never counts as chapter text.
+ */
+function guideChapterSpans(text: string, html: string, n: number): Span[] | null {
+  const nav = /<nav\b[^>]*aria-label="[^"]*Guide chapters"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
+  if (!nav?.[1]) return null;
+  const entries = [
+    ...nav[1].matchAll(/<li\b[^>]*aria-posinset="(\d+)"[^>]*>([\s\S]*?)<\/li>/g),
+  ].map((m) => ({
+    pos: Number(m[1]),
+    heading: htmlToVisibleText(m[2] ?? ""),
+    current: /\baria-current="page"/.test(m[2] ?? ""),
+  }));
+  const current = entries.filter((e) => e.current);
+  if (current.length !== 1 || current[0]?.pos !== n || !current[0].heading) return null;
+  const page = govIlBody(text);
+  if (!page) return null;
+  const menu = entries.map((e) => e.heading).join(" ");
+  const chapterStart = page[0] + menu.length + 1;
+  if (!text.startsWith(`${menu} ${current[0].heading} `, page[0])) return null;
+  return [[chapterStart, page[1]]];
+}
+
+/**
+ * A section of a gov.il page that opens with a table of contents: links to in-page anchors
+ * (`<a href="#x">`) whose targets are `<a id="x">` headings. The contents must be the first text
+ * of the body; the section runs from its heading, after the contents, to the next heading.
+ */
+function tocSectionSpans(text: string, html: string, heading: string): Span[] | null {
+  const anchorText = (id: string) => {
+    for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      if (/\bid="([^"]*)"/.exec(m[1] ?? "")?.[1] === id) return htmlToVisibleText(m[2] ?? "");
+    }
+    return null;
+  };
+  const toc = [...html.matchAll(/<a\b[^>]*\bhref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap(
+    (m) => {
+      const target = anchorText(decodeEntities(m[1] ?? ""));
+      return target ? [{ link: htmlToVisibleText(m[2] ?? ""), heading: target }] : [];
+    },
+  );
+  const page = govIlBody(text);
+  if (!page || toc.length === 0) return null;
+  const contents = toc.map((t) => t.link).join(" ");
+  if (!text.startsWith(`${contents} `, page[0])) return null;
+  const starts: number[] = [];
+  let from = page[0] + contents.length;
+  for (const t of toc) {
+    const at = text.indexOf(` ${t.heading} `, from);
+    if (at < 0 || at >= page[1]) return null;
+    starts.push(at + 1);
+    from = at + 1 + t.heading.length;
+  }
+  const i = toc.findIndex((t) => t.heading === heading);
+  const start = starts[i];
+  if (start === undefined) return null;
+  return [[start, starts[i + 1] ?? page[1]]];
+}
+
+/**
+ * Israeli tariff book (Shaar Olami) item page: each item is "-<10-digit code>[/check digit]"
+ * followed by its text; the page's own item is the last one before its rates tables (customs,
+ * then purchase tax). An item's text runs to the next code or to the rates.
+ */
+function tariffItemSpans(
+  text: string,
+  item: string,
+  code: string,
+  customsRate: boolean,
+): Span[] | null {
+  if (!code.startsWith(item)) return null;
+  const rates = text.indexOf(" שיעורי מס מכס ");
+  if (rates < 0) return null;
+  const codes = [...text.slice(0, rates).matchAll(/ -(\d{10})(?:\/\d)?(?= )/g)];
+  const at = codes.findIndex((m) => m[1] === code);
+  const own = codes[codes.length - 1];
+  if (at < 0 || !own) return null;
+  if (customsRate) {
+    if (own[1] !== code) return null;
+    const purchaseTax = text.indexOf(" מס קניה ", rates);
+    return purchaseTax < 0 ? null : [[rates, purchaseTax]];
+  }
+  const start = codes[at]?.index ?? 0;
+  return [[start, codes[at + 1]?.index ?? rates]];
+}
+
 /** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
-export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
-  const spans = pinpointSpans(text, pinpoint);
+export function quoteInPinpoint(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  html?: string,
+): boolean | null {
+  const spans = pinpointSpans(text, pinpoint, html);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));
@@ -641,6 +807,8 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
       href: archivePath(snapshot.sha256),
     },
     hidden: [...HIDDEN_CLASSES],
+    /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
+    hiddenStyle: HIDDEN_STYLE.source,
     refs: Object.fromEntries(
       Object.entries(refs).map(([key, ref]) => [
         key,

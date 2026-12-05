@@ -6,7 +6,9 @@
 
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
+import ilClaims from "../../../../rules/evidence/claims/IL.json" with { type: "json" };
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
+import overlayJson from "../../../../rules/overlays/vat-and-deminimis.json" with { type: "json" };
 import {
   archivePath,
   CapturesManifestSchema,
@@ -15,6 +17,7 @@ import {
   type EvidenceRef,
   EvidenceSourceSchema,
   evidenceKey,
+  resolvePath,
   viewerPath,
 } from "./evidence.js";
 
@@ -22,7 +25,7 @@ const SITE = "https://muchasbananas.com";
 
 /** Every file in rules/evidence/claims must be listed here (checked in test/evidence.test.ts). */
 export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntries(
-  [atClaims].map((json) => {
+  [atClaims, ilClaims].map((json) => {
     const doc = CountryEvidenceSchema.parse(json);
     return [doc.country, doc];
   }),
@@ -111,7 +114,7 @@ export function countryEvidenceResponse(iso2: string) {
  */
 const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
   [/^destination_tax_summary$/, () => ["country.standardRatePct", "country.valuationBase"]],
-  [/^vat_(tax_amount_)?de_minimis$/, () => ["country.deMinimis.vatRelief"]],
+  [/^vat_(tax_amount_)?de_minimis$/, () => ["country.deMinimis.vatRelief.amount"]],
   [
     /^duty_(tax_amount_)?de_minimis$/,
     () => ["country.deMinimis.dutyRelief.amount", "country.deMinimis.dutyRelief.effectiveTo"],
@@ -132,24 +135,48 @@ export interface ClaimLink {
   url: string;
 }
 
+/** The data paths one engine output relies on, or null if the output is not mapped. */
+function outputPaths(stepOrCode: string): string[] | null {
+  for (const [pattern, pathsOf] of OUTPUT_DATA_PATHS) {
+    const m = stepOrCode.match(pattern);
+    if (m) return pathsOf(m);
+  }
+  return null;
+}
+
+const bindsPath = (doc: CountryEvidence, id: string, path: string) =>
+  doc.claims[id]?.binds.some((b) => path === b.path || path.startsWith(`${b.path}.`)) ?? false;
+
 /** The claims behind one engine output of an evidenced country, in the order of OUTPUT_DATA_PATHS. */
 export function claimsForOutput(iso2: string, stepOrCode: string): ClaimLink[] {
   const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
   if (!doc) return [];
-  for (const [pattern, pathsOf] of OUTPUT_DATA_PATHS) {
-    const m = stepOrCode.match(pattern);
-    if (!m) continue;
-    return pathsOf(m).flatMap((path) =>
-      Object.entries(doc.claims)
-        .filter(([, claim]) => claim.binds.some((b) => b.path === path))
-        .map(([id, claim]) => ({
-          id,
-          kind: claim.kind,
-          url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
-        })),
-    );
-  }
-  return [];
+  return (outputPaths(stepOrCode) ?? []).flatMap((path) =>
+    Object.entries(doc.claims)
+      .filter(([, claim]) => claim.binds.some((b) => b.path === path))
+      .map(([id, claim]) => ({
+        id,
+        kind: claim.kind,
+        url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
+      })),
+  );
+}
+
+/**
+ * Data an output relies on that no claim binds: a value present in the rule data (not undefined)
+ * with no claim on it or on an enclosing value. An output with any is not proven.
+ */
+export function unclaimedOutputPaths(iso2: string, stepOrCode: string): string[] {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  if (!doc) return [];
+  const context = {
+    country: (overlayJson.countries as Record<string, unknown>)[doc.country],
+  };
+  return (outputPaths(stepOrCode) ?? []).filter(
+    (path) =>
+      resolvePath(context, path) !== undefined &&
+      !Object.keys(doc.claims).some((id) => bindsPath(doc, id, path)),
+  );
 }
 
 const evidencedPages = new Map(
@@ -167,7 +194,8 @@ type Linkable = {
 /**
  * Points each trace step or blocker that cites an evidenced country page at the
  * claims it relies on. `sourceUrl` becomes the first claim; `claims` lists them all. An output
- * resting only on fact claims loses its `verification: "unverified"` label; one resting only on
+ * resting only on fact claims, with no value it relies on left unclaimed, loses its
+ * `verification: "unverified"` label; one resting only on
  * policy claims carries no legal citation. Outputs with no mapped claim keep the page URL and
  * their label.
  */
@@ -180,7 +208,12 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
   const linked: T & { claims?: ClaimLink[] } = { ...item, sourceUrl: first.url, claims };
   if (claims.every((c) => c.kind === "policy")) delete linked.citation;
   // Every legal statement it relies on now has claim-level evidence.
-  if (claims.every((c) => c.kind === "fact")) delete linked.verification;
+  if (
+    claims.every((c) => c.kind === "fact") &&
+    unclaimedOutputPaths(iso2, item.step ?? item.code ?? "").length === 0
+  ) {
+    delete linked.verification;
+  }
   return linked;
 }
 

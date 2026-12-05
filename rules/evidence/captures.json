@@ -113,6 +113,78 @@
       "sha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152"
+    },
+    "il-ita-guide-ch3": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch3-17d343d91fbf2761.html.gz",
+      "sha256": "17d343d91fbf276142e0c0e1f4347f8dc5c8e87f5526450756540797b0f563fe",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=3"
+    },
+    "il-ita-guide-ch4": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch4-247100a3ceaf7fba.html.gz",
+      "sha256": "247100a3ceaf7fba8c9dc529d6d97f4dffe9276a23bc8e46ccc3b5cfeb251b92",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=4"
+    },
+    "il-ita-guide-ch5": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch5-3f85d1aee4a121f5.html.gz",
+      "sha256": "3f85d1aee4a121f53b0b9138675f5f3f483079680a3014001d31c2f4dc400337",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=5"
+    },
+    "il-ita-personal-import-info": {
+      "path": "rules/evidence/snapshots/il-ita-personal-import-info-0fa953f16d2e124d.html.gz",
+      "sha256": "0fa953f16d2e124d73c955330793a4dad8d6691dead9551a5686bbdb577ea043",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/customs-personal-import-general-info"
+    },
+    "il-ita-vat-history": {
+      "path": "rules/evidence/snapshots/il-ita-vat-history-fc49746dba0f7c9f.html.gz",
+      "sha256": "fc49746dba0f7c9fe31655aac8a270c76c095b68adcc13cdd0453622649cd583",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/vat-history"
+    },
+    "il-tariff-9802000000": {
+      "path": "rules/evidence/snapshots/il-tariff-9802000000-5f68cb7a1b361c5a.html.gz",
+      "sha256": "5f68cb7a1b361c5a10ab838733b0521518faefa21ce8c6f38edbe10c925745e1",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30051&isDiscountCode=True"
+    },
+    "il-tariff-9803101000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803101000-f893720c0b5e7ce5.html.gz",
+      "sha256": "f893720c0b5e7ce541eda29aef7919e4398110dcf6a20505a7d86d52dc18e70c",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30056&isDiscountCode=True"
+    },
+    "il-tariff-9803102000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803102000-bb2cf82418316df7.html.gz",
+      "sha256": "bb2cf82418316df7aa6be673efbeb9c24977dac3bb609bc263a20c7ebcabe5fc",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30057&isDiscountCode=True"
+    },
+    "il-tariff-9803109000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803109000-96e47b27edaf5de2.html.gz",
+      "sha256": "96e47b27edaf5de2455edbb675939f10b1561fe7c75a4f811f6f1043f2dbab44",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30058&isDiscountCode=True"
+    },
+    "il-tariff-9803201000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803201000-d90c70403975df67.html.gz",
+      "sha256": "d90c70403975df67f9d7405aa36343b3770b19c38d75761e2b9f309c6ebc664f",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30059&isDiscountCode=True"
+    },
+    "il-tariff-9803209000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803209000-9622611747b31ea8.html.gz",
+      "sha256": "9622611747b31ea8c7d3c0269b3afceeb2d0bb11e906991fd977f2b1f4c59074",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30060&isDiscountCode=True"
+    },
+    "il-tariff-9803300000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803300000-09bc2c5bc35c8557.html.gz",
+      "sha256": "09bc2c5bc35c855784d15d0995d8c3b01b28bdf7478728476795660b923359c1",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30055&isDiscountCode=True"
     }
   },
   "images": {
