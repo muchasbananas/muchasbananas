@@ -425,6 +425,8 @@ export const QuoteLineOutputSchema = z.object({
   duty: MoneyOutputSchema,
   importTaxRatePct: z.number(),
   importTax: MoneyOutputSchema,
+  /** EU IOSS only: VAT on the sale, collected at checkout; the importation itself is VAT-exempt. */
+  iossSalesVat: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   lineLandedTotal: MoneyOutputSchema,
 });
@@ -459,6 +461,7 @@ export const QuoteTotalsOutputSchema = z.object({
   duty: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   importTax: MoneyOutputSchema,
+  iossSalesVat: MoneyOutputSchema,
   brokerageContractual: MoneyOutputSchema,
   checkoutTotal: MoneyOutputSchema,
   dueOnDelivery: MoneyOutputSchema,

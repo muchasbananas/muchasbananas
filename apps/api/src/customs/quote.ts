@@ -26,6 +26,8 @@ const IOSS_MAX_INTRINSIC_EUR_MINOR = 15000;
 
 const COMMISSION_UHF_GUIDANCE =
   "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026)";
+const VAT_DIRECTIVE_CONSOLIDATED_URL =
+  "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414";
 const COMMISSION_UHF_GUIDANCE_URL =
   "https://taxation-customs.ec.europa.eu/document/download/053e5b4e-f0be-4f20-9a23-3e3b659a6676_en?filename=Guidance_5_October_2026.pdf";
 
@@ -231,16 +233,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const isEuImport = !isDomestic && destRule?.tariffJurisdiction === "EU";
   const euLowValuePolicy = isEuImport ? getActiveLowValuePolicy(pack, "EU", effectiveAt) : null;
   const handlingFeePolicy = isEuImport ? getActiveHandlingFeePolicy(pack, "EU", effectiveAt) : null;
+  // Only EU imports need the EUR conversion; other quotes must not depend on EUR rates.
   const withinIossLimit =
+    isEuImport &&
     convertMoney(subtotalAfterDiscount, currency, "EUR", fxRates) <= IOSS_MAX_INTRINSIC_EUR_MINOR;
 
   let euLowValueActive = false;
   let unionHandlingFee = 0;
   const euLowValueDutyByLine = new Map<string, number>();
   const handlingFeeByLine = new Map<string, number>();
-  // Lines that go on a declaration without an origin data element (H6/H7), so origin is not
-  // part of their item key. Everything else is assumed to be declared in H1, which has origin.
-  const declaredWithoutOrigin = new Set<string>();
   const iossStatusEffects: string[] = [];
 
   const hasPreferentialRate = (line: PreparedLine): boolean => {
@@ -268,17 +269,32 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const dutiable = req.euIossImport
         ? prepared
         : prepared.filter((l) => !hasPreferentialRate(l));
-      // Only goods subject to the EUR 3 duty may be declared in H7 (Delegated Regulation
-      // (EU) 2026/1022, recital 2), and H6/H7 have no country-of-origin data element
-      // (Commission guidance, 5 October 2026, section 5.2). Preference claims need H1 (section 5.4).
-      for (const l of dutiable) declaredWithoutOrigin.add(l.id);
+      // Origin is part of an item only where the declaration's data requirements provide it
+      // (2015/2446, Art. 1(61)). H6/H7 have no origin data element, but H7 is optional and is not
+      // allowed for goods subject to prohibitions and restrictions or excise duties, which need H1
+      // (2015/2446, Art. 143a as amended by 2026/1022, Art. 1(10); guidance section 6.2). The
+      // inputs cannot show which declaration is used, so origin stays in the key (the higher,
+      // H1 count) and a warning says when H6/H7 would give fewer items.
+      const withOrigin = groupEuItems(dutiable, true);
+      const withoutOrigin = groupEuItems(dutiable, false);
+      if (withoutOrigin.length < withOrigin.length) {
+        const merged = withoutOrigin
+          .filter((g) => new Set(g.lines.map((l) => l.originCountry)).size > 1)
+          .flatMap((g) => g.lines.map((l) => l.id));
+        unknowns.push({
+          code: "EU_ITEM_GROUPING_ASSUMED_H1",
+          field: "items",
+          severity: "warning",
+          message: `Lines ${merged.join(", ")} share HS6 code and description but differ in origin. The quote counts them as separate items, as on an H1 declaration, which has origin and is required for goods subject to prohibitions and restrictions or excise duties. Declared on H6 or H7, which have no origin data element, they would form ${withOrigin.length - withoutOrigin.length} fewer item(s) for the EUR 3 duty and the Union handling fee.`,
+        });
+      }
       const perItemDuty = convertMoney(
         euLowValuePolicy.perItemDuty.amount,
         euLowValuePolicy.perItemDuty.currency,
         currency,
         fxRates,
       );
-      for (const item of groupEuItems(dutiable, declaredWithoutOrigin)) {
+      for (const item of withOrigin) {
         euLowValueActive = true;
         const shares = shareOut(
           perItemDuty,
@@ -290,7 +306,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         trace.push({
           step: "eu_low_value_duty",
           ruleId: euLowValuePolicy.id,
-          description: `EU distance sale <= EUR 150${req.euIossImport ? " (IOSS)" : ""}: EUR 3 customs duty for one item (lines ${item.lines.map((l) => l.id).join(", ")}). Items are grouped by HS6 code and description; origin is not part of the item because the low-value declaration has no origin data element. The customs declaration may classify at a finer level, which can increase the item count.`,
+          description: `EU distance sale <= EUR 150${req.euIossImport ? " (IOSS)" : ""}: EUR 3 customs duty for one item (lines ${item.lines.map((l) => l.id).join(", ")}). Items are grouped by HS6 code, description and origin (H1 assumption). The customs declaration may classify at a finer level, which can increase the item count.`,
           citation: euLowValuePolicy.citation,
           sourceUrl: euLowValuePolicy.sourceUrl,
           effectiveFrom: euLowValuePolicy.effectiveFrom,
@@ -300,11 +316,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
   }
 
-  // The Union handling fee is part of the VAT taxable amount (Commission guidance, section 9.2),
-  // but an IOSS importation is exempt from import VAT (Directive 2006/112/EC, Art. 143(1)(ca)),
-  // so under IOSS the fee adds nothing to import VAT (section 9.2.1). IOSS only covers
-  // consignments up to EUR 150 (Art. 369l); above that the standard procedure applies (9.2.3).
-  const iossExemptImport = req.euIossImport === true && withinIossLimit;
+  // An IOSS importation is exempt from import VAT (Directive 2006/112/EC, Art. 143(1)(ca)); VAT
+  // is due on the sale instead, collected at checkout and declared in the IOSS return (guidance
+  // section 9.2.1). IOSS only covers distance sales in consignments up to EUR 150 (Art. 369l);
+  // above that the standard procedure applies (section 9.2.3).
+  const iossExemptImport = req.euIossImport === true && withinIossLimit && req.buyerType === "B2C";
   let handlingFeeInVatBase = false;
 
   if (handlingFeePolicy?.appliesToBuyerTypes.includes(req.buyerType)) {
@@ -314,7 +330,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       currency,
       fxRates,
     );
-    const euItems = groupEuItems(prepared, declaredWithoutOrigin);
+    const euItems = groupEuItems(prepared, true);
     unionHandlingFee = perItemFee * euItems.length;
     for (const item of euItems) {
       const shares = shareOut(
@@ -328,7 +344,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     trace.push({
       step: "eu_union_handling_fee",
       ruleId: handlingFeePolicy.id,
-      description: `EU distance sale: Union handling fee of EUR 2 per item x ${euItems.length} item(s), grouped the same way as for the EUR 3 duty (origin counts only for lines declared with origin).`,
+      description: `EU distance sale: Union handling fee of EUR 2 per item x ${euItems.length} item(s), grouped by HS6 code, description and origin.`,
       citation: handlingFeePolicy.citation,
       sourceUrl: handlingFeePolicy.sourceUrl,
       effectiveFrom: handlingFeePolicy.effectiveFrom,
@@ -346,7 +362,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         ? {
             step: "eu_union_handling_fee_vat",
             description:
-              "IOSS import: the importation is exempt from VAT, so no import VAT is added on the Union handling fee. If the fee is charged to the consumer at the moment of sale, it is part of the taxable amount declared in the IOSS VAT return.",
+              req.incoterms === "DDP"
+                ? "IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. The fee is charged to the consumer at checkout (DDP), so it is included in the IOSS sales VAT base declared in the IOSS VAT return."
+                : "IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. Under DAP the fee is not charged to the consumer at the moment of sale, so the quote leaves it out of the IOSS sales VAT base.",
             citation: `${COMMISSION_UHF_GUIDANCE}, section 9.2.1; Directive 2006/112/EC, Art. 143(1)(ca)`,
             sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
           }
@@ -357,6 +375,16 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
             sourceUrl: COMMISSION_UHF_GUIDANCE_URL,
           },
     );
+  }
+
+  if (iossExemptImport) {
+    trace.push({
+      step: "eu_ioss_sales_vat",
+      description: `IOSS: the importation is exempt from VAT, so importTax is zero. VAT on the sale is reported as iossSalesVat at the ${destRule?.iso2 ?? ""} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${req.incoterms === "DDP" ? ", plus the duty and the Union handling fee charged at checkout" : ""}.`,
+      citation:
+        "Directive 2006/112/EC, Arts. 73, 78, 143(1)(ca) and 369n; European Commission guidance of 5 October 2026, section 9.2.1",
+      sourceUrl: VAT_DIRECTIVE_CONSOLIDATED_URL,
+    });
   }
 
   if (iossStatusEffects.length > 0) {
@@ -412,7 +440,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   // Step 5: Compute per-line duty and import tax
   const lineOutputs: QuoteLineOutput[] = [];
-  const standardRateLines: string[] = [];
+  const taxRateOverridden = new Set<string>();
 
   for (let i = 0; i < prepared.length; i++) {
     const line = prepared[i];
@@ -606,13 +634,12 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
     // Import VAT / GST
     let importTaxRatePct = destRule?.standardRatePct ?? 0;
-    let taxOverridden = false;
     if (rawItem.vertical && destRule) {
       const vPack = getVerticalPack(rawItem.vertical);
       const override = vPack?.taxOverride?.(rawItem, destContext);
       if (override) {
         importTaxRatePct = override.ratePct;
-        taxOverridden = true;
+        taxRateOverridden.add(line.id);
         trace.push({
           step: "vertical_tax_override",
           lineId: line.id,
@@ -624,10 +651,21 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
 
     let lineImportTax = 0;
+    let lineIossSalesVat = 0;
     if (destRule && !parcelVatDeMinimis && importTaxRatePct > 0) {
       if (isDomestic && rawItem.taxMode === "gross") {
         // Domestic gross price already includes local VAT
         lineImportTax = 0;
+      } else if (iossExemptImport) {
+        // VAT on the sale, not on the importation: the consideration charged to the customer
+        // (Directive 2006/112/EC, Arts. 73 and 78). Under DDP the duty and the handling fee are
+        // charged at checkout, so they are part of it (guidance section 9.2.1).
+        const chargedAtCheckout =
+          req.incoterms === "DDP" ? lineDuty + (handlingFeeByLine.get(line.id) ?? 0) : 0;
+        lineIossSalesVat = percentOf(
+          line.customsValueNet + line.allocatedShipping + chargedAtCheckout,
+          importTaxRatePct,
+        );
       } else {
         let taxBase: number;
         switch (destRule.valuationBase) {
@@ -646,7 +684,6 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         }
         if (handlingFeeInVatBase) taxBase += handlingFeeByLine.get(line.id) ?? 0;
         lineImportTax = percentOf(taxBase, importTaxRatePct);
-        if (!taxOverridden) standardRateLines.push(line.id);
       }
     }
 
@@ -667,20 +704,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       duty: money(lineDuty, currency),
       importTaxRatePct,
       importTax: money(lineImportTax, currency),
+      iossSalesVat: money(lineIossSalesVat, currency),
       unionHandlingFee: money(handlingFeeByLine.get(line.id) ?? 0, currency),
       lineLandedTotal: money(0, currency),
-    });
-  }
-
-  // The engine does not map goods to reduced VAT/GST rates; say so instead of silently
-  // charging the standard rate where a reduced rate may apply to imported goods.
-  const importReducedRates = (destRule?.reducedRates ?? []).filter((r) => r.appliesToImportGoods);
-  if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
-    unknowns.push({
-      code: "REDUCED_VAT_RATE_NOT_EVALUATED",
-      field: "items",
-      severity: "warning",
-      message: `Lines ${standardRateLines.join(", ")} were taxed at the ${destRule.iso2} standard ${destRule.taxName} rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
     });
   }
 
@@ -736,12 +762,29 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
   }
 
+  // The engine does not map goods to reduced VAT/GST rates; say so instead of silently
+  // charging the standard rate where a reduced rate may apply to imported goods. Only lines
+  // that still carry VAT after any minimum-collection waiver are named.
+  const importReducedRates = (destRule?.reducedRates ?? []).filter((r) => r.appliesToImportGoods);
+  const standardRateLines = lineOutputs.filter(
+    (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.iossSalesVat.amount > 0),
+  );
+  if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
+    unknowns.push({
+      code: "REDUCED_VAT_RATE_NOT_EVALUATED",
+      field: "items",
+      severity: "warning",
+      message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
+    });
+  }
+
   for (const l of lineOutputs) {
     l.lineLandedTotal = money(
       l.customsValueNet.amount +
         l.allocatedShipping.amount +
         l.duty.amount +
         l.importTax.amount +
+        l.iossSalesVat.amount +
         l.unionHandlingFee.amount,
       currency,
     );
@@ -815,16 +858,20 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // Step 8: Aggregate totals & Incoterms split
   const totalDuty = lineOutputs.reduce((acc, l) => acc + l.duty.amount, 0);
   const totalImportTax = lineOutputs.reduce((acc, l) => acc + l.importTax.amount, 0);
+  // IOSS sales VAT is collected by the seller at checkout under any Incoterm, never on delivery.
+  const totalIossSalesVat = lineOutputs.reduce((acc, l) => acc + l.iossSalesVat.amount, 0);
 
   const importCharges = totalDuty + unionHandlingFee + totalImportTax + brokerageContractualMinor;
   const goodsAndShipping = subtotalAfterDiscount + totalShipping;
 
   const checkoutTotal =
-    req.incoterms === "DDP" ? goodsAndShipping + importCharges : goodsAndShipping;
+    (req.incoterms === "DDP" ? goodsAndShipping + importCharges : goodsAndShipping) +
+    totalIossSalesVat;
   const dueOnDelivery = req.incoterms === "DDP" ? 0 : importCharges;
   const landedTotal = checkoutTotal + dueOnDelivery;
 
   const collectedAtCheckout = ["goods", "shipping"];
+  if (totalIossSalesVat > 0) collectedAtCheckout.push("ioss_sales_vat");
   const expectedAtImport: string[] = [];
 
   if (req.incoterms === "DDP") {
@@ -866,6 +913,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       duty: money(totalDuty, currency),
       unionHandlingFee: money(unionHandlingFee, currency),
       importTax: money(totalImportTax, currency),
+      iossSalesVat: money(totalIossSalesVat, currency),
       brokerageContractual: money(brokerageContractualMinor, currency),
       checkoutTotal: money(checkoutTotal, currency),
       dueOnDelivery: money(dueOnDelivery, currency),
@@ -890,22 +938,16 @@ interface EuItem {
 /**
  * Groups lines into "items": goods sharing the same tariff classification, description and,
  * where the declaration's data requirements provide for it, origin (Regulation (EU) 2026/2108,
- * Art. 5(78); Delegated Regulation (EU) 2015/2446, Art. 1(61)). Lines in `withoutOrigin` go on
- * an H6/H7 declaration, which has no origin data element; the rest go on H1, which has one.
- * The two declarations never share an item. Classification is known here at HS6 only.
+ * Art. 5(78); Delegated Regulation (EU) 2015/2446, Art. 1(61)). `withOrigin` is true for an H1
+ * declaration, false for H6/H7, which have no origin data element. Classification is HS6 only.
  */
-function groupEuItems(
-  lines: readonly PreparedLine[],
-  withoutOrigin: ReadonlySet<string>,
-): EuItem[] {
+function groupEuItems(lines: readonly PreparedLine[], withOrigin: boolean): EuItem[] {
   const groups = new Map<string, PreparedLine[]>();
   for (const line of lines) {
-    const originDeclared = !withoutOrigin.has(line.id);
     const key = [
-      originDeclared ? "H1" : "H7",
       line.hs6 ?? `unclassified:${line.id}`,
       line.description ?? "",
-      originDeclared ? (line.originCountry ?? "") : "",
+      withOrigin ? (line.originCountry ?? "") : "",
     ].join("|");
     const existing = groups.get(key);
     if (existing) existing.push(line);

@@ -34,7 +34,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Calculate landed cost quote",
           description:
-            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. For EU destinations it also applies the EU low-value customs duty and the Union handling fee per item when buyerType is B2C; the API treats B2C as a distance sale and B2B as not, which approximates the legal test. See https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty for how the quote applies them and what it does not cover. In a cross-border quote to a destination with a loaded tariff schedule, a line whose HS6 code is not in the tariff data gets a MISSING_TARIFF_CELL unknown, unless it is charged the EU low-value duty or the parcel is within a duty de minimis. On the EU low-value path the code is looked up only to check for a preferential rate (non-IOSS); a missing code counts as no preference and the EU low-value duty is charged without a warning. Domestic and intra-EU quotes charge no customs duty and never check the code.",
+            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. For EU destinations it also applies the EU low-value customs duty and the Union handling fee per item when buyerType is B2C; the API treats B2C as a distance sale and B2B as not, which approximates the legal test. See https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty for how the quote applies them and what it does not cover. In a cross-border quote to a destination with a loaded tariff schedule, a line whose HS6 code is not in the tariff data gets a MISSING_TARIFF_CELL unknown, unless the parcel is within a duty de minimis (a line charged the EU low-value duty keeps that dutyMethod and amount but is still flagged). Domestic and intra-EU quotes charge no customs duty and never check the code. Import VAT/GST uses the destination's standard rate; where reduced rates for imported goods exist and VAT is charged, a REDUCED_VAT_RATE_NOT_EVALUATED warning names them.",
           requestBody: {
             required: true,
             content: {
@@ -66,7 +66,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown) and a unionHandlingFee.",
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and an iossSalesVat. For EU imports under IOSS, importTax is zero and VAT on the sale is reported in iossSalesVat (lines and totals); it is included in checkoutTotal for DDP and DAP and never in dueOnDelivery.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": { description: "Validation error or line limit exceeded" },
@@ -195,7 +195,7 @@ export function buildOpenApiSpec() {
             euIossImport: {
               type: "boolean",
               description:
-                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). It decides whether a line with a preferential rate pays the EU low-value duty instead (see https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty). If omitted where it matters, the quote assumes non-IOSS and adds an unknowns[] warning.",
+                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). It decides whether a line with a preferential rate pays the EU low-value duty instead, and whether VAT is reported as import VAT (importTax) or as IOSS sales VAT collected at checkout (iossSalesVat) (see https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty). If omitted where it matters, the quote assumes non-IOSS and adds an unknowns[] warning.",
             },
             items: {
               type: "array",

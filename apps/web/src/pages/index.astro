@@ -108,7 +108,7 @@ const curlSnippet = `curl -s https://api.muchasbananas.com/v1/customs/quote \\
           <p class="text-xs font-mono text-muted-foreground">03 · PLUGGABLE VERTICALS</p>
           <h3 class="font-semibold text-sm">Universal core + eyewear Pack #1</h3>
           <p class="text-sm text-muted-foreground">
-            The engine needs no plugin per HS6 code, but the tariff data currently covers only 4–6 HS6 codes per market. For any other code, a tariff lookup returns 404 <code class="font-mono text-xs">tariff_not_found</code> and a cross-border quote flags the line with a <code class="font-mono text-xs">MISSING_TARIFF_CELL</code> unknown when it needs the code's duty rate. Domestic and intra-EU quotes and parcels within a duty de minimis do not check the code. On the EU low-value path the quote looks the code up only to check for a preferential rate and charges the EU low-value duty without a warning if the code is missing. Industry rules sit behind <code class="font-mono text-xs">VerticalPack</code> — starting with optical HS, openFDA Class 1 codes, Drop Ball, and EU MDR.
+            The engine needs no plugin per HS6 code, but the tariff data currently covers only 4–6 HS6 codes per market. For any other code, a tariff lookup returns 404 <code class="font-mono text-xs">tariff_not_found</code> and a cross-border quote flags the line with a <code class="font-mono text-xs">MISSING_TARIFF_CELL</code> unknown. Domestic and intra-EU quotes and parcels within a duty de minimis do not check the code. Industry rules sit behind <code class="font-mono text-xs">VerticalPack</code> — starting with optical HS, openFDA Class 1 codes, Drop Ball, and EU MDR.
           </p>
         </div>
       </div>
