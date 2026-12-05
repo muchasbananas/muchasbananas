@@ -301,18 +301,19 @@ const nextItemHeading = (n: string) => {
 /**
  * Resolves an OSCOLA pinpoint to the spans of `text` its quote must fall in. Supported forms:
  *
- * - EU acts: `art N…` (first `art N` in the pinpoint, so `art 1(1)(a), inserting … art 1(24)`
- *   resolves to the amending Article 1), `recital N`.
+ * - EU acts: `art N…` and `art N(P)…` (the first `art` in the pinpoint, so
+ *   `art 1(1)(a), inserting … art 1(24)` resolves to point (1) of the amending Article 1;
+ *   P is a numbered paragraph "P." or, in amending articles, a point "(P)"), `recital N`.
  * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
  *   (the whole annex body, since such a quote includes the annex heading).
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
- * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) and
- * EU paragraph numbers inside an article are not resolved further than their article, item or
- * paragraph, and numbered items match on their number, so a quote is only proven to lie
- * between item K and item K+1 (or the end of the enclosing paragraph).
+ * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
+ * not resolved further than their paragraph or item, and numbered items match on their number,
+ * so a quote is only proven to lie between item K and item K+1 (or the end of the enclosing
+ * paragraph).
  */
 export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   if (/document metadata/.test(pinpoint)) {
@@ -330,15 +331,28 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
       new RegExp(` \\(${Number(n) + 1}\\) `),
     );
   }
-  const art = /\bart (\d+[a-z]?)/.exec(pinpoint);
+  const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {
     const enacting = text.search(/HAS ADOPTED THIS (?:REGULATION|DIRECTIVE|DECISION)/);
-    return headingSpans(
+    const articles = headingSpans(
       text,
       [Math.max(0, enacting), text.length],
       articleHeading(art[1]),
       ANY_ARTICLE_HEADING,
     );
+    const para = art[2];
+    if (!para) return articles;
+    // "art 2(2)": paragraph "2. …" up to "3. …"; in amending articles, point "(2) …" up to "(3) …".
+    const next = Number(para) + 1;
+    return articles.flatMap((a) => [
+      ...headingSpans(text, a, itemHeading(para), new RegExp(` ${next}\\. (?=\\S)`)),
+      ...headingSpans(
+        text,
+        a,
+        new RegExp(`(?:^| )\\(${para}\\) (?=[A-Z])`, "g"),
+        new RegExp(` \\(${next}\\) (?=[A-Z])`),
+      ),
+    ]);
   }
   const gazette = /^Z (\d+)\b/.exec(pinpoint);
   if (gazette?.[1]) {

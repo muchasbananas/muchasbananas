@@ -19,7 +19,7 @@ import {
   quoteInPinpoint,
   resolvePath,
 } from "../src/customs/evidence.js";
-import { COUNTRY_EVIDENCE } from "../src/customs/evidence-pack.js";
+import { COUNTRY_EVIDENCE, countryPageUrl } from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -90,36 +90,44 @@ const GERMAN_MONTHS = [
   "Dezember",
 ];
 
-/** "4.9" also as "4,9"; "0808" only as itself; never a part of a longer number. */
-function numberTokenIn(token: string, haystack: string): boolean {
-  const body = token.replace(/[.,]/g, "[.,]");
-  return new RegExp(`(?<![\\d.,])${body}(?![\\d]|[.,]\\d)`).test(haystack);
-}
+/** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
+const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
 /**
- * Every number a reader sees in a claim (its label and its displayed text) must appear in the
- * claim's quotes. Dates count as one value: "1 July 2026" must be quoted as "1 July 2026",
- * "01.07.2026" or "1. Juli 2026".
+ * Every value a reader sees in a claim (its label and its displayed text) must appear in the
+ * claim's quotes with its unit:
+ * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count)
+ * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
+ * - dates: "1 July 2026" needs "1 July 2026", "01.07.2026" or "1. Juli 2026"
+ * Any other number (an article, annex or CN code) must appear in the quotes as a whole number.
  */
-export function unquotedNumbers(shown: string, quotes: string): string[] {
+function unquotedNumbers(shown: string, quotes: string): string[] {
   const missing: string[] = [];
+  const check = (whole: string, forms: string[]) => {
+    if (!forms.some((f) => new RegExp(f).test(quotes))) missing.push(whole);
+    return " ";
+  };
   const dateRe = new RegExp(`\\b(\\d{1,2}) (${MONTHS.join("|")}) (\\d{4})\\b`, "g");
-  const rest = shown.replace(dateRe, (whole, d: string, month: string, y: string) => {
+  let rest = shown.replace(dateRe, (whole, d: string, month: string, y: string) => {
     const m = MONTHS.indexOf(month);
     const dd = d.padStart(2, "0");
     const mm = String(m + 1).padStart(2, "0");
-    const forms = [
+    return check(whole, [
       `(?<!\\d)${d} ${month} ${y}`,
       `(?<!\\d)0?${d}\\.0?${m + 1}\\.${y}`,
       `(?<!\\d)${d}\\. (?:${GERMAN_MONTHS[m]}) ${y}`,
       `(?<!\\d)${dd}\\.${mm}\\.${y}`,
-    ];
-    if (!forms.some((f) => new RegExp(f).test(quotes))) missing.push(whole);
-    return " ";
+    ]);
   });
-  for (const token of rest.match(/\d+(?:[.,]\d+)?/g) ?? []) {
-    if (!numberTokenIn(token, quotes)) missing.push(token);
-  }
+  const amount = /(?:€|EUR) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:€|EUR\b|[Ee]uros?\b)/g;
+  rest = rest.replace(amount, (whole, a?: string, b?: string) => {
+    const n = num(a ?? b ?? "");
+    return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b)`]);
+  });
+  rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
+    check(whole, [`${num(n)} ?%`, `${num(n)} (?:per cent|Prozent)`]),
+  );
+  for (const token of rest.match(/\d+(?:[.,]\d+)?/g) ?? []) check(token, [num(token)]);
   return missing;
 }
 
@@ -132,17 +140,32 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(Object.keys(COUNTRY_EVIDENCE).sort()).toEqual(countries.map((c) => c.country).sort());
   });
 
-  it("catches a displayed number or date that no quote states", () => {
+  it("catches a displayed value that no quote states with its unit", () => {
     expect(unquotedNumbers("up to €22", "not exceeding EUR 22")).toEqual([]);
-    expect(unquotedNumbers("up to €25", "not exceeding EUR 22")).toEqual(["25"]);
+    expect(unquotedNumbers("up to €22", "deren Gesamtwert 22 Euro nicht übersteigt")).toEqual([]);
+    expect(unquotedNumbers("up to €25", "not exceeding EUR 22")).toEqual(["€25"]);
+    expect(unquotedNumbers("up to €22", "see Article 22 and 22%")).toEqual(["€22"]);
     expect(unquotedNumbers("4.9%", "ermäßigt sich auf 4,9%")).toEqual([]);
+    expect(unquotedNumbers("20%", "Article 20 of the Regulation")).toEqual(["20%"]);
     expect(unquotedNumbers("from 1 July 2026", "treten mit 1. Juli 2026 in Kraft")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2026", "Inkrafttretensdatum 01.07.2026")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
       "1 July 2027",
     ]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
-    expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["150"]);
+    expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
+  });
+
+  it("rejects the historical €22 exemption displayed as €23 (quotes contain 'Article 23')", () => {
+    const claim = countries.find((c) => c.country === "AT")?.claims["AT.lv.vatRelief.name"];
+    expect(claim).toBeDefined();
+    const quotes = (claim?.evidence ?? []).map((e) => normalizeText(e.quote)).join(" \u0000 ");
+    expect(quotes).toContain("Article 23");
+    const shown = `${claim?.label} ${claim?.display}`;
+    expect(unquotedNumbers(shown, quotes)).toEqual([]);
+    expect(unquotedNumbers(shown.replaceAll("22", "23"), quotes)).toEqual(
+      expect.arrayContaining(["€23"]),
+    );
   });
 
   it("locates quotes in the section their pinpoint names, not anywhere on the page", () => {
@@ -155,6 +178,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const a4 = "It shall apply from 1 July 2026.";
     expect(quoteInPinpoint(reg382, "art 4", a4)).toBe(true);
     expect(quoteInPinpoint(reg382, "art 2", a4)).toBe(false);
+    const art2 = "a customs duty of EUR 3 per item in a consignment";
+    expect(quoteInPinpoint(reg382, "art 2", art2)).toBe(true);
+    expect(quoteInPinpoint(reg382, "art 2(9)", art2)).toBe(false);
+    const d1022 = visibleSnapshot("eu-reg-del-2026-1022");
+    const item = "‘item’ means one or more goods in a consignment";
+    expect(quoteInPinpoint(d1022, "art 1(1)(b)", item)).toBe(true);
+    expect(quoteInPinpoint(d1022, "art 1(10)", item)).toBe(false);
     const maintained = "the customs duty relief for goods below EUR 150 was maintained";
     expect(quoteInPinpoint(reg382, "recital 2", maintained)).toBe(true);
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
@@ -174,6 +204,29 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         snap?.fetchedAt,
       );
       expect(keys.has(key), `${key}: stale capture no claim uses`).toBe(true);
+      expect(image.path, `${key}: image path must name its snapshot hash`).toContain(
+        `-${image.snapshotSha256.slice(0, 12)}.png`,
+      );
+    }
+    for (const [id, snap] of Object.entries(captures.snapshots)) {
+      expect(snap.path, `${id}: snapshot path must name its hash`).toBe(
+        `rules/evidence/snapshots/${id}-${snap.sha256.slice(0, 16)}.html.gz`,
+      );
+    }
+  });
+
+  it("links API traces for an evidenced country to its standard-rate claim, not the whole page", () => {
+    for (const doc of countries) {
+      const url = new URL(overlay.countries[doc.country].sourceUrl);
+      expect(url.origin + url.pathname, doc.country).toBe(countryPageUrl(doc.country));
+      const id = decodeURIComponent(url.hash.replace(/^#claim-/, ""));
+      const claim = doc.claims[id];
+      expect(claim?.kind, `${doc.country}: ${url.hash} is not a fact claim`).toBe("fact");
+      expect(claim?.binds.map((b) => b.path)).toContain("country.standardRatePct");
+      expect(
+        doc.tables.some((t) => t.rows.some((r) => r.includes(id))),
+        `${id} must be a table cell (its row carries the scope)`,
+      ).toBe(true);
     }
   });
 
@@ -232,7 +285,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             country.deMinimis[k] ? `country.deMinimis.${k}.amount` : `country.deMinimis.${k}`,
           ),
           ...country.checkoutBuyerIds.flatMap((b: { field: string }) =>
-            ["label", "appliesTo", "required"].map(
+            ["label", "appliesTo", "required", "pattern"].map(
               (f) => `country.checkoutBuyerIds[field=${b.field}].${f}`,
             ),
           ),

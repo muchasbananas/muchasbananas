@@ -48,10 +48,20 @@
     {
       "id": "buyer-ids",
       "title": "Buyer IDs collected at checkout",
-      "columns": ["Field", "Buyer type", "Required"],
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
       "rows": [
-        ["AT.buyer.vat.field", "AT.buyer.vat.appliesTo", "AT.buyer.vat.required"],
-        ["AT.buyer.eori.field", "AT.buyer.eori.appliesTo", "AT.buyer.eori.required"]
+        [
+          "AT.buyer.vat.field",
+          "AT.buyer.vat.appliesTo",
+          "AT.buyer.vat.required",
+          "AT.buyer.vat.format"
+        ],
+        [
+          "AT.buyer.eori.field",
+          "AT.buyer.eori.appliesTo",
+          "AT.buyer.eori.required",
+          "AT.buyer.eori.format"
+        ]
       ],
       "notes": []
     }
@@ -189,8 +199,8 @@
       ]
     },
     "AT.vat.base": {
-      "label": "The import VAT base is the customs value plus, to the extent not already included, charges owed outside Austria's VAT territory, customs duty and other charges the Austrian customs office collects on import, and incidental costs to the first EU destination or a further EU destination known when import VAT arises.",
-      "display": "Customs value, plus each of the following to the extent not already included: import duties, taxes and other charges owed outside Austria's VAT territory; customs duty, excise duties and other charges with equivalent effect that the Austrian customs office collects on the import, as they stand when the tax becomes due; transport, insurance and packing costs, commission and brokerage to the first destination in the EU, or to a further EU destination known when import VAT arises. Import VAT itself is not part of the base.",
+      "label": "In the general case, the import VAT base is the customs value plus, to the extent not already included, charges owed outside Austria's VAT territory, customs duty and the other charges the Austrian customs office collects on import, and incidental costs to the first EU destination or a further EU destination known when import VAT arises. Goods reimported after processing abroad are taxed on the processing charge or the increase in value.",
+      "display": "General case: the customs value, plus each of the following to the extent not already included: import duties, taxes and other charges owed outside Austria's VAT territory; customs duty including levies, excise duties, monopoly charges and other charges with equivalent effect that the Austrian customs office collects on the import, as they stand when the tax becomes due; incidental costs such as transport, insurance and packing costs, commission and brokerage, to the first destination in the EU, or to a further EU destination known when import VAT arises. Import VAT itself is not part of the base. Exception: goods exported, processed in a third country for the exporter and reimported by or for the exporter are taxed on the processing charge or, if none is paid, on the increase in value, unless they were supplied before import without VAT.",
       "kind": "fact",
       "binds": [
         {
@@ -205,9 +215,14 @@
         ["Beträge an Zoll"],
         ["Verbrauchsteuern"],
         ["vom Zollamt Österreich zu erheben"],
-        ["Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne"],
         ["anderen in der Gemeinschaft gelegenen Bestimmungsort"],
-        ["gehört nicht zur Bemessungsgrundlage"]
+        ["gehört nicht zur Bemessungsgrundlage"],
+        ["Nebenkosten wie Beförderungs-"],
+        ["Abschöpfung"],
+        ["Monopolabgaben"],
+        ["für die Veredlung zu zahlenden Entgelt"],
+        ["durch die Veredlung eingetretenen Wertsteigerung"],
+        ["diese Lieferung nicht der Umsatzsteuer unterlegen"]
       ],
       "evidence": [
         {
@@ -216,6 +231,17 @@
           "quote": "Der Umsatz wird bei der Einfuhr (§ 1 Abs. 1 Z 3) nach dem Zollwert des eingeführten Gegenstandes bemessen.",
           "emphasis": ["Zollwert"],
           "translation": "On import (s 1(1) no 3), the transaction is assessed on the customs value of the imported goods."
+        },
+        {
+          "sourceId": "at-ustg-s5",
+          "pinpoint": "s 5(2)",
+          "quote": "(2) Ist ein Gegenstand ausgeführt, in einem Drittlandsgebiet für den Ausführer veredelt und von dem Ausführer oder für ihn wieder eingeführt worden, so wird der Umsatz bei der Einfuhr nach dem für die Veredlung zu zahlenden Entgelt, falls aber ein solches Entgelt nicht gezahlt wird, nach der durch die Veredlung eingetretenen Wertsteigerung bemessen. Ist der eingeführte Gegenstand vor der Einfuhr geliefert worden und ist diese Lieferung nicht der Umsatzsteuer unterlegen, so gilt Abs. 1.",
+          "emphasis": [
+            "für die Veredlung zu zahlenden Entgelt",
+            "durch die Veredlung eingetretenen Wertsteigerung",
+            "Ist der eingeführte Gegenstand vor der Einfuhr geliefert worden und ist diese Lieferung nicht der Umsatzsteuer unterlegen, so gilt Abs. 1."
+          ],
+          "translation": "(2) Where goods have been exported, processed in a third-country territory for the exporter and reimported by or for the exporter, the import is assessed on the consideration payable for the processing or, if no such consideration is paid, on the increase in value resulting from the processing. Where the imported goods were supplied before the import and that supply was not subject to VAT, para 1 applies."
         },
         {
           "sourceId": "at-ustg-s5",
@@ -240,8 +266,7 @@
           "quote": "die im Zeitpunkt der Entstehung der Steuerschuld auf den Gegenstand entfallenden Beträge an Zoll einschließlich der Abschöpfung, Verbrauchsteuern und Monopolabgaben sowie an anderen Abgaben mit gleicher Wirkung wie Zölle, wenn, diese Abgaben anläßlich oder im Zusammenhang mit der Einfuhr von Gegenständen vom Zollamt Österreich zu erheben sind;",
           "emphasis": [
             "im Zeitpunkt der Entstehung der Steuerschuld",
-            "Beträge an Zoll",
-            "Verbrauchsteuern",
+            "Beträge an Zoll einschließlich der Abschöpfung, Verbrauchsteuern und Monopolabgaben",
             "anderen Abgaben mit gleicher Wirkung wie Zölle",
             "vom Zollamt Österreich"
           ],
@@ -252,7 +277,7 @@
           "pinpoint": "s 5(4) no 3",
           "quote": "die auf den eingeführten Gegenstand entfallenden Nebenkosten wie Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne bis zum ersten Bestimmungsort im Gebiet eines Mitgliedstaates der Europäischen Union. Das gilt auch, wenn sich diese Nebenkosten aus der Beförderung nach einem anderen in der Gemeinschaft gelegenen Bestimmungsort ergeben, der im Zeitpunkt des Entstehens der Einfuhrumsatzsteuer bekannt ist.",
           "emphasis": [
-            "Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne",
+            "Nebenkosten wie Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne",
             "bis zum ersten Bestimmungsort",
             "anderen in der Gemeinschaft gelegenen Bestimmungsort",
             "im Zeitpunkt des Entstehens der Einfuhrumsatzsteuer bekannt"
@@ -643,13 +668,13 @@
       ]
     },
     "AT.vat.r13.scope": {
-      "label": "The 13% rate covers Annex 2 items 1–9 on supply and import, and items 10–13 on import only, as listed.",
-      "display": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old",
+      "label": "The 13% rate covers Annex 2 items 1–9 on supply and import, items 10–13 on import, and item 10 works of art on qualifying supplies.",
+      "display": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: works of art (paintings and drawings executed entirely by hand, excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles; collages; original engravings, prints and lithographs; original sculptures; hand-woven tapestries and textile wall hangings made to artists' original designs, at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old. The works of art are also taxed at 13% when supplied by the artist or their successor in title, or by a business that is not a reseller and imported the work itself, acquired it from the artist or their successor, or was entitled to full input VAT deduction on acquiring it",
       "kind": "fact",
       "binds": [
         {
           "path": "country.reducedRates[ratePct=13].scope",
-          "equals": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old"
+          "equals": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: works of art (paintings and drawings executed entirely by hand, excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles; collages; original engravings, prints and lithographs; original sculptures; hand-woven tapestries and textile wall hangings made to artists' original designs, at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old. The works of art are also taxed at 13% when supplied by the artist or their successor in title, or by a business that is not a reseller and imported the work itself, acquired it from the artist or their successor, or was entitled to full input VAT deduction on acquiring it"
         }
       ],
       "mustQuote": [
@@ -675,7 +700,10 @@
         ["völkerkundlichem oder münzkundlichem Wert"],
         ["4,9%"],
         ["10%"],
-        ["13%"]
+        ["13%"],
+        ["die Lieferungen der in der Anlage 2 Z 10 aufgezählten Gegenstände"],
+        ["vom Urheber oder dessen Rechtsnachfolger"],
+        ["der kein Wiederverkäufer ist"]
       ],
       "evidence": [
         {
@@ -691,6 +719,19 @@
           "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
           "emphasis": ["die Einfuhr", "Anlage 2 Z 10 bis 13"],
           "translation": "imports of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(c)",
+          "quote": "c) die Lieferungen der in der Anlage 2 Z 10 aufgezählten Gegenstände, wenn diese Lieferungen – vom Urheber oder dessen Rechtsnachfolger bewirkt werden oder – von einem Unternehmer bewirkt werden, der kein Wiederverkäufer ist, wenn dieser den Gegenstand entweder selbst eingeführt hat, ihn vom Urheber oder dessen Rechtsnachfolger erworben hat oder er für den Erwerb zum vollen Vorsteuerabzug berechtigt war;",
+          "emphasis": [
+            "die Lieferungen der in der Anlage 2 Z 10 aufgezählten Gegenstände",
+            "vom Urheber oder dessen Rechtsnachfolger",
+            "der kein Wiederverkäufer ist",
+            "selbst eingeführt hat",
+            "zum vollen Vorsteuerabzug berechtigt war"
+          ],
+          "translation": "c) supplies of the goods listed in Annex 2 item 10, where these supplies are made – by the author or their successor in title, or – by a business that is not a reseller, if it imported the goods itself, acquired them from the author or their successor in title, or was entitled to full input tax deduction on their acquisition;"
         },
         {
           "sourceId": "at-ustg-annex2",
@@ -962,8 +1003,8 @@
       ]
     },
     "AT.lv.flatDuty.status": {
-      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028. Where the import is not VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those in customs union agreements, are excluded. An item is goods sharing the same tariff classification and description and, where provided under the declaration's data requirements, origin; identical goods declared on separate lines each pay the duty.",
-      "display": "€3 per item, 1 July 2026 – 1 July 2028. Where the import is not exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those provided for in customs union agreements, are excluded. An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028. Where the import is not VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those in customs union agreements, are excluded. An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028. Where the import is not exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those provided for in customs union agreements, are excluded. An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
       "kind": "fact",
       "binds": [
         {
@@ -984,7 +1025,8 @@
         ["sharing the same tariff classification, description"],
         ["if provided in accordance with the data requirements"],
         ["declared on separate lines"],
-        ["allowed to group these identical items"]
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
       ],
       "evidence": [
         {
@@ -1015,7 +1057,7 @@
           "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
           "emphasis": [
             "sharing the same tariff classification, description",
-            "if provided in accordance with the data requirements applicable to the relevant customs declaration",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
             "origin"
           ]
         },
@@ -1295,6 +1337,30 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "AT.buyer.vat.format": {
+      "label": "Our checkout and API accept the EU VAT ID only in the format \"ATU\" followed by 8 digits.",
+      "display": "\"ATU\" followed by 8 digits (pattern ^ATU\\d{8}$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].pattern",
+          "equals": "^ATU\\d{8}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
+    },
+    "AT.buyer.eori.format": {
+      "label": "Our checkout and API accept the EORI number only in the format \"AT\" followed by 1 to 15 capital letters or digits.",
+      "display": "\"AT\" followed by 1 to 15 capital letters or digits (pattern ^AT[A-Z0-9]{1,15}$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=eori].pattern",
+          "equals": "^AT[A-Z0-9]{1,15}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
     }
   },
   "omitted": [

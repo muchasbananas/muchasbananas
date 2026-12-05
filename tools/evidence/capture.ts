@@ -8,6 +8,8 @@
  *
  * All or nothing: every file is written to a staging directory first. On any failure the tool
  * exits non-zero and leaves the snapshots, images and rules/evidence/captures.json untouched.
+ * Publishing writes content-addressed files, switches the manifest by rename, and deletes old
+ * files last, so an interruption never leaves the manifest pointing at a missing or changed file.
  * A source shared by several countries is recaptured for all of them, so no image is ever paired
  * with a snapshot it was not rendered from.
  */
@@ -180,8 +182,21 @@ function highlightInPage(args: {
 async function fetchSource(page: Page, id: string) {
   const source = sources[id];
   if (!source) throw new Error(`Unknown source ${id}`);
-  const res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
-  if (!res?.ok()) throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
+  // Official sites rate-limit (RIS answers 503, EUR-Lex 429) or answer with a bot challenge
+  // (EUR-Lex: HTTP 202 and a JavaScript page that sets a cookie). Wait and fetch again; never
+  // archive a challenge page (the versionQuote check would also reject it).
+  let res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
+  for (const wait of [10_000, 30_000, 60_000, 120_000]) {
+    const status = res?.status() ?? 0;
+    if (status !== 202 && (res?.ok() || ![429, 503].includes(status))) break;
+    console.log(`  [retry] ${id} HTTP ${status}, waiting ${wait / 1000}s`);
+    await page.waitForLoadState("networkidle").catch(() => {});
+    await page.waitForTimeout(wait);
+    res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
+  }
+  if (!res?.ok() || res.status() === 202) {
+    throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
+  }
   const body = await res.body();
   return {
     source,
@@ -206,10 +221,21 @@ const loadCountries = (): CountryEvidence[] =>
     .filter((f) => f.endsWith(".json"))
     .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(CLAIMS_DIR, f), "utf8"))));
 
-const imagePathFor = (key: string) => {
+/** Content-addressed: the snapshot hash is in the name, so a new capture never overwrites a
+ * file the current manifest points to (except a re-render of the same snapshot, written by
+ * atomic rename). */
+const imagePathFor = (key: string, snapshotSha256: string) => {
   const [dir, file] = key.split("--");
-  return `apps/web/public/evidence/${dir}/${file}.png`;
+  return `apps/web/public/evidence/${dir}/${file}-${snapshotSha256.slice(0, 12)}.png`;
 };
+
+/** Writes `to` by rename, so readers see the old file or the complete new one. */
+function publishFile(from: string, to: string) {
+  mkdirSync(dirname(to), { recursive: true });
+  const tmp = `${to}.tmp-${process.pid}`;
+  writeFileSync(tmp, readFileSync(from));
+  renameSync(tmp, to);
+}
 
 async function capture(country: string) {
   const docs = loadCountries();
@@ -254,7 +280,7 @@ async function capture(country: string) {
       try {
         const { source, body, contentType, visible, finalUrl } = await fetchSource(page, sourceId);
         const sha256 = createHash("sha256").update(body).digest("hex");
-        const snapshotRel = `rules/evidence/snapshots/${sourceId}.html.gz`;
+        const snapshotRel = `rules/evidence/snapshots/${sourceId}-${sha256.slice(0, 16)}.html.gz`;
         const snapshotTmp = join(staging, `${sourceId}.html.gz`);
         writeFileSync(snapshotTmp, gzipSync(body, { level: 9 }));
         staged.push({ from: snapshotTmp, to: resolve(ROOT, snapshotRel) });
@@ -291,7 +317,7 @@ async function capture(country: string) {
             failures.push(`${key}: ${result.error}`);
             continue;
           }
-          const imageRel = imagePathFor(key);
+          const imageRel = imagePathFor(key, sha256);
           const imageTmp = join(staging, `${key}.png`);
           await page.screenshot({ path: imageTmp, clip: result.clip, fullPage: true });
           staged.push({ from: imageTmp, to: resolve(ROOT, imageRel) });
@@ -319,27 +345,41 @@ async function capture(country: string) {
     process.exit(1);
   }
 
-  // Commit: drop every old image of a recaptured source, move the new files in, then replace
-  // the manifest in one rename.
-  for (const [key, image] of Object.entries(manifest.images)) {
-    if (!touched.has(image.sourceId)) continue;
-    delete manifest.images[key];
-    if (!next.images[key]) rmSync(resolve(ROOT, image.path), { force: true });
-  }
-  for (const { from, to } of staged) {
-    mkdirSync(dirname(to), { recursive: true });
-    writeFileSync(to, readFileSync(from));
-  }
+  // Publish in three steps, so an interruption at any point leaves a consistent evidence set:
+  // 1. write the new files under new names (the current manifest does not reference them);
+  // 2. replace the manifest in one rename (the switch);
+  // 3. only then delete files the new manifest no longer references.
+  for (const { from, to } of staged) publishFile(from, to);
   rmSync(staging, { recursive: true, force: true });
+
+  const previous = [
+    ...Object.entries(manifest.snapshots)
+      .filter(([id]) => touched.has(id))
+      .map(([, snap]) => snap.path),
+    ...Object.values(manifest.images)
+      .filter((image) => touched.has(image.sourceId))
+      .map((image) => image.path),
+  ];
+  for (const [key, image] of Object.entries(manifest.images)) {
+    if (touched.has(image.sourceId)) delete manifest.images[key];
+  }
   Object.assign(manifest.snapshots, next.snapshots);
   Object.assign(manifest.images, next.images);
   const sorted = {
     snapshots: Object.fromEntries(Object.entries(manifest.snapshots).sort()),
     images: Object.fromEntries(Object.entries(manifest.images).sort()),
   };
-  const tmpManifest = `${CAPTURES_PATH}.tmp`;
+  const tmpManifest = `${CAPTURES_PATH}.tmp-${process.pid}`;
   writeFileSync(tmpManifest, `${JSON.stringify(sorted, null, 2)}\n`);
   renameSync(tmpManifest, CAPTURES_PATH);
+
+  const live = new Set([
+    ...Object.values(sorted.snapshots).map((snap) => snap.path),
+    ...Object.values(sorted.images).map((image) => image.path),
+  ]);
+  for (const path of previous) {
+    if (!live.has(path)) rmSync(resolve(ROOT, path), { force: true });
+  }
   console.log(`\nWrote ${staged.length} files and ${CAPTURES_PATH}`);
 }
 

@@ -41,7 +41,7 @@
           "pattern": "^AT[A-Z0-9]{1,15}$"
         }
       ],
-      "sourceUrl": "https://muchasbananas.com/customs/countries/at",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/at#claim-AT.vat.standard.rate",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
@@ -62,7 +62,7 @@
           "ratePct": 13,
           "category": "reduced",
           "label": "Reduced (13%)",
-          "scope": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old",
+          "scope": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: works of art (paintings and drawings executed entirely by hand, excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles; collages; original engravings, prints and lithographs; original sculptures; hand-woven tapestries and textile wall hangings made to artists' original designs, at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old. The works of art are also taxed at 13% when supplied by the artist or their successor in title, or by a business that is not a reseller and imported the work itself, acquired it from the artist or their successor, or was entitled to full input VAT deduction on acquiring it",
           "appliesToImportGoods": true
         }
       ]

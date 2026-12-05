@@ -101,7 +101,7 @@ export function buildCustomsDocuments(
     originDeclaration = {
       eligible: true,
       program: programList,
-      requiresFormalCertificate: exceedsThreshold && !exporterRef,
+      requiresFormalCertificate: exporterRef ? false : threshold === null ? null : exceedsThreshold,
       exporterRef,
       coveredLineIds: ftaLineIds,
       statementText: `The exporter of the products covered by this document${exporterRef ? ` (customs authorization No. ${exporterRef})` : ""} declares that, except where otherwise clearly indicated, these products are of ${originList} preferential origin.`,

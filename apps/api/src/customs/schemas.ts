@@ -663,7 +663,11 @@ export const CustomsDocumentsBundleSchema = z.object({
       eligible: z.boolean(),
       program: z.string(),
       statementText: z.string(),
-      requiresFormalCertificate: z.boolean(),
+      /**
+       * null: undetermined. The destination has no modelled value limit for origin statements
+       * (the limit is set by each agreement), and no approved-exporter or REX number was given.
+       */
+      requiresFormalCertificate: z.boolean().nullable(),
       exporterRef: z.string().nullable(),
       coveredLineIds: z.array(z.string()),
     })
