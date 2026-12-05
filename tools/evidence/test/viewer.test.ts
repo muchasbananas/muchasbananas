@@ -76,6 +76,34 @@ function remaining(ref: string, deadline: number): number {
 }
 
 /**
+ * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending, so no
+ * step of a render can take longer than the budget.
+ */
+async function withinDeadline<T>(
+  ref: string,
+  deadline: number,
+  work: () => Promise<T>,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Error(
+            `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+          ),
+        ),
+      Math.max(0, deadline - Date.now()),
+    );
+  });
+  try {
+    return await Promise.race([work(), expired]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Opens the viewer in `page` and waits until it has rendered or refused. Navigation and the wait
  * share one budget that ends at `deadline`.
  */
@@ -143,42 +171,45 @@ describe("evidence viewer", () => {
       const deadline = Date.now() + RENDER_TIMEOUT_MS;
       const left = () => remaining(ref, deadline);
       try {
-        expect(
-          await openViewer(page, ref, deadline),
-          await page.locator("#ev-status").textContent(),
-        ).toBe("ready");
-        // Every browser call below is bounded by what is left of the deadline, and none starts
-        // once it has passed.
-        let src: string | null = null;
-        while (!/^blob:.*#mb-quote$/.test(src ?? "")) {
-          src = await page.locator("#ev-frame").getAttribute("src", { timeout: left() });
-          if (!/^blob:.*#mb-quote$/.test(src ?? ""))
+        await withinDeadline(ref, deadline, async () => {
+          expect(
+            await openViewer(page, ref, deadline),
+            await page.locator("#ev-status").textContent(),
+          ).toBe("ready");
+          // Every browser call below is bounded by what is left of the deadline, and none starts
+          // once it has passed.
+          let src: string | null = null;
+          while (!/^blob:.*#mb-quote$/.test(src ?? "")) {
+            src = await page.locator("#ev-frame").getAttribute("src", { timeout: left() });
+            if (!/^blob:.*#mb-quote$/.test(src ?? ""))
+              await page.waitForTimeout(Math.min(100, left()));
+          }
+          const frame = page.frameLocator("#ev-frame");
+          const marks = frame.locator("mark[data-evidence]");
+          await marks.first().waitFor({ state: "attached", timeout: left() });
+          // The marked text, with a space where marks are split by an element boundary (as in the
+          // visible text the build matches) and none where they split one text node.
+          const marked = await marks.evaluateAll((ms) =>
+            ms
+              .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
+              .join(""),
+          );
+          expect(normalizeText(marked)).toBe(normalizeText(quote));
+          expect(await frame.locator("#mb-quote").count()).toBe(1);
+          // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
+          // the deadline; left() throws once it has passed, so a late result never counts.
+          const quoteMark = frame.locator("#mb-quote");
+          for (;;) {
+            const box = (await quoteMark.isVisible({ timeout: left() }))
+              ? await quoteMark.boundingBox({ timeout: left() })
+              : null;
+            const frameBox = await page.locator("#ev-frame").boundingBox({ timeout: left() });
+            left();
+            if (box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height)
+              break;
             await page.waitForTimeout(Math.min(100, left()));
-        }
-        const frame = page.frameLocator("#ev-frame");
-        const marks = frame.locator("mark[data-evidence]");
-        await marks.first().waitFor({ state: "attached", timeout: left() });
-        // The marked text, with a space where marks are split by an element boundary (as in the
-        // visible text the build matches) and none where they split one text node.
-        const marked = await marks.evaluateAll((ms) =>
-          ms
-            .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
-            .join(""),
-        );
-        expect(normalizeText(marked)).toBe(normalizeText(quote));
-        expect(await frame.locator("#mb-quote").count()).toBe(1);
-        // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
-        // the deadline; left() throws once it has passed, so a late result never counts.
-        const quoteMark = frame.locator("#mb-quote");
-        for (;;) {
-          const box = (await quoteMark.isVisible({ timeout: left() }))
-            ? await quoteMark.boundingBox({ timeout: left() })
-            : null;
-          const frameBox = await page.locator("#ev-frame").boundingBox({ timeout: left() });
-          left();
-          if (box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height) break;
-          await page.waitForTimeout(Math.min(100, left()));
-        }
+          }
+        });
 
         const header = (await page.locator("#ev-header").textContent()) ?? "";
         expect(header).toContain("Archived copy, not the live page");
