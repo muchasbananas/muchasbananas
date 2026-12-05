@@ -29,7 +29,7 @@ import Layout from "../../layouts/Layout.astro";
         </span>
         <span id="ev-hash-status" class="text-muted-foreground"></span>
       </div>
-      <h1 id="ev-title" class="text-base font-semibold leading-snug text-foreground">Loading the archived source…</h1>
+      <h1 id="ev-title" class="text-base font-semibold leading-snug text-foreground">Archived source</h1>
       <dl id="ev-meta" class="hidden grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
         <dt class="text-muted-foreground">Source</dt>
         <dd><a id="ev-url" class="underline underline-offset-2 break-all" target="_blank" rel="noreferrer"></a></dd>
@@ -107,29 +107,39 @@ import Layout from "../../layouts/Layout.astro";
 
   /** Removes everything that could run, load or navigate. The sandbox and CSP block it anyway. */
   function neutralise(doc: Document, baseUrl: string) {
+    // SVG animation can set a link's href after the static attributes are stripped, and a
+    // declarative shadow root (<template shadowrootmode>) keeps its content out of reach of
+    // querySelectorAll below, so both go entirely.
     for (const el of doc.querySelectorAll(
-      "script, iframe, frame, frameset, object, embed, applet, portal, base, link, meta",
+      "script, iframe, frame, frameset, object, embed, applet, portal, base, link, meta, template, set, animate, animateMotion, animateTransform, discard",
     )) {
       el.remove();
     }
+    // Handlers and anything that navigates, submits or pings: links would leave the archive
+    // inside the frame, so a link keeps its target only as a tooltip.
+    const NAVIGATING = new Set(["href", "xlink:href", "action", "formaction", "ping"]);
     for (const el of doc.querySelectorAll("*")) {
       for (const attr of [...el.attributes]) {
-        if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) {
-          el.removeAttribute(attr.name);
+        const name = attr.name.toLowerCase();
+        if (name === "href" && /^(a|area)$/i.test(el.localName)) {
+          try {
+            el.setAttribute("title", new URL(attr.value, baseUrl).href);
+          } catch {
+            // Unparseable link: drop it.
+          }
+        }
+        // An in-document reference (SVG <use href="#symbol">) cannot navigate; keep it so
+        // archived diagrams still render.
+        const inDocumentUse = el.localName === "use" && /^#/.test(attr.value.trim());
+        if (
+          (NAVIGATING.has(name) && !inDocumentUse) ||
+          name.startsWith("on") ||
+          /^\s*javascript:/i.test(attr.value)
+        ) {
+          el.removeAttributeNode(attr);
         }
       }
     }
-    // Links would leave the archive inside the frame; keep their target as a tooltip.
-    for (const a of doc.querySelectorAll("a[href], area[href]")) {
-      const href = a.getAttribute("href") ?? "";
-      try {
-        a.setAttribute("title", new URL(href, baseUrl).href);
-      } catch {
-        // Unparseable link: drop it.
-      }
-      a.removeAttribute("href");
-    }
-    for (const form of doc.querySelectorAll("form")) form.removeAttribute("action");
   }
 
   function frameHead(doc: Document, hidden: readonly string[]) {
@@ -139,7 +149,7 @@ import Layout from "../../layouts/Layout.astro";
     csp.setAttribute("http-equiv", "Content-Security-Policy");
     csp.setAttribute(
       "content",
-      "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:",
+      "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'",
     );
     const style = doc.createElement("style");
     style.textContent = `
@@ -187,6 +197,7 @@ import Layout from "../../layouts/Layout.astro";
   }
 
   async function main() {
+    status.textContent = "Loading the evidence…";
     const key = new URLSearchParams(location.search).get("ref") ?? "";
     const sourceId = /^([a-z0-9-]+)--[0-9a-f]{14}$/.exec(key)?.[1];
     if (!sourceId) throw new ViewerError("This link does not name a piece of evidence.");

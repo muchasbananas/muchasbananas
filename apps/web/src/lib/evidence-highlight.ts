@@ -46,28 +46,35 @@ export function markQuote(doc: Document, args: MarkQuoteArgs): MarkQuoteResult {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!isHidden(n.parentElement)) nodes.push(n as Text);
   }
-  // Concatenate with a virtual space between nodes, collapsing whitespace, keeping a map back.
-  let text = "";
-  const map: ({ node: number; offset: number } | null)[] = [];
-  const push = (ch: string, pos: { node: number; offset: number } | null) => {
+  // Concatenate with a virtual space between nodes, collapsing whitespace, keeping a map from
+  // each character back to its node and offset (-1 for a virtual space). Built in arrays: string
+  // concatenation with endsWith() is quadratic on a large page.
+  const chars: string[] = [];
+  const mapNode: number[] = [];
+  const mapOffset: number[] = [];
+  let lastSpace = true;
+  const push = (ch: string, node: number, offset: number) => {
     if (/\s/.test(ch)) {
-      if (text.length === 0 || text.endsWith(" ")) return;
-      text += " ";
-      map.push(pos);
-      return;
+      if (lastSpace) return;
+      chars.push(" ");
+      lastSpace = true;
+    } else {
+      chars.push(ch);
+      lastSpace = false;
     }
-    text += ch;
-    map.push(pos);
+    mapNode.push(node);
+    mapOffset.push(offset);
   };
   nodes.forEach((node, ni) => {
-    push(" ", null);
+    push(" ", -1, -1);
     const data = node.data;
     for (let i = 0; i < data.length; i++) {
       const raw = data[i] ?? "";
-      if (raw === "­") continue;
-      push(/[   ]/.test(raw) ? " " : raw, { node: ni, offset: i });
+      if (raw === "\u00ad") continue;
+      push(/[\u00a0\u2007\u202f]/.test(raw) ? " " : raw, ni, i);
     }
   });
+  const text = chars.join("");
   const q = norm(args.quote);
   const start = text.indexOf(q);
   if (start < 0) return { ok: false, error: "quote not found in visible text", marks: 0 };
@@ -81,16 +88,17 @@ export function markQuote(doc: Document, args: MarkQuoteArgs): MarkQuoteResult {
   type Run = { node: number; from: number; to: number; emph: boolean };
   const runs: Run[] = [];
   for (let i = 0; i < q.length; i++) {
-    const pos = map[start + i];
-    if (!pos) continue;
+    const node = mapNode[start + i] ?? -1;
+    const offset = mapOffset[start + i] ?? -1;
+    if (node < 0) continue;
     const last = runs[runs.length - 1];
-    if (last && last.node === pos.node && last.to === pos.offset && last.emph === emph[i]) {
-      last.to = pos.offset + 1;
-    } else if (last && last.node === pos.node && last.emph === emph[i] && pos.offset > last.to) {
+    if (last && last.node === node && last.to === offset && last.emph === emph[i]) {
+      last.to = offset + 1;
+    } else if (last && last.node === node && last.emph === emph[i] && offset > last.to) {
       // Collapsed whitespace inside one node: extend over it.
-      last.to = pos.offset + 1;
+      last.to = offset + 1;
     } else {
-      runs.push({ node: pos.node, from: pos.offset, to: pos.offset + 1, emph: !!emph[i] });
+      runs.push({ node, from: offset, to: offset + 1, emph: !!emph[i] });
     }
   }
   // Wrap from the end so earlier offsets in the same node stay valid.
