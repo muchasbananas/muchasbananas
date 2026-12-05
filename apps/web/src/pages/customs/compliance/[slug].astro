@@ -1,17 +1,43 @@
 ---
+import type { GuideEvidence } from "../../../../../api/src/customs/evidence";
+import { guideClaimOrder } from "../../../../../api/src/customs/evidence";
+import ClaimMarks from "../../../components/ClaimMarks.astro";
+import EvidenceReferences from "../../../components/EvidenceReferences.astro";
 import Layout from "../../../layouts/Layout.astro";
-import { COMPLIANCE_GUIDES, type ComplianceGuide, UNVERIFIED_LABEL, WITHDRAWN_GUIDES } from "../../../lib/rules";
+import { buildFootnotes, required } from "../../../lib/evidence-footnotes";
+import {
+  COMPLIANCE_GUIDES,
+  type ComplianceGuide,
+  EVIDENCE_GUIDES,
+  UNVERIFIED_LABEL,
+  WITHDRAWN_GUIDES,
+} from "../../../lib/rules";
 
-type Props = { guide: ComplianceGuide; withdrawn?: never } | { withdrawn: { title: string }; guide?: never };
+type Props =
+  | { guide: ComplianceGuide; evidenced?: never; withdrawn?: never }
+  | { evidenced: GuideEvidence; guide?: never; withdrawn?: never }
+  | { withdrawn: { title: string; replacedBy?: { slug: string; title: string } }; guide?: never; evidenced?: never };
 
 export function getStaticPaths() {
   return [
+    ...EVIDENCE_GUIDES.map((evidenced) => ({ params: { slug: evidenced.slug }, props: { evidenced } })),
     ...COMPLIANCE_GUIDES.map((guide) => ({ params: { slug: guide.slug }, props: { guide } })),
-    ...WITHDRAWN_GUIDES.map((w) => ({ params: { slug: w.slug }, props: { withdrawn: { title: w.title } } })),
+    ...WITHDRAWN_GUIDES.map((w) => {
+      const next = w.replacedBy ? EVIDENCE_GUIDES.find((g) => g.slug === w.replacedBy) : undefined;
+      if (w.replacedBy && !next) throw new Error(`Withdrawn guide ${w.slug}: no guide ${w.replacedBy}`);
+      return {
+        params: { slug: w.slug },
+        props: { withdrawn: { title: w.title, replacedBy: next && { slug: next.slug, title: next.title } } },
+      };
+    }),
   ];
 }
 
-const { guide, withdrawn } = Astro.props as Props;
+const { guide, evidenced, withdrawn } = Astro.props as Props;
+const pageUrl = new URL(Astro.url.pathname, "https://muchasbananas.com").toString();
+const notes = evidenced ? buildFootnotes(guideClaimOrder(evidenced), evidenced.claims) : undefined;
+const claimOf = (id: string) => required(evidenced?.claims[id], `claim ${id} is displayed but not defined`);
+const marks = (id: string) => notes?.claimNotes.get(id) ?? [];
 ---
 
 {withdrawn && (
@@ -25,6 +51,107 @@ const { guide, withdrawn } = Astro.props as Props;
       <p class="text-sm text-muted-foreground leading-relaxed">
         We have withdrawn this guide until each statement in it can be checked against a primary legal source. Do not rely on earlier copies of it.
       </p>
+      {withdrawn.replacedBy && (
+        <p class="text-sm leading-relaxed">
+          It is replaced by{" "}
+          <a href={`/customs/compliance/${withdrawn.replacedBy.slug}`} class="underline underline-offset-4">{withdrawn.replacedBy.title}</a>,
+          which footnotes every statement to a primary source.
+        </p>
+      )}
+    </article>
+  </Layout>
+)}
+
+{evidenced && notes && (
+  <Layout title={`${evidenced.title} — Muchas Bananas`} description={evidenced.teaser} activeNav="customs">
+    <article class="mx-auto max-w-4xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
+      <header class="space-y-3">
+        <a href="/customs" class="inline-block mb-3 text-xs text-muted-foreground hover:text-foreground">
+          &larr; All Customs Coverage
+        </a>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="rounded border px-2 py-0.5 text-xs font-mono">{evidenced.category}</span>
+          <span class="rounded-full border border-emerald-600/40 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
+            Every statement footnoted to a primary source
+          </span>
+        </div>
+        <h1 class="text-3xl font-semibold tracking-tight">{evidenced.title}</h1>
+      </header>
+
+      <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs text-muted-foreground leading-relaxed">
+        <p class="font-medium text-foreground">About this guide</p>
+        <ul class="list-disc pl-4 space-y-1">
+          {evidenced.scope.map((line) => <li>{line}</li>)}
+        </ul>
+        <p>
+          Each statement carries a footnote giving the provision, the exact words of the source with the
+          relevant words highlighted, the version in force, the date we fetched it, and a link to the
+          quote highlighted in our archived copy of the source. This guide is not legal advice.
+        </p>
+      </section>
+
+      <nav aria-label="Sections" class="text-xs">
+        <ol class="list-decimal pl-5 space-y-1">
+          {evidenced.sections.map((sec) => (
+            <li><a href={`#${sec.id}`} class="underline underline-offset-2 hover:text-foreground">{sec.title}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      {evidenced.sections.map((sec) => (
+        <section id={sec.id} class="space-y-3 scroll-mt-20">
+          <h2 class="text-lg font-semibold tracking-tight">{sec.title}</h2>
+          {sec.blocks.map((block) =>
+            "claim" in block ? (
+              <p id={`claim-${block.claim}`} class="text-sm leading-relaxed scroll-mt-20">
+                {claimOf(block.claim).display}
+                <ClaimMarks nums={marks(block.claim)} policy={claimOf(block.claim).kind === "policy"} />
+              </p>
+            ) : "table" in block ? (
+              <div class="space-y-2" id={block.table.id}>
+                <h3 class="text-sm font-medium">{block.table.title}</h3>
+                <div class="rounded-lg border overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+                      <tr>{block.table.columns.map((col) => <th class="px-4 py-2.5 text-left font-medium">{col}</th>)}</tr>
+                    </thead>
+                    <tbody class="divide-y text-xs align-top">
+                      {block.table.rows.map((row) => (
+                        <tr>
+                          {row.map((id, i) => (
+                            <td id={`claim-${id}`} class={`px-4 py-3 scroll-mt-20 ${i === 0 ? "font-medium" : "text-muted-foreground"}`}>
+                              {claimOf(id).display}
+                              <ClaimMarks nums={marks(id)} policy={claimOf(id).kind === "policy"} />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div role="note" class="rounded-md border border-dashed p-3 text-xs leading-relaxed">
+                <p class="font-medium">Not settled by these sources</p>
+                <p class="text-muted-foreground">
+                  {block.open.text}{" "}
+                  <span>
+                    See
+                    {block.open.about.map((id, i) => (
+                      <>
+                        {i > 0 ? "; " : " "}
+                        <a href={`#claim-${id}`} class="underline underline-offset-2 hover:text-foreground">{claimOf(id).label}</a>
+                      </>
+                    ))}.
+                  </span>
+                </p>
+              </div>
+            ),
+          )}
+        </section>
+      ))}
+
+      <EvidenceReferences pageUrl={pageUrl} footnotes={notes.footnotes} policyClaims={notes.policyClaims} />
     </article>
   </Layout>
 )}

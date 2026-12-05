@@ -77,11 +77,15 @@ export interface ComplianceGuide {
 
 export const UNVERIFIED_LABEL = "Unverified — evidence pending";
 
-/** Guides taken down until they meet the citation standard. Their URLs stay live as notices. */
-export const WITHDRAWN_GUIDES: { slug: string; title: string }[] = [
+/**
+ * Guides taken down until they meet the citation standard. Their URLs stay live as notices;
+ * `replacedBy` names the evidenced guide that replaces one.
+ */
+export const WITHDRAWN_GUIDES: { slug: string; title: string; replacedBy?: string }[] = [
   {
     slug: "fda-drop-ball-eyewear",
     title: "US FDA Drop Ball Impact Resistance & Class 1 Eyewear Codes",
+    replacedBy: "us-fda-eyewear",
   },
   {
     slug: "fta-origin-declarations",
@@ -197,6 +201,8 @@ import {
   CountryEvidenceSchema,
   type EvidenceSource,
   EvidenceSourceSchema,
+  type GuideEvidence,
+  GuideEvidenceSchema,
   type ServedSource,
   servedEvidence,
 } from "../../../api/src/customs/evidence";
@@ -219,9 +225,31 @@ export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntr
   }),
 );
 
+const guideFiles = import.meta.glob<{ default: unknown }>(
+  "../../../../rules/evidence/guides/*.json",
+  { eager: true },
+);
+
+/** Compliance guides whose every statement carries claim-level evidence (verified pages). */
+export const EVIDENCE_GUIDES: GuideEvidence[] = Object.values(guideFiles).map((m) =>
+  GuideEvidenceSchema.parse(m.default),
+);
+
+/** Every live guide, for listings: evidenced guides first, then unverified ones. */
+export const GUIDE_LISTING: {
+  slug: string;
+  title: string;
+  teaser: string;
+  category: string;
+  verified: boolean;
+}[] = [
+  ...EVIDENCE_GUIDES.map((g) => ({ ...g, verified: true })),
+  ...COMPLIANCE_GUIDES.map((g) => ({ ...g, verified: false })),
+];
+
 /** Every cited source with its archived snapshot, as served under /evidence/. */
 export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
-  Object.values(COUNTRY_EVIDENCE),
+  [...Object.values(COUNTRY_EVIDENCE), ...EVIDENCE_GUIDES],
   EVIDENCE_SOURCES,
   EVIDENCE_CAPTURES,
 );

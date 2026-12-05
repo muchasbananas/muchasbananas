@@ -1,0 +1,20 @@
+---
+/** The footnote marks after a claim: its reference numbers, or [P] for a Muchas Bananas policy. */
+interface Props {
+  nums: readonly number[];
+  policy?: boolean;
+}
+const { nums, policy = false } = Astro.props;
+---
+
+{policy ? (
+  <sup class="ml-0.5 font-mono text-[10px] font-normal">
+    <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
+  </sup>
+) : (
+  nums.map((n) => (
+    <sup class="ml-0.5 font-mono text-[10px] font-normal">
+      <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+    </sup>
+  ))
+)}
