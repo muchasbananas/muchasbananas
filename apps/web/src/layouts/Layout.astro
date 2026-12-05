@@ -6,12 +6,14 @@ interface Props {
   title: string;
   description?: string;
   activeNav?: "home" | "customs" | "docs" | "pricing" | "shipping";
+  noindex?: boolean;
 }
 
 const {
   title,
   description = "Open-source, API-first cross-border commerce platform — landed cost, tariffs, VAT/GST, de minimis, and compliance with official government citations.",
   activeNav,
+  noindex = false,
 } = Astro.props;
 
 const navLinks = [
@@ -28,6 +30,7 @@ const navLinks = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   </head>
@@ -90,7 +93,7 @@ const navLinks = [
       <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div class="flex flex-col gap-1">
           <p class="font-medium text-foreground">Muchas Bananas — MIT Open-Source Cross-Border Commerce APIs</p>
-          <p>Informational landed-cost estimates &amp; merchant compliance checklists (basis: "estimate"). Country pages marked verified cite a primary source for every value.</p>
+          <p>Informational landed-cost estimates &amp; merchant compliance checklists (basis: "estimate"), not legal or tax advice. Country and guide pages list their sources; check them before relying on a value.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <a href="/docs" class="hover:text-foreground transition-colors">Docs</a>
