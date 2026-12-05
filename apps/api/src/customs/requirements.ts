@@ -19,6 +19,7 @@ import {
   type UnknownItem,
 } from "./schemas.js";
 import { getVerticalPack, type ShipmentContext } from "./verticals/index.js";
+import { warn } from "./warnings.js";
 
 export interface RequirementsOptions {
   rulePack?: RulePack;
@@ -50,16 +51,10 @@ export function evaluateShipmentRequirements(
 
   if (!destRule) {
     unknowns.push({
-      code: "UNKNOWN_DESTINATION_COUNTRY",
+      ...warn("UNKNOWN_DESTINATION_COUNTRY", { iso2: req.destination.country }),
       field: "destination.country",
-      message: `Destination country ${req.destination.country} is not in the loaded RulePack.`,
-      severity: "blocking",
     });
-    blockers.push({
-      code: "UNKNOWN_DESTINATION_COUNTRY",
-      message: `No compliance rules loaded for destination ${req.destination.country}.`,
-      remediation: "Verify the destination country code or use a supported market.",
-    });
+    blockers.push(warn("UNKNOWN_DESTINATION_COUNTRY:blocker", { iso2: req.destination.country }));
   }
 
   // Compute goods subtotal in quote currency for threshold checks
@@ -84,18 +79,25 @@ export function evaluateShipmentRequirements(
         const provided = req.buyerIdsProvided?.[idSpec.field];
         if (idSpec.required && !provided) {
           blockers.push({
-            code: `MISSING_BUYER_ID_${idSpec.field.toUpperCase()}`,
-            message: `${destRule.name} requires buyer ${idSpec.label} (${idSpec.field}) for ${req.buyerType} shipments.`,
-            remediation: `Collect ${idSpec.label} at checkout and pass buyerIdsProvided.${idSpec.field}.`,
+            ...warn("MISSING_BUYER_ID_{FIELD}", {
+              FIELD: idSpec.field.toUpperCase(),
+              country: destRule.name,
+              label: idSpec.label,
+              field: idSpec.field,
+              buyerType: req.buyerType,
+            }),
             sourceUrl: destRule.sourceUrl,
           });
         } else if (provided && idSpec.pattern) {
           const regex = new RegExp(idSpec.pattern);
           if (!regex.test(provided)) {
             blockers.push({
-              code: `INVALID_BUYER_ID_${idSpec.field.toUpperCase()}`,
-              message: `Provided ${idSpec.label} ("${provided}") does not match required format ${idSpec.pattern}.`,
-              remediation: `Prompt buyer to enter a valid ${idSpec.label}.`,
+              ...warn("INVALID_BUYER_ID_{FIELD}", {
+                FIELD: idSpec.field.toUpperCase(),
+                label: idSpec.label,
+                provided,
+                pattern: idSpec.pattern,
+              }),
               sourceUrl: destRule.sourceUrl,
             });
           }
@@ -113,12 +115,7 @@ export function evaluateShipmentRequirements(
       });
 
       if (!req.dapConsentConfirmed) {
-        blockers.push({
-          code: "DAP_BUYER_CONSENT_REQUIRED",
-          message:
-            "DAP shipments require explicit buyer acknowledgement that import duties, taxes, and carrier disbursement fees are payable upon delivery.",
-          remediation: "Obtain buyer checkbox confirmation and set dapConsentConfirmed: true.",
-        });
+        blockers.push(warn("DAP_BUYER_CONSENT_REQUIRED"));
       }
     }
 
@@ -180,18 +177,14 @@ export function evaluateShipmentRequirements(
       if (!item.originCountry) {
         if (req.incoterms === "DDP") {
           blockers.push({
-            code: "MISSING_ORIGIN_COUNTRY_DDP",
+            ...warn("MISSING_ORIGIN_COUNTRY_DDP", { line: item.id }),
             lineId: item.id,
-            message: `Line ${item.id} is missing originCountry; DDP exports require a declared country of origin on every SKU.`,
-            remediation: "Populate originCountry (ISO2) on the SKU before creating a DDP shipment.",
           });
         } else {
           unknowns.push({
-            code: "MISSING_ORIGIN_COUNTRY",
+            ...warn("MISSING_ORIGIN_COUNTRY:requirements", { line: item.id }),
             lineId: item.id,
             field: "originCountry",
-            message: `Line ${item.id} is missing originCountry; preferential origin and surcharges cannot be evaluated.`,
-            severity: "warning",
           });
         }
       }
@@ -241,10 +234,11 @@ export function evaluateShipmentRequirements(
         // the destination country, and it is not modelled here. Do not fall through to an
         // ordinary invoice declaration: above the agreement's limit it would be invalid.
         unknowns.push({
-          code: "ORIGIN_PROOF_THRESHOLD_UNKNOWN",
+          ...warn("ORIGIN_PROOF_THRESHOLD_UNKNOWN", {
+            country: destRule.name,
+            programs: programsLabel,
+          }),
           field: "merchantCompliance.rexOrApprovedExporterNumber",
-          message: `${destRule.name} has no modelled value limit for origin statements under ${programsLabel}; the limit is set by the agreement. Check its origin rules: above that limit, an origin declaration needs an approved exporter or REX number, or the goods need a movement certificate.`,
-          severity: "warning",
         });
         requiredDocuments.push({
           code: "PREFERENTIAL_ORIGIN_PROOF",
