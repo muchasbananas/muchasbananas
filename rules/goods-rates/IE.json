@@ -1,0 +1,304 @@
+{
+  "country": "IE",
+  "rules": [
+    {
+      "id": "IE.eyewear.spectacles",
+      "goods": "spectacles, including corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["IE.eyewear.spectacles.goods", "IE.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "IE.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["IE.eyewear.sunglasses.goods", "IE.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "IE.eyewear.optical",
+      "goods": "optical goods",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["IE.eyewear.optical.goods", "IE.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "IE.eyewear.spectacles.goods",
+          "IE.eyewear.spectacles.rate",
+          "IE.eyewear.spectacles.quote",
+          "IE.eyewear.spectacles.match"
+        ],
+        [
+          "IE.eyewear.sunglasses.goods",
+          "IE.eyewear.sunglasses.rate",
+          "IE.eyewear.sunglasses.quote",
+          "IE.eyewear.sunglasses.match"
+        ],
+        [
+          "IE.eyewear.optical.goods",
+          "IE.eyewear.optical.rate",
+          "IE.eyewear.optical.quote",
+          "IE.eyewear.optical.match"
+        ]
+      ],
+      "notes": ["IE.goods.scope"]
+    }
+  ],
+  "claims": {
+    "IE.eyewear.spectacles.goods": {
+      "label": "In Ireland, spectacles, including corrective spectacles, are charged at the standard rate.",
+      "display": "Spectacles, including corrective spectacles: standard rate; corrective spectacles are excluded from the zero rate for medical appliances",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.spectacles].goods",
+          "equals": "spectacles, including corrective spectacles"
+        }
+      ],
+      "mustQuote": [["Standard rate"], ["corrective spectacles"]],
+      "evidence": [
+        {
+          "sourceId": "ie-rev-spectacles",
+          "pinpoint": "entry \"GLASSES - SPECTACLES\"",
+          "quote": "GLASSES - SPECTACLES Rate Standard rate Remarks Excluded from zero rate by Paragraph 11(3)(b) of Schedule 2.",
+          "emphasis": ["Standard rate"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "sch 2 para 11(3)",
+          "quote": "orthopaedic appliances, surgical belts, trusses and similar products, deaf aids, and artificial limbs and other artificial parts of the body excluding artificial teeth, corrective spectacles and contact lenses,",
+          "emphasis": ["excluding artificial teeth, corrective spectacles and contact lenses"]
+        }
+      ]
+    },
+    "IE.eyewear.spectacles.rate": {
+      "label": "Ireland's standard rate of VAT, which applies to the importation of goods, is 23%.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.spectacles].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)",
+          "quote": "Tax shall be charged, in relation to the supply of taxable goods or services, the intra-Community acquisition of goods and the importation of goods, at whichever of the following rates is appropriate in any particular case:",
+          "emphasis": ["the importation of goods"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)(a)",
+          "quote": "23 per cent ] of the amount on which tax is chargeable",
+          "emphasis": ["23 per cent"]
+        }
+      ]
+    },
+    "IE.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles, including corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "IE.eyewear.spectacles.match": {
+      "label": "Which quote lines rule IE.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IE.eyewear.sunglasses.goods": {
+      "label": "In Ireland, sunglasses are charged at the standard rate.",
+      "display": "Sunglasses: standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [["SUNGLASSES Rate Standard rate"]],
+      "evidence": [
+        {
+          "sourceId": "ie-rev-sunglasses",
+          "pinpoint": "entry \"SUNGLASSES\"",
+          "quote": "SUNGLASSES Rate Standard rate",
+          "emphasis": ["Standard rate"]
+        }
+      ]
+    },
+    "IE.eyewear.sunglasses.rate": {
+      "label": "Ireland's standard rate of VAT, which applies to the importation of goods, is 23%.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.sunglasses].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)",
+          "quote": "Tax shall be charged, in relation to the supply of taxable goods or services, the intra-Community acquisition of goods and the importation of goods, at whichever of the following rates is appropriate in any particular case:",
+          "emphasis": ["the importation of goods"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)(a)",
+          "quote": "23 per cent ] of the amount on which tax is chargeable",
+          "emphasis": ["23 per cent"]
+        }
+      ]
+    },
+    "IE.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "IE.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule IE.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IE.eyewear.optical.goods": {
+      "label": "In Ireland, optical goods are charged at the standard rate.",
+      "display": "Optical goods: standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.optical].goods",
+          "equals": "optical goods"
+        }
+      ],
+      "mustQuote": [["OPTICAL GOODS Rate Standard rate"]],
+      "evidence": [
+        {
+          "sourceId": "ie-rev-optical",
+          "pinpoint": "entry \"OPTICAL GOODS\"",
+          "quote": "OPTICAL GOODS Rate Standard rate",
+          "emphasis": ["Standard rate"]
+        }
+      ]
+    },
+    "IE.eyewear.optical.rate": {
+      "label": "Ireland's standard rate of VAT, which applies to the importation of goods, is 23%.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.optical].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)",
+          "quote": "Tax shall be charged, in relation to the supply of taxable goods or services, the intra-Community acquisition of goods and the importation of goods, at whichever of the following rates is appropriate in any particular case:",
+          "emphasis": ["the importation of goods"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)(a)",
+          "quote": "23 per cent ] of the amount on which tax is chargeable",
+          "emphasis": ["23 per cent"]
+        }
+      ]
+    },
+    "IE.eyewear.optical.quote": {
+      "label": "How the quote API treats optical goods.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "IE.eyewear.optical.match": {
+      "label": "Which quote lines rule IE.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IE.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

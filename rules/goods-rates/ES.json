@@ -1,0 +1,229 @@
+{
+  "country": "ES",
+  "rules": [
+    {
+      "id": "ES.eyewear.spectacles",
+      "goods": "spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 10,
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "claims": ["ES.eyewear.spectacles.goods", "ES.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "ES.eyewear.frames",
+      "goods": "frames for prescription spectacles",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 10,
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "claims": ["ES.eyewear.frames.goods", "ES.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "ES.eyewear.spectacles.goods",
+          "ES.eyewear.spectacles.rate",
+          "ES.eyewear.spectacles.quote",
+          "ES.eyewear.spectacles.match"
+        ],
+        [
+          "ES.eyewear.frames.goods",
+          "ES.eyewear.frames.rate",
+          "ES.eyewear.frames.quote",
+          "ES.eyewear.frames.match"
+        ]
+      ],
+      "notes": ["ES.goods.scope"]
+    }
+  ],
+  "claims": {
+    "ES.eyewear.spectacles.goods": {
+      "label": "Spain's reduced rate covers spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency.",
+      "display": "Spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.spectacles].goods",
+          "equals": "spectacles"
+        },
+        {
+          "path": "rules[id=ES.eyewear.spectacles].condition",
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency"
+        }
+      ],
+      "mustQuote": [["Las gafas"], ["aliviar o tratar deficiencias"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "anexo, apartado octavo",
+          "quote": "– Las gafas, monturas para gafas graduadas, lentes de contacto graduadas y los productos necesarios para su uso, cuidado y mantenimiento.",
+          "emphasis": ["Las gafas"],
+          "translation": "– Spectacles, frames for prescription spectacles, prescription contact lenses and the products needed for their use, care and maintenance."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "c) Los equipos médicos, aparatos y demás instrumental, relacionados en el apartado octavo del anexo de esta Ley, que por sus características objetivas, estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales, sin perjuicio de lo previsto en el apartado dos.1 de este artículo.",
+          "emphasis": [
+            "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
+          ],
+          "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        }
+      ]
+    },
+    "ES.eyewear.spectacles.rate": {
+      "label": "Spain charges VAT at 10% on imports of the goods listed in this provision of the VAT Law.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.spectacles].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 por ciento"], ["importaciones"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1",
+          "quote": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1. Las entregas, adquisiciones intracomunitarias o importaciones de los bienes que se indican a continuación:",
+          "emphasis": ["10 por ciento", "importaciones"],
+          "translation": "One. The rate of 10 per cent shall apply to the following transactions: 1. Supplies, intra-Community acquisitions or imports of the goods listed below:"
+        }
+      ]
+    },
+    "ES.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "ES.eyewear.spectacles.match": {
+      "label": "Which quote lines rule ES.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "ES.eyewear.frames.goods": {
+      "label": "Spain's reduced rate covers frames for prescription spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency.",
+      "display": "Frames for prescription spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.frames].goods",
+          "equals": "frames for prescription spectacles"
+        },
+        {
+          "path": "rules[id=ES.eyewear.frames].condition",
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency"
+        }
+      ],
+      "mustQuote": [["monturas para gafas graduadas"], ["aliviar o tratar deficiencias"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "anexo, apartado octavo",
+          "quote": "– Las gafas, monturas para gafas graduadas, lentes de contacto graduadas y los productos necesarios para su uso, cuidado y mantenimiento.",
+          "emphasis": ["monturas para gafas graduadas"],
+          "translation": "– Spectacles, frames for prescription spectacles, prescription contact lenses and the products needed for their use, care and maintenance."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "c) Los equipos médicos, aparatos y demás instrumental, relacionados en el apartado octavo del anexo de esta Ley, que por sus características objetivas, estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales, sin perjuicio de lo previsto en el apartado dos.1 de este artículo.",
+          "emphasis": [
+            "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
+          ],
+          "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        }
+      ]
+    },
+    "ES.eyewear.frames.rate": {
+      "label": "Spain charges VAT at 10% on imports of the goods listed in this provision of the VAT Law.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.frames].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 por ciento"], ["importaciones"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1",
+          "quote": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1. Las entregas, adquisiciones intracomunitarias o importaciones de los bienes que se indican a continuación:",
+          "emphasis": ["10 por ciento", "importaciones"],
+          "translation": "One. The rate of 10 per cent shall apply to the following transactions: 1. Supplies, intra-Community acquisitions or imports of the goods listed below:"
+        }
+      ]
+    },
+    "ES.eyewear.frames.quote": {
+      "label": "How the quote API treats frames for prescription spectacles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.frames].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "ES.eyewear.frames.match": {
+      "label": "Which quote lines rule ES.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "ES.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

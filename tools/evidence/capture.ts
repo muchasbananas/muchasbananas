@@ -1,5 +1,5 @@
 /**
- * Captures evidence for a country page: fetches every cited source once, archives the exact bytes
+ * Captures evidence for a country's pages (rules/evidence/claims and rules/goods-rates): fetches every cited source once, archives the exact bytes
  * with their SHA-256, and proves that every quote is in the archived copy: in the build's visible
  * text, in the section its pinpoint names, and in the DOM the evidence viewer (/evidence/view/)
  * highlights it in. Readers see the quote highlighted in that archived copy, rendered on demand.
@@ -150,10 +150,14 @@ async function dump(id: string) {
 }
 
 const CLAIMS_DIR = resolve(ROOT, "rules/evidence/claims");
+const GOODS_RATES_DIR = resolve(ROOT, "rules/goods-rates");
+/** Country pages and goods-rate pages: both cite evidence the same way. */
 const loadCountries = (): CountryEvidence[] =>
-  readdirSync(CLAIMS_DIR)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(CLAIMS_DIR, f), "utf8"))));
+  [CLAIMS_DIR, GOODS_RATES_DIR].flatMap((dir) =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(dir, f), "utf8")))),
+  );
 
 /** Content-addressed: the snapshot hash is in the name, so a new capture never overwrites a
  * file the current manifest points to (except a re-render of the same snapshot, written by
@@ -173,8 +177,12 @@ function publishFile(from: string, to: string) {
 
 async function capture(country: string, allScreenshots: boolean) {
   const docs = loadCountries();
-  const doc = docs.find((d) => d.country === country);
-  if (!doc) throw new Error(`No rules/evidence/claims/${country}.json`);
+  const mine = docs.filter((d) => d.country === country);
+  if (mine.length === 0) {
+    throw new Error(
+      `No rules/evidence/claims/${country}.json or rules/goods-rates/${country}.json`,
+    );
+  }
   const manifest: CapturesManifest = CapturesManifestSchema.parse(
     existsSync(CAPTURES_PATH)
       ? JSON.parse(readFileSync(CAPTURES_PATH, "utf8"))
@@ -182,7 +190,9 @@ async function capture(country: string, allScreenshots: boolean) {
   );
 
   // Every source this country cites, with the refs of every country that cites it.
-  const touched = new Set(countryRefs(doc, sources).map((ref) => ref.sourceId));
+  const touched = new Set(
+    mine.flatMap((doc) => countryRefs(doc, sources)).map((ref) => ref.sourceId),
+  );
   const refsBySource = new Map<string, Map<string, EvidenceRef>>();
   for (const d of docs) {
     for (const ref of countryRefs(d, sources)) {
@@ -237,7 +247,7 @@ async function capture(country: string, allScreenshots: boolean) {
             failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
             continue;
           }
-          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote) !== true) {
+          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote, source.jurisdiction) !== true) {
             failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
             continue;
           }
