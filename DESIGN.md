@@ -231,17 +231,17 @@ export interface Caller {
 
 ---
 
-## 6. First-Party Store Production Integration Pattern
+## 6. Storefront Integration
 
-When `apps/api` is live in production, any Cloudflare Workers storefront (e.g. `bananaoptics.com`) integrates cleanly:
+Storefronts configure access to the customs API in their own applications.
 
 1. **Cloudflare Service Binding** (preferred when on the same Cloudflare account) or HTTPS `https://api.muchasbananas.com/v1/customs/*` with an internal key:
    - Bind to service `muchasbananas-api` with entrypoint `CustomsService`. Call `fetch()` on the binding with a fully qualified URL. Cloudflare selects the named entrypoint for binding calls, which use the internal tier.
    - Storefront calls `POST /v1/customs/quote` at cart/checkout (or caches PDP estimates per market/product) and `POST /v1/customs/requirements` before checkout submission & label creation.
 2. **Store-side responsibilities**:
-   - Store the frozen quote response (`trade_snapshot`) on every order at checkout so historical orders & refunds replay identically.
+   - Save the quote response with the order at checkout so historical orders and refunds can use the original calculation.
    - Populate clean product `originCountry` and net weights on all SKUs (never pass `null` origin for DDP exports).
-   - Compare frozen `trade_snapshot` against actual carrier customs invoices in back-office accounting to detect border fee drift (`>2%`).
+   - Compare saved quotes with carrier customs invoices in back-office accounting to detect border fee drift (`>2%`).
 
 ---
 
@@ -258,6 +258,6 @@ When `apps/api` is live in production, any Cloudflare Workers storefront (e.g. `
   - Wire Hono routes (`/v1/customs/*`, `/v1/openapi.json`), `resolveCaller()` middleware + rate/HS6/body limits, CDN edge caching, and daily FX cron (`FX_KV`).
   - Build `apps/web` Astro site with a **clean, pure shadcn/ui** look and feel (Tailwind CSS + React islands + official shadcn/ui components installed via CLI, neutral monochrome palette, hairline borders, crisp typography) for `/`, `/customs`, `/docs` with Scalar, `/pricing`, `/shipping`, `/customs/countries/:iso2`, `/customs/tariffs/:jur/:hs6`, `/customs/compliance/:slug`, `/llms.txt`, `/sitemap.xml`.
   - Deploy to `api.muchasbananas.com` and `muchasbananas.com` with live smoke tests.
-- **Phase 4 — Production Store Integration & Future Expansion**
-  - Wire `bananaoptics.com` to `api.muchasbananas.com` via Cloudflare Service Binding (`orders.trade_snapshot`, catalog origin/weight cleanup, admin/tools API endpoints).
+- **Phase 4 — Service Binding & API Expansion**
+  - Expose the customs API through the `CustomsService` entrypoint for authorized Worker consumers.
   - Add `/v1/shipping/*` and enable Polar/Stripe metered API billing when ready.

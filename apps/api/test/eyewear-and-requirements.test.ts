@@ -233,7 +233,7 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
       invoiceNumber: "INV-2026-001",
       asOf: "2026-12-05",
       shipper: {
-        name: "Banana Optics AG",
+        name: "Example Eyewear AG",
         street: "Bahnhofstrasse 1",
         city: "Zurich",
         postalCode: "8001",
