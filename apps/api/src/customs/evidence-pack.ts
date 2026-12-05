@@ -141,13 +141,20 @@ const evidencedPages = new Map(
   Object.keys(COUNTRY_EVIDENCE).map((iso2) => [countryPageUrl(iso2), iso2]),
 );
 
-type Linkable = { step?: string; code?: string; sourceUrl?: string; citation?: string };
+type Linkable = {
+  step?: string;
+  code?: string;
+  sourceUrl?: string;
+  citation?: string;
+  verification?: "unverified";
+};
 
 /**
  * Points each trace step or blocker that cites an evidenced country page at the
  * claims it relies on. `sourceUrl` becomes the first claim; `claims` lists them all. An output
- * resting only on policy claims carries no legal citation. Outputs with no mapped claim keep
- * the page URL.
+ * resting only on fact claims loses its `verification: "unverified"` label; one resting only on
+ * policy claims carries no legal citation. Outputs with no mapped claim keep the page URL and
+ * their label.
  */
 export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: ClaimLink[] } {
   const iso2 = item.sourceUrl ? evidencedPages.get(item.sourceUrl) : undefined;
@@ -157,6 +164,8 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
   if (!first) return item;
   const linked: T & { claims?: ClaimLink[] } = { ...item, sourceUrl: first.url, claims };
   if (claims.every((c) => c.kind === "policy")) delete linked.citation;
+  // Every legal statement it relies on now has claim-level evidence.
+  if (claims.every((c) => c.kind === "fact")) delete linked.verification;
   return linked;
 }
 

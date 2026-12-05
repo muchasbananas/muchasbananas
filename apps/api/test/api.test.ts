@@ -139,6 +139,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       items: [item],
     };
     type Linked = {
+      verification?: string;
       step?: string;
       code?: string;
       sourceUrl?: string;
@@ -177,6 +178,8 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     const ids = (step: string) => qb.trace.find((t) => t.step === step)?.claims?.map((c) => c.id);
     expect(ids("destination_tax_summary")).toEqual(["AT.vat.standard.rate", "AT.vat.base"]);
     expect(ids("duty_de_minimis")).toEqual(["AT.lv.dutyRelief.name", "AT.lv.dutyRelief.status"]);
+    const tax = qb.trace.find((t) => t.step === "destination_tax_summary");
+    expect(tax?.verification, "tax step rests on evidenced claims").toBeUndefined();
     for (const t of qb.trace) {
       if (t.sourceUrl?.startsWith(page))
         expect(t.sourceUrl === page || t.sourceUrl.startsWith(`${page}#claim-`)).toBe(true);
