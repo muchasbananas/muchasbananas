@@ -71,7 +71,14 @@ for (const [id, entry] of Object.entries(served)) {
   if (!gz.equals(readFileSync(resolve(ROOT, entry.snapshot.path)))) {
     problems.push(`${href} is not the committed ${entry.snapshot.path}`);
   }
-  const sha = createHash("sha256").update(gunzipSync(gz)).digest("hex");
+  let page: Buffer;
+  try {
+    page = gunzipSync(gz);
+  } catch (err) {
+    problems.push(`${href} is not a valid gzip: ${err instanceof Error ? err.message : err}`);
+    continue;
+  }
+  const sha = createHash("sha256").update(page).digest("hex");
   if (sha !== entry.snapshot.sha256) problems.push(`${href} decompresses to SHA-256 ${sha}`);
 }
 
