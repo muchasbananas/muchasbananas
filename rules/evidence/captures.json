@@ -1,0 +1,355 @@
+{
+  "snapshots": {
+    "at-ustg-annex1": {
+      "path": "rules/evidence/snapshots/at-ustg-annex1.html.gz",
+      "sha256": "00544e6305e17e043856309a7db201417ca5b4a549b32b72f803fb24ddf7a027",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=1"
+    },
+    "at-ustg-annex2": {
+      "path": "rules/evidence/snapshots/at-ustg-annex2.html.gz",
+      "sha256": "580ecc933d7e7f394ca58385da242ea411eb2e1fbc1414b9e999dfe5a495c572",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=2"
+    },
+    "at-ustg-annex3": {
+      "path": "rules/evidence/snapshots/at-ustg-annex3.html.gz",
+      "sha256": "69fae5cbfcf677ccfa403ce4ec1768c68b604bed936bdf592d770f3eeed4dc71",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=3"
+    },
+    "at-ustg-s1": {
+      "path": "rules/evidence/snapshots/at-ustg-s1.html.gz",
+      "sha256": "14f008b807f593e679de8d048cf51a0c76d42c9e663338e98b6691258469f7ae",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=1"
+    },
+    "at-ustg-s10": {
+      "path": "rules/evidence/snapshots/at-ustg-s10.html.gz",
+      "sha256": "fe8c217019e2ac141829eebc52c3c2a9ffe8cfc577a1d15329771038f59db8ed",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10"
+    },
+    "at-ustg-s5": {
+      "path": "rules/evidence/snapshots/at-ustg-s5.html.gz",
+      "sha256": "49e9bde59bc11ba656746bc25e001dedee4ce5aca70df1ead27b7f7db14740d2",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=5"
+    },
+    "eu-dec-2020-1109": {
+      "path": "rules/evidence/snapshots/eu-dec-2020-1109.html.gz",
+      "sha256": "da44bddbe00b99db9dede3563e61a9e36135b2801171a9a14f33024619b90725",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32020D1109"
+    },
+    "eu-dir-2009-132": {
+      "path": "rules/evidence/snapshots/eu-dir-2009-132.html.gz",
+      "sha256": "58f0feeb2558818ad5f07dd16cfa73cf9e15ee873a34d6b0cee2f47112f44bb8",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32009L0132"
+    },
+    "eu-reg-2009-1186": {
+      "path": "rules/evidence/snapshots/eu-reg-2009-1186.html.gz",
+      "sha256": "24de01ba96746b3bc31254de1442058883c430f46f4483db67db6ffdcab20fe1",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32009R1186"
+    },
+    "eu-reg-2013-952": {
+      "path": "rules/evidence/snapshots/eu-reg-2013-952.html.gz",
+      "sha256": "7ee8948b62bc4afa2b11b5cef3498dc7baa74491f8d844db26ae769b0b529a5e",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02013R0952-20221212"
+    },
+    "eu-reg-2026-2108": {
+      "path": "rules/evidence/snapshots/eu-reg-2026-2108.html.gz",
+      "sha256": "b913d5018b97746c5f0b6f6981f6ccf5f087e9749fe1cdd10a691ec6cdf0ec73",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602108"
+    },
+    "eu-reg-2026-382": {
+      "path": "rules/evidence/snapshots/eu-reg-2026-382.html.gz",
+      "sha256": "1860dc4f42c1e1725b82c09f53ab369c20e1fbe590fc49177ec0d4ac1f8b9dc6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202600382"
+    },
+    "eu-reg-del-2026-1022": {
+      "path": "rules/evidence/snapshots/eu-reg-del-2026-1022.html.gz",
+      "sha256": "80a9a479d775f6128c6fd4aa81617d9c96edbc9ee7caa7908a58dedaddb0e68d",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601022"
+    },
+    "eu-reg-del-2026-2152": {
+      "path": "rules/evidence/snapshots/eu-reg-del-2026-2152.html.gz",
+      "sha256": "555e89b36e37aee5b2bf29677fba8717ae42f63e27eb79e432db2946a1041910",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152"
+    }
+  },
+  "images": {
+    "at-ustg-annex1--01f25a5f356037": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/01f25a5f356037.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--064d2ba7a6f92b": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/064d2ba7a6f92b.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--069472055aa168": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/069472055aa168.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--0c702a07722515": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/0c702a07722515.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--0ea73136107dde": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/0ea73136107dde.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--0f753defc33472": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/0f753defc33472.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--126d4a9c2cb7f8": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/126d4a9c2cb7f8.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--1633a4dc5d4786": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/1633a4dc5d4786.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex1--174ba231e05f06": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/174ba231e05f06.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--0489ba667ef8be": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/0489ba667ef8be.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--04abca16f5cf31": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/04abca16f5cf31.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--0857d0c5270f97": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/0857d0c5270f97.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--08d2a8918a8c0b": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/08d2a8918a8c0b.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--0b9f9dc6699134": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/0b9f9dc6699134.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--10377d38301614": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/10377d38301614.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--181bbd0167aa07": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/181bbd0167aa07.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--1b46206a1edd69": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/1b46206a1edd69.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex2--1f5ad1556efd63": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/1f5ad1556efd63.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex3--1b8ff34252c4ba": {
+      "path": "apps/web/public/evidence/at-ustg-annex3/1b8ff34252c4ba.png",
+      "sourceId": "at-ustg-annex3",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-annex3--1ec9e607fec793": {
+      "path": "apps/web/public/evidence/at-ustg-annex3/1ec9e607fec793.png",
+      "sourceId": "at-ustg-annex3",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s1--14df8a8fde56b9": {
+      "path": "apps/web/public/evidence/at-ustg-s1/14df8a8fde56b9.png",
+      "sourceId": "at-ustg-s1",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--0082c0c50faca4": {
+      "path": "apps/web/public/evidence/at-ustg-s10/0082c0c50faca4.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--024046d5f55cb8": {
+      "path": "apps/web/public/evidence/at-ustg-s10/024046d5f55cb8.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--03a14cacdd7a9e": {
+      "path": "apps/web/public/evidence/at-ustg-s10/03a14cacdd7a9e.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--0447178669d20d": {
+      "path": "apps/web/public/evidence/at-ustg-s10/0447178669d20d.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--07f21336f7c79d": {
+      "path": "apps/web/public/evidence/at-ustg-s10/07f21336f7c79d.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--0a345c7d58c4c4": {
+      "path": "apps/web/public/evidence/at-ustg-s10/0a345c7d58c4c4.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--11fd7196817bde": {
+      "path": "apps/web/public/evidence/at-ustg-s10/11fd7196817bde.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--12b26b659f0f92": {
+      "path": "apps/web/public/evidence/at-ustg-s10/12b26b659f0f92.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--156d9e10aac650": {
+      "path": "apps/web/public/evidence/at-ustg-s10/156d9e10aac650.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--15c4b58ffbc098": {
+      "path": "apps/web/public/evidence/at-ustg-s10/15c4b58ffbc098.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--1761fb0928bd21": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1761fb0928bd21.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--1d7a74454840d4": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1d7a74454840d4.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s10--1f94456d56d4dc": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1f94456d56d4dc.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s5--0a85064a4e0ba2": {
+      "path": "apps/web/public/evidence/at-ustg-s5/0a85064a4e0ba2.png",
+      "sourceId": "at-ustg-s5",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s5--0aeeec975ad03e": {
+      "path": "apps/web/public/evidence/at-ustg-s5/0aeeec975ad03e.png",
+      "sourceId": "at-ustg-s5",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s5--1550806c18d8c6": {
+      "path": "apps/web/public/evidence/at-ustg-s5/1550806c18d8c6.png",
+      "sourceId": "at-ustg-s5",
+      "capturedAt": "2026-12-05"
+    },
+    "at-ustg-s5--1d7e64cc1c4d7c": {
+      "path": "apps/web/public/evidence/at-ustg-s5/1d7e64cc1c4d7c.png",
+      "sourceId": "at-ustg-s5",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-dec-2020-1109--09294c3f66e805": {
+      "path": "apps/web/public/evidence/eu-dec-2020-1109/09294c3f66e805.png",
+      "sourceId": "eu-dec-2020-1109",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-dir-2009-132--14efb7759c567f": {
+      "path": "apps/web/public/evidence/eu-dir-2009-132/14efb7759c567f.png",
+      "sourceId": "eu-dir-2009-132",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2009-1186--114c711147ef76": {
+      "path": "apps/web/public/evidence/eu-reg-2009-1186/114c711147ef76.png",
+      "sourceId": "eu-reg-2009-1186",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2013-952--004d67a3a98c63": {
+      "path": "apps/web/public/evidence/eu-reg-2013-952/004d67a3a98c63.png",
+      "sourceId": "eu-reg-2013-952",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2013-952--0b7a6f674aafaf": {
+      "path": "apps/web/public/evidence/eu-reg-2013-952/0b7a6f674aafaf.png",
+      "sourceId": "eu-reg-2013-952",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2026-2108--1bd97f72363992": {
+      "path": "apps/web/public/evidence/eu-reg-2026-2108/1bd97f72363992.png",
+      "sourceId": "eu-reg-2026-2108",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2026-382--0eb2a555c3f302": {
+      "path": "apps/web/public/evidence/eu-reg-2026-382/0eb2a555c3f302.png",
+      "sourceId": "eu-reg-2026-382",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2026-382--161b3afd74857b": {
+      "path": "apps/web/public/evidence/eu-reg-2026-382/161b3afd74857b.png",
+      "sourceId": "eu-reg-2026-382",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-2026-382--1dd904b802fc20": {
+      "path": "apps/web/public/evidence/eu-reg-2026-382/1dd904b802fc20.png",
+      "sourceId": "eu-reg-2026-382",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-1022--06f88ad6985223": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-1022/06f88ad6985223.png",
+      "sourceId": "eu-reg-del-2026-1022",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-1022--0a7ebbef423be6": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-1022/0a7ebbef423be6.png",
+      "sourceId": "eu-reg-del-2026-1022",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-1022--0f2779ccc5c08d": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-1022/0f2779ccc5c08d.png",
+      "sourceId": "eu-reg-del-2026-1022",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-1022--129e1bf7187656": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-1022/129e1bf7187656.png",
+      "sourceId": "eu-reg-del-2026-1022",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-2152--0d73a2d61200ed": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-2152/0d73a2d61200ed.png",
+      "sourceId": "eu-reg-del-2026-2152",
+      "capturedAt": "2026-12-05"
+    },
+    "eu-reg-del-2026-2152--197aa16f3cacb3": {
+      "path": "apps/web/public/evidence/eu-reg-del-2026-2152/197aa16f3cacb3.png",
+      "sourceId": "eu-reg-del-2026-2152",
+      "capturedAt": "2026-12-05"
+    }
+  }
+}

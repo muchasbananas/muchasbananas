@@ -1,0 +1,273 @@
+/**
+ * Captures evidence for a country page: fetches every cited source, archives the exact bytes with
+ * their SHA-256, highlights each quote on the live page and screenshots it.
+ *
+ *   bun tools/evidence/capture.ts AT                  capture all evidence for AT
+ *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's visible text (to pick quotes)
+ *
+ * Rerunnable: files are overwritten and the access date becomes today.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { chromium, type Page } from "playwright";
+import {
+  CapturesManifestSchema,
+  type CountryEvidence,
+  CountryEvidenceSchema,
+  type EvidenceRef,
+  EvidenceSourceSchema,
+  evidenceKey,
+  HIDDEN_CLASSES,
+  htmlToVisibleText,
+  normalizeText,
+} from "../../apps/api/src/customs/evidence.ts";
+
+const ROOT = resolve(import.meta.dir, "../..");
+const SOURCES_PATH = resolve(ROOT, "rules/evidence/sources.json");
+const CAPTURES_PATH = resolve(ROOT, "rules/evidence/captures.json");
+const today = new Date().toISOString().slice(0, 10);
+
+const sources = Object.fromEntries(
+  Object.entries(
+    JSON.parse(readFileSync(SOURCES_PATH, "utf8")).sources as Record<string, unknown>,
+  ).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
+);
+
+function write(path: string, data: string | Uint8Array) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, data);
+}
+
+interface HighlightResult {
+  ok: boolean;
+  error?: string;
+  clip?: { x: number; y: number; width: number; height: number };
+}
+
+/** Runs in the page. Must match normalizeText() and HIDDEN_CLASSES in evidence.ts. */
+function highlightInPage(args: {
+  quote: string;
+  emphasis: string[];
+  hidden: string[];
+}): HighlightResult {
+  const norm = (s: string) => s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
+  const isHidden = (el: Element | null): boolean => {
+    for (let e = el; e; e = e.parentElement) {
+      if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(e.tagName)) return true;
+      if (args.hidden.some((c) => e.classList.contains(c))) return true;
+    }
+    return false;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!isHidden(n.parentElement)) nodes.push(n as Text);
+  }
+  // Concatenate with a virtual space between nodes, collapsing whitespace, keeping a map back.
+  let text = "";
+  const map: ({ node: number; offset: number } | null)[] = [];
+  const push = (ch: string, pos: { node: number; offset: number } | null) => {
+    if (/\s/.test(ch)) {
+      if (text.length === 0 || text.endsWith(" ")) return;
+      text += " ";
+      map.push(pos);
+      return;
+    }
+    text += ch;
+    map.push(pos);
+  };
+  nodes.forEach((node, ni) => {
+    push(" ", null);
+    const data = node.data;
+    for (let i = 0; i < data.length; i++) {
+      const raw = data[i] ?? "";
+      if (raw === "­") continue;
+      push(/[   ]/.test(raw) ? " " : raw, { node: ni, offset: i });
+    }
+  });
+  const q = norm(args.quote);
+  const start = text.indexOf(q);
+  if (start < 0) return { ok: false, error: "quote not found in visible text" };
+  const emph = new Array<boolean>(q.length).fill(false);
+  for (const e of args.emphasis) {
+    const at = q.indexOf(norm(e));
+    if (at < 0) return { ok: false, error: `emphasis not in quote: ${e}` };
+    for (let i = at; i < at + norm(e).length; i++) emph[i] = true;
+  }
+  // Runs of characters per node with the same emphasis flag.
+  type Run = { node: number; from: number; to: number; emph: boolean };
+  const runs: Run[] = [];
+  for (let i = 0; i < q.length; i++) {
+    const pos = map[start + i];
+    if (!pos) continue;
+    const last = runs[runs.length - 1];
+    if (last && last.node === pos.node && last.to === pos.offset && last.emph === emph[i]) {
+      last.to = pos.offset + 1;
+    } else if (last && last.node === pos.node && last.emph === emph[i] && pos.offset > last.to) {
+      // Collapsed whitespace inside one node: extend over it.
+      last.to = pos.offset + 1;
+    } else {
+      runs.push({ node: pos.node, from: pos.offset, to: pos.offset + 1, emph: !!emph[i] });
+    }
+  }
+  const wrappers: HTMLElement[] = [];
+  // Wrap from the end so earlier offsets in the same node stay valid.
+  for (const r of [...runs].reverse()) {
+    const node = nodes[r.node];
+    if (!node) continue;
+    const range = document.createRange();
+    range.setStart(node, r.from);
+    range.setEnd(node, r.to);
+    const w = document.createElement(r.emph ? "mark" : "span");
+    w.setAttribute("data-evidence", "");
+    w.style.background = r.emph ? "#ffd43b" : "#fff3bf";
+    w.style.color = "#000";
+    if (r.emph) w.style.fontWeight = "700";
+    w.style.boxShadow = r.emph ? "0 0 0 1px #f08c00" : "none";
+    range.surroundContents(w);
+    wrappers.push(w);
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+    const pos = getComputedStyle(el).position;
+    if (pos === "fixed" || pos === "sticky") el.style.visibility = "hidden";
+  }
+  wrappers[wrappers.length - 1]?.scrollIntoView({ block: "center" });
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = 0;
+  let maxY = 0;
+  const add = (r: DOMRect) => {
+    if (r.width === 0 && r.height === 0) return;
+    minX = Math.min(minX, r.left + scrollX);
+    minY = Math.min(minY, r.top + scrollY);
+    maxX = Math.max(maxX, r.right + scrollX);
+    maxY = Math.max(maxY, r.bottom + scrollY);
+  };
+  for (const w of wrappers) {
+    add(w.getBoundingClientRect());
+    const block = w.closest("p, li, td, dd, div");
+    const br = block?.getBoundingClientRect();
+    if (br && br.height < 900 && br.width < 1300) add(br);
+  }
+  if (!Number.isFinite(minX)) return { ok: false, error: "highlight has no layout box" };
+  const pad = 20;
+  const x = Math.max(0, minX - pad);
+  const y = Math.max(0, minY - pad);
+  return {
+    ok: true,
+    clip: {
+      x,
+      y,
+      width: Math.min(document.documentElement.scrollWidth - x, maxX - minX + 2 * pad),
+      height: Math.min(1600, maxY - minY + 2 * pad),
+    },
+  };
+}
+
+async function fetchSource(page: Page, id: string) {
+  const source = sources[id];
+  if (!source) throw new Error(`Unknown source ${id}`);
+  const res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
+  if (!res?.ok()) throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
+  const body = await res.body();
+  const html = body.toString("utf8");
+  return { source, body, visible: htmlToVisibleText(html), finalUrl: res.url() };
+}
+
+async function dump(id: string) {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const { visible } = await fetchSource(page, id);
+  console.log(visible);
+  await browser.close();
+}
+
+async function capture(country: string) {
+  const claimsPath = resolve(ROOT, `rules/evidence/claims/${country}.json`);
+  const doc: CountryEvidence = CountryEvidenceSchema.parse(
+    JSON.parse(readFileSync(claimsPath, "utf8")),
+  );
+  const manifest = CapturesManifestSchema.parse(
+    existsSync(CAPTURES_PATH)
+      ? JSON.parse(readFileSync(CAPTURES_PATH, "utf8"))
+      : { snapshots: {}, images: {} },
+  );
+
+  const refsBySource = new Map<string, Map<string, EvidenceRef>>();
+  for (const claim of Object.values(doc.claims)) {
+    for (const ref of claim.evidence) {
+      const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
+      bucket.set(evidenceKey(ref), ref);
+      refsBySource.set(ref.sourceId, bucket);
+    }
+  }
+
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 900 },
+    deviceScaleFactor: 1.5,
+    locale: "en-GB",
+  });
+  const failures: string[] = [];
+
+  for (const [sourceId, refs] of refsBySource) {
+    const page = await context.newPage();
+    const { source, body, visible, finalUrl } = await fetchSource(page, sourceId);
+    const sha256 = createHash("sha256").update(body).digest("hex");
+    const snapshotRel = `rules/evidence/snapshots/${sourceId}.html.gz`;
+    write(resolve(ROOT, snapshotRel), gzipSync(body, { level: 9 }));
+    manifest.snapshots[sourceId] = { path: snapshotRel, sha256, fetchedAt: today, finalUrl };
+    if (!visible.includes(normalizeText(source.versionQuote))) {
+      failures.push(`${sourceId}: versionQuote not found: "${source.versionQuote}"`);
+    }
+    console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
+
+    for (const [key, ref] of refs) {
+      if (!visible.includes(normalizeText(ref.quote))) {
+        failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
+        continue;
+      }
+      // Fresh DOM for every quote so earlier highlights never leak into a capture.
+      await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
+      const result = await page.evaluate(highlightInPage, {
+        quote: ref.quote,
+        emphasis: ref.emphasis,
+        hidden: [...HIDDEN_CLASSES],
+      });
+      if (!result.ok || !result.clip) {
+        failures.push(`${key}: ${result.error}`);
+        continue;
+      }
+      const [dir, file] = key.split("--");
+      const imageRel = `apps/web/public/evidence/${dir}/${file}.png`;
+      mkdirSync(dirname(resolve(ROOT, imageRel)), { recursive: true });
+      await page.screenshot({ path: resolve(ROOT, imageRel), clip: result.clip, fullPage: true });
+      manifest.images[key] = { path: imageRel, sourceId, capturedAt: today };
+      console.log(`  [captured] ${ref.pinpoint} -> ${imageRel}`);
+    }
+    await page.close();
+  }
+  await browser.close();
+
+  const sorted = {
+    snapshots: Object.fromEntries(Object.entries(manifest.snapshots).sort()),
+    images: Object.fromEntries(Object.entries(manifest.images).sort()),
+  };
+  write(CAPTURES_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} failure(s):\n${failures.join("\n")}`);
+    process.exit(1);
+  }
+}
+
+const args = process.argv.slice(2);
+if (args[0] === "--dump" && args[1]) {
+  await dump(args[1]);
+} else if (args[0] && /^[A-Z]{2}$/.test(args[0])) {
+  await capture(args[0]);
+} else {
+  console.error("Usage: bun tools/evidence/capture.ts <ISO2> | --dump <sourceId>");
+  process.exit(2);
+}
