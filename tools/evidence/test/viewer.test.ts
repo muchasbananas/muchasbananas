@@ -168,11 +168,17 @@ describe("evidence viewer", () => {
         await expect
           .poll(
             async () => {
+              // expect.poll runs the callback once more when it times out; a result after the
+              // deadline must not count.
+              if (Date.now() > deadline) return false;
               if (!(await frame.locator("#mb-quote").isVisible())) return false;
               const box = await frame.locator("#mb-quote").boundingBox();
               const frameBox = await page.locator("#ev-frame").boundingBox();
-              return Boolean(
-                box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
+              return (
+                Date.now() <= deadline &&
+                Boolean(
+                  box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
+                )
               );
             },
             {
