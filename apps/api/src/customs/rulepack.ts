@@ -14,6 +14,7 @@ import jpTariffJson from "../../../../rules/tariffs/jp.json" with { type: "json"
 import sgTariffJson from "../../../../rules/tariffs/sg.json" with { type: "json" };
 import usTariffJson from "../../../../rules/tariffs/us.json" with { type: "json" };
 
+import { GOODS_RATE_RULES } from "./goods-rates.js";
 import {
   type Citation,
   type CitationsRegistry,
@@ -24,6 +25,7 @@ import {
   FdaEyewearOverlaySchema,
   type FxSnapshot,
   FxSnapshotSchema,
+  type GoodsRateRule,
   type HandlingFeePolicy,
   type LowValuePolicy,
   type Manifest,
@@ -46,6 +48,8 @@ export interface RulePack {
   usCh99: UsCh99Overlay;
   vatAndDeMinimis: VatAndDeMinimisOverlay;
   fdaEyewear: FdaEyewearOverlay;
+  /** VAT rates for imports of particular goods, per destination country (rules/goods-rates). */
+  goodsRates: Record<string, GoodsRateRule[]>;
   fx: FxSnapshot;
 }
 
@@ -68,6 +72,7 @@ export function loadDefaultRulePack(fxOverride?: FxSnapshot): RulePack {
       usCh99: UsCh99OverlaySchema.parse(usCh99Json),
       vatAndDeMinimis: VatAndDeMinimisOverlaySchema.parse(vatAndDeMinimisJson),
       fdaEyewear: FdaEyewearOverlaySchema.parse(fdaEyewearJson),
+      goodsRates: GOODS_RATE_RULES,
       fx: FxSnapshotSchema.parse(fxFallbackJson),
     };
   }

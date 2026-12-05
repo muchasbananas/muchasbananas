@@ -216,6 +216,116 @@
       "language": "de",
       "versionInForce": "Authentic text as promulgated in the Federal Law Gazette on 10 June 2026",
       "versionQuote": "Ausgegeben am 10. Juni 2026 Teil I"
+    },
+    "es-liva": {
+      "id": "es-liva",
+      "jurisdiction": "ES",
+      "authority": "Kingdom of Spain — Agencia Estatal Boletín Oficial del Estado (BOE)",
+      "oscola": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido (Spain), BOE 312 of 29 December 1992, consolidated text",
+      "url": "https://www.boe.es/eli/es/l/1992/12/28/37/con",
+      "captureUrl": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+      "language": "es",
+      "versionInForce": "Consolidated text, last update published on 25 November 2026",
+      "versionQuote": "Última actualización publicada el 25/11/2026"
+    },
+    "pt-civa-18": {
+      "id": "pt-civa-18",
+      "jurisdiction": "PT",
+      "authority": "Portuguese Republic — Autoridade Tributária e Aduaneira (Portal das Finanças)",
+      "oscola": "Código do Imposto sobre o Valor Acrescentado (Portugal), approved by Decreto-Lei 394-B/84, republished by Decreto-Lei 102/2008, as amended",
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva18.aspx",
+      "captureUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva18.aspx",
+      "language": "pt",
+      "versionInForce": "Article 18 as last amended by Lei 12/2022 of 27 June 2022",
+      "versionQuote": "(Redação da Lei n.º 12/2022, de 27 de junho)"
+    },
+    "pt-civa-listas": {
+      "id": "pt-civa-listas",
+      "jurisdiction": "PT",
+      "authority": "Portuguese Republic — Autoridade Tributária e Aduaneira (Portal das Finanças)",
+      "oscola": "Código do Imposto sobre o Valor Acrescentado (Portugal), Lists I and II, as amended",
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx",
+      "captureUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx",
+      "language": "pt",
+      "versionInForce": "Lists as amended up to Lei 73-A/2025 of 30 December 2025; item 2.6 as worded by Lei 82-B/2014",
+      "versionQuote": "(Aditada pela Lei n.º 73-A/2025 de 30 de dezembro"
+    },
+    "ie-vatca": {
+      "id": "ie-vatca",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Law Reform Commission (Revised Acts)",
+      "oscola": "Value-Added Tax Consolidation Act 2010 (Ireland), No 31 of 2010, revised",
+      "url": "https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html",
+      "captureUrl": "https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html",
+      "language": "en",
+      "versionInForce": "Revised Act updated to 1 August 2026, up to date with all changes known to be in force as of 27 November 2026",
+      "versionQuote": "this Act is up to date with all changes known to be in force."
+    },
+    "ie-rev-spectacles": {
+      "id": "ie-rev-spectacles",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Office of the Revenue Commissioners",
+      "oscola": "Revenue Commissioners, 'VAT rates database: Glasses - Spectacles' (revenue.ie)",
+      "url": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/G/glasses-spectacles.aspx",
+      "captureUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/G/glasses-spectacles.aspx",
+      "language": "en",
+      "versionInForce": "Entry published 16 April 2024",
+      "versionQuote": "Ref Section: 46(1)(a) Published:"
+    },
+    "ie-rev-sunglasses": {
+      "id": "ie-rev-sunglasses",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Office of the Revenue Commissioners",
+      "oscola": "Revenue Commissioners, 'VAT rates database: Sunglasses' (revenue.ie)",
+      "url": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/S/sunglasses.aspx",
+      "captureUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/S/sunglasses.aspx",
+      "language": "en",
+      "versionInForce": "Entry published 4 August 2018",
+      "versionQuote": "Ref Section: 46(1)(a) Published:"
+    },
+    "ie-rev-optical": {
+      "id": "ie-rev-optical",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Office of the Revenue Commissioners",
+      "oscola": "Revenue Commissioners, 'VAT rates database: Optical Goods' (revenue.ie)",
+      "url": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/O/optical-goods.aspx",
+      "captureUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/O/optical-goods.aspx",
+      "language": "en",
+      "versionInForce": "Entry published 16 April 2024",
+      "versionQuote": "Ref Section: 46(1)(a) Published:"
+    },
+    "gb-vata-s2": {
+      "id": "gb-vata-s2",
+      "jurisdiction": "GB",
+      "authority": "United Kingdom — The National Archives (legislation.gov.uk)",
+      "oscola": "Value Added Tax Act 1994, s 2 (revised)",
+      "url": "https://www.legislation.gov.uk/ukpga/1994/23/section/2",
+      "captureUrl": "https://www.legislation.gov.uk/ukpga/1994/23/section/2",
+      "language": "en",
+      "versionInForce": "Latest available (revised) version, up to date with all changes known to be in force on the access date",
+      "versionQuote": "Value Added Tax Act 1994, Section 2 is up to date with all changes known to be in force"
+    },
+    "gb-vata-sch8": {
+      "id": "gb-vata-sch8",
+      "jurisdiction": "GB",
+      "authority": "United Kingdom — The National Archives (legislation.gov.uk)",
+      "oscola": "Value Added Tax Act 1994, sch 8 (revised)",
+      "url": "https://www.legislation.gov.uk/ukpga/1994/23/schedule/8",
+      "captureUrl": "https://www.legislation.gov.uk/ukpga/1994/23/schedule/8",
+      "language": "en",
+      "versionInForce": "Latest available (revised) version, up to date with all changes known to be in force on the access date",
+      "versionQuote": "Value Added Tax Act 1994, SCHEDULE 8 is up to date with all changes known to be in force"
+    },
+    "gb-hmrc-7017": {
+      "id": "gb-hmrc-7017",
+      "jurisdiction": "GB",
+      "authority": "United Kingdom — HM Revenue & Customs (GOV.UK)",
+      "oscola": "HM Revenue & Customs, 'Reliefs from VAT for disabled and older people (VAT Notice 701/7)' (GOV.UK)",
+      "url": "https://www.gov.uk/guidance/reliefs-from-vat-for-disabled-and-older-people-notice-7017",
+      "captureUrl": "https://www.gov.uk/guidance/reliefs-from-vat-for-disabled-and-older-people-notice-7017",
+      "language": "en",
+      "versionInForce": "Notice last updated 31 December 2020",
+      "versionQuote": "Last updated: 31 December 2020"
     }
   }
 }

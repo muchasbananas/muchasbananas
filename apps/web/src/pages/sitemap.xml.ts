@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
 import { COMPLIANCE_GUIDES, TARIFF_FILES, type TariffJurKey, VAT_COUNTRIES } from "../lib/rules";
 
 export const GET: APIRoute = () => {
@@ -14,6 +15,10 @@ export const GET: APIRoute = () => {
 
   for (const iso2 of Object.keys(VAT_COUNTRIES)) {
     urls.push(`${base}/customs/countries/${iso2.toLowerCase()}`);
+  }
+
+  for (const iso2 of Object.keys(GOODS_RATE_EVIDENCE)) {
+    urls.push(`${base}/customs/goods-rates/${iso2.toLowerCase()}`);
   }
 
   for (const jur of Object.keys(TARIFF_FILES) as TariffJurKey[]) {

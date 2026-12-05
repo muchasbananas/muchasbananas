@@ -3,7 +3,8 @@
  * verbatim, pinpointed, archived proof from a primary source. See AGENTS.md for the standard.
  */
 import { z } from "zod";
-import { Iso2Schema, IsoDateSchema } from "./schemas.js";
+import { nationalPinpointSpans } from "./pinpoints-national.js";
+import { GoodsRateRuleSchema, Iso2Schema, IsoDateSchema } from "./schemas.js";
 
 export const EvidenceRefSchema = z.object({
   sourceId: z.string().min(1),
@@ -29,7 +30,24 @@ export const EvidenceSourceSchema = z.object({
   url: z.string().url(),
   /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
   captureUrl: z.string().url(),
-  language: z.enum(["en", "de"]),
+  language: z.enum([
+    "en",
+    "de",
+    // Goods-rate pages (rules/goods-rates)
+    "es",
+    "pt",
+    "cs",
+    "sk",
+    "pl",
+    "hu",
+    "sl",
+    "hr",
+    "et",
+    "lv",
+    "lt",
+    "nl",
+    "fr",
+  ]),
   /** Version of the text in force when fetched, in words. */
   versionInForce: z.string().min(1),
   /** Text that must appear in the fetched page to prove `versionInForce`. */
@@ -109,6 +127,16 @@ export const CountryEvidenceSchema = z.object({
     .default([]),
 });
 export type CountryEvidence = z.infer<typeof CountryEvidenceSchema>;
+
+/**
+ * A country's VAT rates for imports of particular goods (rules/goods-rates/<ISO2>.json): the rules
+ * the quote engine applies per line, and the claims that prove them, shown on
+ * /customs/goods-rates/<iso2>. Claims bind `rules[id=…].<field>`.
+ */
+export const GoodsRateEvidenceSchema = CountryEvidenceSchema.extend({
+  rules: z.array(GoodsRateRuleSchema).min(1),
+});
+export type GoodsRateEvidence = z.infer<typeof GoodsRateEvidenceSchema>;
 
 export const CapturesManifestSchema = z.object({
   snapshots: z.record(
@@ -261,6 +289,7 @@ export const ENUM_COLUMNS: Record<string, string> = {
   "Applies to imports": "appliesToImportGoods",
   "Buyer type": "appliesTo",
   Required: "required",
+  "How the quote applies it": "kind",
 };
 
 /** Columns stating whether a rule applies today; see `statusProblems`. */
@@ -281,6 +310,14 @@ export function derivedDisplay(field: string, value: unknown): string | undefine
           : undefined;
     case "category":
       return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+    case "kind":
+      return value === "reduced"
+        ? "Applies this rate to every import of these goods"
+        : value === "conditional"
+          ? "Charges the standard rate and warns that this rate may apply"
+          : value === "standard"
+            ? "Charges the standard rate"
+            : undefined;
     default:
       return undefined;
   }
@@ -432,6 +469,8 @@ const nextItemHeading = (n: string) => {
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
+ *   by the source's jurisdiction.
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
@@ -446,7 +485,14 @@ const nextItemHeading = (n: string) => {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+export function pinpointSpans(
+  text: string,
+  pinpoint: string,
+  jurisdiction?: string,
+): Span[] | null {
+  // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
+  const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
+  if (national !== undefined) return national;
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -534,8 +580,13 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
 }
 
 /** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
-export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
-  const spans = pinpointSpans(text, pinpoint);
+export function quoteInPinpoint(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  jurisdiction?: string,
+): boolean | null {
+  const spans = pinpointSpans(text, pinpoint, jurisdiction);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));

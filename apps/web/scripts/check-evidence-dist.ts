@@ -35,10 +35,13 @@ const sources = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
 const captures = CapturesManifestSchema.parse(capturesJson);
-const claimsDir = resolve(ROOT, "rules/evidence/claims");
-const countries = readdirSync(claimsDir)
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(claimsDir, f), "utf8"))));
+// Country pages and goods-rate pages (rules/goods-rates) both cite evidence.
+const countries = ["rules/evidence/claims", "rules/goods-rates"].flatMap((rel) => {
+  const dir = resolve(ROOT, rel);
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))));
+});
 const served = servedEvidence(countries, sources, captures);
 
 const problems: string[] = [];

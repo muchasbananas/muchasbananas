@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { archivePath, evidenceKey, type EvidenceRef, viewerPath } from "../../../../../api/src/customs/evidence";
+import { GOODS_RATE_EVIDENCE } from "../../../../../api/src/customs/goods-rates";
 import SuggestCorrection from "../../../components/SuggestCorrection.astro";
 import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 import Layout from "../../../layouts/Layout.astro";
@@ -286,6 +287,14 @@ const legacyFootnotes = orderedIds
           </section>
         ))}
 
+        {GOODS_RATE_EVIDENCE[country.iso2] && (
+          <p class="text-xs">
+            <a href={`/customs/goods-rates/${country.iso2.toLowerCase()}`} class="underline underline-offset-2">
+              {country.taxName} on imports of particular goods (eyewear), with sources
+            </a>
+          </p>
+        )}
+
         <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
           <p class="font-medium text-foreground">Query via API</p>
           <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/countries/{country.iso2}</code></pre>
@@ -535,6 +544,14 @@ const legacyFootnotes = orderedIds
               ))}
             </div>
           </section>
+        )}
+
+        {GOODS_RATE_EVIDENCE[country.iso2] && (
+          <p class="text-xs">
+            <a href={`/customs/goods-rates/${country.iso2.toLowerCase()}`} class="underline underline-offset-2">
+              {country.taxName} on imports of particular goods (eyewear), with sources
+            </a>
+          </p>
         )}
 
         <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
