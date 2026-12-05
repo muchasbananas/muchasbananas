@@ -30,58 +30,60 @@ const { guide, withdrawn } = Astro.props as Props;
 )}
 
 {guide && (
-  <Layout title={`${guide.title} — Muchas Bananas`} description={guide.evidenceStatus === "unverified" ? `${UNVERIFIED_LABEL}. ${guide.summary}` : guide.summary} activeNav="customs">
-    <article class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
-      <header>
-        <a href="/customs" class="inline-block mb-6 text-xs text-muted-foreground hover:text-foreground">
+  <Layout title={`${guide.title} — Muchas Bananas`} description={guide.evidenceStatus === "unverified" ? `${guide.teaser} ${UNVERIFIED_LABEL}.` : guide.teaser} activeNav="customs">
+    <article class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-6">
+      <header class="space-y-3">
+        <a href="/customs" class="inline-block mb-3 text-xs text-muted-foreground hover:text-foreground">
           &larr; All Customs Coverage
         </a>
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span class="rounded border px-2 py-0.5 text-xs font-mono">{guide.category}</span>
-            {guide.evidenceStatus === "unverified" && (
-              <span class="rounded border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-xs font-medium">
-                {UNVERIFIED_LABEL}
-              </span>
-            )}
-          </div>
-          <h1 class="text-3xl font-semibold tracking-tight">{guide.title}</h1>
-          <p class="text-sm text-muted-foreground leading-relaxed">{guide.summary}</p>
-          {guide.evidenceStatus === "unverified" && (
-            <p class="text-xs text-muted-foreground leading-relaxed">
-              {UNVERIFIED_LABEL}: the statements on this page name their legal sources but do not yet carry verbatim, captured evidence for each claim. Check the sources below before relying on them.
-            </p>
-          )}
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="rounded border px-2 py-0.5 text-xs font-mono">{guide.category}</span>
         </div>
+        <h1 class="text-3xl font-semibold tracking-tight">{guide.title}</h1>
       </header>
 
-      <section class="space-y-3">
-        <h2 class="text-lg font-semibold tracking-tight">Key Rules &amp; API Behavior</h2>
-        <ul class="space-y-2.5 text-sm text-foreground">
-          {guide.bullets.map((b) => (
-            <li class="rounded-md border p-3.5 text-xs leading-relaxed">{b}</li>
-          ))}
-        </ul>
-      </section>
+      <div class={guide.evidenceStatus === "unverified" ? "rounded-lg border-2 border-amber-500/60" : ""}>
+        {guide.evidenceStatus === "unverified" && (
+          <div role="note" class="border-b border-amber-500/60 bg-amber-500/10 px-4 py-3 sm:px-5">
+            <p class="text-sm font-semibold">{UNVERIFIED_LABEL}</p>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              Everything inside this box is unverified. The statements name their legal sources but do not yet carry verbatim, captured evidence for each claim. Check the sources at the end of the box before relying on them.
+            </p>
+          </div>
+        )}
 
-      <section class="space-y-2">
-        <h2 class="text-lg font-semibold tracking-tight">Example API Request</h2>
-        <pre class="overflow-x-auto rounded-lg border bg-muted/40 p-4 text-xs font-mono"><code>{JSON.stringify(guide.examplePayload, null, 2)}</code></pre>
-      </section>
+        <div class={guide.evidenceStatus === "unverified" ? "space-y-8 p-4 sm:p-5" : "space-y-8"}>
+          <p class="text-sm text-muted-foreground leading-relaxed">{guide.summary}</p>
 
-      <section class="space-y-2">
-        <h2 class="text-lg font-semibold tracking-tight">Sources{guide.evidenceStatus === "unverified" ? " (unverified)" : ""}</h2>
-        <ul class="space-y-1.5 text-xs text-muted-foreground">
-          {guide.sources.map((s) => (
-            <li>
-              {s.label}:{" "}
-              <a href={s.url} target="_blank" rel="noreferrer" class="underline underline-offset-4 hover:text-foreground break-all">
-                {s.url}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <section class="space-y-3">
+            <h2 class="text-lg font-semibold tracking-tight">Key Rules &amp; API Behavior</h2>
+            <ul class="space-y-2.5 text-sm text-foreground">
+              {guide.bullets.map((b) => (
+                <li class="rounded-md border p-3.5 text-xs leading-relaxed">{b}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="space-y-2">
+            <h2 class="text-lg font-semibold tracking-tight">Example API Request</h2>
+            <pre class="overflow-x-auto rounded-lg border bg-muted/40 p-4 text-xs font-mono"><code>{JSON.stringify(guide.examplePayload, null, 2)}</code></pre>
+          </section>
+
+          <section class="space-y-2">
+            <h2 class="text-lg font-semibold tracking-tight">Sources{guide.evidenceStatus === "unverified" ? " (unverified)" : ""}</h2>
+            <ul class="space-y-1.5 text-xs text-muted-foreground">
+              {guide.sources.map((s) => (
+                <li>
+                  {s.label}:{" "}
+                  <a href={s.url} target="_blank" rel="noreferrer" class="underline underline-offset-4 hover:text-foreground break-all">
+                    {s.url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </article>
   </Layout>
 )}
