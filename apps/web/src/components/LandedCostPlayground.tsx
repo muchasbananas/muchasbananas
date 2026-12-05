@@ -97,7 +97,7 @@ function fmt(m: MoneyOut): string {
 
 const PRESETS = [
   {
-    label: "CH -> DE (FTA 0% + 19% VAT)",
+    label: "CH -> DE (B2C, Swiss-origin goods)",
     origin: "CH",
     destination: "DE",
     itemOrigin: "CH",
@@ -110,10 +110,10 @@ const PRESETS = [
     taxMode: "net",
   },
   {
-    label: "EU <= €150 (€3 Duty + €2 Handling)",
-    origin: "CH",
+    label: "EU low-value import (B2C)",
+    origin: "CN",
     destination: "DE",
-    itemOrigin: "CH",
+    itemOrigin: "CN",
     hs6: "900410",
     currency: "EUR",
     unitPrice: "120",
@@ -123,7 +123,7 @@ const PRESETS = [
     taxMode: "net",
   },
   {
-    label: "CN -> US (Ch.99 29.5% FOB)",
+    label: "CN-origin goods -> US",
     origin: "CH",
     destination: "US",
     itemOrigin: "CN",

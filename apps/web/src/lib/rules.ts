@@ -104,6 +104,7 @@ export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
       "From 1 July 2026 until 1 July 2028, goods sold in distance sales in a consignment with an intrinsic value of €150 or less pay a customs duty of €3 per item, unless they are imported outside IOSS and benefit from preferential measures. From 1 November 2026, goods sold in distance sales also pay a €2 Union handling fee per item, at any consignment value.",
     bullets: [
       "€3 duty: Council Regulation (EU) 2026/382, Art. 2, applies it from 1 July 2026 until 1 July 2028 per item in a consignment with an intrinsic value of €150 or less, where the import is exempt from VAT under IOSS (Directive 2006/112/EC, Art. 143(1)(ca)) or the goods are 'goods in postal consignment'. Delegated Regulation (EU) 2015/2446, Art. 1(24), as amended by Delegated Regulation (EU) 2026/1022, defines those as distance-sale goods in such a consignment, excluding IOSS goods and goods which benefit from preferential measures.",
+      "End date of the €3 duty (unresolved): Art. 2 of Regulation (EU) 2026/382 applies it 'until 1 July 2028'. The quote reads 30 June 2028 as the last day and applies the normal tariff from 1 July 2028. That reading is not settled. Recital 2 of the same regulation says 'Until 1 July 2021, the import VAT was also exempted' for an exemption whose replacement took effect on 1 July 2021; Regulation (EU) 2026/2108, Art. 285, runs one regime 'Until 30 June 2028' and the next 'From 1 July 2028'; the Commission's guidance (§ 3.1) says the duty 'will apply until 1 July 2028' and the normal rate 'after that date'.",
       "Union handling fee: Regulation (EU) 2026/2108, Art. 20(2), charges it per item on goods sold in distance sales. Delegated Regulation (EU) 2026/2152 sets it at €2 per item (Art. 1) from 1 November 2026 (Art. 2). The Commission's guidance (§ 3.2) confirms it also applies to consignments above €150.",
       "Distance sale: both charges depend on a distance sale of imported goods as defined in Art. 14(4)(2) of Directive 2006/112/EC: goods dispatched or transported by or on behalf of the supplier (including where the supplier intervenes indirectly) from a third territory or third country to a customer in a member state who is a non-taxable person, or a taxable person or non-taxable legal person whose intra-Community acquisitions are not subject to VAT (point (a)), where the goods are neither new means of transport nor goods supplied after assembly or installation, with or without a trial run, by or on behalf of the supplier (point (b)). The API does not apply this test. It approximates it with buyerType: B2C is treated as a distance sale and B2B is not. Sales that do not fit that approximation, such as a sale to a public body that is not registered for VAT, a sale where the customer arranges transport without the supplier's involvement, or goods the supplier installs or assembles, can be quoted wrongly.",
       "Item: one or more goods in a consignment sharing the same tariff classification, description and, if the data requirements of the relevant customs declaration provide for it, origin (Delegated Regulation (EU) 2015/2446, Art. 1(61), inserted by Delegated Regulation (EU) 2026/1022). The Commission's guidance (§ 5.2) notes that the H6 and H7 low-value declarations have no country-of-origin data element and the H1 standard declaration has one, and that in practice both charges apply per declaration line, irrespective of quantity.",
@@ -117,7 +118,7 @@ export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
     ],
     sources: [
       {
-        label: "Council Regulation (EU) 2026/382, Art. 2",
+        label: "Council Regulation (EU) 2026/382, Art. 2 and recital 2",
         url: "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
       },
       {
@@ -126,7 +127,7 @@ export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
         url: "https://eur-lex.europa.eu/eli/reg_del/2026/1022/oj",
       },
       {
-        label: "Regulation (EU) 2026/2108, Art. 20(2)",
+        label: "Regulation (EU) 2026/2108, Arts. 20(2) and 285",
         url: "https://eur-lex.europa.eu/eli/reg/2026/2108/oj",
       },
       {
@@ -140,7 +141,7 @@ export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
       },
       {
         label:
-          "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026), §§ 3.2, 4.1, 5.2, 5.4 and 9.2",
+          "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026), §§ 3.1, 3.2, 4.1, 5.2, 5.4 and 9.2",
         url: COMMISSION_GUIDANCE_URL,
       },
     ],
