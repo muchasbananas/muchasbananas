@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ZodError } from "zod";
 import type { AppVariables, Env } from "../env.js";
 import { checkAndTrackUniqueHs6 } from "../middleware/caller.js";
+import { MissingFxRateError } from "./money.js";
 import { quoteLandedCost } from "./quote.js";
 import { evaluateShipmentRequirements } from "./requirements.js";
 import {
@@ -116,8 +117,23 @@ customsRoutes.post("/quote", async (c) => {
   }
 
   const rulePack = await getRuntimeRulePack(c.env);
-  const result = quoteLandedCost(parsed.data, { rulePack });
-  return c.json(result, 200);
+  try {
+    const result = quoteLandedCost(parsed.data, { rulePack });
+    return c.json(result, 200);
+  } catch (err) {
+    if (err instanceof MissingFxRateError) {
+      return c.json(
+        {
+          error: "unsupported_currency",
+          message: `This quote needs an exchange rate for ${err.currency}, which the loaded FX table does not have. Use a supported currency.`,
+          currency: err.currency,
+          supportedCurrencies: Object.keys(rulePack.fx.rates).sort(),
+        },
+        400,
+      );
+    }
+    throw err;
+  }
 });
 
 customsRoutes.post("/requirements", async (c) => {

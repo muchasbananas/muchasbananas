@@ -482,6 +482,8 @@ export const CollectionOutputSchema = z.object({
   collectedAtCheckout: z.array(z.string()),
   expectedAtImport: z.array(z.string()),
   payer: z.enum(["merchant", "buyer", "mixed"]),
+  /** Facts the split depends on that the request does not establish (unverified statements). */
+  assumptions: z.array(z.string()).optional(),
 });
 export type CollectionOutput = z.infer<typeof CollectionOutputSchema>;
 

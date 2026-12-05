@@ -372,6 +372,67 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(over.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
     });
 
+    it("labels the EUR 3 duty trace (IOSS) per item, not from the request flag", () => {
+      const res = parcel({
+        euIossImport: true,
+        items: [usShirt("shirt", 5000), { ...usShirt("wine", 5000), hs6: "220421" }],
+      });
+      const duty = res.trace.filter((t) => t.step === "eu_low_value_duty");
+      expect(duty.find((t) => t.description.includes("lines shirt"))?.description).toContain(
+        "(IOSS)",
+      );
+      expect(duty.find((t) => t.description.includes("lines wine"))?.description).not.toContain(
+        "(IOSS)",
+      );
+      // The wine code is not in the tariff data: flagged on the flat-duty path, labelled unverified
+      const missing = res.unknowns.find((u) => u.code === "MISSING_TARIFF_CELL");
+      expect(missing?.lineId).toBe("wine");
+      expect(missing?.verification).toBe("unverified");
+    });
+
+    it("rejects euIossImport outside EU imports with a warning instead of ignoring it", () => {
+      for (const [origin, destination] of [
+        ["US", "US"],
+        ["FR", "DE"],
+      ]) {
+        const res = quoteLandedCost({
+          asOf: "2026-12-05",
+          origin: { country: origin as string },
+          destination: { country: destination as string },
+          incoterms: "DDP",
+          buyerType: "B2C",
+          preferentialOriginProof: true,
+          currency: "EUR",
+          euIossImport: true,
+          items: [usShirt("shirt", 5000)],
+        });
+        expect(res.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
+        expect(res.totals.iossSalesVat.amount).toBe(0);
+      }
+    });
+
+    it("flags the ambiguous end date of the EUR 3 duty on 1 July 2028 only", () => {
+      const items = [usShirt("shirt", 5000)];
+      const onDate = parcel({ asOf: "2028-07-01", items, euIossImport: false });
+      expect(onDate.lines[0]?.dutyMethod).toBe("mfn");
+      expect(
+        onDate.unknowns.find((u) => u.code === "EU_LOW_VALUE_END_DATE_AMBIGUOUS")?.message,
+      ).toContain("until 1 July 2028");
+      const before = parcel({ asOf: "2028-06-30", items, euIossImport: false });
+      expect(before.unknowns.some((u) => u.code === "EU_LOW_VALUE_END_DATE_AMBIGUOUS")).toBe(false);
+    });
+
+    it("marks the buyer-pays split under IOSS and DAP as an assumption (guidance 6.4; 2026/2108 Art. 20(5))", () => {
+      const items = [usShirt("shirt", 5000)];
+      const dap = parcel({ items, euIossImport: true, incoterms: "DAP" });
+      expect(dap.collection.payer).toBe("buyer");
+      expect(dap.collection.assumptions?.[0]).toContain("does not establish");
+      expect(parcel({ items, euIossImport: true }).collection.assumptions).toBeUndefined();
+      expect(
+        parcel({ items, euIossImport: false, incoterms: "DAP" }).collection.assumptions,
+      ).toBeUndefined();
+    });
+
     it("includes contractual brokerage collected at checkout in the IOSS sales VAT base (Art. 78(b))", () => {
       const res = parcel({
         euIossImport: true,

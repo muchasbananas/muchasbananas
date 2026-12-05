@@ -87,6 +87,16 @@ export function stripIncludedVat(
  * Converts integer minor units between two currencies using a base-EUR (or any common base) rate map.
  * Properly accounts for minor-unit decimal differences (e.g., EUR decimals=2 <-> JPY decimals=0).
  */
+/** Thrown when a conversion needs a currency the FX table does not hold; the API maps it to 400. */
+export class MissingFxRateError extends Error {
+  readonly currency: string;
+  constructor(currency: string) {
+    super(`Missing FX rate for currency: ${currency}`);
+    this.name = "MissingFxRateError";
+    this.currency = currency;
+  }
+}
+
 export function convertMoney(
   amountMinor: number,
   fromCurrency: string,
@@ -104,10 +114,10 @@ export function convertMoney(
   const fromRate = fxRates[from];
   const toRate = fxRates[to];
   if (fromRate === undefined || fromRate <= 0) {
-    throw new Error(`Missing FX rate for currency: ${from}`);
+    throw new MissingFxRateError(from);
   }
   if (toRate === undefined || toRate <= 0) {
-    throw new Error(`Missing FX rate for currency: ${to}`);
+    throw new MissingFxRateError(to);
   }
 
   const fromDecimals = getCurrencyDecimals(from);

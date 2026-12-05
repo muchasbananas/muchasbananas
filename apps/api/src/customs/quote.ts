@@ -28,6 +28,8 @@ const COMMISSION_UHF_GUIDANCE =
   "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026)";
 /** IOSS start: Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1. */
 const IOSS_START_DATE = "2021-07-01";
+/** Art. 2 of Regulation (EU) 2026/382: "until 1 July 2028"; whether that day is covered is unresolved. */
+const LOW_VALUE_DUTY_AMBIGUOUS_DATE = "2028-07-01";
 /** HS chapters treated as possibly excise goods (alcoholic beverages, tobacco); no excise mapping exists. */
 const POSSIBLE_EXCISE_CHAPTERS = ["22", "24"];
 
@@ -253,6 +255,34 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const isIossLine = (line: PreparedLine) =>
     req.euIossImport === true && withinIossLimit && !possibleExcise(line);
 
+  if (req.euIossImport === true && !isEuImport) {
+    unknowns.push({
+      code: "EU_IOSS_NOT_AVAILABLE",
+      field: "euIossImport",
+      severity: "warning",
+      verification: "unverified",
+      message: `euIossImport is true, but IOSS applies only to goods imported into the EU from outside it (Directive 2006/112/EC, Arts. 14(4)(2) and 369l); this quote is ${isDomestic ? "domestic or intra-EU" : "to a destination outside the EU"}. The flag is ignored.`,
+    });
+  }
+
+  // Art. 2 of Regulation (EU) 2026/382 applies the EUR 3 duty "until 1 July 2028". The rule pack
+  // ends it on 30 June 2028; on 1 July 2028 itself the reading matters, so say so.
+  if (
+    isEuImport &&
+    req.buyerType === "B2C" &&
+    effectiveAt === LOW_VALUE_DUTY_AMBIGUOUS_DATE &&
+    withinIossLimit
+  ) {
+    unknowns.push({
+      code: "EU_LOW_VALUE_END_DATE_AMBIGUOUS",
+      field: "asOf",
+      severity: "warning",
+      verification: "unverified",
+      message:
+        "Regulation (EU) 2026/382, Art. 2, applies the EUR 3 per-item duty 'until 1 July 2028'. The quote reads 30 June 2028 as the last day and applies the normal tariff on 1 July 2028; if that day is still covered, EUR 3 per item applies instead.",
+    });
+  }
+
   if (req.euIossImport === true && isEuImport) {
     const reasons: string[] = [];
     if (req.buyerType !== "B2C") reasons.push("IOSS covers only distance sales (buyerType B2C)");
@@ -358,7 +388,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         trace.push({
           step: "eu_low_value_duty",
           ruleId: euLowValuePolicy.id,
-          description: `EU distance sale <= EUR 150${req.euIossImport ? " (IOSS)" : ""}: EUR 3 customs duty for one item (lines ${item.lines.map((l) => l.id).join(", ")}). Items are grouped by HS6 code, description and origin (H1 assumption). The customs declaration may classify at a finer level, which can increase the item count.`,
+          description: `EU distance sale <= EUR 150${item.lines.every(isIossLine) ? " (IOSS)" : ""}: EUR 3 customs duty for one item (lines ${item.lines.map((l) => l.id).join(", ")}). Items are grouped by HS6 code, description and origin (H1 assumption). The customs declaration may classify at a finer level, which can increase the item count.`,
           citation: euLowValuePolicy.citation,
           sourceUrl: euLowValuePolicy.sourceUrl,
           effectiveFrom: euLowValuePolicy.effectiveFrom,
@@ -553,6 +583,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
             field: "hs6",
             message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}. The EUR 3 per-item duty was applied, but the code and any preferential rate that would replace it outside IOSS could not be checked.`,
             severity: "warning",
+            verification: "unverified",
           });
         }
       }
@@ -1008,6 +1039,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       collectedAtCheckout,
       expectedAtImport,
       payer: req.incoterms === "DDP" ? "merchant" : "buyer",
+      ...(iossExemptImport && req.incoterms !== "DDP" && totalDuty + unionHandlingFee > 0
+        ? {
+            assumptions: [
+              "Under IOSS the IOSS holder or its indirect representative declares the goods (Commission guidance of 5 October 2026, section 6.4), and the debtor of the customs debt pays the Union handling fee (Regulation (EU) 2026/2108, Art. 20(5)). The quote assumes, from the DAP Incoterm, that the duty and the fee are passed on to the buyer on delivery; the request does not establish who bears them or when. This statement is unverified.",
+            ],
+          }
+        : {}),
     },
     ...(carrierBrokerageOut ? { carrierBrokerage: carrierBrokerageOut } : {}),
     // No trace step carries claim-level evidence yet, so every step is labelled unverified.
