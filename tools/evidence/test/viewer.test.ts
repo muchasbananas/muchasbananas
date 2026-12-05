@@ -64,11 +64,25 @@ const CPU_THROTTLE = 4;
 /** Longest a quote may take to render at CPU_THROTTLE, on the largest archive. */
 const RENDER_TIMEOUT_MS = 20_000;
 
-/** Opens the viewer in `page` and waits until it has rendered or refused. */
-async function openViewer(page: Page, ref: string) {
-  await page.goto(`${base}/evidence/view/?ref=${ref}`);
+/** Milliseconds left before `deadline`; throws once it has passed, so no step gets extra time. */
+function remaining(ref: string, deadline: number): number {
+  const ms = deadline - Date.now();
+  if (ms <= 0) {
+    throw new Error(
+      `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+    );
+  }
+  return ms;
+}
+
+/**
+ * Opens the viewer in `page` and waits until it has rendered or refused. Navigation and the wait
+ * share one budget that ends at `deadline`.
+ */
+async function openViewer(page: Page, ref: string, deadline = Date.now() + RENDER_TIMEOUT_MS) {
   try {
-    await page.waitForSelector("#ev-status[data-state]", { timeout: RENDER_TIMEOUT_MS });
+    await page.goto(`${base}/evidence/view/?ref=${ref}`, { timeout: remaining(ref, deadline) });
+    await page.waitForSelector("#ev-status[data-state]", { timeout: remaining(ref, deadline) });
   } catch {
     throw new Error(
       `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
@@ -127,11 +141,12 @@ describe("evidence viewer", () => {
       const quote = index.refs[ref]?.quote ?? "";
       const page = await throttledPage();
       const deadline = Date.now() + RENDER_TIMEOUT_MS;
-      const left = () => Math.max(1_000, deadline - Date.now());
+      const left = () => remaining(ref, deadline);
       try {
-        expect(await openViewer(page, ref), await page.locator("#ev-status").textContent()).toBe(
-          "ready",
-        );
+        expect(
+          await openViewer(page, ref, deadline),
+          await page.locator("#ev-status").textContent(),
+        ).toBe("ready");
         await expect
           .poll(() => page.locator("#ev-frame").getAttribute("src"))
           .toMatch(/^blob:.*#mb-quote$/);
@@ -200,7 +215,7 @@ describe("evidence viewer", () => {
       <svg><a id="smillink"><set attributeName="href" to="https://example.org/set"/><animate attributeName="href" values="https://example.org/animate"/><text>smil link</text></a></svg>
       <div id="shadowhost"><template shadowrootmode="open"><a id="shadowlink" href="https://example.org/shadow">shadow link</a></template></div>
       <svg><symbol id="sym"><rect width="4" height="4"/></symbol><use id="localuse" href="#sym"/></svg>
-      <form><button id="fbtn" formaction="https://example.org/">send</button></form>
+      <form id="fact" action="https://example.org/submit"><button id="fbtn" formaction="https://example.org/">send</button></form>
       <a id="pinged" ping="https://example.org/ping">pinged</a>
       <script>document.body.setAttribute("data-pwned", "1")</script>
       </body></html>`;
@@ -276,7 +291,7 @@ describe("evidence viewer", () => {
           ),
         ),
       ).toEqual([]);
-      expect(await frame.locator("#svglink, #smillink, #fbtn, #pinged").count()).toBe(4);
+      expect(await frame.locator("#svglink, #smillink, #fact, #fbtn, #pinged").count()).toBe(5);
       // SVG animation that could set a link target, and declarative shadow roots, are gone.
       expect(await frame.locator("set, animate, template").count()).toBe(0);
       expect(
