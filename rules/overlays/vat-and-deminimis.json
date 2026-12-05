@@ -41,14 +41,14 @@
           "pattern": "^AT[A-Z0-9]{1,15}$"
         }
       ],
-      "sourceUrl": "https://muchasbananas.com/customs/countries/at#claim-AT.vat.standard.rate",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/at",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
           "ratePct": 4.9,
           "category": "reduced",
           "label": "Reduced (4.9%)",
-          "scope": "Annex 3 staple foods, only under the listed CN codes: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
+          "scope": "Annex 3 staple foods; only for supplies and imports that consist exclusively of goods listed only under the CN headings or subheadings given there: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
           "appliesToImportGoods": true
         },
         {

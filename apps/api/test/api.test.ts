@@ -122,6 +122,67 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(body.currency).toBe("MXN");
   });
 
+  it("links Austria API outputs to the claims they rely on, and policy blockers to the policy", async () => {
+    const page = "https://muchasbananas.com/customs/countries/at";
+    const item = {
+      id: "l1",
+      hs6: "610910",
+      originCountry: "CH",
+      quantity: 1,
+      unitPrice: { amount: 5000, currency: "EUR" },
+    };
+    const base = {
+      origin: { country: "CH" },
+      destination: { country: "AT" },
+      incoterms: "DDP",
+      currency: "EUR",
+      items: [item],
+    };
+    type Linked = {
+      step?: string;
+      code?: string;
+      sourceUrl?: string;
+      citation?: string;
+      claims?: { id: string; kind: string }[];
+    };
+
+    const req = await app.request("/v1/customs/requirements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...base,
+        asOf: "2026-12-05",
+        buyerType: "B2B",
+        buyerIdsProvided: { vat_number: "DE123" },
+      }),
+    });
+    const rb = (await req.json()) as {
+      blockers: Linked[];
+      requiredDocuments: { sourceUrl?: string }[];
+    };
+    const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
+    expect(invalid?.sourceUrl).toBe(`${page}#claim-AT.buyer.vat.format`);
+    expect(invalid?.claims).toEqual([
+      expect.objectContaining({ id: "AT.buyer.vat.format", kind: "policy" }),
+    ]);
+    expect(invalid?.citation).toBeUndefined();
+    for (const d of rb.requiredDocuments) expect(d.sourceUrl).toBe(page);
+
+    const quote = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...base, asOf: "2026-06-01", buyerType: "B2C" }),
+    });
+    const qb = (await quote.json()) as { trace: Linked[] };
+    const ids = (step: string) => qb.trace.find((t) => t.step === step)?.claims?.map((c) => c.id);
+    expect(ids("destination_tax_summary")).toEqual(["AT.vat.standard.rate", "AT.vat.base"]);
+    expect(ids("duty_de_minimis")).toEqual(["AT.lv.dutyRelief.name", "AT.lv.dutyRelief.status"]);
+    for (const t of qb.trace) {
+      if (t.sourceUrl?.startsWith(page))
+        expect(t.sourceUrl === page || t.sourceUrl.startsWith(`${page}#claim-`)).toBe(true);
+    }
+  });
+
   it("serves Austria with claim-level evidence and no legacy citations", async () => {
     const res = await app.request("/v1/customs/countries/AT");
     expect(res.status).toBe(200);

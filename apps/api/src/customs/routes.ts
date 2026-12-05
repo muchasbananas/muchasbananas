@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import type { ZodError } from "zod";
 import type { AppVariables, Env } from "../env.js";
 import { checkAndTrackUniqueHs6 } from "../middleware/caller.js";
+import { countryEvidenceResponse, linkResponseToClaims } from "./evidence-pack.js";
 import { MissingFxRateError } from "./money.js";
-import { countryEvidenceResponse } from "./evidence-pack.js";
 import { quoteLandedCost } from "./quote.js";
 import { evaluateShipmentRequirements } from "./requirements.js";
 import {
@@ -119,7 +119,7 @@ customsRoutes.post("/quote", async (c) => {
 
   const rulePack = await getRuntimeRulePack(c.env);
   try {
-    const result = quoteLandedCost(parsed.data, { rulePack });
+    const result = linkResponseToClaims(quoteLandedCost(parsed.data, { rulePack }));
     return c.json(result, 200);
   } catch (err) {
     if (err instanceof MissingFxRateError) {

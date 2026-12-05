@@ -77,8 +77,20 @@
           "equals": "EU"
         }
       ],
-      "mustQuote": [["the territory of the Republic of Austria"], ["Common Customs Tariff"]],
+      "mustQuote": [
+        ["The customs territory of the Union shall comprise the following territories"],
+        ["the territory of the Republic of Austria"],
+        ["Common Customs Tariff"]
+      ],
       "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "The customs territory of the Union shall comprise the following territories",
+          "emphasis": [
+            "The customs territory of the Union shall comprise the following territories"
+          ]
+        },
         {
           "sourceId": "eu-reg-2013-952",
           "pinpoint": "art 4(1)",
@@ -118,7 +130,12 @@
       "label": "20% is the rate for every taxable transaction unless a reduced rate applies.",
       "display": "Standard",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.standardRate.category",
+          "equals": "standard"
+        }
+      ],
       "mustQuote": [["für jeden steuerpflichtigen Umsatz"]],
       "evidence": [
         {
@@ -186,7 +203,12 @@
       "label": "Import VAT is charged on imports of goods into Austria.",
       "display": "Yes",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
       "mustQuote": [["Einfuhr"]],
       "evidence": [
         {
@@ -318,7 +340,12 @@
       "label": "The 4.9% rate is a reduced rate in force from 1 July 2026, for transactions after 30 June 2026.",
       "display": "Reduced, in force from 1 July 2026 (transactions after 30 June 2026)",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=4.9].category",
+          "equals": "reduced"
+        }
+      ],
       "mustQuote": [
         ["ermäßigt sich"],
         ["treten mit 1. Juli 2026 in Kraft"],
@@ -347,13 +374,13 @@
       ]
     },
     "AT.vat.r4_9.scope": {
-      "label": "The 4.9% rate covers the twelve staple foods listed in Annex 3, only under the listed CN codes.",
-      "display": "Annex 3 staple foods, only under the listed CN codes: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
+      "label": "The 4.9% rate covers the twelve staple foods listed in Annex 3, and only supplies and imports consisting exclusively of goods listed only under the CN headings or subheadings given there.",
+      "display": "Annex 3 staple foods; only for supplies and imports that consist exclusively of goods listed only under the CN headings or subheadings given there: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
       "kind": "fact",
       "binds": [
         {
           "path": "country.reducedRates[ratePct=4.9].scope",
-          "equals": "Annex 3 staple foods, only under the listed CN codes: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt"
+          "equals": "Annex 3 staple foods; only for supplies and imports that consist exclusively of goods listed only under the CN headings or subheadings given there: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt"
         }
       ],
       "mustQuote": [
@@ -369,7 +396,8 @@
         ["Teigwaren, weder gekocht oder gefüllt noch in anderer Weise zubereitet"],
         ["Brot"],
         ["Speisesalz"],
-        ["nur in der jeweiligen Position bzw. Unterposition"]
+        ["nur in der jeweiligen Position bzw. Unterposition"],
+        ["ausschließlich Gegenstände betreffen"]
       ],
       "evidence": [
         {
@@ -397,9 +425,10 @@
           "pinpoint": "s 10(1a)",
           "quote": "Dies gilt nur, wenn die Lieferungen und die Einfuhr ausschließlich Gegenstände betreffen, die nur in der jeweiligen Position bzw. Unterposition der Kombinierten Nomenklatur der Anlage 3 aufgezählt sind.",
           "emphasis": [
+            "ausschließlich Gegenstände betreffen",
             "nur in der jeweiligen Position bzw. Unterposition der Kombinierten Nomenklatur"
           ],
-          "translation": "This applies only where the supplies and imports concern exclusively goods that are listed in the respective heading or subheading of the Combined Nomenclature in Annex 3."
+          "translation": "This applies only where the supplies and imports exclusively concern goods that are listed only in the respective heading or subheading of the Combined Nomenclature in Annex 3."
         }
       ]
     },
@@ -449,7 +478,12 @@
       "label": "The 10% rate is a reduced rate that applies only where the 4.9% rate does not.",
       "display": "Reduced, where 4.9% does not apply",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=10].category",
+          "equals": "reduced"
+        }
+      ],
       "mustQuote": [["Abs. 1a nicht anzuwenden"], ["ermäßigt sich"], ["4,9%"], ["10%"]],
       "evidence": [
         {
@@ -632,7 +666,12 @@
       "label": "The 13% rate is a reduced rate that applies only where the 4.9% and 10% rates do not.",
       "display": "Reduced, where 4.9% and 10% do not apply",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13].category",
+          "equals": "reduced"
+        }
+      ],
       "mustQuote": [
         ["Abs. 1a oder Abs. 2 nicht anzuwenden"],
         ["ermäßigt sich"],
@@ -1215,17 +1254,45 @@
       ]
     },
     "AT.lv.fee.name": {
-      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales.",
-      "display": "Union handling fee on goods sold in distance sales (any value)",
+      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales. Absence claim: neither the fee provision nor the definition of distance sales sets a value limit, and both already apply under the entry-into-force article.",
+      "display": "Union handling fee on goods sold in distance sales (no value limit)",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["Union handling fee of a fixed amount per item"], ["sold in distance sales"]],
+      "mustQuote": [
+        ["Union handling fee of a fixed amount per item"],
+        ["sold in distance sales"],
+        ["‘distance sales’ means distance sales of goods imported from third countries"],
+        ["Article 5, points (15)"],
+        ["Article 20(2) shall apply from 10 days after the entry into force of the delegated act"]
+      ],
       "evidence": [
         {
           "sourceId": "eu-reg-2026-2108",
           "pinpoint": "art 20(2)",
           "quote": "2. By way of derogation from paragraph 1, customs authorities shall collect a Union handling fee of a fixed amount per item for the services to be rendered for handling a request for placing goods under the release for free circulation procedure where those goods are sold in distance sales.",
           "emphasis": ["Union handling fee of a fixed amount per item", "sold in distance sales"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 5(15)",
+          "quote": "(15) ‘distance sales’ means distance sales of goods imported from third countries or third territories as defined in Article 14(4), point (2), of Directive 2006/112/EC;",
+          "emphasis": [
+            "‘distance sales’ means distance sales of goods imported from third countries"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(3)",
+          "quote": "3. By way of derogation from paragraph 2 of this Article, the following provisions shall apply from the day of entry into force of this Regulation: (a) Article 5, points (15), (16), (44) and (78);",
+          "emphasis": ["Article 5, points (15)"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(4)",
+          "quote": "4. By way of derogation from paragraph 2 of this Article, Article 20(2) shall apply from 10 days after the entry into force of the delegated act adopted pursuant to Article 20(10).",
+          "emphasis": [
+            "Article 20(2) shall apply from 10 days after the entry into force of the delegated act"
+          ]
         }
       ]
     },

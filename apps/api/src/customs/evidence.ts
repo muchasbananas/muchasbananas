@@ -5,6 +5,19 @@
 import { z } from "zod";
 import { Iso2Schema, IsoDateSchema } from "./schemas.js";
 
+export const EvidenceRefSchema = z.object({
+  sourceId: z.string().min(1),
+  /** OSCOLA pinpoint, e.g. "s 10(1a)", "art 2", "annex 3 item 1". */
+  pinpoint: z.string().min(1),
+  /** Verbatim, in the source language, as visible on the page (whitespace-normalised). */
+  quote: z.string().min(10),
+  /** Substrings of `quote` highlighted on the page and in the capture ("emphasis added"). */
+  emphasis: z.array(z.string().min(1)).min(1),
+  /** Required when the source is not in English; rendered as "(author's translation)". */
+  translation: z.string().min(1).optional(),
+});
+export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
+
 /** One fetched document (a page of a statute, an act on EUR-Lex). Formatted per OSCOLA. */
 export const EvidenceSourceSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -21,21 +34,13 @@ export const EvidenceSourceSchema = z.object({
   versionInForce: z.string().min(1),
   /** Text that must appear in the fetched page to prove `versionInForce`. */
   versionQuote: z.string().min(1),
+  /**
+   * Corrigenda to this text. Each is cited, pinpointed and captured like claim evidence; its
+   * emphasis is the corrected wording, which `oscola` must contain.
+   */
+  correctedBy: z.array(EvidenceRefSchema).default([]),
 });
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
-
-export const EvidenceRefSchema = z.object({
-  sourceId: z.string().min(1),
-  /** OSCOLA pinpoint, e.g. "s 10(1a)", "art 2", "annex 3 item 1". */
-  pinpoint: z.string().min(1),
-  /** Verbatim, in the source language, as visible on the page (whitespace-normalised). */
-  quote: z.string().min(10),
-  /** Substrings of `quote` highlighted on the page and in the capture ("emphasis added"). */
-  emphasis: z.array(z.string().min(1)).min(1),
-  /** Required when the source is not in English; rendered as "(author's translation)". */
-  translation: z.string().min(1).optional(),
-});
-export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
 
 const ScalarSchema = z.union([z.number(), z.string(), z.boolean(), z.null()]);
 
@@ -117,6 +122,8 @@ export const CapturesManifestSchema = z.object({
       capturedAt: IsoDateSchema,
       /** SHA-256 of the archived snapshot the screenshot was rendered from. */
       snapshotSha256: z.string().regex(/^[0-9a-f]{64}$/),
+      /** SHA-256 of the PNG itself; the tests recompute it. */
+      sha256: z.string().regex(/^[0-9a-f]{64}$/),
     }),
   ),
 });
@@ -229,6 +236,105 @@ export function evidenceKey(ref: EvidenceRef): string {
 }
 
 /**
+ * Table columns whose cells state one enum or boolean value. Each cell must bind the named field
+ * and display exactly `derivedDisplay` of its value (a category may add ", …" after it), so a
+ * changed word ("Yes" to "No", "B2B" to "B2C", "Optional" to "Required by law") fails the build.
+ */
+export const ENUM_COLUMNS: Record<string, string> = {
+  Category: "category",
+  "Applies to imports": "appliesToImportGoods",
+  "Buyer type": "appliesTo",
+  Required: "required",
+};
+
+/** Columns stating whether a rule applies today; see `statusProblems`. */
+export const STATUS_COLUMNS = new Set(["What applies today"]);
+
+/** The only display an enum or boolean value may have. */
+export function derivedDisplay(field: string, value: unknown): string | undefined {
+  switch (field) {
+    case "appliesToImportGoods":
+    case "required":
+      if (typeof value !== "boolean") return undefined;
+      return field === "required" ? (value ? "Required" : "Optional") : value ? "Yes" : "No";
+    case "appliesTo":
+      return value === "ALL"
+        ? "All buyers"
+        : value === "B2B" || value === "B2C"
+          ? value
+          : undefined;
+    case "category":
+      return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+    default:
+      return undefined;
+  }
+}
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+/** "2026-07-01" as "1 July 2026". */
+export function englishDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[(m ?? 1) - 1]} ${y}`;
+}
+
+/**
+ * Checks a status cell against its data: a bound `effectiveTo` on or before `today` must read
+ * "Abolished from <the next day>"; one in the future or absent must not say "Abolished"; a bound
+ * null (no relief) must read "Abolished …" or "None". The cell must also contain one of its
+ * `mustQuote` phrases ("EUR 3" may be shown as "€3"), so a reworded status that no quote states
+ * fails.
+ */
+export function statusProblems(
+  claim: Claim,
+  resolve: (path: string) => unknown,
+  today: string,
+): string[] {
+  const problems: string[] = [];
+  const shown = claim.display;
+  const ends = claim.binds.filter((b) => b.path.endsWith(".effectiveTo"));
+  for (const b of ends) {
+    const to = resolve(b.path);
+    if (typeof to === "string" && to <= today) {
+      const next = new Date(`${to}T00:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      const want = `Abolished from ${englishDate(next.toISOString().slice(0, 10))}`;
+      if (!shown.startsWith(want)) problems.push(`must start "${want}" (effectiveTo ${to})`);
+    } else if (/abolished/i.test(shown)) {
+      problems.push(`says abolished but effectiveTo is ${String(to)}`);
+    }
+  }
+  if (ends.length === 0 && /abolished/i.test(shown)) {
+    const none = claim.binds.some((b) => b.equals === null);
+    if (!none) problems.push("says abolished but binds no effectiveTo or absent value");
+  }
+  if (claim.binds.some((b) => b.equals === null) && !/^(Abolished|None)\b/.test(shown)) {
+    problems.push('binds an absent value but does not read "Abolished …" or "None"');
+  }
+  const asShown = (t: string) =>
+    normalizeText(t)
+      .replace(/\bEUR (\d)/g, "€$1")
+      .toLowerCase();
+  const display = asShown(shown);
+  if (!claim.mustQuote.flat().some((alt) => display.includes(asShown(alt)))) {
+    problems.push("contains none of its mustQuote phrases");
+  }
+  return problems;
+}
+
+/**
  * Resolves "country.reducedRates[ratePct=13].scope" against a context object. A `[key=value]`
  * segment selects the first array element whose `key` equals `value` (compared as strings).
  */
@@ -303,19 +409,33 @@ const nextItemHeading = (n: string) => {
  *
  * - EU acts: `art N…` and `art N(P)…` (the first `art` in the pinpoint, so
  *   `art 1(1)(a), inserting … art 1(24)` resolves to point (1) of the amending Article 1;
- *   P is a numbered paragraph "P." or, in amending articles, a point "(P)"), `recital N`.
+ *   P is a numbered paragraph "P." or, in amending and definition articles, a point "(P)"),
+ *   `recital N`.
  * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
  *   (the whole annex body, since such a quote includes the annex heading).
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
+ * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
  * not resolved further than their paragraph or item, and numbered items match on their number,
  * so a quote is only proven to lie between item K and item K+1 (or the end of the enclosing
- * paragraph).
+ * paragraph). *
+ * What the build checks of a displayed claim, and what it cannot: numbers, amounts and dates
+ * must appear in a quote; enum and boolean cells must equal `derivedDisplay` of their data;
+ * status cells must follow `effectiveTo` and contain a `mustQuote` phrase; each "per <unit>"
+ * must appear in a quote; every `mustQuote` phrase must appear in a quote that lies in its
+ * pinpoint. Free prose beyond that (a scope summary, a rule name, an exception) is not matched
+ * word by word: a reviewer must read it against its quotes and translations. A changed word
+ * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
 export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+  if (/^corrigendum\b/.test(pinpoint)) {
+    const start = text.search(/ On page \d+, /);
+    const end = text.search(/ ELI: /);
+    return start < 0 || end < start ? null : [[start, end]];
+  }
   if (/document metadata/.test(pinpoint)) {
     const end = text.search(/ Text /);
     return end < 0 ? null : [[0, end]];
@@ -342,15 +462,16 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
     );
     const para = art[2];
     if (!para) return articles;
-    // "art 2(2)": paragraph "2. …" up to "3. …"; in amending articles, point "(2) …" up to "(3) …".
+    // "art 2(2)": paragraph "2. …" up to "3. …"; in amending and definition articles, point
+    // "(2) …" up to "(3) …".
     const next = Number(para) + 1;
     return articles.flatMap((a) => [
       ...headingSpans(text, a, itemHeading(para), new RegExp(` ${next}\\. (?=\\S)`)),
       ...headingSpans(
         text,
         a,
-        new RegExp(`(?:^| )\\(${para}\\) (?=[A-Z])`, "g"),
-        new RegExp(` \\(${next}\\) (?=[A-Z])`),
+        new RegExp(`(?:^| )\\(${para}\\) (?=[A-Z‘])`, "g"),
+        new RegExp(` \\(${next}\\) (?=[A-Z‘])`),
       ),
     ]);
   }
@@ -402,4 +523,17 @@ export function quoteInPinpoint(text: string, pinpoint: string, quote: string): 
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));
+}
+
+/**
+ * Every evidence ref a country's page shows: each claim's evidence, then the corrigenda of the
+ * sources those claims cite. The capture tool, the tests and the page all use this list.
+ */
+export function countryRefs(
+  doc: CountryEvidence,
+  sources: Record<string, EvidenceSource | undefined>,
+): EvidenceRef[] {
+  const claimRefs = Object.values(doc.claims).flatMap((c) => c.evidence);
+  const cited = [...new Set(claimRefs.map((r) => r.sourceId))];
+  return [...claimRefs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
 }

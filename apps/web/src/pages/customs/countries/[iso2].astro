@@ -155,7 +155,9 @@ const legacyFootnotes = orderedIds
 
 <Layout
   title={`${country.name} (${country.iso2}) Import VAT, Duty & De Minimis Guide — Muchas Bananas`}
-  description={`${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base, low-value consignment rules and checkout buyer IDs.`}
+  description={evidence
+    ? `${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base, low-value consignment rules and checkout buyer IDs, each footnoted to a primary source.`
+    : `${country.name} (${country.iso2}) import ${country.taxName}, valuation base, de minimis thresholds and checkout buyer IDs. Unverified: evidence pending.`}
   activeNav="customs"
 >
   <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
@@ -296,6 +298,27 @@ const legacyFootnotes = orderedIds
                     {` accessed ${longDate(snap.fetchedAt)}`}.
                   </p>
                   <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
+                  {source.correctedBy.map((corr) => {
+                    const cs = required(EVIDENCE_SOURCES[corr.sourceId], `unknown source ${corr.sourceId}`);
+                    const csnap = required(EVIDENCE_CAPTURES.snapshots[corr.sourceId], `no snapshot ${corr.sourceId}`);
+                    return (
+                      <div class="space-y-1 border-l-2 pl-3">
+                        <p class="leading-relaxed">
+                          Corrected by {cs.oscola}, {corr.pinpoint}{" "}
+                          &lt;<a href={cs.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{cs.url}</a>&gt;
+                          {` accessed ${longDate(csnap.fetchedAt)}`}:
+                        </p>
+                        <blockquote class="leading-relaxed" lang={cs.language}>
+                          &ldquo;{quoteRuns(corr.quote, corr.emphasis).map((r) =>
+                            r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                          )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                        </blockquote>
+                        <a href={imageUrl(evidenceKey(corr))} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+                          Capture of the corrigendum (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
+                        </a>
+                      </div>
+                    );
+                  })}
                   <blockquote class="border-l-2 pl-3 leading-relaxed" lang={source.language}>
                     &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
                       r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,

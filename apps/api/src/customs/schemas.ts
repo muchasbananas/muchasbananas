@@ -324,6 +324,10 @@ export const TraceStepSchema = z.object({
    * (AGENTS.md, "Transitional rule: pages not yet migrated").
    */
   verification: VerificationSchema.optional(),
+  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -538,6 +542,10 @@ export const BlockerSchema = z.object({
   remediation: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 

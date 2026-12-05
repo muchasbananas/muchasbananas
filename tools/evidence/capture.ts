@@ -33,6 +33,7 @@ import {
   CapturesManifestSchema,
   type CountryEvidence,
   CountryEvidenceSchema,
+  countryRefs,
   type EvidenceRef,
   EvidenceSourceSchema,
   evidenceKey,
@@ -248,18 +249,14 @@ async function capture(country: string) {
   );
 
   // Every source this country cites, with the refs of every country that cites it.
-  const touched = new Set(
-    Object.values(doc.claims).flatMap((c) => c.evidence.map((ref) => ref.sourceId)),
-  );
+  const touched = new Set(countryRefs(doc, sources).map((ref) => ref.sourceId));
   const refsBySource = new Map<string, Map<string, EvidenceRef>>();
   for (const d of docs) {
-    for (const claim of Object.values(d.claims)) {
-      for (const ref of claim.evidence) {
-        if (!touched.has(ref.sourceId)) continue;
-        const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
-        bucket.set(evidenceKey(ref), ref);
-        refsBySource.set(ref.sourceId, bucket);
-      }
+    for (const ref of countryRefs(d, sources)) {
+      if (!touched.has(ref.sourceId)) continue;
+      const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
+      bucket.set(evidenceKey(ref), ref);
+      refsBySource.set(ref.sourceId, bucket);
     }
   }
 
@@ -326,6 +323,7 @@ async function capture(country: string) {
             sourceId,
             capturedAt: today,
             snapshotSha256: sha256,
+            sha256: createHash("sha256").update(readFileSync(imageTmp)).digest("hex"),
           };
           console.log(`  [captured] ${ref.pinpoint} -> ${imageRel}`);
         }

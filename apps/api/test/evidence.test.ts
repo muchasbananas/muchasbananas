@@ -12,14 +12,19 @@ import {
   type Claim,
   type CountryEvidence,
   CountryEvidenceSchema,
+  countryRefs,
+  derivedDisplay,
+  ENUM_COLUMNS,
   EvidenceSourceSchema,
   evidenceKey,
   htmlToVisibleText,
   normalizeText,
   quoteInPinpoint,
   resolvePath,
+  STATUS_COLUMNS,
+  statusProblems,
 } from "../src/customs/evidence.js";
-import { COUNTRY_EVIDENCE, countryPageUrl } from "../src/customs/evidence-pack.js";
+import { COUNTRY_EVIDENCE, claimsForOutput, countryPageUrl } from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -131,6 +136,61 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
   return missing;
 }
 
+/**
+ * Displayed values that do not follow their data or quotes: enum, category and status cells,
+ * and "per <unit>" phrases no quote states.
+ */
+function displayProblems(doc: CountryEvidence, resolve: (path: string) => unknown): string[] {
+  const problems: string[] = [];
+  for (const t of doc.tables) {
+    const rowRates = t.rows.map(
+      (row) =>
+        row
+          .flatMap((id) => doc.claims[id]?.binds ?? [])
+          .find((b) => /(^country\.standardRatePct|\.ratePct)$/.test(b.path))?.equals,
+    );
+    t.columns.forEach((column, col) => {
+      t.rows.forEach((row, r) => {
+        const id = row[col] ?? "";
+        const claim = doc.claims[id];
+        if (!claim) return;
+        const field = ENUM_COLUMNS[column];
+        if (field) {
+          const bind = claim.binds.find((b) => b.path.endsWith(`.${field}`));
+          const want = bind && derivedDisplay(field, resolve(bind.path));
+          const ok =
+            want !== undefined &&
+            (claim.display === want ||
+              (field === "category" && claim.display.startsWith(`${want}, `)));
+          if (!ok)
+            problems.push(`${id}: "${claim.display}" is not derived from ${field} (${want})`);
+        }
+        if (column === "Category") {
+          // A category may name the other rows' rates it yields to, never its own.
+          for (const [, n] of claim.display.matchAll(/(\d+(?:[.,]\d+)?) ?%/g)) {
+            const rate = Number(n?.replace(",", "."));
+            const others = rowRates.filter((_, i) => i !== r);
+            if (rate === rowRates[r] || !others.includes(rate)) {
+              problems.push(`${id}: ${rate}% is not another row's rate`);
+            }
+          }
+        }
+        if (STATUS_COLUMNS.has(column)) {
+          for (const p of statusProblems(claim, resolve, today)) problems.push(`${id}: ${p}`);
+        }
+      });
+    });
+  }
+  for (const [id, claim] of Object.entries(doc.claims)) {
+    if (claim.kind !== "fact") continue;
+    const quotes = claim.evidence.map((e) => normalizeText(e.quote));
+    for (const [per] of claim.display.matchAll(/\bper [a-z]+/g)) {
+      if (!quotes.some((q) => q.includes(per))) problems.push(`${id}: "${per}" is in no quote`);
+    }
+  }
+  return problems;
+}
+
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("has at least one fully evidenced country", () => {
     expect(countries.map((c) => c.country)).toContain("AT");
@@ -190,11 +250,32 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
   });
 
+  it("cites each corrigendum: verbatim, in its pinpoint, captured, and reflected in the citation", () => {
+    const corrected = Object.values(sources).filter((s) => s.correctedBy.length > 0);
+    expect(corrected.map((s) => s.id)).toContain("eu-reg-del-2026-1022");
+    for (const source of corrected) {
+      for (const ref of source.correctedBy) {
+        const where = `${source.id} corrected by ${ref.sourceId} ${ref.pinpoint}`;
+        expect(sources[ref.sourceId], `${where}: unknown source`).toBeDefined();
+        const text = visibleSnapshot(ref.sourceId);
+        expect(text.includes(normalizeText(ref.quote)), `${where}: quote not verbatim`).toBe(true);
+        expect(quoteInPinpoint(text, ref.pinpoint, ref.quote), `${where}: pinpoint`).toBe(true);
+        for (const e of ref.emphasis) {
+          expect(ref.quote.includes(e), `${where}: emphasis "${e}" not in quote`).toBe(true);
+          expect(source.oscola.includes(e), `${where}: citation lacks the corrected "${e}"`).toBe(
+            true,
+          );
+        }
+        const image = captures.images[evidenceKey(ref)];
+        expect(image, `${where}: no capture`).toBeDefined();
+        expect(existsSync(resolve(ROOT, image?.path ?? "")), `${where}: capture file`).toBe(true);
+      }
+    }
+  });
+
   it("captures each image from the current archived snapshot of its source", () => {
     const keys = new Set(
-      countries.flatMap((doc) =>
-        Object.values(doc.claims).flatMap((c) => c.evidence.map((ref) => evidenceKey(ref))),
-      ),
+      countries.flatMap((doc) => countryRefs(doc, sources).map((ref) => evidenceKey(ref))),
     );
     for (const [key, image] of Object.entries(captures.images)) {
       const snap = captures.snapshots[image.sourceId];
@@ -204,6 +285,11 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         snap?.fetchedAt,
       );
       expect(keys.has(key), `${key}: stale capture no claim uses`).toBe(true);
+      const png = resolve(ROOT, image.path);
+      expect(
+        existsSync(png) && createHash("sha256").update(readFileSync(png)).digest("hex"),
+        `${key}: PNG differs from its recorded SHA-256`,
+      ).toBe(image.sha256);
       expect(image.path, `${key}: image path must name its snapshot hash`).toContain(
         `-${image.snapshotSha256.slice(0, 12)}.png`,
       );
@@ -215,18 +301,20 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
   });
 
-  it("links API traces for an evidenced country to its standard-rate claim, not the whole page", () => {
+  it("keeps an evidenced country's overlay sourceUrl at the page; outputs link to their own claims", () => {
     for (const doc of countries) {
-      const url = new URL(overlay.countries[doc.country].sourceUrl);
-      expect(url.origin + url.pathname, doc.country).toBe(countryPageUrl(doc.country));
-      const id = decodeURIComponent(url.hash.replace(/^#claim-/, ""));
-      const claim = doc.claims[id];
-      expect(claim?.kind, `${doc.country}: ${url.hash} is not a fact claim`).toBe("fact");
-      expect(claim?.binds.map((b) => b.path)).toContain("country.standardRatePct");
-      expect(
-        doc.tables.some((t) => t.rows.some((r) => r.includes(id))),
-        `${id} must be a table cell (its row carries the scope)`,
-      ).toBe(true);
+      expect(overlay.countries[doc.country].sourceUrl, doc.country).toBe(
+        countryPageUrl(doc.country),
+      );
+      const tax = claimsForOutput(doc.country, "destination_tax_summary");
+      const taxPaths = tax.flatMap((c) => doc.claims[c.id]?.binds.map((b) => b.path) ?? []);
+      expect(taxPaths, `${doc.country}: tax step`).toEqual(
+        expect.arrayContaining(["country.standardRatePct", "country.valuationBase"]),
+      );
+      expect(tax.every((c) => c.kind === "fact")).toBe(true);
+      for (const c of tax) {
+        expect(c.url).toBe(`${countryPageUrl(doc.country)}#claim-${encodeURIComponent(c.id)}`);
+      }
     }
   });
 
@@ -250,7 +338,16 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   });
 
   for (const doc of countries) {
-    const context = { country: overlay.countries[doc.country], tariffs };
+    // The quote engine applies the standard rate to every imported line (quote.ts), so these are
+    // the values the API acts on for the standard-rate row.
+    const country = overlay.countries[doc.country];
+    const context = {
+      country: {
+        ...country,
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    };
     const entries = Object.entries(doc.claims) as [string, Claim][];
 
     describe(doc.country, () => {
@@ -295,6 +392,36 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         for (const path of required) {
           const ok = bound.has(path) || omitted.some((o) => path === o || path.startsWith(`${o}.`));
           expect(ok, `${doc.country}: ${path} is neither claimed nor omitted`).toBe(true);
+        }
+      });
+
+      it("derives every enum, boolean, category and status cell from its data", () => {
+        expect(displayProblems(doc, (p) => resolvePath(context, p))).toEqual([]);
+      });
+
+      it("fails the build for reviewers' display mutations", () => {
+        if (doc.country !== "AT") return;
+        const mutations: [string, string, string][] = [
+          ["AT.vat.r4_9.import", "Yes", "No"],
+          ["AT.buyer.vat.appliesTo", "B2B", "B2C"],
+          ["AT.buyer.vat.required", "Optional", "Required by law"],
+          ["AT.vat.standard.category", "Standard", "Reduced"],
+          ["AT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+          ["AT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+          ["AT.vat.r13.category", "4.9% and 10%", "4.9% and 13%"],
+        ];
+        for (const [id, from, to] of mutations) {
+          const claim = doc.claims[id];
+          expect(claim?.display, id).toContain(from);
+          if (!claim) continue;
+          const mutated: CountryEvidence = {
+            ...doc,
+            claims: { ...doc.claims, [id]: { ...claim, display: claim.display.replace(from, to) } },
+          };
+          expect(
+            displayProblems(mutated, (p) => resolvePath(context, p)).some((m) => m.startsWith(id)),
+            `${id}: "${from}" -> "${to}" passes`,
+          ).toBe(true);
         }
       });
 

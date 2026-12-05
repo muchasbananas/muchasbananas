@@ -103,12 +103,31 @@
       "id": "eu-reg-del-2026-1022",
       "jurisdiction": "EU",
       "authority": "Publications Office of the European Union (EUR-Lex)",
-      "oscola": "Commission Delegated Regulation (EU) 2026/1022 of 30 June 2026 amending Delegated Regulation (EU) 2015/2446 as regards definitions, customs declarations and data elements related to the temporary EUR 3 customs duty on distance sales of imported goods in a consignment with an intrinsic value not exceeding EUR 150 [2026] OJ L 2026/1022",
+      "oscola": "Commission Delegated Regulation (EU) 2026/1022 of 30 April 2026 amending Delegated Regulation (EU) 2015/2446 as regards definitions, customs declarations and data elements related to the temporary EUR 3 customs duty on distance sales of imported goods in a consignment with an intrinsic value not exceeding EUR 150 [2026] OJ L 2026/1022, as corrected by Corrigendum [2026] OJ L 2026/90556",
       "url": "https://eur-lex.europa.eu/eli/reg_del/2026/1022/oj",
       "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601022",
       "language": "en",
-      "versionInForce": "Text as published in OJ L, 2026/1022, 1.7.2026",
-      "versionQuote": "2026/1022 1.7.2026"
+      "versionInForce": "Text as published in OJ L, 2026/1022, 1.7.2026; the date of adoption in its title, printed as 30 June 2026, reads 30 April 2026 (Corrigendum, OJ L, 2026/90556, 3.7.2026)",
+      "versionQuote": "2026/1022 1.7.2026",
+      "correctedBy": [
+        {
+          "sourceId": "eu-reg-del-2026-1022-corr",
+          "pinpoint": "corrigendum, p 1, title",
+          "quote": "On page 1, in the title: for: ‘of 30 June 2026’, read: ‘of 30 April 2026’.",
+          "emphasis": ["of 30 April 2026"]
+        }
+      ]
+    },
+    "eu-reg-del-2026-1022-corr": {
+      "id": "eu-reg-del-2026-1022-corr",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Corrigendum to Commission Delegated Regulation (EU) 2026/1022 of 30 June 2026 amending Delegated Regulation (EU) 2015/2446 as regards definitions, customs declarations and data elements related to the temporary EUR 3 customs duty on distance sales of imported goods in a consignment with an intrinsic value not exceeding EUR 150 [2026] OJ L 2026/90556",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/1022/corrigendum/2026-07-03/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202690556",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/90556, 3.7.2026",
+      "versionQuote": "2026/90556 3.7.2026"
     },
     "eu-reg-2026-2108": {
       "id": "eu-reg-2026-2108",

@@ -1,3 +1,4 @@
+import { linkResponseToClaims } from "./evidence-pack.js";
 import { convertMoney } from "./money.js";
 import {
   activeThreshold,
@@ -289,7 +290,7 @@ export function evaluateShipmentRequirements(
     }
   }
 
-  return {
+  return linkResponseToClaims({
     rulesetVersion: pack.manifest.rulesetVersion,
     effectiveAt,
     knownAt: pack.manifest.knownAt,
@@ -299,5 +300,5 @@ export function evaluateShipmentRequirements(
     blockers,
     trace,
     unknowns,
-  };
+  });
 }

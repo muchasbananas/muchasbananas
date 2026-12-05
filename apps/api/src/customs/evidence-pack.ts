@@ -68,10 +68,108 @@ export function countryEvidenceResponse(iso2: string) {
                 accessedAt: snapshot.fetchedAt,
                 snapshotSha256: snapshot.sha256,
                 captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}`,
+                corrigenda: source.correctedBy.map((corr) => {
+                  const cs = sources[corr.sourceId];
+                  const csnap = captures.snapshots[corr.sourceId];
+                  const cimg = captures.images[evidenceKey(corr)];
+                  if (!cs || !csnap || !cimg) {
+                    throw new Error(`Incomplete corrigendum ${corr.sourceId} for ${ref.sourceId}`);
+                  }
+                  return {
+                    oscola: `${cs.oscola}, ${corr.pinpoint} <${cs.url}> accessed ${csnap.fetchedAt}`,
+                    quote: corr.quote,
+                    snapshotSha256: csnap.sha256,
+                    captureUrl: `${SITE}${cimg.path.replace(/^apps\/web\/public/, "")}`,
+                  };
+                }),
               };
             }),
           }),
     })),
     omitted: doc.omitted.map(({ path, label }) => ({ path, label })),
+  };
+}
+
+/**
+ * Which data each engine output relies on, by trace step or blocker code. The claims that bind
+ * those paths are the proof for that output; anything not listed links to the country page.
+ */
+const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
+  [/^destination_tax_summary$/, () => ["country.standardRatePct", "country.valuationBase"]],
+  [/^vat_(tax_amount_)?de_minimis$/, () => ["country.deMinimis.vatRelief"]],
+  [
+    /^duty_(tax_amount_)?de_minimis$/,
+    () => ["country.deMinimis.dutyRelief.amount", "country.deMinimis.dutyRelief.effectiveTo"],
+  ],
+  [
+    /^MISSING_BUYER_ID_(.+)$/,
+    (m) => [`country.checkoutBuyerIds[field=${m[1]?.toLowerCase()}].required`],
+  ],
+  [
+    /^INVALID_BUYER_ID_(.+)$/,
+    (m) => [`country.checkoutBuyerIds[field=${m[1]?.toLowerCase()}].pattern`],
+  ],
+];
+
+export interface ClaimLink {
+  id: string;
+  kind: "fact" | "policy";
+  url: string;
+}
+
+/** The claims behind one engine output of an evidenced country, in the order of OUTPUT_DATA_PATHS. */
+export function claimsForOutput(iso2: string, stepOrCode: string): ClaimLink[] {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  if (!doc) return [];
+  for (const [pattern, pathsOf] of OUTPUT_DATA_PATHS) {
+    const m = stepOrCode.match(pattern);
+    if (!m) continue;
+    return pathsOf(m).flatMap((path) =>
+      Object.entries(doc.claims)
+        .filter(([, claim]) => claim.binds.some((b) => b.path === path))
+        .map(([id, claim]) => ({
+          id,
+          kind: claim.kind,
+          url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
+        })),
+    );
+  }
+  return [];
+}
+
+const evidencedPages = new Map(
+  Object.keys(COUNTRY_EVIDENCE).map((iso2) => [countryPageUrl(iso2), iso2]),
+);
+
+type Linkable = { step?: string; code?: string; sourceUrl?: string; citation?: string };
+
+/**
+ * Points each trace step or blocker that cites an evidenced country page at the
+ * claims it relies on. `sourceUrl` becomes the first claim; `claims` lists them all. An output
+ * resting only on policy claims carries no legal citation. Outputs with no mapped claim keep
+ * the page URL.
+ */
+export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: ClaimLink[] } {
+  const iso2 = item.sourceUrl ? evidencedPages.get(item.sourceUrl) : undefined;
+  if (!iso2) return item;
+  const claims = claimsForOutput(iso2, item.step ?? item.code ?? "");
+  const first = claims[0];
+  if (!first) return item;
+  const linked: T & { claims?: ClaimLink[] } = { ...item, sourceUrl: first.url, claims };
+  if (claims.every((c) => c.kind === "policy")) delete linked.citation;
+  return linked;
+}
+
+/**
+ * Applies linkOutputToClaims to every trace step and blocker of a response. Required documents
+ * keep the country page: which document applies follows from several values at once.
+ */
+export function linkResponseToClaims<T extends { trace: Linkable[]; blockers?: Linkable[] }>(
+  response: T,
+): T {
+  return {
+    ...response,
+    trace: response.trace.map(linkOutputToClaims),
+    ...(response.blockers && { blockers: response.blockers.map(linkOutputToClaims) }),
   };
 }
