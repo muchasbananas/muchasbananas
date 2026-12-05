@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quoteLandedCost } from "../src/customs/quote.js";
+import { loadDefaultRulePack } from "../src/customs/rulepack.js";
 import { type QuoteRequest, QuoteRequestSchema } from "../src/customs/schemas.js";
 
 /** A GBP sale from outside the UK to Great Britain; one line, no shipping unless given. */
@@ -85,13 +86,30 @@ describe("GB consignments of GBP 135 or less (VATA 1994, ss 7(5B), 7AA, 37(A1))"
     );
   });
 
-  it("moves VAT to the business customer by reverse charge when it gives a UK VAT number", () => {
+  it("reverse-charges for a B2B customer with a GB-format VAT number, without claiming it is registered", () => {
     const res = gbQuote({ buyerType: "B2B", buyerIdsProvided: { vat_number: "GB123456789" } });
     expect(res.totals.importTax.amount).toBe(0);
     expect(res.totals.salesVat.amount).toBe(0);
-    expect(res.trace.some((t) => t.step === "gb_low_value_reverse_charge")).toBe(true);
+    const step = res.trace.find((t) => t.step === "gb_low_value_reverse_charge");
+    expect(step?.description).toContain(
+      "checked only the number's format, not that it is registered",
+    );
+    expect(step?.description).not.toMatch(/sold to a UK VAT-registered business/);
     expect(codes(res)).not.toContain("GB_SELLER_VAT_REGISTRATION_REQUIRED");
+    expect(codes(res)).not.toContain("GB_B2B_VAT_NUMBER_INVALID");
     expect(codes(res)).not.toContain("GB_B2B_VAT_NUMBER_NOT_PROVIDED");
+  });
+
+  it("treats a B2B sale with a malformed or non-GB VAT number as B2C", () => {
+    for (const vat_number of ["x", "DE123456789"]) {
+      const res = gbQuote({ buyerType: "B2B", buyerIdsProvided: { vat_number } });
+      expect(res.totals.importTax.amount).toBe(0);
+      expect(res.totals.salesVat.amount).toBe(2000);
+      expect(res.trace.some((t) => t.step === "gb_low_value_reverse_charge")).toBe(false);
+      const invalid = res.unknowns.find((u) => u.code === "GB_B2B_VAT_NUMBER_INVALID");
+      expect(invalid?.message).toContain(vat_number);
+      expect(codes(res)).toContain("GB_SELLER_VAT_REGISTRATION_REQUIRED");
+    }
   });
 
   it("treats a B2B sale without a VAT number as B2C and says so", () => {
@@ -136,5 +154,103 @@ describe("GB consignments of GBP 135 or less (VATA 1994, ss 7(5B), 7AA, 37(A1))"
       expect(step?.sourceUrl).toMatch(/^https:\/\/www\.legislation\.gov\.uk\/ukpga\/1994\/23\//);
       expect(step?.verification).toBe("unverified");
     }
+  });
+
+  it("tests GBP 135 after converting a non-GBP consignment value", () => {
+    const gbpPerEur = loadDefaultRulePack().fx.rates.GBP;
+    if (gbpPerEur === undefined) throw new Error("no GBP rate");
+    const limitEurMinor = 13500 / gbpPerEur;
+    const eur = (amount: number) =>
+      quoteLandedCost(
+        QuoteRequestSchema.parse({
+          asOf: "2026-12-05",
+          origin: { country: "US" },
+          destination: { country: "GB" },
+          incoterms: "DAP",
+          currency: "EUR",
+          gbSellerVatRegistered: true,
+          items: [
+            {
+              id: "line1",
+              hs6: "900410",
+              originCountry: "US",
+              quantity: 1,
+              unitPrice: { amount, currency: "EUR" },
+            },
+          ],
+        }),
+      );
+    const below = eur(Math.floor(limitEurMinor) - 100);
+    expect(below.totals.importTax.amount).toBe(0);
+    expect(below.totals.salesVat.amount).toBeGreaterThan(0);
+    const above = eur(Math.ceil(limitEurMinor) + 100);
+    expect(above.totals.salesVat.amount).toBe(0);
+    expect(above.totals.importTax.amount).toBeGreaterThan(0);
+  });
+
+  it("adds up every line in the consignment before testing GBP 135", () => {
+    const line = (id: string) => ({
+      id,
+      hs6: "900410",
+      originCountry: "US",
+      quantity: 1,
+      unitPrice: { amount: 7000, currency: "GBP" },
+      taxMode: "net" as const,
+    });
+    const res = gbQuote({ gbSellerVatRegistered: true, items: [line("a"), line("b")] });
+    expect(res.totals.salesVat.amount).toBe(0);
+    expect(res.totals.importTax.amount).toBeGreaterThan(0);
+    expect(res.trace.some((t) => t.step.startsWith("gb_low_value"))).toBe(false);
+  });
+
+  it("includes contractual brokerage charged at checkout under DDP in the sales VAT base", () => {
+    const carrierBrokerage = { contractual: { amount: 500, currency: "GBP" } };
+    const ddp = gbQuote({ incoterms: "DDP", carrierBrokerage, gbSellerVatRegistered: true });
+    expect(ddp.totals.salesVat.amount).toBe(2100);
+    expect(ddp.totals.importTax.amount).toBe(0);
+    expect(ddp.trace.find((t) => t.step === "gb_low_value_sales_vat")?.description).toContain(
+      "contractual brokerage",
+    );
+    const dap = gbQuote({ incoterms: "DAP", carrierBrokerage, gbSellerVatRegistered: true });
+    expect(dap.totals.salesVat.amount).toBe(2000);
+  });
+
+  it("keeps the whole consignment on import VAT when only one line may be excise goods", () => {
+    const res = gbQuote({
+      gbSellerVatRegistered: true,
+      items: [
+        {
+          id: "frames",
+          hs6: "900410",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 5000, currency: "GBP" },
+          taxMode: "net",
+        },
+        {
+          id: "wine",
+          hs6: "220421",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 3000, currency: "GBP" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(res.totals.salesVat.amount).toBe(0);
+    for (const l of res.lines) expect(l.importTax.amount).toBeGreaterThan(0);
+    const warning = res.unknowns.find((u) => u.code === "GB_LOW_VALUE_EXCISE_ASSUMED");
+    expect(warning?.lineId).toBe("wine");
+  });
+
+  it("names the base actually used in the destination summary", () => {
+    const sale = gbQuote({ gbSellerVatRegistered: true });
+    const summary = sale.trace.find((t) => t.step === "destination_tax_summary");
+    expect(summary?.description).toContain("VAT on the sale");
+    expect(summary?.description).not.toContain("cif_plus_duty");
+    const above = gbQuote({ unitMinor: 20000 });
+    expect(above.trace.find((t) => t.step === "destination_tax_summary")?.description).toContain(
+      "cif_plus_duty",
+    );
   });
 });

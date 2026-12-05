@@ -68,7 +68,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see https://muchasbananas.com/customs/countries/gb and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. collection.assumptions lists facts the collection split depends on that the request does not establish.",
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. collection.assumptions lists facts the collection split depends on that the request does not establish.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": {
@@ -214,7 +214,7 @@ export function buildOpenApiSpec() {
               type: "object",
               additionalProperties: { type: "string" },
               description:
-                "Buyer identifiers collected at checkout, keyed by the destination's checkoutBuyerIds field (for example vat_number). For a GB low-value consignment with buyerType B2B, a vat_number moves the VAT to the customer by reverse charge; without one the quote treats the sale as B2C and adds a GB_B2B_VAT_NUMBER_NOT_PROVIDED warning.",
+                "Buyer identifiers collected at checkout, keyed by the destination's checkoutBuyerIds field (for example vat_number). For a GB low-value consignment with buyerType B2B, a vat_number moves the VAT to the customer by reverse charge; the number is checked against the GB checkoutBuyerIds format only, not for registration. Without a number, or with one that does not match, the quote treats the sale as B2C and adds a GB_B2B_VAT_NUMBER_NOT_PROVIDED or GB_B2B_VAT_NUMBER_INVALID warning.",
             },
             items: {
               type: "array",

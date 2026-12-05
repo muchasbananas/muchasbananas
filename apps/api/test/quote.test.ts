@@ -772,7 +772,8 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(gbLow.totals.duty.amount).toBe(0);
     // GBP 135 or less: VAT is due on the sale, not on import (VATA 1994, ss 7(5B), 37(A1)).
     expect(gbLow.totals.importTax.amount).toBe(0);
-    expect(gbLow.totals.salesVat.amount).toBe(2000);
+    // 20% of GBP 100 goods + GBP 5 contractual brokerage charged at checkout under DDP.
+    expect(gbLow.totals.salesVat.amount).toBe(2100);
     expect(gbLow.totals.brokerageContractual.amount).toBe(500);
     expect(gbLow.carrierBrokerage?.observedVariable?.sampleSize).toBe(42);
     expect(gbLow.carrierBrokerage?.contingent).toHaveLength(1);

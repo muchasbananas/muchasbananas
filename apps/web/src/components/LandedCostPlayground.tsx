@@ -150,6 +150,9 @@ export function LandedCostPlayground() {
   const [shipping, setShipping] = useState("12");
   const [incoterms, setIncoterms] = useState("DDP");
   const [taxMode, setTaxMode] = useState("net");
+  const [buyerType, setBuyerType] = useState("B2C");
+  const [gbSellerVatRegistered, setGbSellerVatRegistered] = useState("unknown");
+  const [buyerVatNumber, setBuyerVatNumber] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,8 +167,14 @@ export function LandedCostPlayground() {
     origin: { country: origin, ...(origin === "CH" ? { originVatRate: 8.1 } : {}) },
     destination: { country: destination, region: null },
     incoterms,
-    buyerType: "B2C",
+    buyerType,
     currency,
+    ...(destination === "GB" && gbSellerVatRegistered !== "unknown"
+      ? { gbSellerVatRegistered: gbSellerVatRegistered === "yes" }
+      : {}),
+    ...(buyerType === "B2B" && buyerVatNumber.trim()
+      ? { buyerIdsProvided: { vat_number: buyerVatNumber.trim() } }
+      : {}),
     ...(Number(discount) > 0
       ? { discount: { amount: Math.round(Number(discount) * mult), currency } }
       : {}),
@@ -333,6 +342,47 @@ export function LandedCostPlayground() {
               </SelectContent>
             </Select>
           </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="buyerType">Buyer</Label>
+            <Select value={buyerType} onValueChange={setBuyerType}>
+              <SelectTrigger id="buyerType">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="B2C">B2C (consumer)</SelectItem>
+                <SelectItem value="B2B">B2B (business)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {buyerType === "B2B" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="buyerVatNumber">Buyer VAT number</Label>
+              <Input
+                id="buyerVatNumber"
+                value={buyerVatNumber}
+                placeholder="buyerIdsProvided.vat_number"
+                onChange={(e) => setBuyerVatNumber(e.target.value)}
+              />
+            </div>
+          )}
+
+          {destination === "GB" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="gbSellerVatRegistered">Seller UK VAT-registered</Label>
+              <Select value={gbSellerVatRegistered} onValueChange={setGbSellerVatRegistered}>
+                <SelectTrigger id="gbSellerVatRegistered">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unknown">Not stated</SelectItem>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="currency">Currency</Label>
