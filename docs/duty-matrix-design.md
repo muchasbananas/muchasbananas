@@ -13,17 +13,18 @@ Research date: 2026-12-05. All "observed" statements below come from requests ma
    - CH: of 89,366 duty rows for chapters 01 to 30, 88,423 are "per 100 kg gross".
    - CA: 330 MFN cells are not plain ad valorem.
    - JP: rates depend on value per kg, for example onions 0703.10.
-   - SG: all 564 dutiable lines are specific, per litre of alcohol or per kg.
+   - SG: the List of Dutiable Goods has 597 HS8 lines. Liquor, tobacco and petroleum lines are specific (per litre of alcohol, per kg, per gram, per decalitre). The 480 motor-vehicle lines in chapter 87 carry ad valorem excise of 20% or 12% of customs value.
 4. EU source: the competent authority (European Commission, DG TAXUD) publishes TARIC in three forms, which are public and need no credentials:
    - a SOAP web service
    - daily XLSX delta files
    - monthly full XLSX extracts on a public CIRCABC group
 
    The legal text for MFN rates is the annual CN Implementing Regulation in the OJ (Regulation (EU) 2025/1926 for 2026), which has a signed PDF. The UK XI API is an HMRC replica of TARIC. It is not the EU's competent authority, so under AGENTS.md it may serve only as a cross-check and never as the cited source for an EU claim.
-5. Discrepancy to resolve before further EU work:
-   - TARIC (SOAP) and XI both show measure type 107 "Low-value consignment customs duty" (R0382/26, 3.000 EUR) with validity start **2026-11-01**.
-   - `rules/tariffs/eu.json` has `lowValuePolicy.effectiveFrom: "2026-07-01"`, and the TARIC footnote TM01066 text says "From 1 July 2026 until 1 July 2028".
-   - The two dates disagree. This needs a maintainer decision (see §6).
+5. The EU €3 duty applies in law from **1 July 2026**, although TARIC records it from 2026-11-01:
+   - Regulation (EU) 2026/382 art 2: "From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item … shall apply instead of the relief eliminated pursuant to Article 1". Art 4: "It shall apply from 1 July 2026."
+   - Delegated Regulation (EU) 2026/1022 art 2(2) applies the new definitions and H7 rules from 1 July 2026. Art 2(3) defers only Annex point (2)(a) and (b), notes on per-item product-identifier data in the H1, H6 and H7 datasets, to 1 November 2026: "By way of derogation from paragraph 2, point (2), letters (a) and (b) of the Annex shall apply from 1 November 2026. However, operators may voluntarily provide the data as per point (2), letters (a) and (b) of the Annex from 1 July 2026."
+   - So November is a declaration-data date, not the duty's start. `rules/tariffs/eu.json` (`effectiveFrom: "2026-07-01"`) agrees with the law, as does the TARIC footnote TM01066 text ("From 1 July 2026 until 1 July 2028"). TARIC (SOAP) and XI show measure type 107 (R0382/26, 3.000 EUR) valid from 2026-11-01, which is not the legal start date.
+   - Consequence for ingest: where a TARIC validity date disagrees with the measure's own legal act, the legal act sets `validFrom`. The TARIC date is kept in provenance and the disagreement is logged. Quotes dated July–October 2026 must apply the €3 duty wherever its conditions hold (§2.3 step 3).
 6. Stale or deprecated inputs in the current ingesters:
    - `japan-html.ts` points at the 2026-04-01 schedule. Japan Customs lists a 2026-12-03 edition.
    - `uk-gt.ts` and `eu-xi.ts` use `/api/v2/...` paths without the `/uk` or `/xi` prefix. The UK docs list "Paths without /uk or /xi are deprecated".
@@ -43,7 +44,7 @@ Legend: **Observed** means we fetched it. **Docs** means the statement is quoted
 | CA | CBSA Customs Tariff schedule XLSX (`01-99-2026-3-eng.xlsx`) | XLSX, PDF, ZIP | **UNVERIFIED** (CBSA terms page 404 on probed URLs) | Several consolidated editions per year (observed `-0` … `-3` for 2026) | None observed | 28 rate columns (MFN, General Tariff, 25 preferential treatments, plus `CAD`, meaning not checked); specific (`2.82¢/kg`) and other; TRQ items (within/over access). Surtaxes and SIMA AD/CVD separate (CBSA "Measures in force", HTML) |
 | JP | Japan Customs "Japan's Tariff Schedule" HTML per chapter (reference); statute via e-Gov Law API v2 | HTML (Shift_JIS); XML (base64 in JSON) | Japan Customs: Public Data License 1.0 (Docs) | Editions observed 2026-01-01, 04-01, 07-09, 08-01, 08-08, 10-31, 12-03 | None observed | General / Temporary / WTO / GSP / LDC / per-EPA columns; value-dependent formulas ("5% or (73.70 yen – value)/kg, whichever is the less"); TRQ; AD/CVD **UNVERIFIED** |
 | CH | BAZG "Kostenlose Datenlieferungen" XLSX (duty rates by chapter, tariff_8_digit, FTA list) | XLSX | FAQ: reuse allowed "unter Berücksichtigung der Lizenzbestimmungen unter Quellenangabe"; files "unverbindlich" (Docs). Exact licence text **UNVERIFIED** | Data "in der Regel monatlich" (FAQ); page last update 26.11.2026 | None observed | Nearly all specific (CHF per 100 kg gross, per piece, per litre); seasonal periods; preferential by country group with direct-transport flag; quotas (text reference). Industrial tariffs abolished since 2024. AD regime: none known, **UNVERIFIED** |
-| SG | Singapore Customs "List of Dutiable Goods" PDF; law: Customs (Duties) Order (SSO `SL/CA1960-OR4`) | PDF, HTML | **UNVERIFIED** | Ad hoc (e.g. tobacco change 12 Feb 2026 per Circular 04/2026, not opened) | None observed | 564 dutiable HS8 lines (liquor, tobacco, motor vehicles, petroleum), specific per litre of alcohol / kg; customs vs excise columns; everything else non-dutiable |
+| SG | Singapore Customs "List of Dutiable Goods" PDF; law: Customs (Duties) Order (SSO `SL/CA1960-OR4`) | PDF, HTML | **UNVERIFIED** | Ad hoc (e.g. tobacco change 12 Feb 2026 per Circular 04/2026, not opened) | None observed | 597 dutiable HS8 lines (liquor, tobacco, motor vehicles, petroleum); specific per litre of alcohol / kg / g / dal, and ad valorem excise (20% or 12% of customs value) on 480 motor-vehicle lines; separate customs and excise columns; codes without a row are unknown, not nil (§1.8) |
 
 ### 1.2 EU
 
@@ -74,7 +75,7 @@ What we observed on each TARIC surface:
   - The library listing through the REST API returned 401 or 404 without a session, and the UI is a single-page app. **The exact monthly file URLs were not retrieved: UNVERIFIED.**
   - The explainer PDF ("Explanations for the TARIC database extractions", Rev. 11, 9 June 2026; fetched from `circabc.europa.eu/sd/a/3d892b27-…/Explanation for the Taric database extractions.pdf`) names "Duties Import 01-99.xlsx", measure conditions, quotas, legal bases, Meursing tables, and others.
   - Per the explainer, the extracts reflect "the first day of the month" and "contain all applicable data on the reference day and all data applicable after that day".
-- **Consultation HTML.** `measures.jsp` is rendered client-side and our curl returned only scaffolding. It is useful as a **deep link** for humans and for highlighted capture in a real browser, not for parsing.
+- **Consultation HTML.** `measures.jsp` is rendered client-side and our curl returned only scaffolding. It is useful only as a **deep link** for humans. It is not parsed and not used for captures, which come from archived artifacts (§3.1).
 - **CN 2026 legal text.**
   - The OJ PDF `https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202501926` is 14,185,342 bytes and 1,105 pages, sha256 prefix `103bc36c6357d67e`.
   - Example rows: `9004 10 10 – – With lenses optically worked …  2,9  p/st` and, in Annex 2, the 0702 00 entry-price bands (`8,8 + 1,7 €/100 kg/net (1)` …).
@@ -106,6 +107,7 @@ Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk
   - It has 35,805 rows. Of these, 6,858 are 8-digit lines and 19,949 are 10-digit lines, across 5,669 HS6 codes (chapter 99 excluded).
   - Each row has `general`, `special` (program letters, e.g. `Free (AU,BH, CL,CO,D,E,IL, JO,KR,MA, OM,P,PA,PE,S,SG)`), `other`, `units`, `footnotes`, `quotaQuantity`, and `additionalDuties`.
   - The field name `addiitionalDuties` is misspelt in the source.
+  - `other` is column 2. USITC: "Rates of duty in column 2 apply to products of countries listed in HTS general note 3(b)". It becomes a `non_mfn_base` measure whose `geo` is a General Note 3(b) `GeoGroup` sourced from the note's text in the same HTS revision (§2.3 step 4).
 - `file?release=currentRelease&filename=finalCopy` is the full PDF (18.8 MB). The HTS is the legal instrument (19 U.S.C. §1202). The PDF edition is the pinpoint source for quotes.
 - The Ch. 99 notes (`getChapterNotes?doc=99`, 5.3 MB text) define the additional-duty programs. The current `us-ch99.json` overlay models these.
 - AD/CVD:
@@ -144,9 +146,10 @@ Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk
 
 ### 1.8 SG
 
-- The List of Dutiable Goods PDF (79 KB, 564 HS8 lines) has two duty columns, Customs Duty and Excise Duty. Example: `22030011 Stout or porter … $16.00 per litre of alcohol  $60.00 per litre of alcohol`.
-- The overview page (last updated 9 March 2026) says "Goods not subject to customs or excise duty are non-dutiable, although GST may still apply unless exempted". This sentence supports the **absence** claim for every other code. Its legal pinpoint is the Customs (Duties) Order schedule (`sso.agc.gov.sg/SL/CA1960-OR4`, observed 200, "Current version as at 06 Dec 2026"). Row-level parse **not attempted**.
-- Excise duty is due on imports as well, so the model must carry it as a measure type that applies at import.
+- The List of Dutiable Goods PDF (79 KB, 597 HS8 lines) has two duty columns, Customs Duty and Excise Duty. Examples: `22030011 Stout or porter … $16.00 per litre of alcohol  $60.00 per litre of alcohol` (specific) and `87021010 CKD motor cars … Nil  20%` (ad valorem excise).
+- The "List of Dutiable Goods" page (last updated 9 March 2026) states both bases: "Ad valorem rate: A percentage of the goods' customs value (e.g., 20% of customs value)". For motor vehicles: "Duties payable = Customs value × Excise duty rate". 480 chapter-87 lines are ad valorem (446 at 20%, 34 at 12%; our parse).
+- Excise is levied on imports: "Excise Duty is levied on goods manufactured in, or imported into, Singapore." The Customs (Duties) Order para 2(1) sets the rates for goods "imported into or manufactured in Singapore" in columns (5), (6) or (7) of its First Schedule (`sso.agc.gov.sg/SL/CA1960-OR4`, observed 200, "Current version as at 06 Dec 2026"). The model carries SG excise as `excise_at_import` measures, evaluated in §2.3 step 5.
+- **No completeness proof for absences.** The reference PDF is not the law, and nothing fetched shows that a code missing from it is free of customs and excise duty. The First Schedule was not parsed. A code with no row therefore evaluates to **unknown**, never to nil. A nil result needs a positive row, or a future parse of the First Schedule with a proof that the parse is complete.
 
 ## 2. Duty data model
 
@@ -155,7 +158,7 @@ Recommendation: use the TARIC monthly full extract plus daily deltas as the bulk
 - **Measure-based, TARIC-shaped.** TARIC, the UK API, and (implicitly) every other source model duty as measures attached to a goods code, with a geographical area, validity, an optional quota or additional code, conditions, and a duty expression. Adopt that shape for all jurisdictions, and map columnar sources (CA, US, JP, CH) into it.
 - **Duty as an expression tree, not a number.** The evaluator interprets the tree. Unknown or unsupported nodes evaluate to `unknown`, never to 0.
 - **National code granularity.** Key measures by the national code (CN8/TARIC10, UK10, HTS8/10, CA10, JP9, CH TN8, SG HS8), and keep `hs6` as a derived index.
-- **Bitemporal.** `validFrom`/`validTo` record legal applicability. `knownFrom`/`knownTo` record when our ruleset asserted the row. Rows are append-only, and corrections close `knownTo` and add a new row.
+- **Bitemporal, for every row the evaluator reads.** `validFrom`/`validTo` record legal applicability. `knownFrom`/`knownTo` record when our ruleset asserted the row. This applies to measures, goods codes (including `parent` and `declarable`), and geographical-group membership alike. Rows are append-only, and corrections close `knownTo` and add a new row. A quote replayed with the same `knownAt` therefore resolves the same codes, groups and measures.
 - **Provenance on every row**, pointing at an archived raw artefact by hash and a locator inside it.
 - **Decimals as strings.** Use exact decimal strings or scaled integers. No floats, to match the integer minor-unit discipline in `money.ts`.
 
@@ -199,8 +202,14 @@ export const ProvenanceSchema = z.object({
   artifact: Sha256,               // -> RawArtifact
   locator: LocatorSchema,
   extractedText: z.string(),      // the raw cell/row text the value was parsed from, verbatim
-  deepLink: z.string().url().nullable(), // human-facing per-code page at the source, if one exists
+  deepLink: z.string().url().nullable(), // navigation aid only; never evidence (it can show a later revision)
   legalBasis: LegalActRefSchema.nullable(),
+  inForce: z.object({                     // version of the source the value is quoted from
+    versionId: z.string(),                // "2026HTSRev23", "CELEX:32025R1926", "TARIC extract 2026-12-01", e-Gov revision id
+    applicableFrom: IsoDate,
+  }),
+  capture: Sha256.nullable(),             // AGENTS.md item 7: highlighted crop rendered from `artifact` at `locator`;
+                                          // `artifact` is the saved copy. null => value is not served (unknown)
   parser: z.string(),             // "ingest/eu-taric@<git sha>"
 });
 
@@ -246,9 +255,11 @@ export const GeoRefSchema = z.object({
   include: z.array(z.string()),            // ISO2 or group id: "TARIC:1011" (erga omnes), "TARIC:2020" (GSP), "CH:100002" (EFTA), "CA:CPTPT"
   exclude: z.array(z.string()).default([]),
 });
-export const GeoGroupSchema = z.object({   // membership is itself bitemporal + provenanced
-  id: z.string(), members: z.array(z.string()), validFrom: IsoDate, validTo: IsoDate.nullable(),
-  provenance: z.array(ProvenanceSchema),
+export const GeoGroupSchema = z.object({   // one row per membership version
+  id: z.string(), members: z.array(z.string()),
+  validFrom: IsoDate, validTo: IsoDate.nullable(),                              // legal time
+  knownFrom: z.string().datetime(), knownTo: z.string().datetime().nullable(),  // system time
+  provenance: z.array(ProvenanceSchema).min(1),
 });
 
 // ---------- preference ----------
@@ -276,6 +287,7 @@ export const QuotaSchema = z.object({
 // ---------- measure ----------
 export const MeasureKindSchema = z.enum([
   "mfn",                 // third-country / general / column 1 general
+  "non_mfn_base",        // US column 2: products of countries in HTS General Note 3(b); replaces mfn
   "mfn_suspension",      // autonomous suspension replacing mfn (EU 112/115, end-use 105/...)
   "preferential",
   "preferential_quota",
@@ -285,7 +297,7 @@ export const MeasureKindSchema = z.enum([
   "agricultural_component",
   "low_value_flat",      // EU 107 EUR 3 per item
   "handling_fee",        // EU 800 EUR 2 (not a duty; kept for collection)
-  "excise_at_import",    // SG excise, CH/JP where collected by customs (scope decision)
+  "excise_at_import",    // SG excise (specific and ad valorem); CH/JP pending (§6)
 ]);
 
 export const MeasureSchema = z.object({
@@ -313,40 +325,49 @@ export const GoodsCodeSchema = z.object({
   declarable: z.boolean(), hs6: z.string().length(6),
   description: z.string(),
   supplementaryUnit: UnitSchema.nullable(),
-  validFrom: IsoDate, validTo: IsoDate.nullable(),
+  validFrom: IsoDate, validTo: IsoDate.nullable(),                              // legal time
+  knownFrom: z.string().datetime(), knownTo: z.string().datetime().nullable(),  // system time
   provenance: z.array(ProvenanceSchema).min(1),
 });
 ```
 
-Storage: one JSON file per jurisdiction is not viable. EU measures are likely 10^5 or more rows, an estimate (see §5). Use per-jurisdiction, per-chapter NDJSON (`rules/duty/<jur>/<chapter>.ndjson`) generated by ingest, plus a compiled lookup artefact for the Worker. For example, use a KV or R2 object per national code, or a D1 table. DESIGN.md says "Zero D1 on the hot path", so a precompiled per-code JSON blob in KV, fetched on demand, keeps that property. The maintainer must decide this (§6).
+Storage: one JSON file per jurisdiction is not viable. EU measures are likely 10^5 or more rows, an estimate (see §5). Use per-jurisdiction, per-chapter NDJSON (`rules/duty/<jur>/<chapter>.ndjson`) generated by ingest, plus a compiled lookup artefact for the Worker. For example, use a KV or R2 object per national code, or a D1 table. DESIGN.md says "Zero D1 on the hot path", so a precompiled per-code JSON blob in KV, fetched on demand, keeps that property. The maintainer must decide this (§6 item 2).
 
 ### 2.3 Quote engine evaluation
 
-The engine runs these steps for each line:
+All reference data is read as of one pair `(effectiveAt, knownAt)`. A row is visible when `validFrom ≤ effectiveAt < validTo` and `knownFrom ≤ knownAt < knownTo`. This filter applies to `GoodsCode`, `GeoGroup` and `Measure` rows alike, so a later correction to a code's parent or a group's membership cannot change a quote replayed at an earlier `knownAt`.
 
-1. **Resolve the code.**
+The engine runs these steps:
+
+1. **Resolve the code** from visible `GoodsCode` rows.
    - If the request carries a national code, use it.
-   - If it carries only `hs6`, enumerate the declarable descendants valid at `effectiveAt`.
+   - If it carries only `hs6`, enumerate the visible declarable descendants.
    - If their measure sets differ, return a min–max range and `unknowns[{field:"nationalCode", candidates:[…]}]`.
-2. **Select measures.** Keep measures that satisfy all of the following:
-   - `validFrom ≤ effectiveAt < validTo`
-   - `knownFrom ≤ knownAt < knownTo`
-   - the goods code equals the line's code or is an ancestor with `appliesToDescendants`
-   - `geo` resolves to include the origin at `effectiveAt`, through `GeoGroup` membership and exclusions
-3. **Choose the base duty.**
-   - Start from `mfn`. A `mfn_suspension` measure with `replaces_base` overrides it when its conditions hold, for example an end-use authorisation.
+2. **Select measures.** Keep visible measures whose goods code equals the line's code or is a visible ancestor with `appliesToDescendants`, and whose `geo` includes the origin through visible `GeoGroup` rows and exclusions.
+3. **EU low-value branch (parcel level, before any line duty).** This mirrors the current evaluator (`apps/api/src/customs/quote.ts`, Step 3). The EUR 3 `low_value_flat` measure applies only when all of these hold:
+   - `effectiveAt` is in [2026-07-01, 2028-07-01) (Reg. 2026/382 arts 2, 4; the `effectiveTo` reading of "until 1 July 2028" is open in the claims audit).
+   - The sale is a B2C distance sale of imported goods (Del. Reg. 2015/2446 art 1(24) as replaced by Del. Reg. 2026/1022).
+   - The **total intrinsic value of the consignment** is ≤ EUR 150 (Reg. 2026/382 art 2). This is a parcel test, not a line test.
+   - Either the import uses IOSS (art 2(a); VAT Directive art 143(1)(ca)), in which case every line takes EUR 3 and no preference is available; or it does not, in which case a line that claims a tariff preference is excluded from "goods in postal consignment" (art 1(24)) and keeps its preferential duty, while the other lines take EUR 3. Commission guidance § 5.4: "Declaring a preference is possible as long as the IOSS has not been used to collect the VAT".
+   - If IOSS status is unknown and any line could claim a preference, assume non-IOSS and add `unknowns[{field:"euIossImport"}]`, as the current evaluator does.
+
+   For each eligible line, EUR 3 per **item** (goods sharing tariff classification, description and, if declared, origin; Del. Reg. 2015/2446 art 1(61)) **replaces** the ordinary duty: steps 4 and 5 are skipped for that line. Lines that fail a guard fall through to step 4. Whether trade-defence or additional measures apply on top of the EUR 3 duty is not settled here; if such a measure is visible for an eligible line, add an `unknowns[]` entry rather than silently dropping or adding it.
+4. **Choose the base duty.**
+   - **US column 2.** If the origin is in the visible General Note 3(b) group, the base is the `non_mfn_base` (column 2) measure, and column 1 special rates are not candidates. USITC: "Rates of duty in column 2 apply to products of countries listed in HTS general note 3(b)" and "Countries being given column 1-special duty rates must all be eligible for general or NTR duty rates." If no column 2 measure is visible for the code, the duty is unknown, never the column 1 rate.
+   - Otherwise start from `mfn`. A `mfn_suspension` measure with `replaces_base` overrides it when its conditions hold, for example an end-use authorisation.
    - Preference candidates are `preferential` and `preferential_quota` measures. The engine picks the lowest evaluated duty among those whose `proofOfOrigin` the caller can satisfy:
-     - With `claimPreference: false`, it uses MFN.
+     - With `claimPreference: false`, it uses the base.
      - With no flag, it reports both values and lists the proof required.
    - Quota measures are evaluated twice, in-quota and out-of-quota. Quota balance is not in the ruleset, so the result states "subject to quota availability".
-4. **Add additive measures.** These are `anti_dumping`, `countervailing`, `safeguard`, `additional`, and `agricultural_component`.
+5. **Add additive measures.** These are `anti_dumping`, `countervailing`, `safeguard`, `additional`, and `agricultural_component`.
    - When an `additionalCode` (manufacturer) is required and missing, apply the residual "all other companies" outcome if one exists and add an `unknowns[]` entry. Otherwise raise a blocker.
    - Apply `stacking` rules in this order: base → `adds_to_base` → `cap_total`. This generalises the current US Ch. 99 logic.
-5. **Apply flat consignment measures.** These are `low_value_flat` and `handling_fee`, applied at parcel level after line evaluation, as the current EU €3 logic does.
-6. **Evaluate `DutyExpr`.**
+6. **Add excise at import.** Evaluate `excise_at_import` measures (SG: specific per litre of alcohol, kg, g or dal; ad valorem on customs value for motor vehicles) as a separate charge line, not as duty. Report it in its own total. How it enters the GST base must be sourced before GST integration. A code with no visible customs or excise row evaluates to unknown (§1.8).
+7. **Apply the Union handling fee** (`handling_fee`) at parcel level: EUR 2 per item for every B2C distance sale released for free circulation, of any value and whether or not step 3 applied (Reg. 2026/2108 art 20(2); Del. Reg. 2026/2152), from 2026-11-01.
+8. **Evaluate `DutyExpr`.**
    - Compute exactly, in minor units of the jurisdiction currency, and use FX for specific amounts in a foreign currency. EU specific duties are in EUR. CH is in CHF. US uses cents or dollars.
    - Any `unparsed`, `agriComponent` without a Meursing code, or condition of kind `unsupported` makes the line's duty `unknown` with a reason. It is never 0.
-7. **Trace.** Each applied measure emits a `trace[]` step with the measure id, outcome index, inputs used, and provenance (artifact hash, locator, deep link, legal act).
+9. **Trace.** Each applied measure emits a `trace[]` step with the measure id, outcome index, inputs used, the `knownAt` used, and its evidence: artifact hash, locator, `extractedText`, version in force, legal act, and capture (§3). A measure without that evidence is not applied; the line is unknown.
 
 Some measures need inputs beyond today's request:
 
@@ -365,76 +386,60 @@ Some measures need inputs beyond today's request:
 
 ## 3. Evidence for bulk-ingested data
 
-AGENTS.md item 7 requires a highlighted crop per claim. At 10^4 to 10^6 cells per jurisdiction, cropping every cell ahead of time is not feasible. This proposal keeps the standard's intent: every value is provable from a primary source, is verbatim, and is reproducible. It changes when and how the proof is produced.
+AGENTS.md applies to every served value, including API `trace[]` output, and requires for each one a source, pinpoint, verbatim quote, access date, version in force, and a highlighted capture with a saved copy and hash. Bulk data gets no exception. What changes is only how the evidence is produced: mechanically, from archived source files, instead of by hand from live pages.
 
 ### 3.1 Mechanism
 
 1. **Raw archive.** Every ingest fetch is stored unmodified and content-addressed: `raw/<sha256>` in object storage (R2), with a `RawArtifact` manifest committed to git. The repo keeps manifests only.
    - Observed sizes per snapshot: EU CN PDF 14 MB, US HTS JSON 12.6 MB, CA XLSX 3.9 MB, CH duty XLSX about 4 × 10 MB, JP chapter HTML 97 × ~0.6 MB, and a TARIC daily ZIP of ~60 KB.
-   - Snapshots are retained indefinitely, because bitemporal `knownAt` queries must be reproducible.
-2. **Per-cell locator plus verbatim extract.** Each parsed value records `extractedText`, the exact cell or row string, and a `Locator`. A verification step re-opens the archived artefact by hash, re-extracts at the locator, and asserts byte equality with `extractedText`. It also asserts that the claimed value appears in `extractedText`. This is the bulk analogue of "the quote must contain the claimed value".
-3. **Legal basis per measure.**
-   - EU: TARIC `regulation_id` maps to CELEX/ELI. For MFN cells, the CN regulation PDF page and line where the CN8 row appears is a second locator in a second artefact.
-   - US: the HTS revision PDF page.
-   - CA: the consolidated PDF page.
-   - JP: e-Gov revision id and table row for the statutory columns.
-   - CH: the Generaltarif PDF.
-   - SG: the Customs (Duties) Order schedule.
-   - If the legal-basis locator cannot be produced mechanically, the cell is still usable in quotes but is labelled `evidence: "authority-data"` instead of `"law"`.
-4. **Deep link per code**, where the source has one:
-   - EU: `ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&Taric=<10>&Area=<ISO2>&SimDate=<yyyymmdd>`
-   - GB: `www.trade-tariff.service.gov.uk/commodities/<10>?day=…`
-   - US: `hts.usitc.gov/search?query=<hts>`, format to be confirmed
-   - JP: chapter page
-   - CA: PDF page anchor
-   - CH: none stable (xtares is session-based)
-   - SG: PDF
-5. **On-demand highlighted capture.** When a code is displayed on a published page (`/customs/tariffs/[jur]/[hs6]`, a compliance guide, or `llms.txt`), or when an API caller requests `evidence=capture`, a headless browser loads the deep link at the archived `SimDate`. It highlights `extractedText`, saves the crop, the page copy, and the sha256, and caches them by `(deepLink, date, extractedText)`.
-   - Published pages may render only codes whose capture exists. The build fails otherwise.
-   - API responses may return codes without a capture, with `evidence.level = "machine-verified"`.
-6. **Independent cross-checks.** Run these on each ingest. Any disagreement removes the cell from publication and quoting and opens an `unknowns[]` reason:
+   - Snapshots are retained indefinitely, because `knownAt` replays must be reproducible.
+2. **Locator and verbatim quote.** Each parsed value records `extractedText` (the exact cell or row string, which is the quote) and a `Locator` into one archived artifact. A verifier re-opens the artifact by hash, re-extracts at the locator, asserts byte equality with `extractedText`, and asserts that the claimed value appears in it. Non-English quotes carry an author's translation when displayed.
+3. **Version in force.** Each value records `inForce` (the source revision and the date it applies from, e.g. HTS 2026 Revision 23 from 2026-11-10); the access date is the artifact's `retrievedAt`. Each value also records, where the source names one, its legal act and pinpoint:
+   - EU: TARIC `regulation_id` mapped to CELEX/ELI; for MFN cells, a second locator to the CN8 row in the CN regulation PDF.
+   - US: the HTS revision PDF page. CA: the consolidated PDF page. JP: e-Gov revision id and table row. CH: the Generaltarif PDF. SG: the Customs (Duties) Order First Schedule.
+   - A value whose source is competent-authority data without a mechanically derived legal pinpoint is labelled "authority data", not "law" (AGENTS.md source rank 2). It still needs the locator, version and capture.
+4. **Capture from the archive, not from a live page.** The capture tool renders the highlighted crop from the archived artifact at the locator (PDF page region, XLSX row, HTML node, JSON value) and stores the crop and the artifact copy by hash. A live deep link, even with a date parameter such as TARIC `SimDate`, can show a later correction for the same date, so it is never evidence; `deepLink` is a navigation aid only. Sources without a stable per-code page (CH xtares, SG, CA) need no special case, because the capture comes from the archived file.
+5. **Serve only evidenced values.** A value is served only when items 2–4 are complete: on a published page, in `llms.txt`, in a compliance guide, and in any API response or `trace[]` step. Captures are produced in batch at ingest. A value still waiting for its capture evaluates to unknown, with a reason in `unknowns[]`. The build fails if a displayed value lacks any element. The API refuses to apply a measure that lacks any element.
+6. **Independent cross-checks.** Run these on each ingest:
    - EU TARIC against UK XI
    - JP schedule against e-Gov statute
    - UK API against the reference document, for MFN
    - US JSON against the PDF, for a sample
-7. **Drift and staleness.** `health.ts` records per-source `sourceVersion` and last success. A cell whose source is older than the source's cadence plus a grace period is quoted with `stale: true`, and is never silently treated as current.
+
+   Where a legal act settles a disagreement (for example a TARIC validity date against the regulation's application date, §0 item 5), the legal act wins and the disagreement is logged. Otherwise the value is withdrawn from quoting and publication, with an `unknowns[]` reason.
+7. **Drift and staleness.** `health.ts` records per-source `sourceVersion` and last success. A value whose source is older than the source's cadence plus a grace period is quoted with `stale: true`, and is never silently treated as current.
 
 ### 3.2 Proposed AGENTS.md additions
 
-Add a section "Bulk tariff data" after "Updating pages":
+Add a section "Bulk tariff data" after "Updating pages". It adds rules for bulk ingest; it relaxes none of the existing ones.
 
-> **Bulk tariff data.** Tariff cells ingested in bulk by `tools/ingest` follow these rules instead of the per-claim highlighted-capture requirement (item 7), until a cell is displayed on a published page.
+> **Bulk tariff data.** Tariff values ingested in bulk by `tools/ingest` meet every requirement in "What a citation must contain", for every place they are served, including API `trace[]` output. In addition:
 >
 > 1. Ingest only from the source listed for that jurisdiction in `docs/duty-matrix-design.md` §1. A replica published by another authority, such as the UK XI tariff for EU measures, may serve only as a cross-check and is never a citation.
 > 2. Store every fetched response unmodified, addressed by its SHA-256 hash, with the request URL, retrieval time, HTTP status, and source version. Never edit an archived response.
-> 3. Every cell records the verbatim source text it was parsed from and a locator into the archived response (sheet/row/column, JSON pointer, XPath, or PDF page and line). The build re-extracts at the locator and fails if the text differs or does not contain the claimed value.
-> 4. Every measure records its legal act. Where the source names one (TARIC `regulation_id`, HTS revision, statute revision), link the official text of that act. Cells without a mechanically derived legal pinpoint are labelled "authority data", not "law".
-> 5. A duty that the parser cannot represent exactly is stored as `unparsed` and quoted as unknown. Never approximate a specific, compound, or conditional duty as a percentage, and never default a missing cell to 0.
-> 6. Before a tariff cell appears on a published page (website, `llms.txt`, compliance guide), the capture tool must produce its highlighted capture from the deep link at the archived date. The build fails for any displayed cell without one.
-> 7. If two official sources disagree for a cell, remove it from quotes and publication, record the disagreement in `unknowns[]`, and report it. Do not pick one.
-> 8. A source that is older than its declared cadence plus grace marks its cells `stale`. Never present stale data as current.
-> 9. Ingest code is evidence. Changes to a parser must ship with fixture tests on archived responses that cover every duty-expression type the parser emits.
+> 3. Every value records the verbatim source text it was parsed from, a locator into the archived response (sheet/row/column, JSON pointer, XPath, or PDF page and line), and the source version in force. The build re-extracts at the locator and fails if the text differs or does not contain the claimed value.
+> 4. The capture tool produces the highlighted capture from the archived response at the locator, never from a live page. A live URL is not evidence, even with a date parameter.
+> 5. A value without a complete citation and capture is not served anywhere. The quote API returns it as unknown.
+> 6. Every measure records its legal act. Where the source names one (TARIC `regulation_id`, HTS revision, statute revision), link the official text of that act. Values without a mechanically derived legal pinpoint are labelled "authority data", not "law".
+> 7. A duty that the parser cannot represent exactly is stored as `unparsed` and quoted as unknown. Never approximate a specific, compound, or conditional duty as a percentage. Never treat a missing row as 0 or as duty-free.
+> 8. If two official sources disagree for a value and no legal act settles it, remove the value from quotes and publication, record the disagreement in `unknowns[]`, and report it. Do not pick one.
+> 9. A source that is older than its declared cadence plus grace marks its values `stale`. Never present stale data as current.
+> 10. Ingest code is evidence. Changes to a parser must ship with fixture tests on archived responses that cover every duty-expression type the parser emits.
 
-Also amend "What a citation must contain", item 7. The current text is:
-
-> 7. **Highlighted capture**: a cropped screenshot of the source with the quoted words highlighted, plus a saved copy of the fetched page and its SHA-256 hash, produced by the capture tool, never edited by hand.
-
-Proposed replacement:
-
-> 7. **Highlighted capture**: a cropped screenshot of the source with the quoted words highlighted, plus a saved copy of the fetched page and its SHA-256 hash, produced by the capture tool, never edited by hand. For bulk tariff cells, see "Bulk tariff data": the capture is produced when the cell is first displayed.
+Item 7 of "What a citation must contain" needs no change: the capture is still "produced by the capture tool, never edited by hand". Rule 4 above only fixes its input to the archived artifact.
 
 ## 4. Phased plan
 
 | Phase | Scope | Work | Size (observed unless marked) |
 |---|---|---|---|
-| 0 | Model + evidence infra | `MeasureSchema`, `DutyExpr` evaluator with exact arithmetic, raw archive + locator verifier, capture-on-display hook, quote API inputs (`nationalCode`, `netMassKg`, `grossMassKg`, `quantity`, `supplementaryUnits`, `documents`, `manufacturer`). Migrate the current 4–6 entries per file into measures. Resolve §0 item 5 | — |
+| 0 | Model + evidence infra | `MeasureSchema`, `DutyExpr` evaluator with exact arithmetic, raw archive + locator verifier, capture tool that renders from archived artifacts in batch, bitemporal `GoodsCode`/`GeoGroup`, quote API inputs (`nationalCode`, `netMassKg`, `grossMassKg`, `quantity`, `supplementaryUnits`, `documents`, `manufacturer`). Migrate the current 4–6 entries per file into measures, with the EU €3 measure valid from 2026-07-01 (§0 item 5) | — |
 | 1a | EU | TARIC monthly extract (confirm CIRCABC file URLs) + daily deltas; parser for TARIC duty strings (`%`, `EUR`, `EUR DTN`, `MIN`/`MAX`, `Cond:` chains, EA/ADSZ/ADFM); CN 2026 PDF locator for MFN; XI divergence check | CN8 9,776; HS6 5,616; declarable ~16.8k (XI count as proxy); measures: **estimate 10^5–10^6** incl. AD additional codes and controls (not measured); daily delta ~450 measure rows (2026-12-04) |
 | 1b | GB | UK API `/uk/api/` with developer-portal OAuth key; enumerate 21 sections → 16,794 declarable codes → commodity calls (≈ 22 min at 750 req/min); same TARIC-style parser on structured components | 16,794 codes; 64 measures on one sampled code (0702009907), so **estimate 10^5–10^6** |
-| 2a | US | One `exportList` JSON per revision; parse general/special/other columns + program letters; Ch. 99 from notes; AD/CVD as blocker flag only | 6,858 HTS8, 19,949 HTS10, 3,112 Ch. 99 rows, ~1,800 non-ad-valorem general rates |
+| 2a | US | One `exportList` JSON per revision; parse general/special/other columns + program letters (`other` → `non_mfn_base` with a General Note 3(b) `GeoGroup`); Ch. 99 from notes; AD/CVD as blocker flag only | 6,858 HTS8, 19,949 HTS10, 3,112 Ch. 99 rows, ~1,800 non-ad-valorem general rates |
 | 2b | CH | BAZG duty XLSX ×4 + tariff_8_digit + FTA list; gross-mass input | 10,203 TN8; 89,366 duty rows for ch. 01–30 alone (all chapters **not counted**) |
 | 3a | CA | CBSA XLSX; 28 rate columns → measures by tariff treatment; SIMA list as blocker flag; surtax orders inventory | 7,372 items × up to 28 treatments |
 | 3b | JP | 97 chapter HTML pages per edition; column header → agreement mapping; e-Gov cross-check | **not counted**; ~20 EPA columns |
-| 3c | SG | 564 dutiable lines; "non-dutiable" absence claim for all other codes | 564 |
+| 3c | SG | 597 dutiable lines as `excise_at_import` (specific and ad valorem) plus customs-duty measures; codes without a row stay unknown | 597 |
 
 Risks:
 
@@ -461,20 +466,19 @@ Risks:
 | CA | 7,372 | not counted | ≤ 7,372 × 28 |
 | JP | not counted | not counted | not counted |
 | CH | 10,203 TN8 | not counted | ≥ 89,366 (ch. 01–30 only) |
-| SG | 564 dutiable (rest nil) | — | 564 × 2 (customs, excise) |
+| SG | 597 dutiable (rest unknown) | — | 597 × 2 (customs, excise) |
 
 ## 6. Open questions for the maintainer
 
-1. **EU low-value duty start date.** TARIC and XI show measure 107 valid from 2026-11-01. `eu.json` and footnote TM01066 say 1 July 2026. Which is legally correct for the period in between? Read Regulation (EU) 2026/382 art 2 and any delaying act before changing either side.
-2. **API contract.** Should `/v1/customs/quote` require a national code when duties differ below HS6, or return ranges? Should the anonymous "20 unique HS6/day" limit count national codes?
-3. **Storage.** Choose between per-code KV blobs, R2 objects, or D1. DESIGN.md currently says "Zero D1 on the hot path".
-4. **Scope of trade remedies.** Compute AD/CVD where the source is structured (EU, GB), and only flag them in the US and CA? Or flag them everywhere?
-5. **Excise at import.** Model SG excise, and duty-like charges such as CH and JP excise, as measures, or keep them with VAT overlays?
-6. **Evidence rules.** Accept the "capture on display" change to AGENTS.md (§3.2)? Without it, the published tariff pages cannot exceed the number of hand-captured cells.
-7. **Credentials.** Register a UK developer-portal key, and an EU Login if CIRCABC monthly files turn out to need a session. Both involve account details that only the maintainer should supply.
-8. **Public raw archive.** May the raw archive be public? This depends on the unconfirmed CA, CH, SG, and US licence terms.
-9. **XI.** Keep `eu-xi.ts` as a cross-check job, or remove it after TARIC ingest lands?
-10. **HS 2028.** The WCO HS 2028 amendments are expected to apply from 1 January 2028 (**UNVERIFIED**). Bitemporal goods codes handle this, but correlation tables between versions are a separate ingest.
+1. **API contract.** Should `/v1/customs/quote` require a national code when duties differ below HS6, or return ranges? Should the anonymous "20 unique HS6/day" limit count national codes?
+2. **Storage.** Choose between per-code KV blobs, R2 objects, or D1. DESIGN.md currently says "Zero D1 on the hot path".
+3. **Scope of trade remedies.** Compute AD/CVD where the source is structured (EU, GB), and only flag them in the US and CA? Or flag them everywhere? This includes whether they stack on the EU €3 duty (§2.3 step 3).
+4. **Excise at import beyond SG.** SG excise is modelled as `excise_at_import` (§1.8). Should CH and JP excise collected at import be measures too, or stay with the VAT overlays?
+5. **Evidence rules.** Accept the §3.2 additions? Every served value needs a capture rendered from the archive, so values wait as unknown until the batch capture for their source has run. The cost is compute and storage for 10^5–10^6 crops per jurisdiction, not hand work.
+6. **Credentials.** Register a UK developer-portal key, and an EU Login if CIRCABC monthly files turn out to need a session. Both involve account details that only the maintainer should supply.
+7. **Public raw archive.** May the raw archive be public? This depends on the unconfirmed CA, CH, SG, and US licence terms.
+8. **XI.** Keep `eu-xi.ts` as a cross-check job, or remove it after TARIC ingest lands?
+9. **HS 2028.** The WCO HS 2028 amendments are expected to apply from 1 January 2028 (**UNVERIFIED**). Bitemporal goods codes handle this, but correlation tables between versions are a separate ingest.
 
 ## Appendix A. Probe log (2026-12-05)
 
