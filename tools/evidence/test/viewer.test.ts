@@ -1,14 +1,14 @@
 /**
  * The evidence viewer (/evidence/view/) in a real browser, against the built site:
- * - every Austria footnote opens the viewer, which highlights exactly the quote in the archived
- *   copy and scrolls to it;
+ * - every footnote of every evidenced page (country pages and guides) opens the viewer, which
+ *   highlights exactly the quote in the archived copy and scrolls to it;
  * - nothing in an archived copy runs, even when it is shown without being cleaned first;
  * - a snapshot that does not match its hash is refused.
  *
  * Run `bun run --cwd apps/web build` first, then `bun run test:viewer`.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve } from "node:path";
@@ -17,7 +17,8 @@ import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { normalizeText, type SourceIndex } from "../../../apps/api/src/customs/evidence.ts";
 
-const DIST = resolve(import.meta.dirname, "../../../apps/web/dist");
+const ROOT = resolve(import.meta.dirname, "../../..");
+const DIST = resolve(ROOT, "apps/web/dist");
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -65,64 +66,83 @@ async function openViewer(page: Page, ref: string) {
   return page.locator("#ev-status").getAttribute("data-state");
 }
 
-const austriaRefs = () => {
-  const html = readFileSync(join(DIST, "customs/countries/at/index.html"), "utf8");
+const jsonNames = (rel: string) =>
+  readdirSync(resolve(ROOT, rel))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.slice(0, -".json".length));
+
+/** The built page of every file in rules/evidence/claims and rules/evidence/guides. */
+const EVIDENCED_PAGES = [
+  ...jsonNames("rules/evidence/claims").map((c) => `customs/countries/${c.toLowerCase()}`),
+  ...jsonNames("rules/evidence/guides").map((slug) => `customs/compliance/${slug}`),
+];
+
+const pageRefs = (page: string) => {
+  const html = readFileSync(join(DIST, page, "index.html"), "utf8");
   const links = html.matchAll(/\/evidence\/view\/\?ref=([a-z0-9-]+--[0-9a-f]{14})/g);
   return [...new Set([...links].map((m) => m[1] ?? ""))];
 };
 
 describe("evidence viewer", () => {
-  it("highlights every Austria footnote's quote in its archived copy", async () => {
-    const refs = austriaRefs();
-    expect(refs.length).toBeGreaterThan(50);
-    const page = await browser.newPage();
-    for (const ref of refs) {
-      const sourceId = ref.split("--")[0];
-      const index = JSON.parse(
-        readFileSync(join(DIST, `evidence/sources/${sourceId}.json`), "utf8"),
-      ) as SourceIndex;
-      const quote = index.refs[ref]?.quote ?? "";
-      expect(
-        await openViewer(page, ref),
-        `${ref}: ${await page.locator("#ev-status").textContent()}`,
-      ).toBe("ready");
-      await expect
-        .poll(() => page.locator("#ev-frame").getAttribute("src"))
-        .toMatch(/^blob:.*#mb-quote$/);
-      const frame = page.frameLocator("#ev-frame");
-      const marks = frame.locator("mark[data-evidence]");
-      await marks.first().waitFor({ state: "attached" });
-      // The marked text, with a space where marks are split by an element boundary (as in the
-      // visible text the build matches) and none where they split one text node.
-      const marked = await marks.evaluateAll((ms) =>
-        ms
-          .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
-          .join(""),
-      );
-      expect(normalizeText(marked), ref).toBe(normalizeText(quote));
-      expect(await frame.locator("#mb-quote").count(), ref).toBe(1);
-      await expect
-        .poll(() => frame.locator("#mb-quote").isVisible(), { timeout: 5_000 })
-        .toBe(true);
-      // Scrolled to the quote: its first mark is inside the frame's viewport.
-      const box = await frame.locator("#mb-quote").boundingBox();
-      const frameBox = await page.locator("#ev-frame").boundingBox();
-      expect(
-        box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
-        ref,
-      ).toBe(true);
-
-      const header = (await page.locator("#ev-header").textContent()) ?? "";
-      expect(header).toContain("Archived copy, not the live page");
-      expect(header).toContain(index.snapshot.sha256);
-      expect(header).toContain("SHA-256 checked in your browser");
-      expect(header).toContain(index.versionInForce);
-      expect(header).toContain(index.refs[ref]?.pinpoint ?? "\u0000");
-      const live = await page.locator("#ev-live").getAttribute("href");
-      expect(live?.startsWith(`${index.url}#:~:text=`), ref).toBe(true);
-    }
-    await page.close();
+  it("lists the Austria page and the FDA eyewear guide among the evidenced pages", () => {
+    expect(EVIDENCED_PAGES).toContain("customs/countries/at");
+    expect(EVIDENCED_PAGES).toContain("customs/compliance/us-fda-eyewear");
   });
+
+  it.each(EVIDENCED_PAGES)(
+    "highlights every footnote's quote on %s in its archived copy",
+    async (path) => {
+      const refs = pageRefs(path);
+      expect(refs.length, path).toBeGreaterThan(50);
+      const page = await browser.newPage();
+      for (const ref of refs) {
+        const sourceId = ref.split("--")[0];
+        const index = JSON.parse(
+          readFileSync(join(DIST, `evidence/sources/${sourceId}.json`), "utf8"),
+        ) as SourceIndex;
+        const quote = index.refs[ref]?.quote ?? "";
+        expect(
+          await openViewer(page, ref),
+          `${ref}: ${await page.locator("#ev-status").textContent()}`,
+        ).toBe("ready");
+        await expect
+          .poll(() => page.locator("#ev-frame").getAttribute("src"))
+          .toMatch(/^blob:.*#mb-quote$/);
+        const frame = page.frameLocator("#ev-frame");
+        const marks = frame.locator("mark[data-evidence]");
+        await marks.first().waitFor({ state: "attached" });
+        // The marked text, with a space where marks are split by an element boundary (as in the
+        // visible text the build matches) and none where they split one text node.
+        const marked = await marks.evaluateAll((ms) =>
+          ms
+            .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
+            .join(""),
+        );
+        expect(normalizeText(marked), ref).toBe(normalizeText(quote));
+        expect(await frame.locator("#mb-quote").count(), ref).toBe(1);
+        await expect
+          .poll(() => frame.locator("#mb-quote").isVisible(), { timeout: 5_000 })
+          .toBe(true);
+        // Scrolled to the quote: its first mark is inside the frame's viewport.
+        const box = await frame.locator("#mb-quote").boundingBox();
+        const frameBox = await page.locator("#ev-frame").boundingBox();
+        expect(
+          box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
+          ref,
+        ).toBe(true);
+
+        const header = (await page.locator("#ev-header").textContent()) ?? "";
+        expect(header).toContain("Archived copy, not the live page");
+        expect(header).toContain(index.snapshot.sha256);
+        expect(header).toContain("SHA-256 checked in your browser");
+        expect(header).toContain(index.versionInForce);
+        expect(header).toContain(index.refs[ref]?.pinpoint ?? "\u0000");
+        const live = await page.locator("#ev-live").getAttribute("href");
+        expect(live?.startsWith(`${index.url}#:~:text=`), ref).toBe(true);
+      }
+      await page.close();
+    },
+  );
 
   describe("with a crafted archived copy", () => {
     const sourceId = "test-hostile";

@@ -110,6 +110,101 @@ export const CountryEvidenceSchema = z.object({
 });
 export type CountryEvidence = z.infer<typeof CountryEvidenceSchema>;
 
+/**
+ * Titles and headings show no values. A guide heading may name the CFR section or part it covers
+ * ("21 CFR 801.410", "21 CFR part 807"); the evidence check requires a claim under that heading
+ * to cite it.
+ */
+const HEADING_CFR = /\b21 CFR (?:part )?\d+(?:\.\d+)?/g;
+const valueFreeHeading = z
+  .string()
+  .min(1)
+  .refine(
+    (t) => !/[\d€$£%]/.test(t.replace(HEADING_CFR, "")),
+    "headings must not state a value (a 21 CFR citation is allowed)",
+  );
+
+/** CFR sections or parts a heading names, e.g. ["801.410"] or ["807"]. */
+export function headingCfrCitations(title: string): string[] {
+  return [...title.matchAll(HEADING_CFR)].map((m) => m[0].replace(/^21 CFR (?:part )?/, ""));
+}
+
+const GuideTableSchema = z.object({
+  id: z.string(),
+  title: valueFreeHeading,
+  columns: z.array(z.string()).min(1),
+  rows: z.array(z.array(z.string())),
+});
+
+/**
+ * A point the cited sources leave open for the guide's reader ("Not settled by these sources").
+ * It must not state law, so its form is fixed: one sentence saying what the cited sources do not
+ * say ("The cited sources do not say whether …"), with no value (digit or currency), no clause
+ * that asserts something else ("because", "but", …), and links to the claims (`about`) whose
+ * sources it means. A sentence like "Foreign resellers never need to register." fails.
+ */
+export const OPEN_QUESTION_FORM =
+  /^The cited (?:text does|sources do) not say (?:whether|which|who|how|what|if) [^.;:!?\d€$£%]+\.$/;
+const ASSERTING_WORDS =
+  /\b(?:because|since|although|though|but|however|while|whereas|therefore|thus)\b/i;
+export const OpenQuestionSchema = z
+  .object({
+    text: z
+      .string()
+      .regex(OPEN_QUESTION_FORM, "an open question only says what the cited sources do not say")
+      .refine((t) => !ASSERTING_WORDS.test(t), "an open question must not assert a reason or fact"),
+    about: z.array(z.string()).min(1),
+  })
+  .strict();
+
+/**
+ * One block of a guide section, in reading order: a claim shown as a paragraph, a table of claims,
+ * or an open question (OpenQuestionSchema).
+ */
+export const GuideBlockSchema = z.union([
+  z.object({ claim: z.string() }).strict(),
+  z.object({ table: GuideTableSchema }).strict(),
+  z.object({ open: OpenQuestionSchema }).strict(),
+]);
+export type GuideBlock = z.infer<typeof GuideBlockSchema>;
+
+/** A compliance guide with claim-level evidence: every statement it makes is a claim. */
+export const GuideEvidenceSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  /** Reused in listings, so it must not state legal specifics. */
+  title: valueFreeHeading,
+  /** Neutral one-line description for listings and metadata; no legal statements. */
+  teaser: z.string().regex(/^[^\d€$£%]+$/, "teasers must not state a value"),
+  category: z.string().min(1),
+  /** Who and what the guide is written for. Describes the reader, states no law. */
+  scope: z.array(z.string().regex(/^[^\d€$£%]+$/, "scope notes must not state a value")),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        title: valueFreeHeading,
+        blocks: z.array(GuideBlockSchema).min(1),
+      }),
+    )
+    .min(1),
+  claims: z.record(z.string(), ClaimSchema),
+});
+export type GuideEvidence = z.infer<typeof GuideEvidenceSchema>;
+
+/** Claim ids in the order a reader meets them on a guide page (tables row by row). */
+/** The open questions of a guide, with the section they sit in. */
+export function guideOpenQuestions(doc: GuideEvidence) {
+  return doc.sections.flatMap((s) =>
+    s.blocks.flatMap((b) => ("open" in b ? [{ section: s.id, ...b.open }] : [])),
+  );
+}
+
+export function guideClaimOrder(doc: GuideEvidence): string[] {
+  return doc.sections.flatMap((s) =>
+    s.blocks.flatMap((b) => ("claim" in b ? [b.claim] : "table" in b ? b.table.rows.flat() : [])),
+  );
+}
+
 export const CapturesManifestSchema = z.object({
   snapshots: z.record(
     z.string(),
@@ -261,6 +356,8 @@ export const ENUM_COLUMNS: Record<string, string> = {
   "Applies to imports": "appliesToImportGoods",
   "Buyer type": "appliesTo",
   Required: "required",
+  "Device class": "deviceClass",
+  "Premarket notification (510(k))": "exempt510k",
 };
 
 /** Columns stating whether a rule applies today; see `statusProblems`. */
@@ -281,6 +378,13 @@ export function derivedDisplay(field: string, value: unknown): string | undefine
           : undefined;
     case "category":
       return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+    case "deviceClass":
+      return ({ "1": "Class I", "2": "Class II", "3": "Class III" } as Record<string, string>)[
+        String(value)
+      ];
+    case "exempt510k":
+      if (typeof value !== "boolean") return undefined;
+      return value ? "Exempt, subject to § 886.9" : "Required";
     default:
       return undefined;
   }
@@ -421,6 +525,87 @@ const nextItemHeading = (n: string) => {
 };
 
 /**
+ * eCFR renders each paragraph designation in its own element, so the visible text shows a
+ * designation as "( c )" with spaces, while cross-references in running text read "(c)(1)". Only
+ * the spaced form is a paragraph heading. A paragraph runs to its next sibling's designation (or
+ * the end of its parent); "( i )" may be a letter or a roman numeral, so either successor ends it.
+ * A wrong guess can only end a span early, which fails the check rather than passing it.
+ */
+function cfrSpans(text: string, section: string, path: string): Span[] {
+  const start = text.indexOf(`§ ${section} `);
+  if (start < 0) return [];
+  // The section ends at its source note, "[ 41 FR 6896 , …]".
+  const note = text.slice(start).search(/ \[ \d+ FR /);
+  let spans: Span[] = [[start, note < 0 ? text.length : start + note]];
+  for (const [, p] of path.matchAll(/\(([a-z0-9]+)\)/g)) {
+    if (!p) return [];
+    const ends = cfrSuccessors(p).map((n) => `\\( ${escapeRe(n)} \\) `);
+    const endRe = new RegExp(` (?:${ends.join("|")})`);
+    spans = spans.flatMap((sp) =>
+      headingSpans(text, sp, new RegExp(`(?:^| )\\( ${escapeRe(p)} \\) `, "g"), endRe),
+    );
+  }
+  return spans;
+}
+
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii"];
+
+/** Designations that can follow `p` at the same level. */
+function cfrSuccessors(p: string): string[] {
+  if (/^\d+$/.test(p)) return [String(Number(p) + 1)];
+  const next: string[] = [];
+  const r = ROMAN.indexOf(p);
+  if (r >= 0 && r + 1 < ROMAN.length) next.push(ROMAN[r + 1] as string);
+  if (/^[a-z]$/.test(p) && p !== "z") next.push(String.fromCharCode(p.charCodeAt(0) + 1));
+  return next;
+}
+
+/** A Federal Register page in GPO's text edition: "[[Page N]]" up to "[[Page N+1]]". */
+function federalRegisterPageSpans(text: string, page: number): Span[] | null {
+  const first = /\[Pages? (\d+)(?:-\d+)?\]/.exec(text);
+  if (!first?.[1]) return null;
+  const marker = (n: number) => text.indexOf(`[[Page ${n}]]`);
+  const start = page === Number(first[1]) ? first.index : marker(page);
+  if (start < 0) return [];
+  const end = marker(page + 1);
+  return [[start, end < 0 ? text.length : end]];
+}
+
+/**
+ * The part of a web page under `heading`: from each place the heading's text appears, in page
+ * order, to the place the next heading appears. `headings` are the page's h1–h6 texts in order.
+ */
+function headingSectionSpans(text: string, headings: readonly string[], heading: string): Span[] {
+  // Locate from the end: pages often repeat their headings earlier as a table of contents, and
+  // the real heading is the last occurrence that still comes before the next heading.
+  const located: { text: string; at: number }[] = [];
+  let cursor = text.length;
+  for (const h of [...headings].reverse()) {
+    const at = text.lastIndexOf(h, cursor - h.length);
+    if (at < 0) continue;
+    located.unshift({ text: h, at });
+    cursor = at;
+  }
+  const want = normalizeText(heading);
+  return located.flatMap((h, i) =>
+    h.text === want ? [[h.at, located[i + 1]?.at ?? text.length] as Span] : [],
+  );
+}
+
+/**
+ * The page outline `section ‘…’` uses, in document order: the visible text of each h1–h6
+ * element and of each paragraph that holds nothing but bold text (`<p><strong>Labeling</strong></p>`,
+ * the way fda.gov marks the sections of many pages).
+ */
+export function htmlHeadings(html: string): string[] {
+  const re =
+    /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>|<p\b[^>]*>\s*(?:<a\b[^>]*>\s*<\/a>\s*)?<(strong|b)\b[^>]*>((?:(?!<\/?(?:p|strong|b)\b)[\s\S])*)<\/\2\s*>\s*<\/p\s*>/gi;
+  return [...html.matchAll(re)]
+    .map((m) => htmlToVisibleText(m[1] ?? m[3] ?? ""))
+    .filter((t) => t.length > 0);
+}
+
+/**
  * Resolves an OSCOLA pinpoint to the spans of `text` its quote must fall in. Supported forms:
  *
  * - EU acts: `art N…` and `art N(P)…` (the first `art` in the pinpoint, so
@@ -432,6 +617,10 @@ const nextItemHeading = (n: string) => {
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
+ * - US Federal Register (GPO text): a page number, `48138`, from "[[Page 48138]]" to the next page.
+ * - Web pages: `section ‘Heading’`, from that heading to the next heading of the page (needs
+ *   `headings`, the page outline from `htmlHeadings`).
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
@@ -446,7 +635,17 @@ const nextItemHeading = (n: string) => {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+export function pinpointSpans(
+  text: string,
+  pinpoint: string,
+  headings?: readonly string[],
+): Span[] | null {
+  const cfr = /^s (\d+\.\d+[a-z]?)((?:\([a-z0-9]+\))*)/.exec(pinpoint);
+  if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");
+  const frPage = /^(\d{3,6})$/.exec(pinpoint);
+  if (frPage?.[1]) return federalRegisterPageSpans(text, Number(frPage[1]));
+  const heading = /^section [‘']([^’']+)[’']$/.exec(pinpoint);
+  if (heading?.[1]) return headings ? headingSectionSpans(text, headings, heading[1]) : null;
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -534,24 +733,29 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
 }
 
 /** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
-export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
-  const spans = pinpointSpans(text, pinpoint);
+export function quoteInPinpoint(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  headings?: readonly string[],
+): boolean | null {
+  const spans = pinpointSpans(text, pinpoint, headings);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));
 }
 
 /**
- * Every evidence ref a country's page shows: each claim's evidence, then the corrigenda of the
- * sources those claims cite. The capture tool, the tests and the page all use this list.
+ * Every evidence ref a page shows: each claim's evidence, then the corrigenda of the sources those
+ * claims cite. The capture tool, the tests and the pages all use this list.
  */
-export function countryRefs(
-  doc: CountryEvidence,
+export function claimRefs(
+  claims: Record<string, Claim>,
   sources: Record<string, EvidenceSource | undefined>,
 ): EvidenceRef[] {
-  const claimRefs = Object.values(doc.claims).flatMap((c) => c.evidence);
-  const cited = [...new Set(claimRefs.map((r) => r.sourceId))];
-  return [...claimRefs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
+  const refs = Object.values(claims).flatMap((c) => c.evidence);
+  const cited = [...new Set(refs.map((r) => r.sourceId))];
+  return [...refs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
 }
 
 // ---------------------------------------------------------------------------
@@ -602,18 +806,18 @@ export interface ServedSource {
 }
 
 /**
- * Every source the evidenced pages cite, with its snapshot. The site serves exactly these
+ * Every source the evidenced pages (country pages and guides) cite, with its snapshot. The site serves exactly these
  * archives and source indexes. A ref whose source or snapshot is missing is left out here; the
  * evidence check and the page build fail on it.
  */
 export function servedEvidence(
-  countries: readonly CountryEvidence[],
+  pages: readonly Pick<CountryEvidence, "claims">[],
   sources: Record<string, EvidenceSource | undefined>,
   captures: CapturesManifest,
 ): Record<string, ServedSource> {
   const served: Record<string, ServedSource> = {};
-  for (const doc of countries) {
-    for (const ref of countryRefs(doc, sources)) {
+  for (const doc of pages) {
+    for (const ref of claimRefs(doc.claims, sources)) {
       const source = sources[ref.sourceId];
       const snapshot = captures.snapshots[ref.sourceId];
       if (!source || !snapshot) continue;

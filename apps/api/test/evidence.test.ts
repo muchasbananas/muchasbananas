@@ -14,13 +14,20 @@ import {
   type Claim,
   type CountryEvidence,
   CountryEvidenceSchema,
-  countryRefs,
+  claimRefs,
   derivedDisplay,
   ENUM_COLUMNS,
   type EvidenceRef,
   type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  GuideBlockSchema,
+  type GuideEvidence,
+  GuideEvidenceSchema,
+  guideClaimOrder,
+  guideOpenQuestions,
+  headingCfrCitations,
+  htmlHeadings,
   htmlToVisibleText,
   normalizeText,
   quoteInPinpoint,
@@ -31,7 +38,13 @@ import {
   statusProblems,
   viewerPath,
 } from "../src/customs/evidence.js";
-import { COUNTRY_EVIDENCE, claimsForOutput, countryPageUrl } from "../src/customs/evidence-pack.js";
+import {
+  COUNTRY_EVIDENCE,
+  claimsForOutput,
+  countryPageUrl,
+  GUIDE_EVIDENCE,
+  guideClaimLinks,
+} from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -47,9 +60,17 @@ const captures = CapturesManifestSchema.parse(readJson("rules/evidence/captures.
 const overlay = readJson("rules/overlays/vat-and-deminimis.json");
 const tariffs = { EU: readJson("rules/tariffs/eu.json") };
 
-const countries: CountryEvidence[] = readdirSync(resolve(ROOT, "rules/evidence/claims"))
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => CountryEvidenceSchema.parse(readJson(`rules/evidence/claims/${f}`)));
+const jsonFiles = (rel: string) =>
+  readdirSync(resolve(ROOT, rel))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => readJson(`${rel}/${f}`));
+const countries: CountryEvidence[] = jsonFiles("rules/evidence/claims").map((j) =>
+  CountryEvidenceSchema.parse(j),
+);
+const guides: GuideEvidence[] = jsonFiles("rules/evidence/guides").map((j) =>
+  GuideEvidenceSchema.parse(j),
+);
+const fdaEyewear = readJson("rules/overlays/fda-eyewear.json");
 
 /** Cloudflare Workers static assets: largest file served. */
 const MAX_ASSET_BYTES = 25 * 1024 * 1024;
@@ -71,7 +92,7 @@ const archive: Archive = { manifest: captures, srcs: sources, readFile: readRepo
 function readSnapshot(
   sourceId: string,
   { manifest, readFile }: Archive = archive,
-): { text: string } | { problems: string[] } {
+): { text: string; headings: string[] } | { problems: string[] } {
   const snap = manifest.snapshots[sourceId];
   if (!snap) return { problems: [`${sourceId}: no archived snapshot`] };
   const problems: string[] = [];
@@ -93,16 +114,20 @@ function readSnapshot(
   const sha = createHash("sha256").update(bytes).digest("hex");
   if (sha !== snap.sha256)
     problems.push(`${sourceId}: snapshot SHA-256 is ${sha}, not ${snap.sha256}`);
-  return problems.length > 0 ? { problems } : { text: htmlToVisibleText(bytes.toString("utf8")) };
+  if (problems.length > 0) return { problems };
+  const html = bytes.toString("utf8");
+  return { text: htmlToVisibleText(html), headings: htmlHeadings(html) };
 }
 
 const snapshotText = new Map<string, string>();
+const snapshotHeadings = new Map<string, string[]>();
 function visibleSnapshot(sourceId: string): string {
   const cached = snapshotText.get(sourceId);
   if (cached !== undefined) return cached;
   const read = readSnapshot(sourceId);
   if ("problems" in read) throw new Error(read.problems.join("; "));
   snapshotText.set(sourceId, read.text);
+  snapshotHeadings.set(sourceId, read.headings);
   return read.text;
 }
 
@@ -128,10 +153,15 @@ function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
     if (!q.includes(normalizeText(e))) problems.push(`${where}: emphasis "${e}" not in quote`);
   }
   const read =
-    a === archive ? { text: visibleSnapshot(ref.sourceId) } : readSnapshot(ref.sourceId, a);
+    a === archive
+      ? {
+          text: visibleSnapshot(ref.sourceId),
+          headings: snapshotHeadings.get(ref.sourceId) ?? [],
+        }
+      : readSnapshot(ref.sourceId, a);
   if ("problems" in read) return [...problems, ...read.problems];
   if (!read.text.includes(q)) problems.push(`${where}: quote not verbatim in archived source`);
-  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote) !== true) {
+  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.headings) !== true) {
     problems.push(
       `${where}: quote not inside the section its pinpoint names (or pinpoint form not supported)`,
     );
@@ -139,6 +169,17 @@ function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
   problems.push(...servingProblems(ref, a));
   if (source.screenshot) problems.push(...screenshotProblems(ref, a));
   return problems;
+}
+
+const servedCache = new WeakMap<Archive, ReturnType<typeof servedEvidence>>();
+/** What the site serves for an archive, over every evidenced page (computed once per archive). */
+function servedFor(a: Archive) {
+  let served = servedCache.get(a);
+  if (!served) {
+    served = servedEvidence([...countries, ...guides], a.srcs, a.manifest);
+    servedCache.set(a, served);
+  }
+  return served;
 }
 
 /**
@@ -156,7 +197,7 @@ function servingProblems(ref: EvidenceRef, a: Archive): string[] {
     new URL(link, "https://x").searchParams.get("ref") ?? "",
   );
   if (linked?.[1] !== ref.sourceId) problems.push(`${where}: viewer link ${link} names no source`);
-  const served = servedEvidence(countries, a.srcs, a.manifest)[ref.sourceId];
+  const served = servedFor(a)[ref.sourceId];
   const snap = a.manifest.snapshots[ref.sourceId];
   if (!served || !snap) return [...problems, `${where}: source not served`];
   const index = sourceIndex(served);
@@ -190,6 +231,16 @@ function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
     problems.push(`${where}: screenshot of an older snapshot`);
   return problems;
 }
+/** quoteInPinpoint against a source's archived snapshot, with its heading outline. */
+const inPinpoint = (sourceId: string, pinpoint: string, quote: string) => {
+  visibleSnapshot(sourceId);
+  return quoteInPinpoint(
+    visibleSnapshot(sourceId),
+    pinpoint,
+    quote,
+    snapshotHeadings.get(sourceId) ?? [],
+  );
+};
 
 /** "4.9" also as "4,9"; whole-number match only (no 150 inside 1500). */
 function numberAppearsIn(n: number, haystack: string): boolean {
@@ -228,6 +279,94 @@ const GERMAN_MONTHS = [
   "Dezember",
 ];
 
+/** Month abbreviations as the Federal Register and eCFR source notes print them. */
+const MONTH_ABBREVIATIONS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "June?",
+  "July?",
+  "Aug",
+  "Sept?",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+const MONTH_ALT = MONTHS.join("|");
+const GERMAN_ALT = GERMAN_MONTHS.join("|");
+const germanMonth = (name: string) => GERMAN_MONTHS.findIndex((g) => g.split("|").includes(name));
+
+/** Dates as a display may show them; each yields year (or null), month index and day (or null). */
+const DATE_PATTERNS: {
+  re: RegExp;
+  parts: (g: string[]) => { y: string | null; m: number; d: string | null };
+}[] = [
+  {
+    re: new RegExp(`\\b(\\d{1,2}) (${MONTH_ALT}),? (\\d{4})\\b`, "g"),
+    parts: ([d, month, y]) => ({ y: y ?? null, m: MONTHS.indexOf(month ?? ""), d: d ?? null }),
+  },
+  {
+    re: new RegExp(`\\b(${MONTH_ALT}) (\\d{1,2}),? (\\d{4})\\b`, "g"),
+    parts: ([month, d, y]) => ({ y: y ?? null, m: MONTHS.indexOf(month ?? ""), d: d ?? null }),
+  },
+  {
+    re: new RegExp(`(?<!\\d)(\\d{1,2})\\. (${GERMAN_ALT}) (\\d{4})\\b`, "g"),
+    parts: ([d, month, y]) => ({ y: y ?? null, m: germanMonth(month ?? ""), d: d ?? null }),
+  },
+  {
+    re: /\b(\d{4})-(\d{2})-(\d{2})\b/g,
+    parts: ([y, mm, dd]) => ({ y: y ?? null, m: Number(mm) - 1, d: String(Number(dd)) }),
+  },
+  {
+    re: /(?<![\d/])(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g,
+    parts: ([mm, dd, y]) => ({ y: y ?? null, m: Number(mm) - 1, d: String(Number(dd)) }),
+  },
+  {
+    re: /(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})\b/g,
+    parts: ([dd, mm, y]) => ({ y: y ?? null, m: Number(mm) - 1, d: String(Number(dd)) }),
+  },
+  {
+    re: new RegExp(`\\b(${MONTH_ALT}) (\\d{1,2})\\b(?!,? \\d)`, "g"),
+    parts: ([month, d]) => ({ y: null, m: MONTHS.indexOf(month ?? ""), d: d ?? null }),
+  },
+  {
+    re: new RegExp(`\\b(\\d{1,2}) (${MONTH_ALT})\\b(?!,? \\d)`, "g"),
+    parts: ([d, month]) => ({ y: null, m: MONTHS.indexOf(month ?? ""), d: d ?? null }),
+  },
+  {
+    re: new RegExp(`\\b(${MONTH_ALT}) (\\d{4})\\b`, "g"),
+    parts: ([month, y]) => ({ y: y ?? null, m: MONTHS.indexOf(month ?? ""), d: null }),
+  },
+];
+
+/** Regexes that match one calendar date in any form a source prints it. */
+function dateForms(y: string | null, m: number, d: string | null): string[] {
+  const name = MONTHS[m] ?? "\u0000";
+  const abbr = `${MONTH_ABBREVIATIONS[m] ?? "\u0000"}\\.?`;
+  const german = `(?:${GERMAN_MONTHS[m] ?? "\u0000"})`;
+  const month = `(?:${name}|${abbr}|${german})`;
+  const mo = `0?${m + 1}`;
+  const mm = String(m + 1).padStart(2, "0");
+  if (d === null) {
+    // A month and year: that month in that year, with or without a day.
+    return [`${month} (?:\\d{1,2},? )?${y}\\b`, `(?<!\\d)\\d{1,2}\\.? ${month} ${y}\\b`];
+  }
+  const dd = d.padStart(2, "0");
+  if (y === null) {
+    return [`(?<!\\d)0?${d}\\.? ${month}\\b`, `\\b${month} 0?${d}(?!\\d)`];
+  }
+  return [
+    `(?<!\\d)0?${d}\\.? ${month},? ${y}\\b`,
+    `\\b${month} 0?${d},? ${y}\\b`,
+    `(?<![\\d.])${dd}\\.${mm}\\.${y}\\b`,
+    `(?<![\\d.])0?${d}\\.${mo}\\.${y}\\b`,
+    `\\b${y}-${mm}-${dd}\\b`,
+    `(?<![\\d/])${mo}/0?${d}/${y}\\b`,
+  ];
+}
+
 /** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
 const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
@@ -236,7 +375,10 @@ const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?!
  * claim's quotes with its unit:
  * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count)
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
- * - dates: "1 July 2026" needs "1 July 2026", "01.07.2026" or "1. Juli 2026"
+ * - dates, in any form ("1 July 2026", "July 1, 2026", "2026-07-01", "07/01/2026", "1. Juli 2026",
+ *   and without a year, "July 1"): the same day in any form ("July 1, 2026", "Jul. 1, 2026",
+ *   "01.07.2026", "1. Juli 2026", ...); a month and year ("July 2026") needs that month and year
+ *   (dateForms)
  * Any other number (an article, annex or CN code) must appear in the quotes as a whole number.
  */
 function unquotedNumbers(shown: string, quotes: string): string[] {
@@ -245,18 +387,13 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     if (!forms.some((f) => new RegExp(f).test(quotes))) missing.push(whole);
     return " ";
   };
-  const dateRe = new RegExp(`\\b(\\d{1,2}) (${MONTHS.join("|")}) (\\d{4})\\b`, "g");
-  let rest = shown.replace(dateRe, (whole, d: string, month: string, y: string) => {
-    const m = MONTHS.indexOf(month);
-    const dd = d.padStart(2, "0");
-    const mm = String(m + 1).padStart(2, "0");
-    return check(whole, [
-      `(?<!\\d)${d} ${month} ${y}`,
-      `(?<!\\d)0?${d}\\.0?${m + 1}\\.${y}`,
-      `(?<!\\d)${d}\\. (?:${GERMAN_MONTHS[m]}) ${y}`,
-      `(?<!\\d)${dd}\\.${mm}\\.${y}`,
-    ]);
-  });
+  let rest = shown;
+  for (const { re, parts } of DATE_PATTERNS) {
+    rest = rest.replace(re, (whole, ...groups: string[]) => {
+      const { y, m, d } = parts(groups);
+      return check(whole, dateForms(y, m, d));
+    });
+  }
   const amount = /(?:€|EUR) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:€|EUR\b|[Ee]uros?\b)/g;
   rest = rest.replace(amount, (whole, a?: string, b?: string) => {
     const n = num(a ?? b ?? "");
@@ -265,7 +402,10 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
   rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
     check(whole, [`${num(n)} ?%`, `${num(n)} (?:per cent|Prozent)`]),
   );
-  for (const token of rest.match(/\d+(?:[.,]\d+)?/g) ?? []) check(token, [num(token)]);
+  // "1,000,000" is one number, not "1,000" and "000".
+  for (const token of rest.match(/\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?/g) ?? []) {
+    check(token, [num(token)]);
+  }
   return missing;
 }
 
@@ -273,7 +413,10 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
  * Displayed values that do not follow their data or quotes: enum, category and status cells,
  * and "per <unit>" phrases no quote states.
  */
-function displayProblems(doc: CountryEvidence, resolve: (path: string) => unknown): string[] {
+function displayProblems(
+  doc: Pick<CountryEvidence, "tables" | "claims">,
+  resolve: (path: string) => unknown,
+): string[] {
   const problems: string[] = [];
   for (const t of doc.tables) {
     const rowRates = t.rows.map(
@@ -324,6 +467,48 @@ function displayProblems(doc: CountryEvidence, resolve: (path: string) => unknow
   return problems;
 }
 
+/** Every data value a claim binds is the value in the rule data, and numbers are shown and quoted. */
+function expectBindsHold(id: string, claim: Claim, resolve: (path: string) => unknown) {
+  for (const b of claim.binds) {
+    expect(resolve(b.path), `${id}: data at ${b.path}`).toStrictEqual(b.equals);
+    if (typeof b.equals === "number") {
+      const n = b.path.endsWith(".amount") ? b.equals / 100 : b.equals;
+      expect(numberAppearsIn(n, claim.display), `${id}: ${n} not in display`).toBe(true);
+      if (claim.kind === "fact") {
+        const inQuote = claim.mustQuote.flat().some((alt) => numberAppearsIn(n, alt));
+        expect(inQuote, `${id}: ${n} not required in any quote`).toBe(true);
+      }
+    }
+  }
+}
+
+/**
+ * A fact claim is proven: every number it shows is in a quote, every mustQuote group is quoted,
+ * and each quote proves part of it and passes refProblems() (verbatim in the archived source, in
+ * the section its pinpoint names, served to the viewer). `page` names the capture command's argument.
+ */
+function expectProven(id: string, claim: Claim, page: string) {
+  if (claim.kind === "policy") return;
+  const quotes = claim.evidence.map((e) => normalizeText(e.quote));
+  expect(
+    unquotedNumbers(`${claim.label} ${claim.display}`, quotes.join(" \u0000 ")),
+    `${id}: numbers or dates shown but stated in no quote`,
+  ).toEqual([]);
+  for (const group of claim.mustQuote) {
+    const found = group.some((alt) => quotes.some((q) => q.includes(normalizeText(alt))));
+    expect(found, `${id}: no quote contains any of ${JSON.stringify(group)}`).toBe(true);
+  }
+
+  for (const ref of claim.evidence) {
+    const where = `${id} ${ref.sourceId} ${ref.pinpoint}`;
+    const q = normalizeText(ref.quote);
+    // One footnote may back a claim only if its quote proves part of that claim.
+    const proves = claim.mustQuote.some((g) => g.some((alt) => q.includes(normalizeText(alt))));
+    expect(proves, `${where}: quote proves nothing this claim states`).toBe(true);
+    expect(refProblems(ref), `${where} (run bun tools/evidence/capture.ts ${page})`).toEqual([]);
+  }
+}
+
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("has at least one fully evidenced country", () => {
     expect(countries.map((c) => c.country)).toContain("AT");
@@ -331,6 +516,12 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
   it("serves every evidenced country from the API", () => {
     expect(Object.keys(COUNTRY_EVIDENCE).sort()).toEqual(countries.map((c) => c.country).sort());
+  });
+
+  it("loads every evidenced guide into the API, and links only to claims that exist", () => {
+    expect(guides.map((g) => g.slug)).toContain("us-fda-eyewear");
+    expect(Object.keys(GUIDE_EVIDENCE).sort()).toEqual(guides.map((g) => g.slug).sort());
+    expect(() => guideClaimLinks("us-fda-eyewear", ["no.such.claim"])).toThrow();
   });
 
   it("catches a displayed value that no quote states with its unit", () => {
@@ -347,6 +538,42 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     ]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
+    expect(unquotedNumbers("$1,000,000 or less", "$1,000,000 or less in gross receipts")).toEqual(
+      [],
+    );
+    expect(unquotedNumbers("$1,000,000 or less", "$1,500,000 or less")).toEqual(["1,000,000"]);
+  });
+
+  it("requires every displayed date, in any form, to be the same day in a quote", () => {
+    const fior = "This interim final rule is effective on January 5, 2027.";
+    expect(unquotedNumbers("from January 5, 2027", fior)).toEqual([]);
+    expect(unquotedNumbers("from 5 January 2027", fior)).toEqual([]);
+    expect(unquotedNumbers("from 2027-01-05", fior)).toEqual([]);
+    expect(unquotedNumbers("from 01/05/2027", fior)).toEqual([]);
+    // The reviewer's mutations: same day number and year, another month.
+    expect(unquotedNumbers("from February 5, 2027", fior)).toEqual(["February 5, 2027"]);
+    expect(
+      unquotedNumbers("from July 20, 2027", "compliance date ... is January 20, 2027."),
+    ).toEqual(["July 20, 2027"]);
+    expect(unquotedNumbers("from December 2, 2026", "effective February 2, 2026.")).toEqual([
+      "December 2, 2026",
+    ]);
+    // Source-note abbreviations and German forms.
+    expect(unquotedNumbers("on 29 November 2016", "[ 81 FR 85870 , Nov. 29, 2016]")).toEqual([]);
+    expect(unquotedNumbers("on 1 July 2026", "mit 1. Juli 2026")).toEqual([]);
+    // Dates without a year, and a month and year.
+    const renewal = "between October 1 and December 31 of each year";
+    expect(unquotedNumbers("between October 1 and December 31", renewal)).toEqual([]);
+    expect(unquotedNumbers("between October 1 and December 30", renewal)).toEqual(["December 30"]);
+    expect(unquotedNumbers("in February 2026", "on February 2, 2026")).toEqual([]);
+    expect(unquotedNumbers("in March 2026", "on February 2, 2026")).toEqual(["March 2026"]);
+    // Swapped endpoints of a fiscal year.
+    const fy = "FY 2027 (October 1, 2026, through September 30, 2027)";
+    expect(unquotedNumbers("(October 1, 2026, through September 30, 2027)", fy)).toEqual([]);
+    expect(unquotedNumbers("(September 30, 2026, through October 1, 2027)", fy)).toEqual([
+      "September 30, 2026",
+      "October 1, 2027",
+    ]);
   });
 
   it("rejects the historical €22 exemption displayed as €23 (quotes contain 'Article 23')", () => {
@@ -401,8 +628,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   });
 
   it("serves every cited snapshot at its hash-addressed path, within the static-asset limits", () => {
-    const served = servedEvidence(countries, sources, captures);
-    const refs = countries.flatMap((doc) => countryRefs(doc, sources));
+    const pages = [...countries, ...guides];
+    const served = servedEvidence(pages, sources, captures);
+    const refs = pages.flatMap((doc) => claimRefs(doc.claims, sources));
     expect(Object.keys(served).sort()).toEqual([...new Set(refs.map((r) => r.sourceId))].sort());
     for (const ref of refs) expect(servingProblems(ref, archive), ref.sourceId).toEqual([]);
     for (const [id, { snapshot }] of Object.entries(served)) {
@@ -414,7 +642,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("fails the gate when a snapshot byte or its recorded hash changes, and not when a PNG is deleted", () => {
     const at = countries.find((c) => c.country === "AT");
     expect(at).toBeDefined();
-    const refs = countryRefs(at as CountryEvidence, sources);
+    const refs = claimRefs((at as CountryEvidence).claims, sources);
     const ref = refs.find((r) => r.sourceId === "at-ustg-s10") as EvidenceRef;
     const snap = captures.snapshots["at-ustg-s10"];
     if (!snap) throw new Error("no snapshot for at-ustg-s10");
@@ -487,7 +715,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
   it("keeps each optional screenshot paired with the current archived snapshot of its source", () => {
     const keys = new Set(
-      countries.flatMap((doc) => countryRefs(doc, sources).map((ref) => evidenceKey(ref))),
+      [...countries, ...guides].flatMap((doc) =>
+        claimRefs(doc.claims, sources).map((ref) => evidenceKey(ref)),
+      ),
     );
     for (const [key, image] of Object.entries(captures.images)) {
       const snap = captures.snapshots[image.sourceId];
@@ -639,44 +869,182 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
       for (const [id, claim] of entries) {
         it(`${id} is proven`, () => {
-          for (const b of claim.binds) {
-            expect(resolvePath(context, b.path), `${id}: data at ${b.path}`).toStrictEqual(
-              b.equals,
-            );
-            if (typeof b.equals === "number") {
-              const n = b.path.endsWith(".amount") ? b.equals / 100 : b.equals;
-              expect(numberAppearsIn(n, claim.display), `${id}: ${n} not in display`).toBe(true);
-              if (claim.kind === "fact") {
-                const inQuote = claim.mustQuote.flat().some((alt) => numberAppearsIn(n, alt));
-                expect(inQuote, `${id}: ${n} not required in any quote`).toBe(true);
-              }
-            }
-          }
-          if (claim.kind === "policy") return;
+          expectBindsHold(id, claim, (p) => resolvePath(context, p));
+          expectProven(id, claim, doc.country);
+        });
+      }
+    });
+  }
+  it("resolves US pinpoints: CFR paragraphs, Federal Register pages and web-page sections", () => {
+    // eCFR renders designations in their own elements ("( c )"); references read "(d)(2)".
+    const cfr =
+      "§ 801.410 Use of lenses. ( a ) Findings. ( c ) ( 1 ) Must be fitted, see paragraph (d)(2). " +
+      "( 2 ) Option of glass. ( 3 ) Each glass lens tested. ( d ) ( 1 ) Referee test. " +
+      "( i ) Letter i or roman i. ( ii ) Roman ii. ( e ) Records for 3 years. " +
+      "[ 41 FR 6896 , Feb. 13, 1976]";
+    expect(quoteInPinpoint(cfr, "s 801.410(c)(1)", "Must be fitted, see paragraph (d)(2).")).toBe(
+      true,
+    );
+    expect(quoteInPinpoint(cfr, "s 801.410(c)(2)", "Must be fitted")).toBe(false);
+    expect(quoteInPinpoint(cfr, "s 801.410(c)", "Each glass lens tested.")).toBe(true);
+    expect(quoteInPinpoint(cfr, "s 801.410(d)", "Each glass lens tested.")).toBe(false);
+    expect(quoteInPinpoint(cfr, "s 801.410(e)", "Records for 3 years.")).toBe(true);
+    expect(quoteInPinpoint(cfr, "s 801.410(e)", "41 FR 6896")).toBe(false);
+    expect(quoteInPinpoint(cfr, "s 801.410(d)(1)(i)", "Roman ii.")).toBe(false);
+    expect(quoteInPinpoint(cfr, "s 801.411(c)(1)", "Must be fitted")).toBe(false);
 
-          const quotes = claim.evidence.map((e) => normalizeText(e.quote));
-          expect(
-            unquotedNumbers(`${claim.label} ${claim.display}`, quotes.join(" \u0000 ")),
-            `${id}: numbers or dates shown but stated in no quote`,
-          ).toEqual([]);
-          for (const group of claim.mustQuote) {
-            const found = group.some((alt) => quotes.some((q) => q.includes(normalizeText(alt))));
-            expect(found, `${id}: no quote contains any of ${JSON.stringify(group)}`).toBe(true);
-          }
+    const fr =
+      "[Federal Register Volume 91 ] [Pages 48134-48142] Intro text. [[Page 48135]] " +
+      "Fee table here. [[Page 48136]] Next page.";
+    expect(quoteInPinpoint(fr, "48134", "Intro text.")).toBe(true);
+    expect(quoteInPinpoint(fr, "48135", "Fee table here.")).toBe(true);
+    expect(quoteInPinpoint(fr, "48135", "Next page.")).toBe(false);
+    expect(quoteInPinpoint("no page markers", "48135", "no page")).toBe(null);
 
-          for (const ref of claim.evidence) {
-            const where = `${id} ${ref.sourceId} ${ref.pinpoint}`;
-            const q = normalizeText(ref.quote);
-            // One footnote may back a claim only if its quote proves part of that claim.
-            const proves = claim.mustQuote.some((g) =>
-              g.some((alt) => q.includes(normalizeText(alt))),
-            );
-            expect(proves, `${where}: quote proves nothing this claim states`).toBe(true);
+    const web = "Menu Registration Register here. United States Agent Name an agent. Labeling";
+    const headings = ["Registration", "United States Agent", "Labeling"];
+    expect(quoteInPinpoint(web, "section ‘United States Agent’", "Name an agent.", headings)).toBe(
+      true,
+    );
+    expect(quoteInPinpoint(web, "section ‘Registration’", "Name an agent.", headings)).toBe(false);
+    expect(quoteInPinpoint(web, "section ‘Registration’", "Register here.")).toBe(null);
+    // A table of contents repeats the headings first; the section is the one in the body.
+    const withToc = `Contents Registration United States Agent ${web}`;
+    expect(
+      quoteInPinpoint(withToc, "section ‘United States Agent’", "Name an agent.", headings),
+    ).toBe(true);
+    expect(quoteInPinpoint(withToc, "section ‘Registration’", "Name an agent.", headings)).toBe(
+      false,
+    );
+    expect(
+      htmlHeadings(
+        '<h2 class="x">United <em>States</em> Agent</h2><p>t <strong>bold</strong></p>' +
+          "<p><strong>Labeling</strong></p><h3>Importing</h3>" +
+          '<p><a class="ck-anchor" id="x"></a><strong>Anchored?</strong></p>',
+      ),
+    ).toEqual(["United States Agent", "Labeling", "Importing", "Anchored?"]);
+  });
+
+  for (const doc of guides) {
+    const context = { fdaEyewear };
+    const order = guideClaimOrder(doc);
+    const tables = doc.sections.flatMap((sec) =>
+      sec.blocks.flatMap((b) => ("table" in b ? [{ ...b.table, notes: [] }] : [])),
+    );
+
+    describe(`guide ${doc.slug}`, () => {
+      it("renders only defined claims and defines no unused ones", () => {
+        for (const id of order) expect(doc.claims[id], `undefined claim ${id}`).toBeDefined();
+        const used = new Set(order);
+        for (const id of Object.keys(doc.claims)) {
+          expect(used.has(id), `claim ${id} is never displayed`).toBe(true);
+        }
+        for (const t of tables) {
+          for (const row of t.rows) expect(row.length, `${t.id} row width`).toBe(t.columns.length);
+        }
+      });
+
+      it("names in each heading only CFR sections that a claim under it pinpoints", () => {
+        for (const sec of doc.sections) {
+          const ids = sec.blocks.flatMap((b) =>
+            "claim" in b ? [b.claim] : "table" in b ? b.table.rows.flat() : [],
+          );
+          const pinpoints = ids.flatMap(
+            (id) => doc.claims[id]?.evidence.map((e) => `${e.sourceId} ${e.pinpoint}`) ?? [],
+          );
+          const titles = [
+            sec.title,
+            ...tables.filter((t) => ids.includes(t.rows[0]?.[0] ?? "")).map((t) => t.title),
+          ];
+          for (const cited of titles.flatMap(headingCfrCitations)) {
+            const re = cited.includes(".")
+              ? new RegExp(` s ${cited.replace(".", "\\.")}(?![\\d])`)
+              : new RegExp(` s ${cited}\\.\\d`);
             expect(
-              refProblems(ref),
-              `${where} (run bun tools/evidence/capture.ts ${doc.country})`,
-            ).toEqual([]);
+              pinpoints.some((p) => re.test(` ${p.split(" ").slice(1).join(" ")}`)),
+              `${sec.id}: heading cites 21 CFR ${cited} but no claim under it pinpoints it`,
+            ).toBe(true);
           }
+        }
+      });
+
+      it("states no law in its open questions, and links each to displayed facts", () => {
+        for (const q of guideOpenQuestions(doc)) {
+          for (const id of q.about) {
+            expect(order.includes(id), `${q.section}: open question links undisplayed ${id}`).toBe(
+              true,
+            );
+            expect(doc.claims[id]?.kind, `${q.section}: ${id}`).toBe("fact");
+          }
+        }
+        // Reviewers' injections: a fact, a reason clause, a value, and a note with no claims.
+        const block = (text: string, about = ["reg.foreign"]) =>
+          GuideBlockSchema.safeParse({ open: { text, about } }).success;
+        expect(block("Foreign resellers never need to register with FDA.")).toBe(false);
+        expect(
+          block(
+            "The cited sources do not say whether resellers register, because foreign resellers never need to.",
+          ),
+        ).toBe(false);
+        expect(block("The cited sources do not say whether the fee is $13,785.")).toBe(false);
+        expect(block("The cited sources do not say whether a reseller registers.", [])).toBe(false);
+        expect(block("The cited sources do not say whether a reseller registers.")).toBe(true);
+      });
+
+      it("derives every enum cell from its data", () => {
+        expect(
+          displayProblems({ tables, claims: doc.claims }, (p) => resolvePath(context, p)),
+        ).toEqual([]);
+      });
+
+      it("fails the build for reviewers' display mutations", () => {
+        if (doc.slug !== "us-fda-eyewear") return;
+        const resolve = (p: string) => resolvePath(context, p);
+        const enumMutations: [string, string, string][] = [
+          ["cls.frame.class", "Class I", "Class II"],
+          ["cls.sun.510k", "Exempt, subject to § 886.9", "Required"],
+        ];
+        for (const [id, from, to] of enumMutations) {
+          const claim = doc.claims[id];
+          expect(claim?.display, id).toBe(from);
+          if (!claim) continue;
+          const mutated = { tables, claims: { ...doc.claims, [id]: { ...claim, display: to } } };
+          expect(
+            displayProblems(mutated, resolve).some((m) => m.startsWith(id)),
+            `${id}: "${from}" -> "${to}" passes`,
+          ).toBe(true);
+        }
+        const numberMutations: [string, string, string][] = [
+          ["imp.test", "50 inches", "60 inches"],
+          ["imp.records.sale", "3 years", "2 years"],
+          ["reg.fee", "$13,785", "$13,875"],
+          ["reg.timing", "30 days", "90 days"],
+          // Dates: the same day number and year in another month, and swapped endpoints.
+          ["chg.fior", "January 5, 2027", "February 5, 2027"],
+          ["ent.mail", "January 20, 2027", "July 20, 2027"],
+          ["chg.qmsr", "February 2, 2026", "December 2, 2026"],
+          [
+            "reg.fee",
+            "October 1, 2026, through September 30, 2027",
+            "September 30, 2026, through October 1, 2027",
+          ],
+          ["reg.timing", "October 1 and December 31", "October 1 and December 30"],
+        ];
+        for (const [id, from, to] of numberMutations) {
+          const claim = doc.claims[id];
+          expect(claim?.display, id).toContain(from);
+          if (!claim) continue;
+          const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+          expect(unquotedNumbers(claim.display.replace(from, to), quotes), id).not.toEqual([]);
+        }
+      });
+
+      for (const id of order) {
+        const claim = doc.claims[id];
+        if (!claim) continue;
+        it(`${id} is proven`, () => {
+          expectBindsHold(id, claim, (p) => resolvePath(context, p));
+          expectProven(id, claim, doc.slug);
         });
       }
     });

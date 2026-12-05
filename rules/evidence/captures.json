@@ -113,6 +113,252 @@
       "sha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152"
+    },
+    "us-cfr19-10-151": {
+      "path": "rules/evidence/snapshots/us-cfr19-10-151-00cd124576861afc.html.gz",
+      "sha256": "00cd124576861afc8e844f827bf541576056c648e34f9aeb73b5dec7cb7802a3",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-19?chapter=I&part=10&subpart=A&subject_group=ECFRb2e98fc4818cb20&section=10.151"
+    },
+    "us-cfr19-128-24": {
+      "path": "rules/evidence/snapshots/us-cfr19-128-24-d0bb665434ebc671.html.gz",
+      "sha256": "d0bb665434ebc6716a7bdf9003da2ad8c2e3926a152ac9156ecf1a8761bb11fd",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-19?chapter=I&part=128&subpart=C&section=128.24"
+    },
+    "us-cfr19-143-21": {
+      "path": "rules/evidence/snapshots/us-cfr19-143-21-d570aa036072d128.html.gz",
+      "sha256": "d570aa036072d128e50046346a3b3f92eaddb39ea04939d51d0c33d0e7ec7f7a",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-19?chapter=I&part=143&subpart=C&section=143.21"
+    },
+    "us-cfr19-145-12": {
+      "path": "rules/evidence/snapshots/us-cfr19-145-12-374ce58d6f9be00a.html.gz",
+      "sha256": "374ce58d6f9be00a1a6af06dd0327dc7ebaac5a87aae430100c88ff8fa17eb89",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-19?chapter=I&part=145&subpart=B&section=145.12"
+    },
+    "us-cfr19-145-31": {
+      "path": "rules/evidence/snapshots/us-cfr19-145-31-dff56469ec107f08.html.gz",
+      "sha256": "dff56469ec107f08afbdfe8adbcdcd726fbcc5923975f7f159f656dd365a489c",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-19?chapter=I&part=145&subpart=D&section=145.31"
+    },
+    "us-cfr21-1-72": {
+      "path": "rules/evidence/snapshots/us-cfr21-1-72-0b1719a45d6673a6.html.gz",
+      "sha256": "0b1719a45d6673a6a195dccdb569f10cd720769958735c839a8c991d68d504e6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=A&part=1&subpart=D&section=1.72"
+    },
+    "us-cfr21-1-76": {
+      "path": "rules/evidence/snapshots/us-cfr21-1-76-d3e4b4c69f1598ec.html.gz",
+      "sha256": "d3e4b4c69f1598ec62f443d33620897b0ce7541dfc8540a0d2c84926b9cd077d",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=A&part=1&subpart=D&section=1.76"
+    },
+    "us-cfr21-1-83": {
+      "path": "rules/evidence/snapshots/us-cfr21-1-83-442aa98e26bad76c.html.gz",
+      "sha256": "442aa98e26bad76ccf083476a6ceee26de446adfe2ac8949f43ab2d812378802",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=A&part=1&subpart=E&section=1.83"
+    },
+    "us-cfr21-1-94": {
+      "path": "rules/evidence/snapshots/us-cfr21-1-94-5301c21295f1ae11.html.gz",
+      "sha256": "5301c21295f1ae119589470460076864b0105f98389d6858001a5d92aede7c08",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=A&part=1&subpart=E&section=1.94"
+    },
+    "us-cfr21-801-1": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-1-f55df1ef274f8dbc.html.gz",
+      "sha256": "f55df1ef274f8dbc8f539f31c3aea84a7e07135d4650b438ff29c6c6fe63a6c0",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=A&section=801.1"
+    },
+    "us-cfr21-801-109": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-109-43b14cdae288c25e.html.gz",
+      "sha256": "43b14cdae288c25e79f41f012742d0d34d6d8bbe20c6a2e01899c9c8e3a1ae10",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=D&section=801.109"
+    },
+    "us-cfr21-801-15": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-15-589636f0e3921d20.html.gz",
+      "sha256": "589636f0e3921d20cd3cb252b19e2e4c02df2bf4f055050a7323ceb047d22d1e",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=A&section=801.15"
+    },
+    "us-cfr21-801-20": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-20-aa8b4386ac80eb62.html.gz",
+      "sha256": "aa8b4386ac80eb6224f422a5af6d9f9927c48d0d0ccd1cb27ef68e89f9e430ee",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=B&section=801.20"
+    },
+    "us-cfr21-801-30": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-30-633fd8b421af0f3d.html.gz",
+      "sha256": "633fd8b421af0f3d9bdbf8273814823ca8a76fb628cb66624b1a6059ed1a12ca",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=B&section=801.30"
+    },
+    "us-cfr21-801-410": {
+      "path": "rules/evidence/snapshots/us-cfr21-801-410-082f65f76952e0e9.html.gz",
+      "sha256": "082f65f76952e0e989a0331b54c85113ce641e32da110cccba0c7620f38e5154",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=801&subpart=H&section=801.410"
+    },
+    "us-cfr21-807-20": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-20-70636ff04aa59c9f.html.gz",
+      "sha256": "70636ff04aa59c9f67ff9254cdb68e802e419f6c7fcb738144a1207c71421729",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=B&section=807.20"
+    },
+    "us-cfr21-807-22": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-22-7d90ba6889519ad5.html.gz",
+      "sha256": "7d90ba6889519ad54e23d0b47e8b294d4204cc4edc593d23ede7dc59439f7b4b",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=B&section=807.22"
+    },
+    "us-cfr21-807-3": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-3-40cadda94180d87d.html.gz",
+      "sha256": "40cadda94180d87df64348766e041e154b76af39d4235200acfc9bca8a083996",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=A&section=807.3"
+    },
+    "us-cfr21-807-40": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-40-582b31d8d589f36f.html.gz",
+      "sha256": "582b31d8d589f36f768ff07c67a99af8e4de117069389baac2654c35282b88ef",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=C&section=807.40"
+    },
+    "us-cfr21-807-41": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-41-710dccf4cc09c8f5.html.gz",
+      "sha256": "710dccf4cc09c8f582a54d0499f4b18d54b793067f79c0ab6531dc1539902ae5",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=C&section=807.41"
+    },
+    "us-cfr21-807-65": {
+      "path": "rules/evidence/snapshots/us-cfr21-807-65-e2c986cd7f1cc492.html.gz",
+      "sha256": "e2c986cd7f1cc4922bafea52eb1846c18a2c14f41cdad46c40a1f3d1cfd5f6fb",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=807&subpart=D&section=807.65"
+    },
+    "us-cfr21-820-1": {
+      "path": "rules/evidence/snapshots/us-cfr21-820-1-02bae172f8f9446d.html.gz",
+      "sha256": "02bae172f8f9446d2ac8a024c3fa420077ef683b34d788ce569a75aee652f7ac",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=820&subpart=A&section=820.1"
+    },
+    "us-cfr21-820-3": {
+      "path": "rules/evidence/snapshots/us-cfr21-820-3-830ceca69447b8c2.html.gz",
+      "sha256": "830ceca69447b8c2d702d3028dd5972e818c935dc6cf20f1d5a0794b827b01c6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=820&subpart=A&section=820.3"
+    },
+    "us-cfr21-886-5842": {
+      "path": "rules/evidence/snapshots/us-cfr21-886-5842-d475a2037a6e7882.html.gz",
+      "sha256": "d475a2037a6e78829c480d099199127360d1bd0623e931db775f1b3c21d04326",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=886&subpart=F&section=886.5842"
+    },
+    "us-cfr21-886-5844": {
+      "path": "rules/evidence/snapshots/us-cfr21-886-5844-76aefe27e115d551.html.gz",
+      "sha256": "76aefe27e115d55126afaa88780ac3289a773729d8d273a1f23ea1e5838ec3f2",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=886&subpart=F&section=886.5844"
+    },
+    "us-cfr21-886-5850": {
+      "path": "rules/evidence/snapshots/us-cfr21-886-5850-b238498bbf1ab6e5.html.gz",
+      "sha256": "b238498bbf1ab6e5e432e1304b4f592df22c40f62e450625ae94998908dbc6c6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=886&subpart=F&section=886.5850"
+    },
+    "us-cfr21-886-9": {
+      "path": "rules/evidence/snapshots/us-cfr21-886-9-8d4ad8f1998b89f7.html.gz",
+      "sha256": "8d4ad8f1998b89f7c83c5521318809ff283e53a680e2688dfa30032d2beaddec",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-03/title-21?chapter=I&subchapter=H&part=886&subpart=A&section=886.9"
+    },
+    "us-fda-detention-hearing": {
+      "path": "rules/evidence/snapshots/us-fda-detention-hearing-f66184c532e89c6d.html.gz",
+      "sha256": "f66184c532e89c6d046534cdee2a6520d595b6c277d0afbe65ed401d79142280",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/industry/fda-import-process/detention-hearing"
+    },
+    "us-fda-eyewear-devices": {
+      "path": "rules/evidence/snapshots/us-fda-eyewear-devices-30452ecd13f737db.html.gz",
+      "sha256": "30452ecd13f737dbb9c1f40265b842ba859b212d0934a45e57797cb2552d4bdc",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/medical-devices/guidance-documents-medical-devices-and-radiation-emitting-products/sunglasses-spectacle-frames-spectacle-lens-and-magnifying-spectacles"
+    },
+    "us-fda-import-refusals": {
+      "path": "rules/evidence/snapshots/us-fda-import-refusals-70067f7c5c1ff5d9.html.gz",
+      "sha256": "70067f7c5c1ff5d93b21633c6718c422d177cd5c4c6fb3d9370ee63ac2813e61",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/industry/fda-import-process/import-refusals"
+    },
+    "us-fda-importing-devices": {
+      "path": "rules/evidence/snapshots/us-fda-importing-devices-5a2f8258a071038c.html.gz",
+      "sha256": "5a2f8258a071038c13542cf0f32e2d9c8bc6c06489698ab398c44accf9470200",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/industry/importing-fda-regulated-products/importing-medical-devices"
+    },
+    "us-fda-personal-importation": {
+      "path": "rules/evidence/snapshots/us-fda-personal-importation-fe26ab1d12b382eb.html.gz",
+      "sha256": "fe26ab1d12b382eb08e220776c9415627512a4560c72b2d6d4b5b7d0fbbe94d3",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/industry/import-basics/personal-importation"
+    },
+    "us-fda-who-must-register": {
+      "path": "rules/evidence/snapshots/us-fda-who-must-register-05beff4e0b5602be.html.gz",
+      "sha256": "05beff4e0b5602be65cbf2122d8543ec54281553a0a96f8ba201ec4e37a9c508",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.fda.gov/medical-devices/medical-device-establishment-registration-device-registration-and-listing/medical-device-establishment-registration-who-must-register-list-and-pay-fee"
+    },
+    "us-fr-2024-01709": {
+      "path": "rules/evidence/snapshots/us-fr-2024-01709-1d90197103802459.html.gz",
+      "sha256": "1d901971038024591b2aee3a8d1078309b8f61bb0a5326cc295c83e4e10a41cc",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2024-02-02/html/2024-01709.htm"
+    },
+    "us-fr-2025-16802": {
+      "path": "rules/evidence/snapshots/us-fr-2025-16802-48e363ce46dd46ae.html.gz",
+      "sha256": "48e363ce46dd46ae848cbd775e4fbfe0f41a26ccaec65f31643f7ccc9b2c2005",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2025-09-02/html/2025-16802.htm"
+    },
+    "us-fr-2026-12669": {
+      "path": "rules/evidence/snapshots/us-fr-2026-12669-b54ecaff21ef4a68.html.gz",
+      "sha256": "b54ecaff21ef4a68bb898bcf95def1bc1e65e48e1dedb0b7e23259b5afd086fb",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-06-24/html/2026-12669.htm"
+    },
+    "us-fr-2026-12670": {
+      "path": "rules/evidence/snapshots/us-fr-2026-12670-3d283b835c0313f9.html.gz",
+      "sha256": "3d283b835c0313f935b3d12d639af3caa8bdf35c1d44cb3af5efeb5656026d71",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-06-24/html/2026-12670.htm"
+    },
+    "us-fr-2026-15335": {
+      "path": "rules/evidence/snapshots/us-fr-2026-15335-9c080240e8c8f6ff.html.gz",
+      "sha256": "9c080240e8c8f6ff32b52dbba06db78a1a87f50c3f271311d9fdcea536325fc3",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-07-30/html/2026-15335.htm"
+    },
+    "us-fr-2026-20650": {
+      "path": "rules/evidence/snapshots/us-fr-2026-20650-4d25cb15c872f8ed.html.gz",
+      "sha256": "4d25cb15c872f8ed75003155d1e5e46f7686e45e5dab85a21e390957c0381127",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-08/html/2026-20650.htm"
+    },
+    "us-fr-2026-21600": {
+      "path": "rules/evidence/snapshots/us-fr-2026-21600-9e9cb9931ee90f28.html.gz",
+      "sha256": "9e9cb9931ee90f280bfd28fc3c407c976751d9d437a8c164d1c387c561ff4909",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-22/html/2026-21600.htm"
+    },
+    "us-fr-2026-22735": {
+      "path": "rules/evidence/snapshots/us-fr-2026-22735-6f31835d711b22f2.html.gz",
+      "sha256": "6f31835d711b22f2f991de425156d05a462dd8bc1715d156ad7b8d7fb5da4cfc",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm"
     }
   },
   "images": {

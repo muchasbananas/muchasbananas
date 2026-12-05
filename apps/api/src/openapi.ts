@@ -84,7 +84,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Evaluate shipment compliance & checkout requirements",
           description:
-            "Returns required checkout buyer IDs (e.g. KR PCCC, EU B2B VAT/EORI), DAP consent, carrier/EDI hints (e.g. IL Y864, US openFDA codes), required documents, and pre-ship blockers.",
+            "Returns required checkout buyer IDs (e.g. KR PCCC, EU B2B VAT/EORI), DAP consent, carrier/EDI hints (e.g. IL Y864, US openFDA codes), required documents, and pre-ship blockers. A hint, document or blocker that an evidenced page proves lists those claims in `claims` (its sourceUrl is the first claim); one that no evidenced claim proves carries verification: unverified.",
           requestBody: {
             required: true,
             content: {
