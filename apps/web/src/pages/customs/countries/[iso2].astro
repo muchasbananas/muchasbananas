@@ -348,7 +348,7 @@ const legacyFootnotes = orderedIds
                     </a>
                     <span class="text-[11px] text-muted-foreground">
                       fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
-                      <a href={archivePath(snap.sha256)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                      <a href={archivePath(snap.sha256, source.format)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
                     </span>
                   </p>
                   {shot && (

@@ -34,7 +34,12 @@ export interface ShipmentContext {
 
 export interface VerticalClassification {
   hs6: string;
-  nationalHint?: Record<string, string>;
+  /**
+   * Candidate national codes per destination tariff jurisdiction (10 digits). More than one means
+   * the classification is unclear between them; `unclear` then says why and names the rulings.
+   */
+  codes?: Record<string, string[]>;
+  unclear?: Record<string, string>;
   description?: string;
 }
 

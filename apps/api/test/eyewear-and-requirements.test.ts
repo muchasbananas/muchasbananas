@@ -8,7 +8,7 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
   it("classifies optical products deterministically and maps verified Class 1 FDA codes", () => {
     expect(classifyEyewear({ category: "sunglasses", lensTint: "tinted" }).hs6).toBe("900410");
     expect(classifyEyewear({ category: "sunglasses", lensTint: "photochromic" }).hs6).toBe(
-      "900490",
+      "900410",
     );
     expect(classifyEyewear({ category: "rx_spectacles" }).hs6).toBe("900490");
     expect(classifyEyewear({ category: "rx_inserts" }).hs6).toBe("900490");

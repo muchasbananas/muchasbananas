@@ -6,85 +6,6 @@
   "effectiveTo": null,
   "defaultCurrency": "GBP",
   "entries": {
-    "900410": {
-      "hs6": "900410",
-      "description": "Sunglasses",
-      "nationalCode": "9004109100",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "UK-Switzerland Trade Agreement",
-          "proofRequired": "origin_declaration"
-        },
-        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "FR": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" },
-        "SG": { "ratePct": 0, "program": "UK-Singapore FTA", "proofRequired": "origin_declaration" }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9004109100",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900490": {
-      "hs6": "900490",
-      "description": "Spectacles, goggles and the like, corrective, protective or other",
-      "nationalCode": "9004901000",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "UK-Switzerland Trade Agreement",
-          "proofRequired": "origin_declaration"
-        },
-        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9004901000",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900150": {
-      "hs6": "900150",
-      "description": "Spectacle lenses of materials other than glass, unmounted",
-      "nationalCode": "9001504100",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "UK-Switzerland Trade Agreement",
-          "proofRequired": "origin_declaration"
-        },
-        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "UK-Japan CEPA", "proofRequired": "origin_declaration" }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9001504100",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900311": {
-      "hs6": "900311",
-      "description": "Frames and mountings for spectacles, of plastics",
-      "nationalCode": "9003110000",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "UK-Switzerland Trade Agreement",
-          "proofRequired": "origin_declaration"
-        },
-        "IT": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/9003110000",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
     "610910": {
       "hs6": "610910",
       "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
@@ -96,7 +17,11 @@
           "program": "UK-Switzerland Trade Agreement",
           "proofRequired": "origin_declaration"
         },
-        "DE": { "ratePct": 0, "program": "UK-EU TCA", "proofRequired": "origin_declaration" }
+        "DE": {
+          "ratePct": 0,
+          "program": "UK-EU TCA",
+          "proofRequired": "origin_declaration"
+        }
       },
       "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/6109100010",
       "readDate": "2026-12-05",
@@ -112,6 +37,210 @@
       "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2/commodities/8517130000",
       "readDate": "2026-12-05",
       "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900140": {
+      "hs6": "900140",
+      "description": "Spectacle lenses of glass",
+      "nationalCodes": [
+        {
+          "code": "9001402000",
+          "description": "Spectacle lenses of glass, not for the correction of vision"
+        },
+        {
+          "code": "9001404100",
+          "description": "Spectacle lenses of glass for the correction of vision, both sides finished, single focal"
+        },
+        {
+          "code": "9001404900",
+          "description": "Spectacle lenses of glass for the correction of vision, both sides finished, other than single focal"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK–Switzerland Trade Agreement",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "UK–EU Trade and Cooperation Agreement"
+        }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001402000?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of other materials",
+      "nationalCodes": [
+        {
+          "code": "9001502000",
+          "description": "Spectacle lenses of other materials, not for the correction of vision"
+        },
+        {
+          "code": "9001504190",
+          "description": "Spectacle lenses of other materials for the correction of vision, both sides finished, single focal, other"
+        },
+        {
+          "code": "9001504990",
+          "description": "Spectacle lenses of other materials for the correction of vision, both sides finished, other than single focal, other"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK–Switzerland Trade Agreement",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "UK–EU Trade and Cooperation Agreement"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "UK-Japan CEPA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001502000?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2025-04-14",
+      "effectiveTo": null
+    },
+    "900311": {
+      "hs6": "900311",
+      "description": "Frames and mountings for spectacles, goggles or the like, of plastics",
+      "nationalCodes": [
+        {
+          "code": "9003110000",
+          "description": "Frames and mountings for spectacles, goggles or the like, of plastics"
+        }
+      ],
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003110000?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null
+    },
+    "900319": {
+      "hs6": "900319",
+      "description": "Frames and mountings for spectacles, goggles or the like, of other materials",
+      "nationalCodes": [
+        {
+          "code": "9003190040",
+          "description": "Frames and mountings for spectacles, goggles or the like, of base metal"
+        },
+        {
+          "code": "9003190090",
+          "description": "Frames and mountings for spectacles, goggles or the like, of other materials"
+        }
+      ],
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003190040?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null
+    },
+    "900390": {
+      "hs6": "900390",
+      "description": "Parts of frames and mountings for spectacles, goggles or the like",
+      "nationalCodes": [
+        {
+          "code": "9003900090",
+          "description": "Parts of frames and mountings for spectacles, goggles or the like, other than titanium-alloy parts"
+        }
+      ],
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003900090?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null
+    },
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004101000",
+          "description": "Sunglasses with lenses optically worked"
+        },
+        {
+          "code": "9004109100",
+          "description": "Sunglasses with lenses of plastics, not optically worked"
+        },
+        {
+          "code": "9004109900",
+          "description": "Sunglasses with other lenses, not optically worked"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK–Switzerland Trade Agreement",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "UK–EU Trade and Cooperation Agreement"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "UK-Japan CEPA",
+          "proofRequired": "origin_declaration"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "UK-Singapore FTA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004101000?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like, other than sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004901000",
+          "description": "Spectacles, goggles and the like other than sunglasses, with lenses of plastics"
+        },
+        {
+          "code": "9004909000",
+          "description": "Spectacles, goggles and the like other than sunglasses, other"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "UK–Switzerland Trade Agreement",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "UK–EU Trade and Cooperation Agreement"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "UK-Japan CEPA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004901000?as_of=2026-12-05",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2023-01-01",
       "effectiveTo": null
     }
   }

@@ -1,6 +1,6 @@
 /**
  * Archived source snapshots, served byte for byte from rules/evidence/snapshots at
- * /evidence/archive/<sha256>.html.gz (archivePath in evidence.ts). The name is the SHA-256 of
+ * /evidence/archive/<sha256>.<format>.gz (archivePath in evidence.ts). The name is the SHA-256 of
  * the fetched page; the file is its gzip, which the viewer decompresses and checks against the
  * name before showing it.
  */
@@ -14,8 +14,8 @@ import { SERVED_EVIDENCE } from "../../../lib/rules";
 const REPO_ROOT = resolve(process.cwd(), "../..");
 
 export const getStaticPaths = (() =>
-  Object.values(SERVED_EVIDENCE).map(({ snapshot }) => ({
-    params: { file: archivePath(snapshot.sha256).split("/").pop() },
+  Object.values(SERVED_EVIDENCE).map(({ source, snapshot }) => ({
+    params: { file: archivePath(snapshot.sha256, source.format).split("/").pop() },
     props: { path: snapshot.path },
   }))) satisfies GetStaticPaths;
 

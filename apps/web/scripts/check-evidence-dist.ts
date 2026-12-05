@@ -19,11 +19,13 @@ import {
   archivePath,
   CapturesManifestSchema,
   CountryEvidenceSchema,
+  type EvidenceDoc,
   EvidenceSourceSchema,
   type SourceIndex,
   servedEvidence,
   sourceIndex,
   sourceIndexPath,
+  TariffEvidenceSchema,
 } from "../../api/src/customs/evidence.ts";
 
 const ROOT = resolve(import.meta.dir, "../../..");
@@ -35,11 +37,15 @@ const sources = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
 const captures = CapturesManifestSchema.parse(capturesJson);
-const claimsDir = resolve(ROOT, "rules/evidence/claims");
-const countries = readdirSync(claimsDir)
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(claimsDir, f), "utf8"))));
-const served = servedEvidence(countries, sources, captures);
+const readDocs = (dir: string) =>
+  readdirSync(resolve(ROOT, dir))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")));
+const docs: EvidenceDoc[] = [
+  ...readDocs("rules/evidence/claims").map((j) => CountryEvidenceSchema.parse(j)),
+  ...readDocs("rules/evidence/tariffs").map((j) => TariffEvidenceSchema.parse(j)),
+];
+const served = servedEvidence(docs, sources, captures);
 
 const problems: string[] = [];
 const distFile = (urlPath: string) => join(DIST, decodeURIComponent(urlPath));
@@ -64,7 +70,7 @@ for (const [id, entry] of Object.entries(served)) {
     }
     indexes.set(id, built);
   }
-  const href = archivePath(entry.snapshot.sha256);
+  const href = archivePath(entry.snapshot.sha256, entry.source.format);
   const gz = read(href);
   if (!gz) continue;
   archiveBytes += gz.length;

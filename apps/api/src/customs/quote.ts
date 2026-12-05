@@ -3,10 +3,8 @@ import {
   activeThreshold,
   getActiveHandlingFeePolicy,
   getActiveLowValuePolicy,
-  getActiveUsCh99Rules,
   getCountryRule,
   getTariffEntry,
-  isEffectiveAt,
   loadDefaultRulePack,
   type RulePack,
 } from "./rulepack.js";
@@ -16,9 +14,17 @@ import {
   type QuoteRequest,
   QuoteRequestSchema,
   type QuoteResponse,
+  type TariffJurisdiction,
   type TraceStep,
   type UnknownItem,
 } from "./schemas.js";
+import {
+  nationalCodesOf,
+  preferenceFor,
+  type TariffContext,
+  type TariffDuty,
+  tariffDuty,
+} from "./tariff-duty.js";
 import { type DestinationContext, getVerticalPack } from "./verticals/index.js";
 
 /** IOSS covers consignments of an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l). */
@@ -30,6 +36,8 @@ const COMMISSION_UHF_GUIDANCE =
 const IOSS_START_DATE = "2021-07-01";
 /** Art. 2 of Regulation (EU) 2026/382: "until 1 July 2028"; whether that day is covered is unresolved. */
 const LOW_VALUE_DUTY_AMBIGUOUS_DATE = "2028-07-01";
+/** Origins named in USTR's proposed Section 301 actions of 3 December 2026 ("EU" for any member state). */
+const PROPOSED_301_ORIGINS = new Set(["CH", "EU", "CN", "JP", "KR", "TW", "TH", "VN", "IN"]);
 /** HS chapters treated as possibly excise goods (alcoholic beverages, tobacco); no excise mapping exists. */
 const POSSIBLE_EXCISE_CHAPTERS = ["22", "24"];
 
@@ -59,7 +67,12 @@ interface PreparedLine {
   id: string;
   hs6: string | null;
   description: string | null;
-  nationalCode: string | null;
+  /** Declarable national codes the line may be declared under in the destination tariff. */
+  candidates: string[];
+  /** Why the classification is unclear between `candidates`, when it is. */
+  classificationNote: string | null;
+  /** Whether a proof of preferential origin will be presented (line, else request). */
+  originProof: boolean;
   originCountry: string | null;
   quantity: number;
   unitNet: number;
@@ -109,22 +122,41 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   let totalOriginVatStripped = 0;
 
   for (const item of req.items) {
-    let resolvedHs6: string | null = item.hs6 ?? null;
-    let nationalHint: string | null = null;
+    let resolvedHs6: string | null = item.nationalCode?.slice(0, 6) ?? item.hs6 ?? null;
+    let candidates: string[] = item.nationalCode ? [item.nationalCode] : [];
+    let classificationNote: string | null = null;
+
+    if (item.nationalCode && item.hs6 && item.hs6 !== item.nationalCode.slice(0, 6)) {
+      unknowns.push({
+        code: "NATIONAL_CODE_HS6_MISMATCH",
+        lineId: item.id,
+        field: "nationalCode",
+        message: `nationalCode ${item.nationalCode} does not start with hs6 ${item.hs6}; the quote uses the national code.`,
+        severity: "warning",
+      });
+    }
 
     if (!resolvedHs6 && item.vertical) {
       const vPack = getVerticalPack(item.vertical);
       if (vPack?.classify && item.verticalAttrs) {
         const classified = vPack.classify(item.verticalAttrs);
         resolvedHs6 = classified.hs6;
-        if (destContext.tariffJurisdiction && classified.nationalHint) {
-          nationalHint = classified.nationalHint[destContext.tariffJurisdiction] ?? null;
+        const jur = destContext.tariffJurisdiction;
+        const codes = jur ? classified.codes?.[jur] : undefined;
+        if (codes) {
+          candidates = codes;
+          resolvedHs6 = codes[0]?.slice(0, 6) ?? resolvedHs6;
         }
+        classificationNote = (jur && classified.unclear?.[jur]) || null;
         trace.push({
           step: "vertical_classify",
           lineId: item.id,
           ruleId: `vertical:${vPack.id}`,
-          description: `Classified via vertical pack "${vPack.id}" to HS6 ${resolvedHs6}.`,
+          description: `Classified via vertical pack "${vPack.id}" (${classified.description ?? "eyewear"}) to ${
+            candidates.length > 0
+              ? `${jur} national code${candidates.length > 1 ? "s" : ""} ${candidates.join(", ")}`
+              : `HS6 ${resolvedHs6}`
+          }.`,
         });
       }
     }
@@ -191,7 +223,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       id: item.id,
       hs6: resolvedHs6,
       description: item.description?.trim().toLowerCase() || null,
-      nationalCode: nationalHint,
+      candidates,
+      classificationNote,
+      originProof: item.preferentialOriginProof ?? req.preferentialOriginProof,
       originCountry: resolvedOrigin,
       quantity: item.quantity,
       unitNet,
@@ -240,6 +274,14 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     if (!line) continue;
     line.allocatedShipping = allocatedShippings[i] ?? 0;
   }
+
+  const tariffContext = (jurisdiction: TariffJurisdiction): TariffContext => ({
+    pack,
+    jurisdiction,
+    effectiveAt,
+    shippedFrom: req.origin.country,
+    isEuMember: (iso2: string) => getCountryRule(pack, iso2)?.tariffJurisdiction === "EU",
+  });
 
   // Step 3: EU low-value consignments and Union handling fee.
   // From 1 July 2026 the EUR 150 duty relief is deleted (Council Regulation (EU) 2026/382, Art. 1).
@@ -336,11 +378,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const handlingFeeByLine = new Map<string, number>();
   const iossStatusEffects: string[] = [];
 
+  // A preference the quote can grant: proven origin, shipped directly (or, for SWITZ 1007, from
+  // Switzerland). A preference that depends on an unchecked indirect route does not count here,
+  // so such a line pays EUR 3 (PREFERENCE_INDIRECT_SHIPMENT explains it).
   const hasPreferentialRate = (line: PreparedLine): boolean => {
-    if (!line.hs6 || !line.originCountry || !req.preferentialOriginProof) return false;
+    if (!line.hs6) return false;
     const entry = getTariffEntry(pack, "EU", line.hs6, effectiveAt);
-    const fta = entry?.ftaRates[line.originCountry];
-    return Boolean(entry && fta && fta.ratePct < entry.mfnRatePct);
+    return Boolean(entry && preferenceFor(entry, line, tariffContext("EU")).status === "applies");
   };
 
   if (euLowValuePolicy?.appliesToBuyerTypes.includes(req.buyerType)) {
@@ -658,10 +702,48 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     const rawItem = req.items[i];
     if (!line || !rawItem) continue;
 
-    let nationalCode = line.nationalCode;
+    // The code to declare, when known: the one candidate, or the entry's only loaded code.
+    const singleCode = (): string | null => {
+      if (line.candidates.length > 0)
+        return line.candidates.length === 1 ? (line.candidates[0] ?? null) : null;
+      if (!line.hs6 || !destRule?.tariffJurisdiction) return null;
+      const entry = getTariffEntry(pack, destRule.tariffJurisdiction, line.hs6, effectiveAt);
+      const codes = entry ? nationalCodesOf(entry) : [];
+      return codes.length === 1 ? (codes[0] ?? null) : null;
+    };
+    let nationalCode: string | null = null;
     let dutyRatePct: number | null = 0;
     let dutyMethod: QuoteLineOutput["dutyMethod"] = "domestic";
     let lineDuty = 0;
+    let dutyRange: { min: number; max: number } | undefined;
+    const dutyValuationBase =
+      destRule?.valuationBase === "fob_plus_duty" || destRule?.valuationBase === "goods_only"
+        ? line.customsValueNet
+        : line.customsValueNet + line.allocatedShipping;
+
+    if (!isDomestic && line.candidates.length > 1) {
+      unknowns.push({
+        code: "CLASSIFICATION_UNCLEAR",
+        lineId: line.id,
+        field: "nationalCode",
+        severity: "warning",
+        verification: "unverified",
+        message:
+          `Line ${line.id} could be declared under ${line.candidates.join(" or ")} in the ${destRule?.tariffJurisdiction ?? ""} tariff. ${line.classificationNote ?? ""} The quote returns the duty range across these codes and charges the highest; pass nationalCode once the code is settled (for example by a binding ruling).`.replace(
+            / {2,}/g,
+            " ",
+          ),
+      });
+    } else if (!isDomestic && line.candidates.length === 1 && line.classificationNote) {
+      unknowns.push({
+        code: "CLASSIFICATION_ASSUMED",
+        lineId: line.id,
+        field: "nationalCode",
+        severity: "warning",
+        verification: "unverified",
+        message: `Line ${line.id} is classified under ${line.candidates[0]}. ${line.classificationNote}`,
+      });
+    }
 
     if (isDomestic) {
       dutyRatePct = 0;
@@ -671,11 +753,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       dutyRatePct = null;
       dutyMethod = "eu_low_value_per_item";
       lineDuty = euLowValueDutyByLine.get(line.id) ?? 0;
+      nationalCode = singleCode();
       if (line.hs6 && destRule?.tariffJurisdiction) {
         const entry = getTariffEntry(pack, destRule.tariffJurisdiction, line.hs6, effectiveAt);
-        if (entry) {
-          nationalCode = entry.nationalCode;
-        } else {
+        if (!entry) {
           unknowns.push({
             code: "MISSING_TARIFF_CELL",
             lineId: line.id,
@@ -690,12 +771,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       dutyRatePct = 0;
       dutyMethod = "de_minimis_relief";
       lineDuty = 0;
-      if (line.hs6 && destRule?.tariffJurisdiction) {
-        const entry = getTariffEntry(pack, destRule.tariffJurisdiction, line.hs6, effectiveAt);
-        if (entry) {
-          nationalCode = entry.nationalCode;
-        }
-      }
+      nationalCode = singleCode();
     } else if (!destRule?.tariffJurisdiction || !line.hs6) {
       dutyRatePct = null;
       dutyMethod = "unknown";
@@ -709,138 +785,58 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         });
       }
     } else {
-      const tariffEntry = getTariffEntry(pack, destRule.tariffJurisdiction, line.hs6, effectiveAt);
-      if (!tariffEntry) {
+      const ctx = tariffContext(destRule.tariffJurisdiction);
+      const tariffLine = {
+        id: line.id,
+        originCountry: line.originCountry,
+        originProof: line.originProof,
+      };
+      const codes = line.candidates.length > 0 ? line.candidates : [null];
+      const results = codes.map((code) => ({
+        code,
+        result: tariffDuty(tariffLine, code?.slice(0, 6) ?? line.hs6 ?? "", code, ctx),
+      }));
+      const seen = new Set(unknowns.map((u) => `${u.code}|${u.lineId}|${u.message}`));
+      for (const { result } of results) {
+        for (const u of result.unknowns) {
+          const k = `${u.code}|${u.lineId}|${u.message}`;
+          if (!seen.has(k)) unknowns.push(u);
+          seen.add(k);
+        }
+      }
+      const known = results.filter(
+        (r): r is { code: string | null; result: TariffDuty & { ratePct: number } } =>
+          r.result.ratePct !== null,
+      );
+      if (known.length < results.length || known.length === 0) {
         dutyRatePct = null;
         dutyMethod = "unknown";
         lineDuty = 0;
-        unknowns.push({
-          code: "MISSING_TARIFF_CELL",
-          lineId: line.id,
-          field: "hs6",
-          message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}.`,
-          severity: "warning",
-        });
+        nationalCode = singleCode();
+        for (const { result } of results) trace.push(...result.trace);
       } else {
-        nationalCode = tariffEntry.nationalCode;
-        let baseRate = tariffEntry.mfnRatePct;
-        dutyMethod = "mfn";
-
-        if (line.originCountry && req.preferentialOriginProof) {
-          const fta = tariffEntry.ftaRates[line.originCountry];
-          if (fta && fta.ratePct < baseRate) {
-            baseRate = fta.ratePct;
-            dutyMethod = "fta";
-            trace.push({
-              step: "tariff_fta",
-              lineId: line.id,
-              description: `Applied ${fta.program} preferential duty rate ${fta.ratePct}% for origin ${line.originCountry} on HS6 ${line.hs6}.`,
-              sourceUrl: tariffEntry.sourceUrl,
-              readDate: tariffEntry.readDate,
-              effectiveFrom: tariffEntry.effectiveFrom,
-              effectiveTo: tariffEntry.effectiveTo,
-            });
-          } else {
-            trace.push({
-              step: "tariff_mfn",
-              lineId: line.id,
-              description: `Applied ${destRule.tariffJurisdiction} MFN duty rate ${baseRate}% on HS6 ${line.hs6}.`,
-              sourceUrl: tariffEntry.sourceUrl,
-              readDate: tariffEntry.readDate,
-              effectiveFrom: tariffEntry.effectiveFrom,
-              effectiveTo: tariffEntry.effectiveTo,
-            });
-          }
-        } else {
+        // The highest duty is charged (a policy choice: quote the upper bound) and its steps
+        // traced; the others bound the range.
+        const highest = known.reduce((a, b) => (b.result.ratePct > a.result.ratePct ? b : a));
+        trace.push(...highest.result.trace);
+        dutyRatePct = highest.result.ratePct;
+        dutyMethod = highest.result.method;
+        lineDuty = percentOf(dutyValuationBase, highest.result.ratePct);
+        nationalCode = codes.length === 1 ? (highest.code ?? singleCode()) : null;
+        const lows = known.map((r) =>
+          percentOf(dutyValuationBase, r.result.minRatePct ?? r.result.ratePct),
+        );
+        const min = Math.min(...lows);
+        if (min < lineDuty) dutyRange = { min, max: lineDuty };
+        if (known.length > 1) {
           trace.push({
-            step: "tariff_mfn",
+            step: "tariff_classification_range",
             lineId: line.id,
-            description: `Applied ${destRule.tariffJurisdiction} MFN duty rate ${baseRate}% on HS6 ${line.hs6}.`,
-            sourceUrl: tariffEntry.sourceUrl,
-            readDate: tariffEntry.readDate,
-            effectiveFrom: tariffEntry.effectiveFrom,
-            effectiveTo: tariffEntry.effectiveTo,
+            description: `Duty across the candidate codes: ${known
+              .map((r) => `${r.code} ${r.result.ratePct}%`)
+              .join(", ")}. The quote charges the highest.`,
           });
         }
-
-        let effectiveRate = baseRate;
-
-        // US Chapter 99 stacking
-        if (destRule.tariffJurisdiction === "US") {
-          if (!line.originCountry) {
-            unknowns.push({
-              code: "US_CH99_ORIGIN_REQUIRED",
-              lineId: line.id,
-              field: "originCountry",
-              message: `US Chapter 99 origin surcharges cannot be evaluated for line ${line.id} without originCountry.`,
-              severity: "blocking",
-            });
-          } else {
-            const ch99Rules = getActiveUsCh99Rules(pack, line.originCountry, line.hs6, effectiveAt);
-            if (ch99Rules.length > 0) {
-              const overrides = ch99Rules.filter((r) => r.stackMode === "override");
-              const adds = ch99Rules.filter((r) => r.stackMode === "add");
-              const caps = ch99Rules.filter((r) => r.stackMode === "cap_total");
-
-              for (const r of overrides) {
-                effectiveRate = r.ratePct;
-                trace.push({
-                  step: "us_ch99_override",
-                  lineId: line.id,
-                  ruleId: r.id,
-                  description: `Applied US Chapter 99 override (${r.heading}): ${r.ratePct}% (${r.title}).`,
-                  citation: r.citation,
-                  sourceUrl: r.sourceUrl,
-                  readDate: r.readDate,
-                  effectiveFrom: r.effectiveFrom,
-                  effectiveTo: r.effectiveTo,
-                });
-              }
-
-              for (const r of adds) {
-                effectiveRate = Number((effectiveRate + r.ratePct).toFixed(4));
-                trace.push({
-                  step: "us_ch99_add",
-                  lineId: line.id,
-                  ruleId: r.id,
-                  description: `Stacked US Chapter 99 surcharge (${r.heading}): +${r.ratePct}% (${r.title}).`,
-                  citation: r.citation,
-                  sourceUrl: r.sourceUrl,
-                  readDate: r.readDate,
-                  effectiveFrom: r.effectiveFrom,
-                  effectiveTo: r.effectiveTo,
-                });
-              }
-
-              for (const r of caps) {
-                if (effectiveRate > r.ratePct) {
-                  effectiveRate = r.ratePct;
-                }
-                trace.push({
-                  step: "us_ch99_cap_total",
-                  lineId: line.id,
-                  ruleId: r.id,
-                  description: `Applied US Chapter 99 total duty cap (${r.heading}): capped at ${r.ratePct}% (${r.title}).`,
-                  citation: r.citation,
-                  sourceUrl: r.sourceUrl,
-                  readDate: r.readDate,
-                  effectiveFrom: r.effectiveFrom,
-                  effectiveTo: r.effectiveTo,
-                });
-              }
-
-              dutyMethod = "ch99_stacked";
-            }
-          }
-        }
-
-        dutyRatePct = effectiveRate;
-        const dutyValuationBase =
-          destRule.valuationBase === "fob_plus_duty" || destRule.valuationBase === "goods_only"
-            ? line.customsValueNet
-            : line.customsValueNet + line.allocatedShipping;
-
-        lineDuty = percentOf(dutyValuationBase, effectiveRate);
       }
     }
 
@@ -923,6 +919,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       customsValueNet: money(line.customsValueNet, currency),
       allocatedShipping: money(line.allocatedShipping, currency),
       dutyRatePct,
+      ...(dutyRange && {
+        dutyRange: { min: money(dutyRange.min, currency), max: money(dutyRange.max, currency) },
+      }),
+      ...(line.candidates.length > 1 && !isDomestic && { candidateCodes: line.candidates }),
       dutyMethod,
       duty: money(lineDuty, currency),
       importTaxRatePct,
@@ -931,6 +931,40 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       unionHandlingFee: money(handlingFeeByLine.get(line.id) ?? 0, currency),
       lineLandedTotal: money(0, currency),
     });
+  }
+
+  // US: what the Chapter 99 model leaves out.
+  if (
+    !isDomestic &&
+    destRule?.tariffJurisdiction === "US" &&
+    effectiveAt >= pack.usCh99.modelledFrom
+  ) {
+    unknowns.push({
+      code: "US_CH99_SCOPE",
+      field: "items",
+      severity: "warning",
+      verification: "unverified",
+      message:
+        "Chapter 99 is modelled for the US note 52 duties of the origins loaded and for Section 301 List 4A (China). Product-specific Chapter 99 measures (for example Section 232) and exclusions are not evaluated.",
+    });
+    const proposed = prepared.filter(
+      (l) =>
+        l.originCountry &&
+        PROPOSED_301_ORIGINS.has(
+          getCountryRule(pack, l.originCountry)?.tariffJurisdiction === "EU"
+            ? "EU"
+            : l.originCountry,
+        ),
+    );
+    if (effectiveAt >= "2026-12-03" && proposed.length > 0) {
+      unknowns.push({
+        code: "US_SECTION301_PROPOSED",
+        field: "originCountry",
+        severity: "warning",
+        verification: "unverified",
+        message: `On 3 December 2026 USTR proposed further Section 301 action for some origins of lines ${proposed.map((l) => l.id).join(", ")}. For Switzerland and the EU it proposes a tariff of up to 15 % net of MFN rates and existing Section 301 tariffs (an all-in ceiling, not an addition to note 52). These are proposals only; the quote does not apply them.`,
+      });
+    }
   }
 
   // Step 6: Parcel-level tax_amount de minimis (e.g., Switzerland CHF 5 minimum collection threshold)
@@ -1165,8 +1199,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         : {}),
     },
     ...(carrierBrokerageOut ? { carrierBrokerage: carrierBrokerageOut } : {}),
-    // No trace step carries claim-level evidence yet, so every step is labelled unverified.
-    trace: trace.map((t) => ({ ...t, verification: "unverified" as const })),
+    // A step with tariff claims carries its own label (tariff-duty.ts); every other step has no
+    // claim-level evidence yet and is labelled unverified.
+    trace: trace.map((t) => (t.claims ? t : { ...t, verification: "unverified" as const })),
     unknowns,
   };
 }

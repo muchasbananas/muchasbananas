@@ -1,38 +1,144 @@
 ---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  archivePath,
+  type Claim,
+  type EvidenceRef,
+  evidenceKey,
+  viewerPath,
+} from "../../../../../../api/src/customs/evidence";
+import SuggestCorrection from "../../../../components/SuggestCorrection.astro";
+import UnverifiedLabel from "../../../../components/UnverifiedLabel.astro";
 import Layout from "../../../../layouts/Layout.astro";
-import { TARIFF_FILES, type TariffJurKey } from "../../../../lib/rules";
+import {
+  EVIDENCE_CAPTURES,
+  EVIDENCE_SOURCES,
+  SERVED_EVIDENCE,
+  TARIFF_EVIDENCE,
+  TARIFF_FILES,
+  type TariffJurKey,
+} from "../../../../lib/rules";
+
+interface Entry {
+  hs6: string;
+  description: string;
+  nationalCode?: string;
+  nationalCodes?: { code: string; description: string }[];
+  mfnRatePct: number;
+  ftaRates: Record<string, { ratePct: number; program: string; proofRequired?: string; docCode?: string }>;
+  sourceUrl: string;
+  readDate: string;
+  effectiveFrom: string;
+}
 
 export function getStaticPaths() {
-  const paths: Array<{
-    params: { jur: string; hs6: string };
-    props: {
-      jur: TariffJurKey;
-      entry: (typeof TARIFF_FILES)[TariffJurKey]["entries"][keyof (typeof TARIFF_FILES)[TariffJurKey]["entries"]];
-    };
-  }> = [];
-
+  const paths: Array<{ params: { jur: string; hs6: string }; props: { jur: TariffJurKey; entry: Entry } }> = [];
   for (const jur of Object.keys(TARIFF_FILES) as TariffJurKey[]) {
-    const file = TARIFF_FILES[jur];
-    for (const [hs6, entry] of Object.entries(file.entries)) {
-      paths.push({
-        params: { jur: jur.toLowerCase(), hs6 },
-        props: { jur, entry: entry as any },
-      });
+    for (const [hs6, entry] of Object.entries(TARIFF_FILES[jur].entries)) {
+      paths.push({ params: { jur: jur.toLowerCase(), hs6 }, props: { jur, entry: entry as Entry } });
     }
   }
   return paths;
 }
 
 const { jur, entry } = Astro.props;
-const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
-  [string, { ratePct: number; program: string; proofRequired?: string; docCode?: string }]
->;
-import UnverifiedLabel from "../../../../components/UnverifiedLabel.astro";
+const pageUrl = new URL(Astro.url.pathname, "https://muchasbananas.com").toString();
+const ftaList = Object.entries(entry.ftaRates ?? {});
+const codes = entry.nationalCodes ?? (entry.nationalCode ? [{ code: entry.nationalCode, description: entry.description }] : []);
+
+// ---------------------------------------------------------------------------
+// Evidence mode: the entry is covered by rules/evidence/tariffs/<JUR>.json. Every value shown
+// is a claim with footnotes; the claims' anchors (`#claim-<id>`) are linked from API traces.
+// ---------------------------------------------------------------------------
+const doc = TARIFF_EVIDENCE[jur];
+const covered = Boolean(doc?.covers.includes(entry.hs6));
+
+function required<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) {
+    throw new Error(`${jur} ${entry.hs6} tariff evidence page: ${what}. Run bun run check:evidence.`);
+  }
+  return value;
+}
+
+/** The claims about this entry: its own values, then the jurisdiction-wide ones (Chapter 99). */
+const prefix = `tariff.entries.${entry.hs6}.`;
+const claimRows: [string, Claim][] = covered && doc
+  ? (Object.entries(doc.claims) as [string, Claim][]).filter(([, c]) =>
+      c.binds.some((b) => b.path.startsWith(prefix) || b.path.startsWith("ch99.")),
+    )
+  : [];
+const omitted = covered && doc
+  ? doc.omitted.filter((o) => o.path.startsWith(prefix))
+  : [];
+
+interface Footnote {
+  num: number;
+  key: string;
+  ref: EvidenceRef;
+  claims: { id: string; label: string; display: string }[];
+}
+const footnotes: Footnote[] = [];
+const claimNotes = new Map<string, number[]>();
+for (const [id, claim] of claimRows) {
+  const nums: number[] = [];
+  for (const ref of claim.evidence) {
+    const key = evidenceKey(ref);
+    required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+    required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot for ${ref.sourceId}`);
+    let fn = footnotes.find((f) => f.key === key);
+    if (!fn) {
+      fn = { num: footnotes.length + 1, key, ref, claims: [] };
+      footnotes.push(fn);
+    }
+    fn.claims.push({ id, label: claim.label, display: claim.display });
+    nums.push(fn.num);
+  }
+  claimNotes.set(id, [...new Set(nums)].sort((a, b) => a - b));
+}
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+function quoteRuns(quote: string, emphasis: readonly string[]) {
+  const marks = new Array<boolean>(quote.length).fill(false);
+  for (const e of emphasis) {
+    const at = quote.indexOf(e);
+    if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
+  }
+  const runs: { text: string; em: boolean }[] = [];
+  for (let i = 0; i < quote.length; i++) {
+    const em = marks[i] ?? false;
+    const last = runs[runs.length - 1];
+    if (last && last.em === em) last.text += quote[i];
+    else runs.push({ text: quote[i] ?? "", em });
+  }
+  return runs;
+}
+
+const REPO_ROOT = resolve(process.cwd(), "../..");
+const viewerUrl = (ref: EvidenceRef) => {
+  const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+  if (!existsSync(resolve(REPO_ROOT, snap.path))) required(null, `snapshot file missing: ${snap.path}`);
+  required(SERVED_EVIDENCE[ref.sourceId]?.refs[evidenceKey(ref)], `${ref.sourceId} quote not served`);
+  return viewerPath(ref);
+};
+const screenshotUrl = (ref: EvidenceRef) => {
+  if (!EVIDENCE_SOURCES[ref.sourceId]?.screenshot) return null;
+  const rel = required(EVIDENCE_CAPTURES.images[evidenceKey(ref)], `no screenshot for ${ref.sourceId} ${ref.pinpoint}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `screenshot file missing: ${rel}`);
+  return rel.replace(/^apps\/web\/public/, "");
+};
 ---
 
 <Layout
   title={`${jur} Tariff HS ${entry.hs6} (${entry.mfnRatePct}% MFN) — Muchas Bananas`}
-  description={`${jur} customs duty data for HS6 ${entry.hs6} (${entry.description}): MFN rate and preferential origins. Unverified: evidence pending.`}
+  description={`${jur} customs duty data for HS6 ${entry.hs6} (${entry.description}): MFN rate and preferential origins.${covered ? " Every value footnoted to its official source." : " Unverified: evidence pending."}`}
   activeNav="customs"
 >
   <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
@@ -44,90 +150,194 @@ import UnverifiedLabel from "../../../../components/UnverifiedLabel.astro";
         <div class="flex items-center gap-2 pt-1">
           <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{jur}</span>
           <span class="rounded bg-secondary px-2 py-0.5 text-xs font-mono">HS6 {entry.hs6}</span>
-          <span class="text-xs font-mono text-muted-foreground">National: {entry.nationalCode}</span>
         </div>
         <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{entry.description}</h1>
       </div>
     </header>
 
-    <UnverifiedLabel banner />
-
-    <UnverifiedLabel />
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">MFN Duty Rate</p>
-        <p class="mt-1 text-2xl font-semibold font-mono">
-          {entry.mfnRatePct}%<sup class="ml-0.5 text-xs font-normal"><a href="#ref-1" class="text-muted-foreground hover:text-foreground">[1]</a></sup>
-        </p>
-      </div>
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">FTA Partner Origins</p>
-        <p class="mt-1 text-2xl font-semibold font-mono">
-          {ftaList.length}<sup class="ml-0.5 text-xs font-normal"><a href="#ref-1" class="text-muted-foreground hover:text-foreground">[1]</a></sup>
-        </p>
-      </div>
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">Effective From</p>
-        <p class="mt-1 text-lg font-semibold font-mono">{entry.effectiveFrom}</p>
-      </div>
-    </div>
-
-    {ftaList.length > 0 && (
-      <section class="space-y-3">
-        <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Preferential FTA Rates <UnverifiedLabel /></h2>
-        <div class="rounded-lg border overflow-hidden">
-          <table class="w-full text-sm">
-            <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
-              <tr>
-                <th class="px-4 py-2.5 text-left font-medium">Origin</th>
-                <th class="px-4 py-2.5 text-left font-medium">Rate</th>
-                <th class="px-4 py-2.5 text-left font-medium">Agreement</th>
-                <th class="px-4 py-2.5 text-left font-medium">Doc / Proof</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y text-xs">
-              {ftaList.map(([iso2, fta]) => (
+    {covered && doc ? (
+      <>
+        <section class="space-y-3">
+          <h2 class="text-lg font-semibold tracking-tight">Duty data and its sources</h2>
+          <p class="text-xs text-muted-foreground">
+            Each value is quoted from its official source below, with the archived copy it was read from.
+          </p>
+          <div class="rounded-lg border overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
                 <tr>
-                  <td class="px-4 py-2.5 font-mono font-semibold">{iso2}</td>
-                  <td class="px-4 py-2.5 font-mono">{fta.ratePct}%</td>
-                  <td class="px-4 py-2.5">{fta.program}</td>
-                  <td class="px-4 py-2.5 font-mono text-muted-foreground">
-                    {fta.docCode ? `${fta.docCode} · ` : ""}{fta.proofRequired ?? "origin_declaration"}
-                  </td>
+                  <th class="px-4 py-2.5 text-left font-medium">What</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Value</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y text-xs align-top">
+                {claimRows.map(([id, claim]) => (
+                  <tr>
+                    <td class="px-4 py-3 font-medium">{claim.label}</td>
+                    <td id={`claim-${id}`} class="px-4 py-3 scroll-mt-20 text-muted-foreground">
+                      {claim.display}
+                      {(claimNotes.get(id) ?? []).map((n) => (
+                        <sup class="ml-0.5 font-mono text-[10px]">
+                          <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                        </sup>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {omitted.length > 0 && (
+          <section class="space-y-3">
+            <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Not verified <UnverifiedLabel /></h2>
+            <p class="text-xs text-muted-foreground">
+              The API still applies these values; they have not been checked against the source yet, and its output labels them unverified.
+            </p>
+            <ul class="list-disc pl-4 space-y-1 text-xs">
+              {omitted.map((o) => {
+                const key = o.path.split(".").pop() ?? "";
+                const fta = entry.ftaRates[key];
+                return <li>{o.label}{fta ? `: ${fta.ratePct}% (${fta.program})` : ""}</li>;
+              })}
+            </ul>
+          </section>
+        )}
+
+        <section class="border-t pt-6 space-y-3" id="references">
+          <h2 class="text-base font-semibold tracking-tight">References</h2>
+          <p class="text-xs text-muted-foreground">
+            Citations follow OSCOLA. Highlighting in quotations is ours (emphasis added).
+          </p>
+          <ol class="space-y-4 text-xs">
+            {footnotes.map(({ num, ref, claims }) => {
+              const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+              const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+              const shot = screenshotUrl(ref);
+              return (
+                <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
+                  <p class="leading-relaxed">
+                    <span class="font-mono font-semibold">[{num}]</span>{" "}
+                    {source.oscola}, {ref.pinpoint}{" "}
+                    &lt;<a href={source.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{source.url}</a>&gt;
+                    {` accessed ${longDate(snap.fetchedAt)}`}.
+                  </p>
+                  <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
+                  <blockquote class="border-l-2 pl-3 leading-relaxed break-all" lang={source.language}>
+                    &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
+                      r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                    )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                  </blockquote>
+                  <p class="space-x-3">
+                    <a href={viewerUrl(ref)} class="underline underline-offset-2">
+                      View the quote highlighted in the archived copy
+                    </a>
+                    <span class="text-[11px] text-muted-foreground">
+                      fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+                      <a href={archivePath(snap.sha256, source.format)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                    </span>
+                  </p>
+                  {shot && (
+                    <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+                      Screenshot of the highlighted quote in the PDF's text layer
+                    </a>
+                  )}
+                  <div class="space-y-1 border-t pt-2">
+                    <p class="text-muted-foreground">Supports:</p>
+                    <ul class="space-y-1">
+                      {claims.map((c) => (
+                        <li class="flex flex-wrap items-baseline justify-between gap-2">
+                          <span>{c.label}</span>
+                          <SuggestCorrection pageUrl={pageUrl} claimId={c.id} claimLabel={c.label} currentValue={c.display} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </>
+    ) : (
+      <>
+        <UnverifiedLabel banner />
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">MFN Duty Rate</p>
+            <p class="mt-1 text-2xl font-semibold font-mono">
+              {entry.mfnRatePct}%<sup class="ml-0.5 text-xs font-normal"><a href="#ref-1" class="text-muted-foreground hover:text-foreground">[1]</a></sup>
+            </p>
+          </div>
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">National codes</p>
+            <p class="mt-1 text-sm font-semibold font-mono">{codes.map((c) => c.code).join(", ") || "none"}</p>
+          </div>
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">Effective From</p>
+            <p class="mt-1 text-lg font-semibold font-mono">{entry.effectiveFrom}</p>
+          </div>
         </div>
-      </section>
+
+        {ftaList.length > 0 && (
+          <section class="space-y-3">
+            <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Preferential FTA Rates <UnverifiedLabel /></h2>
+            <div class="rounded-lg border overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+                  <tr>
+                    <th class="px-4 py-2.5 text-left font-medium">Origin</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Rate</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Agreement</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Doc / Proof</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y text-xs">
+                  {ftaList.map(([iso2, fta]) => (
+                    <tr>
+                      <td class="px-4 py-2.5 font-mono font-semibold">{iso2}</td>
+                      <td class="px-4 py-2.5 font-mono">{fta.ratePct}%</td>
+                      <td class="px-4 py-2.5">{fta.program}</td>
+                      <td class="px-4 py-2.5 font-mono text-muted-foreground">
+                        {fta.docCode ? `${fta.docCode} · ` : ""}{fta.proofRequired ?? "origin_declaration"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        <section class="border-t pt-6 space-y-3" id="references">
+          <h2 class="text-base font-semibold tracking-tight">References &amp; Official Sources</h2>
+          <ol class="space-y-3 text-xs">
+            <li id="ref-1" class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-semibold text-foreground">[1]</span>
+                  <span class="font-medium text-foreground">{jur} Official Customs Tariff Schedule (HS {entry.hs6})</span>
+                </div>
+                <span class="font-mono text-[11px] text-muted-foreground">read {entry.readDate}</span>
+              </div>
+              <a
+                href={entry.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
+              >
+                {entry.sourceUrl}
+              </a>
+            </li>
+          </ol>
+        </section>
+      </>
     )}
 
     <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
       <p class="font-medium text-foreground">Query via API</p>
       <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/tariffs/{jur}/{entry.hs6}</code></pre>
-    </section>
-
-    <section class="border-t pt-6 space-y-3" id="references">
-      <h2 class="text-base font-semibold tracking-tight">References &amp; Official Sources</h2>
-      <ol class="space-y-3 text-xs">
-        <li id="ref-1" class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="font-mono font-semibold text-foreground">[1]</span>
-              <span class="font-medium text-foreground">{jur} Official Customs Tariff Schedule (HS {entry.hs6})</span>
-            </div>
-            <span class="font-mono text-[11px] text-muted-foreground">read {entry.readDate}</span>
-          </div>
-          <a
-            href={entry.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
-          >
-            {entry.sourceUrl}
-          </a>
-        </li>
-      </ol>
     </section>
   </div>
 </Layout>

@@ -11,8 +11,14 @@
     "sourceUrl": "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
     "effectiveFrom": "2026-07-01",
     "effectiveTo": "2028-06-30",
-    "maxIntrinsicValue": { "amount": 15000, "currency": "EUR" },
-    "perItemDuty": { "amount": 300, "currency": "EUR" },
+    "maxIntrinsicValue": {
+      "amount": 15000,
+      "currency": "EUR"
+    },
+    "perItemDuty": {
+      "amount": 300,
+      "currency": "EUR"
+    },
     "appliesToBuyerTypes": ["B2C"]
   },
   "handlingFeePolicy": {
@@ -21,128 +27,13 @@
     "sourceUrl": "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj",
     "effectiveFrom": "2026-11-01",
     "effectiveTo": null,
-    "perItemFee": { "amount": 200, "currency": "EUR" },
+    "perItemFee": {
+      "amount": 200,
+      "currency": "EUR"
+    },
     "appliesToBuyerTypes": ["B2C"]
   },
   "entries": {
-    "900410": {
-      "hs6": "900410",
-      "description": "Sunglasses",
-      "nationalCode": "9004109100",
-      "mfnRatePct": 2.9,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "EU-Switzerland FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "GB": { "ratePct": 0, "program": "EU-UK TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "EU-Japan EPA", "proofRequired": "origin_declaration" },
-        "CA": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
-        "SG": {
-          "ratePct": 0,
-          "program": "EU-Singapore FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "KR": { "ratePct": 0, "program": "EU-Korea FTA", "proofRequired": "origin_declaration" },
-        "NO": { "ratePct": 0, "program": "EEA Agreement", "proofRequired": "origin_declaration" },
-        "IL": {
-          "ratePct": 0,
-          "program": "EU-Israel Association Agreement",
-          "proofRequired": "origin_declaration",
-          "docCode": "Y864"
-        }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/9004109100",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900490": {
-      "hs6": "900490",
-      "description": "Spectacles, goggles and the like, corrective, protective or other (excluding sunglasses)",
-      "nationalCode": "9004901000",
-      "mfnRatePct": 2.9,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "EU-Switzerland FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "GB": { "ratePct": 0, "program": "EU-UK TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "EU-Japan EPA", "proofRequired": "origin_declaration" },
-        "CA": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
-        "SG": {
-          "ratePct": 0,
-          "program": "EU-Singapore FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "KR": { "ratePct": 0, "program": "EU-Korea FTA", "proofRequired": "origin_declaration" },
-        "NO": { "ratePct": 0, "program": "EEA Agreement", "proofRequired": "origin_declaration" },
-        "IL": {
-          "ratePct": 0,
-          "program": "EU-Israel Association Agreement",
-          "proofRequired": "origin_declaration",
-          "docCode": "Y864"
-        }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/9004901000",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900150": {
-      "hs6": "900150",
-      "description": "Spectacle lenses of materials other than glass, unmounted",
-      "nationalCode": "9001504100",
-      "mfnRatePct": 2.9,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "EU-Switzerland FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "GB": { "ratePct": 0, "program": "EU-UK TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "EU-Japan EPA", "proofRequired": "origin_declaration" },
-        "CA": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
-        "SG": {
-          "ratePct": 0,
-          "program": "EU-Singapore FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "KR": { "ratePct": 0, "program": "EU-Korea FTA", "proofRequired": "origin_declaration" },
-        "NO": { "ratePct": 0, "program": "EEA Agreement", "proofRequired": "origin_declaration" },
-        "IL": {
-          "ratePct": 0,
-          "program": "EU-Israel Association Agreement",
-          "proofRequired": "origin_declaration",
-          "docCode": "Y864"
-        }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/9001504100",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900311": {
-      "hs6": "900311",
-      "description": "Frames and mountings for spectacles, goggles or the like, of plastics",
-      "nationalCode": "9003110000",
-      "mfnRatePct": 2.2,
-      "ftaRates": {
-        "CH": {
-          "ratePct": 0,
-          "program": "EU-Switzerland FTA",
-          "proofRequired": "origin_declaration"
-        },
-        "GB": { "ratePct": 0, "program": "EU-UK TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "EU-Japan EPA", "proofRequired": "origin_declaration" }
-      },
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/9003110000",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
     "610910": {
       "hs6": "610910",
       "description": "T-shirts, singlets and other vests, knitted or crocheted, of cotton",
@@ -154,9 +45,21 @@
           "program": "EU-Switzerland FTA",
           "proofRequired": "origin_declaration"
         },
-        "GB": { "ratePct": 0, "program": "EU-UK TCA", "proofRequired": "origin_declaration" },
-        "JP": { "ratePct": 0, "program": "EU-Japan EPA", "proofRequired": "origin_declaration" },
-        "CA": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" }
+        "GB": {
+          "ratePct": 0,
+          "program": "EU-UK TCA",
+          "proofRequired": "origin_declaration"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "EU-Japan EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "CA": {
+          "ratePct": 0,
+          "program": "CETA",
+          "proofRequired": "origin_declaration"
+        }
       },
       "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/6109100010",
       "readDate": "2026-12-05",
@@ -172,6 +75,359 @@
       "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/8517130000",
       "readDate": "2026-12-05",
       "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900140": {
+      "hs6": "900140",
+      "description": "Spectacle lenses of glass",
+      "nationalCodes": [
+        {
+          "code": "9001402000",
+          "description": "Spectacle lenses of glass, not for the correction of vision"
+        },
+        {
+          "code": "9001404100",
+          "description": "Spectacle lenses of glass for the correction of vision, both sides finished, single focal"
+        },
+        {
+          "code": "9001404900",
+          "description": "Spectacle lenses of glass for the correction of vision, both sides finished, other than single focal"
+        }
+      ],
+      "mfnRatePct": 2.9,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9001402000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of other materials",
+      "nationalCodes": [
+        {
+          "code": "9001502000",
+          "description": "Spectacle lenses of other materials, not for the correction of vision"
+        },
+        {
+          "code": "9001504190",
+          "description": "Spectacle lenses of other materials for the correction of vision, both sides finished, single focal, other"
+        },
+        {
+          "code": "9001504990",
+          "description": "Spectacle lenses of other materials for the correction of vision, both sides finished, other than single focal, other"
+        }
+      ],
+      "mfnRatePct": 2.9,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "CETA",
+          "proofRequired": "origin_declaration"
+        },
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        "GB": {
+          "ratePct": 0,
+          "program": "EU-UK TCA",
+          "proofRequired": "origin_declaration"
+        },
+        "IL": {
+          "ratePct": 0,
+          "program": "EU-Israel Association Agreement",
+          "proofRequired": "origin_declaration",
+          "docCode": "Y864"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "EU-Japan EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "EU-Korea FTA",
+          "proofRequired": "origin_declaration"
+        },
+        "NO": {
+          "ratePct": 0,
+          "program": "EEA Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "EU-Singapore FTA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9001502000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900311": {
+      "hs6": "900311",
+      "description": "Frames and mountings for spectacles, goggles or the like, of plastics",
+      "nationalCodes": [
+        {
+          "code": "9003110000",
+          "description": "Frames and mountings for spectacles, goggles or the like, of plastics"
+        }
+      ],
+      "mfnRatePct": 2.2,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        "GB": {
+          "ratePct": 0,
+          "program": "EU-UK TCA",
+          "proofRequired": "origin_declaration"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "EU-Japan EPA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9003110000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900319": {
+      "hs6": "900319",
+      "description": "Frames and mountings for spectacles, goggles or the like, of other materials",
+      "nationalCodes": [
+        {
+          "code": "9003190040",
+          "description": "Frames and mountings for spectacles, goggles or the like, of base metal"
+        },
+        {
+          "code": "9003190090",
+          "description": "Frames and mountings for spectacles, goggles or the like, of other materials"
+        }
+      ],
+      "mfnRatePct": 2.2,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9003190040",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900390": {
+      "hs6": "900390",
+      "description": "Parts of frames and mountings for spectacles, goggles or the like",
+      "nationalCodes": [
+        {
+          "code": "9003900090",
+          "description": "Parts of frames and mountings for spectacles, goggles or the like, other than titanium-alloy parts"
+        }
+      ],
+      "mfnRatePct": 2.2,
+      "ftaRates": {
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9003900090",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004101000",
+          "description": "Sunglasses with lenses optically worked"
+        },
+        {
+          "code": "9004109100",
+          "description": "Sunglasses with lenses of plastics, not optically worked"
+        },
+        {
+          "code": "9004109900",
+          "description": "Sunglasses with other lenses, not optically worked"
+        }
+      ],
+      "mfnRatePct": 2.9,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "CETA",
+          "proofRequired": "origin_declaration"
+        },
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        "GB": {
+          "ratePct": 0,
+          "program": "EU-UK TCA",
+          "proofRequired": "origin_declaration"
+        },
+        "IL": {
+          "ratePct": 0,
+          "program": "EU-Israel Association Agreement",
+          "proofRequired": "origin_declaration",
+          "docCode": "Y864"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "EU-Japan EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "EU-Korea FTA",
+          "proofRequired": "origin_declaration"
+        },
+        "NO": {
+          "ratePct": 0,
+          "program": "EEA Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "EU-Singapore FTA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9004101000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like, other than sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004901000",
+          "description": "Spectacles, goggles and the like other than sunglasses, with lenses of plastics"
+        },
+        {
+          "code": "9004909000",
+          "description": "Spectacles, goggles and the like other than sunglasses, other"
+        }
+      ],
+      "mfnRatePct": 2.9,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "CETA",
+          "proofRequired": "origin_declaration"
+        },
+        "CH": {
+          "ratePct": 0,
+          "program": "EU–Switzerland Agreement (TARIC tariff preference, Switzerland)",
+          "proofRequired": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        "EU": {
+          "ratePct": 0,
+          "program": "EU-Switzerland agreement: re-imported goods (SWITZ 1007)",
+          "shippedFrom": "CH",
+          "effectiveFrom": "2007-01-01",
+          "proofRequired": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        "GB": {
+          "ratePct": 0,
+          "program": "EU-UK TCA",
+          "proofRequired": "origin_declaration"
+        },
+        "IL": {
+          "ratePct": 0,
+          "program": "EU-Israel Association Agreement",
+          "proofRequired": "origin_declaration",
+          "docCode": "Y864"
+        },
+        "JP": {
+          "ratePct": 0,
+          "program": "EU-Japan EPA",
+          "proofRequired": "origin_declaration"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "EU-Korea FTA",
+          "proofRequired": "origin_declaration"
+        },
+        "NO": {
+          "ratePct": 0,
+          "program": "EEA Agreement",
+          "proofRequired": "origin_declaration"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "EU-Singapore FTA",
+          "proofRequired": "origin_declaration"
+        }
+      },
+      "sourceUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261205&Taric=9004901000",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "1999-01-01",
       "effectiveTo": null
     }
   }
