@@ -34,7 +34,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Calculate landed cost quote",
           description:
-            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99/EU €3-per-subheading duty, CIF+Duty VAT/GST, and 3-way de minimis.",
+            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. EU B2C distance sales: from 1 July 2026 until 1 July 2028, consignments with an intrinsic value of EUR 150 or less pay EUR 3 customs duty per item (goods sharing tariff classification, description and origin), except non-IOSS goods that take a preferential rate; from 1 November 2026 a EUR 2 Union handling fee applies per item at any consignment value. B2B imports pay the normal tariff.",
           requestBody: {
             required: true,
             content: {
@@ -65,7 +65,8 @@ export function buildOpenApiSpec() {
           },
           responses: {
             "200": {
-              description: "Landed cost estimate with trace[] citations and explicit unknowns[]",
+              description:
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown) and a unionHandlingFee.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": { description: "Validation error or line limit exceeded" },
@@ -191,6 +192,11 @@ export function buildOpenApiSpec() {
             discount: { $ref: "#/components/schemas/Money" },
             shipping: { $ref: "#/components/schemas/Money" },
             preferentialOriginProof: { type: "boolean", default: true },
+            euIossImport: {
+              type: "boolean",
+              description:
+                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). In a consignment of EUR 150 or less, IOSS goods pay EUR 3 per item even when a preferential rate exists; non-IOSS goods keep a preferential rate. If omitted and a preferential rate applies, the quote assumes non-IOSS and adds an unknowns[] warning.",
+            },
             items: {
               type: "array",
               minItems: 1,
