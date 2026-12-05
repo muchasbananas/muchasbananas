@@ -4,7 +4,7 @@
 // styles, and the site's Tailwind base styles would interfere with it.
 // A slim header in plain CSS keeps the site navigation; Scalar offsets its
 // sticky sidebar by --scalar-custom-header-height.
-import { RULES_MANIFEST } from "../lib/rules";
+import { BUILD_INFO, BUILD_SUMMARY } from "../lib/build";
 
 const navLinks = [
   { href: "/customs", label: "Customs" },
@@ -87,8 +87,8 @@ const scalarConfig = {
         </nav>
       </div>
       <div class="mb-right">
-        <a class="mb-badge" href="https://api.muchasbananas.com/v1/customs/coverage" target="_blank" rel="noreferrer">
-          <span class="mb-dot"></span>v{RULES_MANIFEST.rulesetVersion}
+        <a class="mb-badge" href={BUILD_INFO.commit ? `https://github.com/MuchasBananas/muchasbananas/commit/${BUILD_INFO.commit}` : "https://github.com/MuchasBananas/muchasbananas"} target="_blank" rel="noreferrer" title={BUILD_SUMMARY}>
+          <span class="mb-dot"></span>v{BUILD_INFO.version}
         </a>
         <a class="mb-button mb-openapi" href="https://api.muchasbananas.com/v1/openapi.json" target="_blank" rel="noreferrer">openapi.json</a>
         <a class="mb-button" href="https://github.com/MuchasBananas/muchasbananas" target="_blank" rel="noreferrer">GitHub</a>

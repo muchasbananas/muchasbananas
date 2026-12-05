@@ -7,6 +7,7 @@ import type { AppVariables, Env } from "./env.js";
 import { callerMiddleware } from "./middleware/caller.js";
 import { responseHeadersMiddleware } from "./middleware/headers.js";
 import { buildOpenApiSpec } from "./openapi.js";
+import { APP_VERSION, BUILD_TIME, GIT_SHA } from "./version.js";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -20,6 +21,7 @@ app.use(
       "X-RateLimit-Limit",
       "X-RateLimit-Remaining",
       "X-RateLimit-Reset",
+      "X-API-Version",
       "X-Ruleset-Version",
       "X-Request-Id",
     ],
@@ -52,6 +54,8 @@ app.get("/health", (c) => {
   const pack = loadDefaultRulePack();
   return c.json({
     status: "ok",
+    version: APP_VERSION,
+    build: { time: BUILD_TIME, commit: GIT_SHA },
     rulesetVersion: pack.manifest.rulesetVersion,
     knownAt: pack.manifest.knownAt,
   });
