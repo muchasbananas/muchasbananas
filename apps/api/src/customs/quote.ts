@@ -302,17 +302,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         handlingFeeByLine.set(l.id, shares[i] ?? 0);
       });
     }
-    unknowns.push({
-      code: "EU_HANDLING_FEE_VAT_BASE",
-      field: "totals.unionHandlingFee",
-      severity: "warning",
-      message:
-        "Import VAT was computed without the Union handling fee. Charges due by reason of importation can form part of the import VAT base (Directive 2006/112/EC, Art. 86(1)(b)); whether this fee does has not been verified.",
-    });
     trace.push({
       step: "eu_union_handling_fee",
       ruleId: handlingFeePolicy.id,
-      description: `EU distance sale: Union handling fee of EUR 2 per item x ${euItems.length} item(s).`,
+      description: `EU distance sale: Union handling fee of EUR 2 per item x ${euItems.length} item(s), included in the import VAT base.`,
       citation: handlingFeePolicy.citation,
       sourceUrl: handlingFeePolicy.sourceUrl,
       effectiveFrom: handlingFeePolicy.effectiveFrom,
@@ -585,6 +578,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
             taxBase = line.customsValueNet;
             break;
         }
+        // The Union handling fee is an incidental expense in the import VAT base
+        // (Directive 2006/112/EC, Arts. 73, 78(b), 86(1)(b); Commission guidance on the
+        // temporary EUR 3 duty and the Union handling fee, section 9.2).
+        taxBase += handlingFeeByLine.get(line.id) ?? 0;
         lineImportTax = percentOf(taxBase, importTaxRatePct);
       }
     }

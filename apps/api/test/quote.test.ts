@@ -28,7 +28,7 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.basis).toBe("estimate");
     expect(res.rulesetVersion).toBe("2026.12.05");
     expect(res.effectiveAt).toBe("2026-12-05");
-    expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
+    expect(res.unknowns).toEqual([]);
 
     const line = res.lines[0];
     expect(line).toBeDefined();
@@ -37,22 +37,22 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(line?.duty.amount).toBe(0);
     expect(line?.customsValueNet.amount).toBe(20000);
     expect(line?.allocatedShipping.amount).toBe(1200);
-    // 19% of (200.00 + 12.00 + 0.00) = 40.28 EUR
-    expect(line?.importTax.amount).toBe(4028);
+    // 19% of (200.00 goods + 12.00 shipping + 0.00 duty + 2.00 handling fee) = 40.66 EUR
+    expect(line?.importTax.amount).toBe(4066);
     // B2C distance sale: EUR 2 Union handling fee per item from 2026-11-01, regardless of value
     expect(line?.unionHandlingFee.amount).toBe(200);
-    expect(line?.lineLandedTotal.amount).toBe(25428);
+    expect(line?.lineLandedTotal.amount).toBe(25466);
 
     expect(res.totals.subtotalBeforeDiscount.amount).toBe(22000);
     expect(res.totals.discount.amount).toBe(2000);
     expect(res.totals.subtotal.amount).toBe(20000);
     expect(res.totals.shipping.amount).toBe(1200);
     expect(res.totals.duty.amount).toBe(0);
-    expect(res.totals.importTax.amount).toBe(4028);
+    expect(res.totals.importTax.amount).toBe(4066);
     expect(res.totals.unionHandlingFee.amount).toBe(200);
-    expect(res.totals.checkoutTotal.amount).toBe(25428);
+    expect(res.totals.checkoutTotal.amount).toBe(25466);
     expect(res.totals.dueOnDelivery.amount).toBe(0);
-    expect(res.totals.landedTotal.amount).toBe(25428);
+    expect(res.totals.landedTotal.amount).toBe(25466);
     expect(res.collection.payer).toBe("merchant");
     expect(res.trace.some((t) => t.sourceUrl?.includes("trade-tariff.service.gov.uk"))).toBe(true);
   });
@@ -84,8 +84,8 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.lines[0]?.subtotal.amount).toBe(20000);
     expect(res.lines[0]?.originVatStripped.amount).toBe(1620);
     expect(res.totals.originVatStripped.amount).toBe(1620);
-    // 19% of (200.00 + 10.00) = 39.90 EUR
-    expect(res.totals.importTax.amount).toBe(3990);
+    // 19% of (200.00 goods + 10.00 shipping + 2.00 handling fee for one item) = 40.28 EUR
+    expect(res.totals.importTax.amount).toBe(4028);
     expect(res.trace.some((t) => t.step === "origin_vat_strip")).toBe(true);
   });
 
@@ -143,7 +143,7 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(res.totals.duty.amount).toBe(600);
       // Handling fee is EUR 2 per item, not per parcel
       expect(res.totals.unionHandlingFee.amount).toBe(400);
-      expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
+      expect(res.unknowns).toEqual([]);
     });
 
     it("lets non-IOSS lines with a preferential rate keep it (2015/2446 Art. 1(24) as amended)", () => {
@@ -237,7 +237,9 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(parcel({ items }).totals.unionHandlingFee.amount).toBe(200);
       const b2b = parcel({ items, buyerType: "B2B" });
       expect(b2b.totals.unionHandlingFee.amount).toBe(0);
-      expect(b2b.unknowns.some((u) => u.code === "EU_HANDLING_FEE_VAT_BASE")).toBe(false);
+      // B2C import VAT includes the fee: 19% of (500.00 + 2.00) = 95.38; B2B: 19% of 500.00 = 95.00
+      expect(parcel({ items }).totals.importTax.amount).toBe(9538);
+      expect(b2b.totals.importTax.amount).toBe(9500);
     });
 
     it("keeps line totals summing to the landed total when the handling fee applies", () => {
