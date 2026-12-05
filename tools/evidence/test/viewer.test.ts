@@ -147,9 +147,14 @@ describe("evidence viewer", () => {
           await openViewer(page, ref, deadline),
           await page.locator("#ev-status").textContent(),
         ).toBe("ready");
-        await expect
-          .poll(() => page.locator("#ev-frame").getAttribute("src"))
-          .toMatch(/^blob:.*#mb-quote$/);
+        // Every browser call below is bounded by what is left of the deadline, and none starts
+        // once it has passed.
+        let src: string | null = null;
+        while (!/^blob:.*#mb-quote$/.test(src ?? "")) {
+          src = await page.locator("#ev-frame").getAttribute("src", { timeout: left() });
+          if (!/^blob:.*#mb-quote$/.test(src ?? ""))
+            await page.waitForTimeout(Math.min(100, left()));
+        }
         const frame = page.frameLocator("#ev-frame");
         const marks = frame.locator("mark[data-evidence]");
         await marks.first().waitFor({ state: "attached", timeout: left() });
@@ -163,30 +168,17 @@ describe("evidence viewer", () => {
         expect(normalizeText(marked)).toBe(normalizeText(quote));
         expect(await frame.locator("#mb-quote").count()).toBe(1);
         // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
-        // the same deadline as the render, so slow layout or fragment scrolling is waited for,
-        // and a render that is too slow still fails.
-        await expect
-          .poll(
-            async () => {
-              // expect.poll runs the callback once more when it times out; a result after the
-              // deadline must not count.
-              if (Date.now() > deadline) return false;
-              if (!(await frame.locator("#mb-quote").isVisible())) return false;
-              const box = await frame.locator("#mb-quote").boundingBox();
-              const frameBox = await page.locator("#ev-frame").boundingBox();
-              return (
-                Date.now() <= deadline &&
-                Boolean(
-                  box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
-                )
-              );
-            },
-            {
-              timeout: left(),
-              message: `${ref}: quote not visible in the frame within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
-            },
-          )
-          .toBe(true);
+        // the deadline; left() throws once it has passed, so a late result never counts.
+        const quoteMark = frame.locator("#mb-quote");
+        for (;;) {
+          const box = (await quoteMark.isVisible({ timeout: left() }))
+            ? await quoteMark.boundingBox({ timeout: left() })
+            : null;
+          const frameBox = await page.locator("#ev-frame").boundingBox({ timeout: left() });
+          left();
+          if (box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height) break;
+          await page.waitForTimeout(Math.min(100, left()));
+        }
 
         const header = (await page.locator("#ev-header").textContent()) ?? "";
         expect(header).toContain("Archived copy, not the live page");
