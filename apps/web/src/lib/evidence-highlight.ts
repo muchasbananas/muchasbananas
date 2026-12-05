@@ -112,3 +112,13 @@ export function markQuote(doc: Document, args: MarkQuoteArgs): MarkQuoteResult {
   }
   return { ok: true, marks: runs.length };
 }
+
+/**
+ * An archived JSON response as the viewer shows it: its text, as served, in one <pre>. The build
+ * reads the same text (archivedText("json", …) in evidence.ts), so markQuote finds the quotes it
+ * checked. Self-contained, like markQuote.
+ */
+export function jsonAsHtml(json: string): string {
+  const text = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<!DOCTYPE html><html><head><title>Archived JSON response</title></head><body><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${text}</pre></body></html>`;
+}

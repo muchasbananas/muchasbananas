@@ -199,6 +199,8 @@ import {
   EvidenceSourceSchema,
   type ServedSource,
   servedEvidence,
+  type TariffEvidence,
+  TariffEvidenceSchema,
 } from "../../../api/src/customs/evidence";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
@@ -219,9 +221,22 @@ export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntr
   }),
 );
 
+const tariffClaimFiles = import.meta.glob<{ default: unknown }>(
+  "../../../../rules/evidence/tariffs/*.json",
+  { eager: true },
+);
+
+/** Tariff jurisdictions with claim-level evidence for the entries they cover, keyed EU, GB, US. */
+export const TARIFF_EVIDENCE: Record<string, TariffEvidence> = Object.fromEntries(
+  Object.values(tariffClaimFiles).map((m) => {
+    const doc = TariffEvidenceSchema.parse(m.default);
+    return [doc.jurisdiction, doc];
+  }),
+);
+
 /** Every cited source with its archived snapshot, as served under /evidence/. */
 export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
-  Object.values(COUNTRY_EVIDENCE),
+  [...Object.values(COUNTRY_EVIDENCE), ...Object.values(TARIFF_EVIDENCE)],
   EVIDENCE_SOURCES,
   EVIDENCE_CAPTURES,
 );

@@ -1,0 +1,1160 @@
+{
+  "jurisdiction": "US",
+  "covers": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"],
+  "claims": {
+    "US.900140.code": {
+      "label": "US statistical reporting number for spectacle lenses of glass",
+      "display": "9001.40.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001400000].code",
+          "equals": "9001400000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9001.40.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9001.40.00.00",
+          "quote": "\"htsno\" : \"9001.40.00.00\", \"indent\" : \"1\", \"description\" : \"Spectacle lenses of glass\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9001.40.00.00\""]
+        }
+      ]
+    },
+    "US.900140.mfn": {
+      "label": "US general duty on spectacle lenses of glass",
+      "display": "2% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900140.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9001.40.00.00",
+          "quote": "\"htsno\" : \"9001.40.00.00\", \"indent\" : \"1\", \"description\" : \"Spectacle lenses of glass\", \"superior\" : null, \"units\" : [ \"prs.\" ], \"general\" : \"2%\"",
+          "emphasis": ["\"general\" : \"2%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900150.code": {
+      "label": "US statistical reporting number for spectacle lenses of other materials",
+      "display": "9001.50.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001500000].code",
+          "equals": "9001500000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9001.50.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9001.50.00.00",
+          "quote": "\"htsno\" : \"9001.50.00.00\", \"indent\" : \"1\", \"description\" : \"Spectacle lenses of other materials\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9001.50.00.00\""]
+        }
+      ]
+    },
+    "US.900150.mfn": {
+      "label": "US general duty on spectacle lenses of other materials",
+      "display": "2% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900150.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9001.50.00.00",
+          "quote": "\"htsno\" : \"9001.50.00.00\", \"indent\" : \"1\", \"description\" : \"Spectacle lenses of other materials\", \"superior\" : null, \"units\" : [ \"prs.\" ], \"general\" : \"2%\"",
+          "emphasis": ["\"general\" : \"2%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900311.code": {
+      "label": "US statistical reporting number for frames and mountings of plastics",
+      "display": "9003.11.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.nationalCodes[code=9003110000].code",
+          "equals": "9003110000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9003.11.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.11.00.00",
+          "quote": "\"htsno\" : \"9003.11.00.00\", \"indent\" : \"2\", \"description\" : \"Of plastics\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9003.11.00.00\""]
+        }
+      ]
+    },
+    "US.900311.mfn": {
+      "label": "US general duty on frames and mountings of plastics",
+      "display": "2.5% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.mfnRatePct",
+          "equals": 2.5
+        },
+        {
+          "path": "tariff.entries.900311.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2.5%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.11.00.00",
+          "quote": "\"htsno\" : \"9003.11.00.00\", \"indent\" : \"2\", \"description\" : \"Of plastics\", \"superior\" : null, \"units\" : [ \"doz.\" ], \"general\" : \"2.5%\"",
+          "emphasis": ["\"general\" : \"2.5%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900319.code": {
+      "label": "US statistical reporting number for frames and mountings of other materials",
+      "display": "9003.19.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.nationalCodes[code=9003190000].code",
+          "equals": "9003190000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9003.19.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.19.00.00",
+          "quote": "\"htsno\" : \"9003.19.00.00\", \"indent\" : \"2\", \"description\" : \"Of other materials\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9003.19.00.00\""]
+        }
+      ]
+    },
+    "US.900319.mfn": {
+      "label": "US general duty on frames and mountings of other materials",
+      "display": "0% (general rate: Free), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.mfnRatePct",
+          "equals": 0.0
+        },
+        {
+          "path": "tariff.entries.900319.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"Free\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.19.00.00",
+          "quote": "\"htsno\" : \"9003.19.00.00\", \"indent\" : \"2\", \"description\" : \"Of other materials\", \"superior\" : null, \"units\" : [ \"doz.\" ], \"general\" : \"Free\"",
+          "emphasis": ["\"general\" : \"Free\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900390.code": {
+      "label": "US statistical reporting number for parts of frames and mountings",
+      "display": "9003.90.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.nationalCodes[code=9003900000].code",
+          "equals": "9003900000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9003.90.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.90.00.00",
+          "quote": "\"htsno\" : \"9003.90.00.00\", \"indent\" : \"1\", \"description\" : \"Parts\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9003.90.00.00\""]
+        }
+      ]
+    },
+    "US.900390.mfn": {
+      "label": "US general duty on parts of frames and mountings",
+      "display": "2.5% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.mfnRatePct",
+          "equals": 2.5
+        },
+        {
+          "path": "tariff.entries.900390.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2.5%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9003.90.00.00",
+          "quote": "\"htsno\" : \"9003.90.00.00\", \"indent\" : \"1\", \"description\" : \"Parts\", \"superior\" : null, \"units\" : [ \"No.\" ], \"general\" : \"2.5%\"",
+          "emphasis": ["\"general\" : \"2.5%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900410.code": {
+      "label": "US statistical reporting number for sunglasses",
+      "display": "9004.10.00.00",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004100000].code",
+          "equals": "9004100000"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9004.10.00.00\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9004.10.00.00",
+          "quote": "\"htsno\" : \"9004.10.00.00\", \"indent\" : \"1\", \"description\" : \"Sunglasses\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9004.10.00.00\""]
+        }
+      ]
+    },
+    "US.900410.mfn": {
+      "label": "US general duty on sunglasses",
+      "display": "2% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900410.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9004.10.00.00",
+          "quote": "\"htsno\" : \"9004.10.00.00\", \"indent\" : \"1\", \"description\" : \"Sunglasses\", \"superior\" : null, \"units\" : [ \"doz.\" ], \"general\" : \"2%\"",
+          "emphasis": ["\"general\" : \"2%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.900490.code": {
+      "label": "US statistical reporting number for spectacles, goggles and the like other than sunglasses",
+      "display": "9004.90.00.90",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.nationalCodes[code=9004900090].code",
+          "equals": "9004900090"
+        }
+      ],
+      "mustQuote": [["\"htsno\" : \"9004.90.00.90\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "statistical reporting number 9004.90.00.90",
+          "quote": "\"htsno\" : \"9004.90.00.90\", \"indent\" : \"2\", \"description\" : \"Other\", \"superior\"",
+          "emphasis": ["\"htsno\" : \"9004.90.00.90\""]
+        }
+      ]
+    },
+    "US.900490.mfn": {
+      "label": "US general duty on spectacles, goggles and the like other than sunglasses",
+      "display": "2.5% (general rate), in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.mfnRatePct",
+          "equals": 2.5
+        },
+        {
+          "path": "tariff.entries.900490.effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [["\"general\" : \"2.5%\""], ["\"releaseStartDate\" : \"11/10/2026\""]],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-ch90",
+          "pinpoint": "subheading 9004.90.00",
+          "quote": "\"htsno\" : \"9004.90.00\", \"indent\" : \"1\", \"description\" : \"Other\", \"superior\" : null, \"units\" : [ ], \"general\" : \"2.5%\"",
+          "emphasis": ["\"general\" : \"2.5%\""]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    },
+    "US.ch99.modelledFrom": {
+      "label": "Start of the US additional ad valorem duties on products of the listed economies",
+      "display": "July 24, 2026: goods entered for consumption on or after 12:01 a.m. eastern time on that day",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.modelledFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [["July 24, 2026"]],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-ch": {
+      "label": "US note 52 duty on products of Switzerland",
+      "display": "Heading 9903.05.74: total duty 12.5% where the column 1 rate is below 12.5% (the column 1 rate is included, not added), from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-ch].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-ch].stackMode",
+          "equals": "all_in"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-ch].origins",
+          "equals": ["CH"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-ch].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        [
+          "the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem"
+        ],
+        ["\"general\" : \"12.5%\""],
+        ["articles the product of Switzerland"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.74",
+          "quote": "\"htsno\" : \"9903.05.74\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92 and 9903.05.98, articles the product of Switzerland, with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 12.5 percent, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"12.5%\"",
+          "emphasis": ["articles the product of Switzerland", "\"general\" : \"12.5%\""]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(k)",
+          "quote": "For headings 9903.05.49, 9903.05.71 and 9903.05.74, articles for which the applicable column 1 duty rate is less than 12.5 percent, the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem",
+          "emphasis": ["9903.05.74", "is 12.5 percent ad valorem"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-eu": {
+      "label": "US note 52 duty on products of a member state of the European Union",
+      "display": "Heading 9903.05.39: total duty 10% where the column 1 rate is below 10% (the column 1 rate is included, not added), from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-eu].ratePct",
+          "equals": 10
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-eu].stackMode",
+          "equals": "all_in"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-eu].origins",
+          "equals": [
+            "AT",
+            "BE",
+            "BG",
+            "CY",
+            "CZ",
+            "DE",
+            "DK",
+            "EE",
+            "ES",
+            "FI",
+            "FR",
+            "GR",
+            "HR",
+            "HU",
+            "IE",
+            "IT",
+            "LT",
+            "LU",
+            "LV",
+            "MT",
+            "NL",
+            "PL",
+            "PT",
+            "RO",
+            "SE",
+            "SI",
+            "SK"
+          ]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-eu].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        [
+          "the sum of the column 1 duty rate and the additional ad valorem rate of duty is 10 percent ad valorem"
+        ],
+        ["\"general\" : \"10%\""],
+        ["articles the product of a member state of the European Union"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.39",
+          "quote": "\"htsno\" : \"9903.05.39\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92 and 9903.05.97, articles the product of a member state of the European Union, with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 10 percent, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"10%\"",
+          "emphasis": [
+            "articles the product of a member state of the European Union",
+            "\"general\" : \"10%\""
+          ]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(k)",
+          "quote": "For headings 9903.05.39 and 9903.05.76, articles for which the applicable column 1 duty rate is less than 10 percent, the sum of the column 1 duty rate and the additional ad valorem rate of duty is 10 percent ad valorem",
+          "emphasis": ["9903.05.39", "is 10 percent ad valorem"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-jp": {
+      "label": "US note 52 duty on products of Japan",
+      "display": "Heading 9903.05.49: total duty 12.5% where the column 1 rate is below 12.5% (the column 1 rate is included, not added), from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-jp].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-jp].stackMode",
+          "equals": "all_in"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-jp].origins",
+          "equals": ["JP"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-jp].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        [
+          "the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem"
+        ],
+        ["\"general\" : \"12.5%\""],
+        ["articles the product of Japan"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.49",
+          "quote": "\"htsno\" : \"9903.05.49\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of Japan, with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 12.5 percent, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"12.5%\"",
+          "emphasis": ["articles the product of Japan", "\"general\" : \"12.5%\""]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(k)",
+          "quote": "For headings 9903.05.49, 9903.05.71 and 9903.05.74, articles for which the applicable column 1 duty rate is less than 12.5 percent, the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem",
+          "emphasis": ["9903.05.49", "is 12.5 percent ad valorem"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-kr": {
+      "label": "US note 52 duty on products of South Korea",
+      "display": "Heading 9903.05.71: total duty 12.5% where the column 1 rate is below 12.5% (the column 1 rate is included, not added), from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-kr].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-kr].stackMode",
+          "equals": "all_in"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-kr].origins",
+          "equals": ["KR"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-kr].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        [
+          "the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem"
+        ],
+        ["\"general\" : \"12.5%\""],
+        ["articles the product of South Korea"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.71",
+          "quote": "\"htsno\" : \"9903.05.71\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of South Korea, with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 12.5 percent, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"12.5%\"",
+          "emphasis": ["articles the product of South Korea", "\"general\" : \"12.5%\""]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(k)",
+          "quote": "For headings 9903.05.49, 9903.05.71 and 9903.05.74, articles for which the applicable column 1 duty rate is less than 12.5 percent, the sum of the column 1 duty rate and the additional ad valorem rate of duty is 12.5 percent ad valorem",
+          "emphasis": ["9903.05.71", "is 12.5 percent ad valorem"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-tw": {
+      "label": "US note 52 duty on products of Taiwan",
+      "display": "Heading 9903.05.76: total duty 10% where the column 1 rate is below 10% (the column 1 rate is included, not added), from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-tw].ratePct",
+          "equals": 10
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-tw].stackMode",
+          "equals": "all_in"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-tw].origins",
+          "equals": ["TW"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-tw].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        [
+          "the sum of the column 1 duty rate and the additional ad valorem rate of duty is 10 percent ad valorem"
+        ],
+        ["\"general\" : \"10%\""],
+        ["articles the product of Taiwan"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.76",
+          "quote": "\"htsno\" : \"9903.05.76\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92 and 9903.06.14–9903.06.15, articles the product of Taiwan, with an ad valorem (or ad valorem equivalent) rate of duty under column 1 less than 10 percent, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"10%\"",
+          "emphasis": ["articles the product of Taiwan", "\"general\" : \"10%\""]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(k)",
+          "quote": "For headings 9903.05.39 and 9903.05.76, articles for which the applicable column 1 duty rate is less than 10 percent, the sum of the column 1 duty rate and the additional ad valorem rate of duty is 10 percent ad valorem",
+          "emphasis": ["9903.05.76", "is 10 percent ad valorem"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-cn": {
+      "label": "US note 52 duty on products of China",
+      "display": "Heading 9903.05.31: 12.5% added to the general rate, from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-cn].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-cn].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-cn].origins",
+          "equals": ["CN"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-cn].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 12.5%\""],
+        ["articles the product of China"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.31",
+          "quote": "\"htsno\" : \"9903.05.31\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of China, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 12.5%\"",
+          "emphasis": ["articles the product of China", "+ 12.5%"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-gb": {
+      "label": "US note 52 duty on products of the United Kingdom",
+      "display": "Heading 9903.05.81: 10% added to the general rate, from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-gb].ratePct",
+          "equals": 10
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-gb].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-gb].origins",
+          "equals": ["GB"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-gb].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 10%\""],
+        ["articles the product of the United Kingdom"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.81",
+          "quote": "\"htsno\" : \"9903.05.81\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92 and 9903.05.96, articles the product of the United Kingdom, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 10%\"",
+          "emphasis": ["articles the product of the United Kingdom", "+ 10%"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-in": {
+      "label": "US note 52 duty on products of India",
+      "display": "Heading 9903.05.44: 10% added to the general rate, from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-in].ratePct",
+          "equals": 10
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-in].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-in].origins",
+          "equals": ["IN"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-in].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 10%\""],
+        ["articles the product of India"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.44",
+          "quote": "\"htsno\" : \"9903.05.44\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of India, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 10%\"",
+          "emphasis": ["articles the product of India", "+ 10%"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-th": {
+      "label": "US note 52 duty on products of Thailand",
+      "display": "Heading 9903.05.77: 12.5% added to the general rate, from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-th].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-th].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-th].origins",
+          "equals": ["TH"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-th].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 12.5%\""],
+        ["articles the product of Thailand"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.77",
+          "quote": "\"htsno\" : \"9903.05.77\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of Thailand, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 12.5%\"",
+          "emphasis": ["articles the product of Thailand", "+ 12.5%"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.us-301-n52-vn": {
+      "label": "US note 52 duty on products of Vietnam",
+      "display": "Heading 9903.05.84: 12.5% added to the general rate, from July 24, 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-vn].ratePct",
+          "equals": 12.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-vn].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-vn].origins",
+          "equals": ["VN"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-vn].effectiveFrom",
+          "equals": "2026-07-24"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 12.5%\""],
+        ["articles the product of Vietnam"],
+        ["July 24, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.84",
+          "quote": "\"htsno\" : \"9903.05.84\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of Vietnam, as provided for in U.S. note 52 to this subchapter\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 12.5%\"",
+          "emphasis": ["articles the product of Vietnam", "+ 12.5%"]
+        },
+        {
+          "sourceId": "us-fr-2026-15181",
+          "pinpoint": "DATES",
+          "quote": "The additional rates of duty are applicable with respect to products that are entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern time on July 24, 2026",
+          "emphasis": ["on or after 12:01 a.m. eastern time on July 24, 2026"]
+        }
+      ]
+    },
+    "US.n52.scope": {
+      "label": "Eyewear covered by the US additional duties on products of the listed economies",
+      "display": "All products of the economies listed; the eyewear subheadings appear in none of the general exemption lists of the note or the United Kingdom, EU and Switzerland exemption lists",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-n52-ch].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-eu].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-jp].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-kr].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-tw].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-cn].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-gb].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-in].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-th].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-n52-vn].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        }
+      ],
+      "mustQuote": [
+        ["all products of the countries provided for in these headings"],
+        ["shall not apply to"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(a)",
+          "quote": "headings 9903.05.20–9903.05.84 impose additional ad valorem rates of duty on imports of all products of the countries provided for in these headings",
+          "emphasis": ["all products of the countries provided for in these headings"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(b)",
+          "quote": "(b) As provided in heading 9903.05.86, the duties imposed by headings 9903.05.20–9903.05.84 shall not apply to articles that are classifiable in the following provisions of the HTSUS:",
+          "emphasis": ["shall not apply to"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(c)",
+          "quote": "(c) As provided in heading 9903.05.87, the duties imposed by headings 9903.05.20–9903.05.84 shall not apply to the following particular articles:",
+          "emphasis": ["shall not apply to"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(j)",
+          "quote": "(1) As provided in heading 9903.05.96, the duty imposed by heading 9903.05.81 shall not apply to articles the product of the United Kingdom that are classifiable in the following provisions of the HTSUS:",
+          "emphasis": ["shall not apply to"]
+        }
+      ],
+      "absences": [
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(b)",
+          "from": "(b) As provided in heading 9903.05.86, the duties imposed by headings 9903.05.20–9903.05.84 shall not apply to articles that are classifiable in the following provisions of the HTSUS:",
+          "to": "(c) As provided in heading 9903.05.87",
+          "values": ["9001.40", "9001.50", "9003", "9004"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(c)",
+          "from": "(c) As provided in heading 9903.05.87, the duties imposed by headings 9903.05.20–9903.05.84 shall not apply to the following particular articles:",
+          "to": "(d) As provided in heading 9903.05.88",
+          "values": ["9001.40", "9001.50", "9003", "9004"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(j)",
+          "from": "(1) As provided in heading 9903.05.96, the duty imposed by heading 9903.05.81 shall not apply to articles the product of the United Kingdom that are classifiable in the following provisions of the HTSUS:",
+          "to": "(k) As provided in headings 9903.05.38",
+          "values": ["9001.40", "9001.50", "9003", "9004"]
+        }
+      ]
+    },
+    "US.n52.unlisted": {
+      "label": "Economies outside the US additional duties on products of the listed economies",
+      "display": "Iceland, Tunisia and Ukraine are named in none of the headings that impose these duties",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.unlistedOrigins",
+          "equals": ["IS", "TN", "UA"]
+        }
+      ],
+      "mustQuote": [
+        ["articles the product of Algeria"],
+        ["all products of the countries provided for in these headings"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "heading 9903.05.20",
+          "quote": "\"htsno\" : \"9903.05.20\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of Algeria",
+          "emphasis": ["\"htsno\" : \"9903.05.20\""]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 52(a)",
+          "quote": "headings 9903.05.20–9903.05.84 impose additional ad valorem rates of duty on imports of all products of the countries provided for in these headings",
+          "emphasis": ["all products of the countries provided for in these headings"]
+        }
+      ],
+      "absences": [
+        {
+          "sourceId": "us-hts-export-note52",
+          "pinpoint": "headings 9903.05.20 to 9903.05.84",
+          "from": "\"htsno\" : \"9903.05.20\", \"indent\" : \"0\", \"description\" : \"Except for products described in headings 9903.05.85–9903.05.92, articles the product of Algeria",
+          "to": "articles the product of Vietnam, as provided for in U.S. note 52 to this subchapter",
+          "values": ["Iceland", "Tunisia", "Ukraine"]
+        }
+      ]
+    },
+    "US.us-301-cn-list4a": {
+      "label": "US additional duty on products of China under heading 9903.88.15",
+      "display": "Heading 9903.88.15: 7.5% added to the general rate on products of China in the subheadings of note 20(s)(i), which include 9001.40.00, 9001.50.00, 9003.11.00, 9003.19.00, 9003.90.00, 9004.10.00 and 9004.90.00; in the current release from 11/10/2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "ch99.rules[id=us-301-cn-list4a].ratePct",
+          "equals": 7.5
+        },
+        {
+          "path": "ch99.rules[id=us-301-cn-list4a].stackMode",
+          "equals": "add"
+        },
+        {
+          "path": "ch99.rules[id=us-301-cn-list4a].origins",
+          "equals": ["CN"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-cn-list4a].hsPrefixes",
+          "equals": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"]
+        },
+        {
+          "path": "ch99.rules[id=us-301-cn-list4a].effectiveFrom",
+          "equals": "2026-11-10"
+        }
+      ],
+      "mustQuote": [
+        ["\"general\" : \"The duty provided in the applicable subheading + 7.5%\""],
+        ["articles the product of China"],
+        ["all products of China that are classified in the following 8-digit subheadings"],
+        ["9001.40.00", "9004.10.00"],
+        ["\"releaseStartDate\" : \"11/10/2026\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-hts-export-9903-88",
+          "pinpoint": "heading 9903.88.15",
+          "quote": "\"htsno\" : \"9903.88.15\", \"indent\" : \"0\", \"description\" : \"Except as provided in headings 9903.88.39, 9903.88.42, 9903.88.44, 9903.88.47, 9903.88.49, 9903.88.51, 9903.88.53, 9903.88.55, 9903.88.57, 9903.88.65, 9903.88.66, 9903.88.67, 9903.88.68, or 9903.88.69, articles the product of China, as provided for in U.S. note 20(r) to this subchapter and as provided for in the subheadings enumerated in U.S. note 20(s)\", \"superior\" : null, \"units\" : [ ], \"general\" : \"The duty provided in the applicable subheading + 7.5%\"",
+          "emphasis": ["articles the product of China", "+ 7.5%"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 20(s)(i)",
+          "quote": "(i) all products of China that are classified in the following 8-digit subheadings:",
+          "emphasis": ["all products of China"]
+        },
+        {
+          "sourceId": "us-hts-rev23-ch99",
+          "pinpoint": "ch 99 subch III US note 20(s)(i)",
+          "quote": "9001.40.00 9001.30.00 8907.90.00 8906.10.00 9003.90.00 9003.19.00 9003.11.00 9001.50.00 9005.80.60 9005.10.00 9004.90.00 9004.10.00",
+          "emphasis": [
+            "9001.40.00",
+            "9003.90.00",
+            "9003.19.00",
+            "9003.11.00",
+            "9001.50.00",
+            "9004.90.00",
+            "9004.10.00"
+          ]
+        },
+        {
+          "sourceId": "us-hts-releases",
+          "pinpoint": "release 2026HTSRev23",
+          "quote": "\"status\" : \"current\", \"target\" : \"11/10/2026\", \"releaseStartDate\" : \"11/10/2026\"",
+          "emphasis": ["\"releaseStartDate\" : \"11/10/2026\""]
+        }
+      ]
+    }
+  },
+  "omitted": [
+    {
+      "path": "tariff.entries.900150.ftaRates.CA",
+      "label": "Special rate for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.KR",
+      "label": "Special rate for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.SG",
+      "label": "Special rate for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900311.ftaRates.CA",
+      "label": "Special rate for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.AU",
+      "label": "Special rate for origin AU",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.CA",
+      "label": "Special rate for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.IL",
+      "label": "Special rate for origin IL",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.KR",
+      "label": "Special rate for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.MX",
+      "label": "Special rate for origin MX",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.SG",
+      "label": "Special rate for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.AU",
+      "label": "Special rate for origin AU",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.CA",
+      "label": "Special rate for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.IL",
+      "label": "Special rate for origin IL",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.KR",
+      "label": "Special rate for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.MX",
+      "label": "Special rate for origin MX",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.SG",
+      "label": "Special rate for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against the HTS special column in this change, so served as unverified."
+    }
+  ]
+}

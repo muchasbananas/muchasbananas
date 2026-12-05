@@ -7,6 +7,9 @@
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
+import euTariffClaims from "../../../../rules/evidence/tariffs/EU.json" with { type: "json" };
+import gbTariffClaims from "../../../../rules/evidence/tariffs/GB.json" with { type: "json" };
+import usTariffClaims from "../../../../rules/evidence/tariffs/US.json" with { type: "json" };
 import {
   archivePath,
   CapturesManifestSchema,
@@ -15,6 +18,8 @@ import {
   type EvidenceRef,
   EvidenceSourceSchema,
   evidenceKey,
+  type TariffEvidence,
+  TariffEvidenceSchema,
   viewerPath,
 } from "./evidence.js";
 
@@ -25,6 +30,14 @@ export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntr
   [atClaims].map((json) => {
     const doc = CountryEvidenceSchema.parse(json);
     return [doc.country, doc];
+  }),
+);
+
+/** Every file in rules/evidence/tariffs must be listed here (checked in test/evidence.test.ts). */
+export const TARIFF_EVIDENCE: Record<string, TariffEvidence> = Object.fromEntries(
+  [euTariffClaims, gbTariffClaims, usTariffClaims].map((json) => {
+    const doc = TariffEvidenceSchema.parse(json);
+    return [doc.jurisdiction, doc];
   }),
 );
 
@@ -42,9 +55,46 @@ function quoteLinks(ref: EvidenceRef, snapshotSha256: string) {
   const image = captures.images[evidenceKey(ref)];
   return {
     viewerUrl: `${SITE}${viewerPath(ref)}`,
-    snapshotUrl: `${SITE}${archivePath(snapshotSha256)}`,
+    snapshotUrl: `${SITE}${archivePath(snapshotSha256, sources[ref.sourceId]?.format)}`,
     ...(image && { captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}` }),
   };
+}
+
+/** The tariff page of one HS6 entry; its claims are anchored `#claim-<id>`. */
+export function tariffPageUrl(jurisdiction: string, hs6: string): string {
+  return `${SITE}/customs/tariffs/${jurisdiction.toLowerCase()}/${hs6}`;
+}
+
+/**
+ * The tariff claims that bind `paths` (paths in `{ tariff, ch99 }`, see TariffEvidenceSchema),
+ * linked on the tariff page of `hs6`. `complete` is true when every path is bound and every claim
+ * found is a fact: an output resting on them needs no "unverified" label.
+ */
+export function tariffClaimLinks(
+  jurisdiction: string,
+  hs6: string,
+  paths: readonly string[],
+): { claims: ClaimLink[]; complete: boolean } {
+  const doc = TARIFF_EVIDENCE[jurisdiction];
+  if (!doc?.covers.includes(hs6)) return { claims: [], complete: false };
+  const claims: ClaimLink[] = [];
+  let complete = true;
+  for (const path of paths) {
+    const bound = Object.entries(doc.claims).filter(([, c]) =>
+      c.binds.some((b) => b.path === path),
+    );
+    if (bound.length === 0) complete = false;
+    for (const [id, claim] of bound) {
+      if (claim.kind !== "fact") complete = false;
+      if (claims.some((c) => c.id === id)) continue;
+      claims.push({
+        id,
+        kind: claim.kind,
+        url: `${tariffPageUrl(jurisdiction, hs6)}#claim-${encodeURIComponent(id)}`,
+      });
+    }
+  }
+  return { claims, complete: complete && claims.length > 0 };
 }
 
 export function countryPageUrl(iso2: string): string {

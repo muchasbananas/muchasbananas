@@ -1,0 +1,1143 @@
+{
+  "jurisdiction": "GB",
+  "covers": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"],
+  "claims": {
+    "GB.CH.proof": {
+      "label": "Proof of origin for the UK–Switzerland tariff preference",
+      "display": "A movement certificate EUR.1 or an origin declaration (UK–Switzerland origin protocol)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900150.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900410.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900490.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (UK–Switzerland origin protocol art 17(1))"
+        }
+      ],
+      "mustQuote": [
+        ["movement certificate EUR.1", "movement certificate EUR. 1"],
+        ["origin declaration"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-ch-origin-protocol",
+          "pinpoint": "Protocol art 17(1)",
+          "quote": "Products originating in one of the Parties shall, on importation into the other Party, benefit from the provisions of this Agreement upon submission of one of the following proofs of origin: (a) a movement certificate EUR.1, a specimen of which appears in Annex IV to this Protocol; (b) in the cases specified in Article 18(1), a declaration, subsequently referred to as the “origin declaration",
+          "emphasis": ["proofs of origin"]
+        }
+      ]
+    },
+    "GB.900140.codes": {
+      "label": "Declarable UK codes for spectacle lenses of glass",
+      "display": "9001402000, 9001404100, 9001404900",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001402000].code",
+          "equals": "9001402000"
+        },
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001404100].code",
+          "equals": "9001404100"
+        },
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001404900].code",
+          "equals": "9001404900"
+        }
+      ],
+      "mustQuote": [["9001402000"], ["9001404100"], ["9001404900"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000",
+          "quote": "\"goods_nomenclature_item_id\":\"9001402000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Not for the correction of vision\",\"description_plain\":\"Not for the correction of vision\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001402000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100",
+          "quote": "\"goods_nomenclature_item_id\":\"9001404100\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Single focal\",\"description_plain\":\"Single focal\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001404100\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900",
+          "quote": "\"goods_nomenclature_item_id\":\"9001404900\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001404900\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900140.mfn": {
+      "label": "UK third country duty on spectacle lenses of glass",
+      "display": "2% (third country duty, measure type 103, all countries 1011), in force from 2021-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900140.effectiveFrom",
+          "equals": "2021-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"2.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2021-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20012358",
+          "quote": "{\"id\":\"20012358\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012358,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012358-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012358-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20012358",
+          "quote": "{\"id\":\"20012358-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20012359",
+          "quote": "{\"id\":\"20012359\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012359,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012359-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012359-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20012359",
+          "quote": "{\"id\":\"20012359-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20012360",
+          "quote": "{\"id\":\"20012360\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012360,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012360-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012360-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20012360",
+          "quote": "{\"id\":\"20012360-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        }
+      ]
+    },
+    "GB.900140.CH": {
+      "label": "UK tariff preference for spectacle lenses of glass originating in Switzerland",
+      "display": "0% (tariff preference, measure type 142, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900140.EU": {
+      "label": "UK tariff preference for spectacle lenses of glass originating in the European Union",
+      "display": "0% (tariff preference, measure type 142, European Union 1013)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.EU.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001402000",
+          "pinpoint": "commodity 9001402000, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900150.codes": {
+      "label": "Declarable UK codes for spectacle lenses of other materials",
+      "display": "9001502000, 9001504190, 9001504990",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001502000].code",
+          "equals": "9001502000"
+        },
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001504190].code",
+          "equals": "9001504190"
+        },
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001504990].code",
+          "equals": "9001504990"
+        }
+      ],
+      "mustQuote": [["9001502000"], ["9001504190"], ["9001504990"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000",
+          "quote": "\"goods_nomenclature_item_id\":\"9001502000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Not for the correction of vision\",\"description_plain\":\"Not for the correction of vision\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001502000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190",
+          "quote": "\"goods_nomenclature_item_id\":\"9001504190\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001504190\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990",
+          "quote": "\"goods_nomenclature_item_id\":\"9001504990\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001504990\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900150.mfn": {
+      "label": "UK third country duty on spectacle lenses of other materials",
+      "display": "2% (third country duty, measure type 103, all countries 1011), in force from 2025-04-14",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900150.effectiveFrom",
+          "equals": "2025-04-14"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"2.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2025-04-14T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20261031",
+          "quote": "{\"id\":\"20261031\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20261031,\"effective_start_date\":\"2025-04-14T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20261031-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2025-04-14T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20261031",
+          "quote": "{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20261031",
+          "quote": "{\"id\":\"20261031\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20261031,\"effective_start_date\":\"2025-04-14T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20261031-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2025-04-14T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20261031",
+          "quote": "{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20261031",
+          "quote": "{\"id\":\"20261031\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20261031,\"effective_start_date\":\"2025-04-14T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20261031-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2025-04-14T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20261031",
+          "quote": "{\"id\":\"20261031-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        }
+      ]
+    },
+    "GB.900150.CH": {
+      "label": "UK tariff preference for spectacle lenses of other materials originating in Switzerland",
+      "display": "0% (tariff preference, measure type 142, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900150.EU": {
+      "label": "UK tariff preference for spectacle lenses of other materials originating in the European Union",
+      "display": "0% (tariff preference, measure type 142, European Union 1013)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.ftaRates.EU.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001502000",
+          "pinpoint": "commodity 9001502000, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900311.codes": {
+      "label": "Declarable UK codes for frames and mountings of plastics",
+      "display": "9003110000",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.nationalCodes[code=9003110000].code",
+          "equals": "9003110000"
+        }
+      ],
+      "mustQuote": [["9003110000"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003110000",
+          "pinpoint": "commodity 9003110000",
+          "quote": "\"goods_nomenclature_item_id\":\"9003110000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of plastics\",\"description_plain\":\"Of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1972-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003110000\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900311.mfn": {
+      "label": "UK third country duty on frames and mountings of plastics",
+      "display": "0% (third country duty, measure type 103, all countries 1011), in force from 2021-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.mfnRatePct",
+          "equals": 0.0
+        },
+        {
+          "path": "tariff.entries.900311.effectiveFrom",
+          "equals": "2021-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2021-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003110000",
+          "pinpoint": "commodity 9003110000, measure 20012386",
+          "quote": "{\"id\":\"20012386\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012386,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012386-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012386-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003110000",
+          "pinpoint": "commodity 9003110000, measure 20012386",
+          "quote": "{\"id\":\"20012386-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900319.codes": {
+      "label": "Declarable UK codes for frames and mountings of other materials",
+      "display": "9003190040, 9003190090",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.nationalCodes[code=9003190040].code",
+          "equals": "9003190040"
+        },
+        {
+          "path": "tariff.entries.900319.nationalCodes[code=9003190090].code",
+          "equals": "9003190090"
+        }
+      ],
+      "mustQuote": [["9003190040"], ["9003190090"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003190040",
+          "pinpoint": "commodity 9003190040",
+          "quote": "\"goods_nomenclature_item_id\":\"9003190040\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of base metal\",\"description_plain\":\"Of base metal\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"2019-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003190040\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9003190090",
+          "pinpoint": "commodity 9003190090",
+          "quote": "\"goods_nomenclature_item_id\":\"9003190090\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of other materials\",\"description_plain\":\"Of other materials\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"2011-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003190090\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900319.mfn": {
+      "label": "UK third country duty on frames and mountings of other materials",
+      "display": "0% (third country duty, measure type 103, all countries 1011), in force from 2021-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.mfnRatePct",
+          "equals": 0.0
+        },
+        {
+          "path": "tariff.entries.900319.effectiveFrom",
+          "equals": "2021-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2021-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003190040",
+          "pinpoint": "commodity 9003190040, measure 20012387",
+          "quote": "{\"id\":\"20012387\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012387,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012387-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012387-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003190040",
+          "pinpoint": "commodity 9003190040, measure 20012387",
+          "quote": "{\"id\":\"20012387-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9003190090",
+          "pinpoint": "commodity 9003190090, measure 20012387",
+          "quote": "{\"id\":\"20012387\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012387,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012387-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012387-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003190090",
+          "pinpoint": "commodity 9003190090, measure 20012387",
+          "quote": "{\"id\":\"20012387-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900390.codes": {
+      "label": "Declarable UK codes for parts of frames and mountings",
+      "display": "9003900090",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.nationalCodes[code=9003900090].code",
+          "equals": "9003900090"
+        }
+      ],
+      "mustQuote": [["9003900090"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003900090",
+          "pinpoint": "commodity 9003900090",
+          "quote": "\"goods_nomenclature_item_id\":\"9003900090\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"2012-07-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003900090\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900390.mfn": {
+      "label": "UK third country duty on parts of frames and mountings",
+      "display": "0% (third country duty, measure type 103, all countries 1011), in force from 2021-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.mfnRatePct",
+          "equals": 0.0
+        },
+        {
+          "path": "tariff.entries.900390.effectiveFrom",
+          "equals": "2021-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2021-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003900090",
+          "pinpoint": "commodity 9003900090, measure 20012388",
+          "quote": "{\"id\":\"20012388\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012388,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012388-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012388-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003900090",
+          "pinpoint": "commodity 9003900090, measure 20012388",
+          "quote": "{\"id\":\"20012388-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900410.codes": {
+      "label": "Declarable UK codes for sunglasses",
+      "display": "9004101000, 9004109100, 9004109900",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004101000].code",
+          "equals": "9004101000"
+        },
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004109100].code",
+          "equals": "9004109100"
+        },
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004109900].code",
+          "equals": "9004109900"
+        }
+      ],
+      "mustQuote": [["9004101000"], ["9004109100"], ["9004109900"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004101000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses optically worked\",\"description_plain\":\"With lenses optically worked\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1972-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004101000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100",
+          "quote": "\"goods_nomenclature_item_id\":\"9004109100\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses of plastics\",\"description_plain\":\"With lenses of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004109100\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900",
+          "quote": "\"goods_nomenclature_item_id\":\"9004109900\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004109900\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900410.mfn": {
+      "label": "UK third country duty on sunglasses",
+      "display": "2% (third country duty, measure type 103, all countries 1011), in force from 2021-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900410.effectiveFrom",
+          "equals": "2021-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"2.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2021-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20012389",
+          "quote": "{\"id\":\"20012389\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012389,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012389-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012389-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20012389",
+          "quote": "{\"id\":\"20012389-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20012390",
+          "quote": "{\"id\":\"20012390\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012390,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012390-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012390-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20012390",
+          "quote": "{\"id\":\"20012390-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20012391",
+          "quote": "{\"id\":\"20012391\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20012391,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20012391-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20012391-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2021-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20012391",
+          "quote": "{\"id\":\"20012391-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        }
+      ]
+    },
+    "GB.900410.CH": {
+      "label": "UK tariff preference for sunglasses originating in Switzerland",
+      "display": "0% (tariff preference, measure type 142, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900410.EU": {
+      "label": "UK tariff preference for sunglasses originating in the European Union",
+      "display": "0% (tariff preference, measure type 142, European Union 1013)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.ftaRates.EU.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900490.codes": {
+      "label": "Declarable UK codes for spectacles, goggles and the like other than sunglasses",
+      "display": "9004901000, 9004909000",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.nationalCodes[code=9004901000].code",
+          "equals": "9004901000"
+        },
+        {
+          "path": "tariff.entries.900490.nationalCodes[code=9004909000].code",
+          "equals": "9004909000"
+        }
+      ],
+      "mustQuote": [["9004901000"], ["9004909000"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004901000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses of plastics\",\"description_plain\":\"With lenses of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004901000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004909000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":null,\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004909000\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "GB.900490.mfn": {
+      "label": "UK third country duty on spectacles, goggles and the like other than sunglasses",
+      "display": "2% (third country duty, measure type 103, all countries 1011), in force from 2023-01-01",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.mfnRatePct",
+          "equals": 2.0
+        },
+        {
+          "path": "tariff.entries.900490.effectiveFrom",
+          "equals": "2023-01-01"
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"2.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}"],
+        ["\"effective_start_date\":\"2023-01-01T00:00:00.000Z\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20201572",
+          "quote": "{\"id\":\"20201572\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20201572,\"effective_start_date\":\"2023-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20201572-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20201572-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2023-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20201572",
+          "quote": "{\"id\":\"20201572-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20201573",
+          "quote": "{\"id\":\"20201573\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20201573,\"effective_start_date\":\"2023-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20201573-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2014301\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20201573-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"effective_start_date\":\"2023-01-01T00:00:00.000Z\"",
+            "\"measure_type\":{\"data\":{\"id\":\"103\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1011\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20201573",
+          "quote": "{\"id\":\"20201573-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"2.00 %\"",
+          "emphasis": ["\"base\":\"2.00 %\""]
+        }
+      ]
+    },
+    "GB.900490.CH": {
+      "label": "UK tariff preference for spectacles, goggles and the like other than sunglasses originating in Switzerland",
+      "display": "0% (tariff preference, measure type 142, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20057869",
+          "quote": "{\"id\":\"20057869\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20057869,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20057869-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"CH\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20057869",
+          "quote": "{\"id\":\"20057869-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    },
+    "GB.900490.EU": {
+      "label": "UK tariff preference for spectacles, goggles and the like other than sunglasses originating in the European Union",
+      "display": "0% (tariff preference, measure type 142, European Union 1013)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.ftaRates.EU.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["\"base\":\"0.00 %\""],
+        ["\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20125939",
+          "quote": "{\"id\":\"20125939\",\"type\":\"measure\",\"attributes\":{\"origin\":\"eu\",\"import\":true,\"export\":false,\"id\":20125939,\"effective_start_date\":\"2021-01-01T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":false,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}},\"legal_acts\":{\"data\":[{\"id\":\"P2114570\",\"type\":\"legal_act\"}]},\"measure_conditions\":{\"data\":[]},\"measure_components\":{\"data\":[{\"id\":\"20125939-01\",\"type\":\"measure_component\"}]},\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}",
+          "emphasis": [
+            "\"measure_type\":{\"data\":{\"id\":\"142\",\"type\":\"measure_type\"}}",
+            "\"geographical_area\":{\"data\":{\"id\":\"1013\",\"type\":\"geographical_area\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure 20125939",
+          "quote": "{\"id\":\"20125939-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"0.00 %\"",
+          "emphasis": ["\"base\":\"0.00 %\""]
+        }
+      ]
+    }
+  },
+  "omitted": [
+    {
+      "path": "tariff.entries.900150.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against the UK tariff in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against the UK tariff in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.SG",
+      "label": "Tariff preference for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against the UK tariff in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against the UK tariff in this change, so served as unverified."
+    }
+  ]
+}
