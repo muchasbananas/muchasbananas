@@ -7,6 +7,7 @@ export const GET: APIRoute = () => {
     `${base}/`,
     `${base}/customs`,
     `${base}/docs`,
+    `${base}/docs/warnings`,
     `${base}/pricing`,
     `${base}/shipping`,
     `${base}/llms.txt`,

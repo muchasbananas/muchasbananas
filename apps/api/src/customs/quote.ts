@@ -20,6 +20,7 @@ import {
   type UnknownItem,
 } from "./schemas.js";
 import { type DestinationContext, getVerticalPack } from "./verticals/index.js";
+import { warn } from "./warnings.js";
 
 /** IOSS covers consignments of an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l). */
 const IOSS_MAX_INTRINSIC_EUR_MINOR = 15000;
@@ -91,10 +92,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (!destRule) {
     unknowns.push({
-      code: "UNKNOWN_DESTINATION_COUNTRY",
+      ...warn("UNKNOWN_DESTINATION_COUNTRY", { iso2: req.destination.country }),
       field: "destination.country",
-      message: `Destination country ${req.destination.country} is not in the loaded RulePack.`,
-      severity: "blocking",
     });
   }
 
@@ -131,11 +130,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
     if (!resolvedHs6) {
       unknowns.push({
-        code: "MISSING_HS6",
+        ...warn("MISSING_HS6", { line: item.id }),
         lineId: item.id,
         field: "hs6",
-        message: `Line ${item.id} has no HS6 code and could not be deterministically classified.`,
-        severity: "blocking",
       });
     }
 
@@ -153,11 +150,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const originVatRate = req.origin.originVatRate ?? originRule?.standardRatePct;
       if (originVatRate === undefined) {
         unknowns.push({
-          code: "MISSING_ORIGIN_VAT_RATE",
+          ...warn("MISSING_ORIGIN_VAT_RATE", { line: item.id, origin: req.origin.country }),
           lineId: item.id,
           field: "origin.originVatRate",
-          message: `Line ${item.id} is marked taxMode="gross" but origin VAT rate for ${req.origin.country} is unknown.`,
-          severity: "warning",
         });
       } else if (originVatRate > 0) {
         const stripped = stripIncludedVat(unitConverted, originVatRate);
@@ -179,11 +174,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
     if (!resolvedOrigin && !isDomestic) {
       unknowns.push({
-        code: "MISSING_ORIGIN_COUNTRY",
+        ...warn("MISSING_ORIGIN_COUNTRY", { line: item.id }),
         lineId: item.id,
         field: "originCountry",
-        message: `Line ${item.id} is missing country of origin (originCountry). FTA eligibility and origin-based surcharges cannot be verified.`,
-        severity: "blocking",
       });
     }
 
@@ -270,11 +263,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (req.euIossImport === true && !isEuImport) {
     unknowns.push({
-      code: "EU_IOSS_NOT_AVAILABLE",
+      ...(isDomestic
+        ? warn("EU_IOSS_NOT_AVAILABLE:domestic")
+        : warn("EU_IOSS_NOT_AVAILABLE:non_eu")),
       field: "euIossImport",
-      severity: "warning",
-      verification: "unverified",
-      message: `euIossImport is true, but IOSS applies only to goods imported into the EU from outside it (Directive 2006/112/EC, Arts. 14(4)(2) and 369l); this quote is ${isDomestic ? "domestic or intra-EU" : "to a destination outside the EU"}. The flag is ignored.`,
     });
   }
 
@@ -286,45 +278,26 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     effectiveAt === LOW_VALUE_DUTY_AMBIGUOUS_DATE &&
     withinIossLimit
   ) {
-    unknowns.push({
-      code: "EU_LOW_VALUE_END_DATE_AMBIGUOUS",
-      field: "asOf",
-      severity: "warning",
-      verification: "unverified",
-      message:
-        "Regulation (EU) 2026/382, Art. 2, applies the EUR 3 per-item duty 'until 1 July 2028'. The quote reads 30 June 2028 as the last day and applies the normal tariff on 1 July 2028; if that day is still covered, EUR 3 per item applies instead.",
-    });
+    unknowns.push({ ...warn("EU_LOW_VALUE_END_DATE_AMBIGUOUS"), field: "asOf" });
   }
 
   if (req.euIossImport === true && isEuImport) {
-    const reasons: string[] = [];
-    if (req.buyerType !== "B2C") reasons.push("IOSS covers only distance sales (buyerType B2C)");
-    else if (effectiveAt < IOSS_START_DATE)
-      reasons.push(
-        "IOSS applies from 1 July 2021 (Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1)",
-      );
-    else if (!withinIossLimit)
-      reasons.push(
-        "IOSS covers only consignments with an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l)",
-      );
-    if (reasons.length > 0) {
+    if (req.buyerType !== "B2C" || effectiveAt < IOSS_START_DATE || !withinIossLimit) {
       unknowns.push({
-        code: "EU_IOSS_NOT_AVAILABLE",
+        ...(req.buyerType !== "B2C"
+          ? warn("EU_IOSS_NOT_AVAILABLE:b2b")
+          : effectiveAt < IOSS_START_DATE
+            ? warn("EU_IOSS_NOT_AVAILABLE:before_start")
+            : warn("EU_IOSS_NOT_AVAILABLE:over_limit")),
         field: "euIossImport",
-        severity: "warning",
-        verification: "unverified",
-        message: `euIossImport is true, but ${reasons.join("; ")}. The quote treats the import as non-IOSS.`,
       });
     } else {
       const excise = prepared.filter(possibleExcise);
       if (excise.length > 0) {
         unknowns.push({
-          code: "EU_IOSS_EXCISE_ASSUMED",
+          ...warn("EU_IOSS_EXCISE_ASSUMED", { lines: excise.map((l) => l.id).join(", ") }),
           lineId: excise.length === 1 ? excise[0]?.id : undefined,
           field: "items",
-          severity: "warning",
-          verification: "unverified",
-          message: `Lines ${excise.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be products subject to excise duty, which IOSS does not cover (Directive 2006/112/EC, Art. 369l). The quote treats them as non-IOSS: import VAT, and a preferential rate where one applies.`,
         });
       }
     }
@@ -334,7 +307,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   let unionHandlingFee = 0;
   const euLowValueDutyByLine = new Map<string, number>();
   const handlingFeeByLine = new Map<string, number>();
-  const iossStatusEffects: string[] = [];
+  // What depends on the IOSS status when the request does not give it: the duty of these lines,
+  // and where VAT is collected.
+  let iossStatusLines: string[] = [];
+  let iossStatusVat = false;
 
   const hasPreferentialRate = (line: PreparedLine): boolean => {
     if (!line.hs6 || !line.originCountry || !req.preferentialOriginProof) return false;
@@ -356,9 +332,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         (l) => hasPreferentialRate(l) && !possibleExcise(l),
       );
       if (preferentialLines.length > 0 && req.euIossImport === undefined) {
-        iossStatusEffects.push(
-          `Lines ${preferentialLines.map((l) => l.id).join(", ")} qualify for a preferential rate. Outside IOSS they keep that rate; under IOSS they pay EUR 3 per item (Regulation (EU) 2026/382, Art. 2).`,
-        );
+        iossStatusLines = preferentialLines.map((l) => l.id);
       }
       // IOSS lines pay EUR 3 under Art. 2(a); other lines under Art. 2(b) unless they keep a
       // preferential rate.
@@ -376,11 +350,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           .filter((g) => new Set(g.lines.map((l) => l.originCountry)).size > 1)
           .flatMap((g) => g.lines.map((l) => l.id));
         unknowns.push({
-          code: "EU_ITEM_GROUPING_ASSUMED_H1",
+          ...warn("EU_ITEM_GROUPING_ASSUMED_H1", {
+            lines: merged.join(", "),
+            fewer: withOrigin.length - withoutOrigin.length,
+          }),
           field: "items",
-          severity: "warning",
-          verification: "unverified",
-          message: `Lines ${merged.join(", ")} share HS6 code and description but differ in origin. The quote counts them as separate items, as on an H1 declaration, which has origin and is required for goods subject to prohibitions and restrictions or excise duties. Declared on H6 or H7, which have no origin data element, they would form ${withOrigin.length - withoutOrigin.length} fewer item(s) for the EUR 3 duty and the Union handling fee.`,
         });
       }
       const perItemDuty = convertMoney(
@@ -472,9 +446,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     (destRule?.standardRatePct ?? 0) > 0 &&
     prepared.some((l) => !possibleExcise(l))
   ) {
-    iossStatusEffects.push(
-      "Under IOSS the importation is exempt from VAT and VAT on the sale is collected at checkout (salesVat); otherwise import VAT is due on importation (importTax), payable on delivery under DAP.",
-    );
+    iossStatusVat = true;
   }
 
   if (iossExemptImport) {
@@ -495,13 +467,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     });
   }
 
-  if (iossStatusEffects.length > 0) {
+  if (iossStatusLines.length > 0 || iossStatusVat) {
+    const lines = iossStatusLines.join(", ");
     unknowns.push({
-      code: "EU_IOSS_STATUS_UNKNOWN",
+      ...(!iossStatusVat
+        ? warn("EU_IOSS_STATUS_UNKNOWN:duty", { lines })
+        : iossStatusLines.length > 0
+          ? warn("EU_IOSS_STATUS_UNKNOWN:duty_and_vat", { lines })
+          : warn("EU_IOSS_STATUS_UNKNOWN:vat")),
       field: "euIossImport",
-      severity: "warning",
-      verification: "unverified",
-      message: `${iossStatusEffects.join(" ")} Assumed non-IOSS; pass euIossImport.`,
     });
   }
 
@@ -538,34 +512,35 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (gbExciseLines.length > 0) {
     unknowns.push({
-      code: "GB_LOW_VALUE_EXCISE_ASSUMED",
+      ...warn("GB_LOW_VALUE_EXCISE_ASSUMED", {
+        lines: gbExciseLines.map((l) => l.id).join(", "),
+        iso2: req.destination.country,
+      }),
       lineId: gbExciseLines.length === 1 ? gbExciseLines[0]?.id : undefined,
       field: "items",
-      severity: "warning",
-      verification: "unverified",
-      message: `Lines ${gbExciseLines.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be goods subject to excise duty. A consignment that contains excise goods is outside the GBP 135 point-of-sale rule and the reverse charge (VATA 1994, ss 7(5B)(d)(i) and 7AA(1)(e)(i)), so the quote charges import VAT on importation for the whole consignment. If none of the goods are subject to excise duty, UK VAT is due on the sale instead and no import VAT is chargeable (s 37(A1)).`,
     });
   }
 
   if (gbLowValue && req.buyerType === "B2B" && !gbVatNumberWellFormed) {
-    const missing = gbBuyerVatNumber === undefined;
     unknowns.push({
-      code: missing ? "GB_B2B_VAT_NUMBER_NOT_PROVIDED" : "GB_B2B_VAT_NUMBER_INVALID",
+      ...(gbBuyerVatNumber === undefined
+        ? warn("GB_B2B_VAT_NUMBER_NOT_PROVIDED", { iso2: req.destination.country })
+        : warn("GB_B2B_VAT_NUMBER_INVALID", {
+            iso2: req.destination.country,
+            provided: gbBuyerVatNumber,
+            pattern: gbVatNumberPattern ?? "(no pattern loaded)",
+          })),
       field: "buyerIdsProvided.vat_number",
-      severity: "warning",
-      verification: "unverified",
-      message: `buyerType is B2B, but ${missing ? "no UK VAT registration number was provided (buyerIdsProvided.vat_number)" : `the VAT number provided ("${gbBuyerVatNumber}") does not match the GB format ${gbVatNumberPattern ?? "(no pattern loaded)"}`}. HMRC says a seller whose business customer does not give a valid UK VAT registration number treats the sale as business to consumer and accounts for the VAT, so the quote charges UK VAT on the sale. If the customer gives a valid UK VAT number, the customer accounts for the VAT by reverse charge (VATA 1994, s 7AA) and the seller charges none.`,
     });
   }
 
   if (gbSellerOwesVat && req.gbSellerVatRegistered !== true) {
-    const stated = req.gbSellerVatRegistered === false;
+    const params = { iso2: req.destination.country, guidance: HMRC_OVERSEAS_GOODS };
     unknowns.push({
-      code: "GB_SELLER_VAT_REGISTRATION_REQUIRED",
+      ...(req.gbSellerVatRegistered === false
+        ? warn("GB_SELLER_VAT_REGISTRATION_REQUIRED:not_registered", params)
+        : warn("GB_SELLER_VAT_REGISTRATION_REQUIRED:unstated", params)),
       field: "gbSellerVatRegistered",
-      severity: stated ? "blocking" : "warning",
-      verification: "unverified",
-      message: `This GB consignment has an intrinsic value of GBP 135 or less. UK VAT is due on the sale, not on import: HMRC says the seller must register for UK VAT, charge the VAT and account for it (VATA 1994, s 7(5B) and Sch 1A; ${HMRC_OVERSEAS_GOODS}). No VAT is chargeable on the importation of these goods (s 37(A1)), and HMRC guidance describes no way for a carrier to account for this VAT on the seller's behalf. ${stated ? "The request says the seller is not registered for UK VAT." : "The request does not say whether the seller is registered for UK VAT; pass gbSellerVatRegistered: true if it is."}`,
     });
   }
 
@@ -677,12 +652,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           nationalCode = entry.nationalCode;
         } else {
           unknowns.push({
-            code: "MISSING_TARIFF_CELL",
+            ...warn("MISSING_TARIFF_CELL:eu_low_value", {
+              hs6: line.hs6,
+              jurisdiction: destRule.tariffJurisdiction,
+              date: effectiveAt,
+            }),
             lineId: line.id,
             field: "hs6",
-            message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}. The EUR 3 per-item duty was applied, but the code and any preferential rate that would replace it outside IOSS could not be checked.`,
-            severity: "warning",
-            verification: "unverified",
           });
         }
       }
@@ -702,10 +678,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       lineDuty = 0;
       if (destRule && !destRule.tariffJurisdiction) {
         unknowns.push({
-          code: "UNSUPPORTED_TARIFF_JURISDICTION",
+          ...warn("UNSUPPORTED_TARIFF_JURISDICTION", { iso2: destRule.iso2 }),
           lineId: line.id,
-          message: `No full tariff schedule loaded for ${destRule.iso2}; duty rate could not be calculated.`,
-          severity: "warning",
         });
       }
     } else {
@@ -715,11 +689,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         dutyMethod = "unknown";
         lineDuty = 0;
         unknowns.push({
-          code: "MISSING_TARIFF_CELL",
+          ...warn("MISSING_TARIFF_CELL", {
+            hs6: line.hs6,
+            jurisdiction: destRule.tariffJurisdiction,
+            date: effectiveAt,
+          }),
           lineId: line.id,
           field: "hs6",
-          message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}.`,
-          severity: "warning",
         });
       } else {
         nationalCode = tariffEntry.nationalCode;
@@ -769,11 +745,12 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         if (destRule.tariffJurisdiction === "US") {
           if (!line.originCountry) {
             unknowns.push({
-              code: "US_CH99_ORIGIN_REQUIRED",
+              ...warn("US_CH99_ORIGIN_REQUIRED", {
+                jurisdiction: destRule.tariffJurisdiction,
+                line: line.id,
+              }),
               lineId: line.id,
               field: "originCountry",
-              message: `US Chapter 99 origin surcharges cannot be evaluated for line ${line.id} without originCountry.`,
-              severity: "blocking",
             });
           } else {
             const ch99Rules = getActiveUsCh99Rules(pack, line.originCountry, line.hs6, effectiveAt);
@@ -994,11 +971,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   );
   if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
     unknowns.push({
-      code: "REDUCED_VAT_RATE_NOT_EVALUATED",
+      ...warn("REDUCED_VAT_RATE_NOT_EVALUATED", {
+        lines: standardRateLines.map((l) => l.id).join(", "),
+        taxName: destRule.taxName,
+        iso2: destRule.iso2,
+        standardRatePct: destRule.standardRatePct,
+        reducedRates: importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; "),
+      }),
       field: "items",
-      severity: "warning",
       verification: "unverified",
-      message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
     });
   }
 
