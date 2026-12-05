@@ -25,7 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      # Two commits, so the version check can compare against the previous main commit.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -35,6 +38,11 @@ jobs:
 
       - name: Test
         run: bun run test
+
+      # Served code changed: release bumped. rules/ changed: rulesetVersion bumped. Both later
+      # than the previous main commit, so a version two PRs both claimed fails here.
+      - name: Check versions
+        run: bun run check:versions --base HEAD^1 --main HEAD^1
 
       - name: Type check
         run: bun run typecheck
