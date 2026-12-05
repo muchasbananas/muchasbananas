@@ -107,8 +107,11 @@ import Layout from "../../layouts/Layout.astro";
 
   /** Removes everything that could run, load or navigate. The sandbox and CSP block it anyway. */
   function neutralise(doc: Document, baseUrl: string) {
+    // SVG animation can set a link's href after the static attributes are stripped, and a
+    // declarative shadow root (<template shadowrootmode>) keeps its content out of reach of
+    // querySelectorAll below, so both go entirely.
     for (const el of doc.querySelectorAll(
-      "script, iframe, frame, frameset, object, embed, applet, portal, base, link, meta",
+      "script, iframe, frame, frameset, object, embed, applet, portal, base, link, meta, template, set, animate, animateMotion, animateTransform, discard",
     )) {
       el.remove();
     }
@@ -125,7 +128,14 @@ import Layout from "../../layouts/Layout.astro";
             // Unparseable link: drop it.
           }
         }
-        if (NAVIGATING.has(name) || name.startsWith("on") || /^\s*javascript:/i.test(attr.value)) {
+        // An in-document reference (SVG <use href="#symbol">) cannot navigate; keep it so
+        // archived diagrams still render.
+        const inDocumentUse = el.localName === "use" && /^#/.test(attr.value.trim());
+        if (
+          (NAVIGATING.has(name) && !inDocumentUse) ||
+          name.startsWith("on") ||
+          /^\s*javascript:/i.test(attr.value)
+        ) {
           el.removeAttributeNode(attr);
         }
       }

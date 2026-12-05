@@ -126,6 +126,8 @@ describe("evidence viewer", () => {
       const index = readIndex(sourceId);
       const quote = index.refs[ref]?.quote ?? "";
       const page = await throttledPage();
+      const deadline = Date.now() + RENDER_TIMEOUT_MS;
+      const left = () => Math.max(1_000, deadline - Date.now());
       try {
         expect(await openViewer(page, ref), await page.locator("#ev-status").textContent()).toBe(
           "ready",
@@ -135,7 +137,7 @@ describe("evidence viewer", () => {
           .toMatch(/^blob:.*#mb-quote$/);
         const frame = page.frameLocator("#ev-frame");
         const marks = frame.locator("mark[data-evidence]");
-        await marks.first().waitFor({ state: "attached" });
+        await marks.first().waitFor({ state: "attached", timeout: left() });
         // The marked text, with a space where marks are split by an element boundary (as in the
         // visible text the build matches) and none where they split one text node.
         const marked = await marks.evaluateAll((ms) =>
@@ -145,15 +147,25 @@ describe("evidence viewer", () => {
         );
         expect(normalizeText(marked)).toBe(normalizeText(quote));
         expect(await frame.locator("#mb-quote").count()).toBe(1);
+        // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
+        // the same deadline as the render, so slow layout or fragment scrolling is waited for,
+        // and a render that is too slow still fails.
         await expect
-          .poll(() => frame.locator("#mb-quote").isVisible(), { timeout: 5_000 })
+          .poll(
+            async () => {
+              if (!(await frame.locator("#mb-quote").isVisible())) return false;
+              const box = await frame.locator("#mb-quote").boundingBox();
+              const frameBox = await page.locator("#ev-frame").boundingBox();
+              return Boolean(
+                box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
+              );
+            },
+            {
+              timeout: left(),
+              message: `${ref}: quote not visible in the frame within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+            },
+          )
           .toBe(true);
-        // Scrolled to the quote: its first mark is inside the frame's viewport.
-        const box = await frame.locator("#mb-quote").boundingBox();
-        const frameBox = await page.locator("#ev-frame").boundingBox();
-        expect(box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height).toBe(
-          true,
-        );
 
         const header = (await page.locator("#ev-header").textContent()) ?? "";
         expect(header).toContain("Archived copy, not the live page");
@@ -185,6 +197,9 @@ describe("evidence viewer", () => {
       <iframe srcdoc="<script>top.postMessage('ran: srcdoc', '*')</script>"></iframe>
       <a id="js" href="javascript:parent.postMessage('ran: javascript link', '*')">link</a>
       <svg><a id="svglink" xlink:href="https://example.org/"><text>svg link</text></a></svg>
+      <svg><a id="smillink"><set attributeName="href" to="https://example.org/set"/><animate attributeName="href" values="https://example.org/animate"/><text>smil link</text></a></svg>
+      <div id="shadowhost"><template shadowrootmode="open"><a id="shadowlink" href="https://example.org/shadow">shadow link</a></template></div>
+      <svg><symbol id="sym"><rect width="4" height="4"/></symbol><use id="localuse" href="#sym"/></svg>
       <form><button id="fbtn" formaction="https://example.org/">send</button></form>
       <a id="pinged" ping="https://example.org/ping">pinged</a>
       <script>document.body.setAttribute("data-pwned", "1")</script>
@@ -249,13 +264,28 @@ describe("evidence viewer", () => {
       expect(await page.title()).not.toBe("pwned");
       expect(await frame.locator("body[data-pwned]").count()).toBe(0);
       expect(await frame.locator("a#js").getAttribute("href")).toBeNull();
-      // Nothing left that navigates, submits or pings.
+      // Nothing left that navigates, submits or pings. Attributes are read by name and by
+      // namespace, because a CSS selector cannot see the namespaced SVG xlink:href.
+      expect(
+        await frame.locator("*").evaluateAll((els) =>
+          els.flatMap((e) =>
+            [...e.attributes]
+              .filter((a) => /^(href|action|formaction|ping)$/i.test(a.localName))
+              .filter((a) => !(e.localName === "use" && a.value.startsWith("#")))
+              .map((a) => `${e.localName} ${a.name}=${a.value}`),
+          ),
+        ),
+      ).toEqual([]);
+      expect(await frame.locator("#svglink, #smillink, #fbtn, #pinged").count()).toBe(4);
+      // SVG animation that could set a link target, and declarative shadow roots, are gone.
+      expect(await frame.locator("set, animate, template").count()).toBe(0);
       expect(
         await frame
-          .locator("[href], [xlink\\:href], [action], [formaction], [ping]")
-          .evaluateAll((els) => els.map((e) => e.outerHTML)),
-      ).toEqual([]);
-      expect(await frame.locator("#svglink, #fbtn, #pinged").count()).toBe(3);
+          .locator("#shadowhost")
+          .evaluate((e) => e.shadowRoot?.querySelector("a")?.getAttribute("href") ?? null),
+      ).toBeNull();
+      // An in-document SVG reference cannot navigate and is kept so diagrams still render.
+      expect(await frame.locator("#localuse").getAttribute("href")).toBe("#sym");
       const csp = await frame
         .locator('meta[http-equiv="Content-Security-Policy"]')
         .getAttribute("content");
