@@ -397,6 +397,13 @@ export const QuoteRequestSchema = z.object({
   carrierBrokerage: CarrierBrokerageInputSchema.optional(),
   /** Whether the import is VAT-exempt under the EU Import One-Stop Shop (Directive 2006/112/EC, Art. 143(1)(ca)). */
   euIossImport: z.boolean().optional(),
+  /**
+   * Whether the seller is registered for UK VAT. For GB consignments of GBP 135 or less the seller
+   * owes UK VAT on the sale (VATA 1994, s 7(5B)) and must register for it (Sch 1A).
+   */
+  gbSellerVatRegistered: z.boolean().optional(),
+  /** Buyer identifiers collected at checkout, keyed by the country's checkoutBuyerIds field. */
+  buyerIdsProvided: z.record(z.string(), z.string()).optional(),
   /** Line ids key every per-line result, so they must be unique. */
   items: z
     .array(QuoteItemInputSchema)
@@ -442,8 +449,11 @@ export const QuoteLineOutputSchema = z.object({
   duty: MoneyOutputSchema,
   importTaxRatePct: z.number(),
   importTax: MoneyOutputSchema,
-  /** EU IOSS only: VAT on the sale, collected at checkout; the importation itself is VAT-exempt. */
-  iossSalesVat: MoneyOutputSchema,
+  /**
+   * VAT on the sale, collected by the seller at checkout; no VAT is due on the importation.
+   * EU IOSS imports, and GB consignments of GBP 135 or less (VATA 1994, ss 7(5B) and 37(A1)).
+   */
+  salesVat: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   lineLandedTotal: MoneyOutputSchema,
 });
@@ -478,7 +488,7 @@ export const QuoteTotalsOutputSchema = z.object({
   duty: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   importTax: MoneyOutputSchema,
-  iossSalesVat: MoneyOutputSchema,
+  salesVat: MoneyOutputSchema,
   brokerageContractual: MoneyOutputSchema,
   checkoutTotal: MoneyOutputSchema,
   dueOnDelivery: MoneyOutputSchema,

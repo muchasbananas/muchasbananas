@@ -146,7 +146,7 @@ muchasbananas/
 **Response invariants:**
 - All monetary outputs are integer minor units (`decimals: 2`, or `0` for `JPY`/`KRW`).
 - Discounts and shipping are allocated across lines via exact remainder-safe `shareOut()` so line totals always sum exactly to cart totals.
-- Returns `lines[]` (`unitNet`, `subtotal`, `discount`, `customsValueNet`, `allocatedShipping`, `duty`, `importTax`, `iossSalesVat`, `unionHandlingFee`, `lineLandedTotal`), `totals` (`subtotalBeforeDiscount`, `discount`, `subtotal`, `originVatStripped`, `shipping`, `duty`, `unionHandlingFee`, `importTax`, `iossSalesVat`, `checkoutTotal`, `dueOnDelivery`, `landedTotal`), `collection` (`collectedAtCheckout`, `expectedAtImport`, `payer`), `basis: "estimate"`, `rulesetVersion`, `effectiveAt`, `knownAt`, `trace[]`, and `unknowns[]`.
+- Returns `lines[]` (`unitNet`, `subtotal`, `discount`, `customsValueNet`, `allocatedShipping`, `duty`, `importTax`, `salesVat`, `unionHandlingFee`, `lineLandedTotal`), `totals` (`subtotalBeforeDiscount`, `discount`, `subtotal`, `originVatStripped`, `shipping`, `duty`, `unionHandlingFee`, `importTax`, `salesVat`, `checkoutTotal`, `dueOnDelivery`, `landedTotal`), `collection` (`collectedAtCheckout`, `expectedAtImport`, `payer`), `basis: "estimate"`, `rulesetVersion`, `effectiveAt`, `knownAt`, `trace[]`, and `unknowns[]`.
 - Carrier brokerage fees (when modeled) separate 3 certainty tiers: `contractual`, `observedVariable` (range + `n`), and `contingent`.
 
 ### Pluggable Vertical Interface

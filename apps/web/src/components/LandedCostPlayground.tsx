@@ -56,7 +56,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     importTaxRatePct: number;
     importTax: MoneyOut;
-    iossSalesVat?: MoneyOut;
+    salesVat?: MoneyOut;
     lineLandedTotal: MoneyOut;
   }>;
   totals: {
@@ -68,7 +68,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     unionHandlingFee: MoneyOut;
     importTax: MoneyOut;
-    iossSalesVat?: MoneyOut;
+    salesVat?: MoneyOut;
     checkoutTotal: MoneyOut;
     dueOnDelivery: MoneyOut;
     landedTotal: MoneyOut;
@@ -150,6 +150,9 @@ export function LandedCostPlayground() {
   const [shipping, setShipping] = useState("12");
   const [incoterms, setIncoterms] = useState("DDP");
   const [taxMode, setTaxMode] = useState("net");
+  const [buyerType, setBuyerType] = useState("B2C");
+  const [gbSellerVatRegistered, setGbSellerVatRegistered] = useState("unknown");
+  const [buyerVatNumber, setBuyerVatNumber] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,8 +167,14 @@ export function LandedCostPlayground() {
     origin: { country: origin, ...(origin === "CH" ? { originVatRate: 8.1 } : {}) },
     destination: { country: destination, region: null },
     incoterms,
-    buyerType: "B2C",
+    buyerType,
     currency,
+    ...(destination === "GB" && gbSellerVatRegistered !== "unknown"
+      ? { gbSellerVatRegistered: gbSellerVatRegistered === "yes" }
+      : {}),
+    ...(buyerType === "B2B" && buyerVatNumber.trim()
+      ? { buyerIdsProvided: { vat_number: buyerVatNumber.trim() } }
+      : {}),
     ...(Number(discount) > 0
       ? { discount: { amount: Math.round(Number(discount) * mult), currency } }
       : {}),
@@ -335,6 +344,47 @@ export function LandedCostPlayground() {
           </div>
 
           <div className="space-y-1.5">
+            <Label htmlFor="buyerType">Buyer</Label>
+            <Select value={buyerType} onValueChange={setBuyerType}>
+              <SelectTrigger id="buyerType">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="B2C">B2C (consumer)</SelectItem>
+                <SelectItem value="B2B">B2B (business)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {buyerType === "B2B" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="buyerVatNumber">Buyer VAT number</Label>
+              <Input
+                id="buyerVatNumber"
+                value={buyerVatNumber}
+                placeholder="buyerIdsProvided.vat_number"
+                onChange={(e) => setBuyerVatNumber(e.target.value)}
+              />
+            </div>
+          )}
+
+          {destination === "GB" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="gbSellerVatRegistered">Seller UK VAT-registered</Label>
+              <Select value={gbSellerVatRegistered} onValueChange={setGbSellerVatRegistered}>
+                <SelectTrigger id="gbSellerVatRegistered">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unknown">Not stated</SelectItem>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
             <Label htmlFor="currency">Currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
               <SelectTrigger id="currency">
@@ -469,15 +519,15 @@ export function LandedCostPlayground() {
                 </div>
                 <div className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">VAT / GST</p>
-                  {(result.totals.iossSalesVat?.amount ?? 0) > 0 && (
+                  {(result.totals.salesVat?.amount ?? 0) > 0 && (
                     <p className="mt-1 text-lg font-semibold font-mono">
-                      {fmt(result.totals.iossSalesVat as MoneyOut)}
+                      {fmt(result.totals.salesVat as MoneyOut)}
                       <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                        IOSS sales VAT (at checkout)
+                        VAT on the sale (at checkout)
                       </span>
                     </p>
                   )}
-                  {((result.totals.iossSalesVat?.amount ?? 0) === 0 ||
+                  {((result.totals.salesVat?.amount ?? 0) === 0 ||
                     result.totals.importTax.amount > 0) && (
                     <p className="mt-1 text-lg font-semibold font-mono">
                       {fmt(result.totals.importTax)}
@@ -540,7 +590,7 @@ export function LandedCostPlayground() {
                         <TableCell className="text-right font-mono text-xs">
                           {fmt({
                             ...line.importTax,
-                            amount: line.importTax.amount + (line.iossSalesVat?.amount ?? 0),
+                            amount: line.importTax.amount + (line.salesVat?.amount ?? 0),
                           })}
                         </TableCell>
                         <TableCell className="text-right font-mono text-xs font-medium">

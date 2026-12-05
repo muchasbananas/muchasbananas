@@ -33,6 +33,19 @@ const LOW_VALUE_DUTY_AMBIGUOUS_DATE = "2028-07-01";
 /** HS chapters treated as possibly excise goods (alcoholic beverages, tobacco); no excise mapping exists. */
 const POSSIBLE_EXCISE_CHAPTERS = ["22", "24"];
 
+/** VATA 1994, s 7(5B)(c): "not more than £135". */
+const GB_LOW_VALUE_MAX_INTRINSIC_GBP_MINOR = 13500;
+/** VATA 1994, ss 7(5B) and 37(A1), in force from 31 December 2020; HMRC applies them to sales from 1 January 2021. */
+const GB_LOW_VALUE_START_DATE = "2021-01-01";
+const VATA_S7_URL = "https://www.legislation.gov.uk/ukpga/1994/23/section/7";
+const VATA_S7AA_URL = "https://www.legislation.gov.uk/ukpga/1994/23/section/7AA";
+const HMRC_OVERSEAS_GOODS =
+  "HM Revenue & Customs, 'VAT and overseas goods sold directly to customers in the UK'";
+const HMRC_DIRECT_SALES =
+  "HM Revenue & Customs, 'Charging VAT on goods sold direct to customers in the UK'";
+const HMRC_NOTICE_700_24 =
+  "HM Revenue & Customs, 'Postage, delivery and direct marketing (VAT Notice 700/24)'";
+
 const VAT_DIRECTIVE_CONSOLIDATED_URL =
   "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414";
 const COMMISSION_UHF_GUIDANCE_URL =
@@ -460,15 +473,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     prepared.some((l) => !possibleExcise(l))
   ) {
     iossStatusEffects.push(
-      "Under IOSS the importation is exempt from VAT and VAT on the sale is collected at checkout (iossSalesVat); otherwise import VAT is due on importation (importTax), payable on delivery under DAP.",
+      "Under IOSS the importation is exempt from VAT and VAT on the sale is collected at checkout (salesVat); otherwise import VAT is due on importation (importTax), payable on delivery under DAP.",
     );
   }
 
   if (iossExemptImport) {
     trace.push({
       lineId: iossLines.length === 1 ? iossLines[0]?.id : undefined,
-      step: "eu_ioss_sales_vat",
-      description: `IOSS: the importation is exempt from VAT, so importTax is zero. VAT on the sale is reported as iossSalesVat at the ${destRule?.iso2 ?? ""} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${req.incoterms === "DDP" ? ", plus the duty, the Union handling fee and any contractual brokerage charged at checkout. Brokerage is treated as an incidental expense charged by the supplier (Art. 78(b)); a repayment of expenditure incurred in the customer's name and entered in a suspense account is excluded (Art. 79(c)), which the request cannot show" : ""}.${
+      step: "eu_sales_vat",
+      description: `IOSS: the importation is exempt from VAT, so importTax is zero. VAT on the sale is reported as salesVat at the ${destRule?.iso2 ?? ""} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${req.incoterms === "DDP" ? ", plus the duty, the Union handling fee and any contractual brokerage charged at checkout. Brokerage is treated as an incidental expense charged by the supplier (Art. 78(b)); a repayment of expenditure incurred in the customer's name and entered in a suspense account is excluded (Art. 79(c)), which the request cannot show" : ""}.${
         iossLines.length < prepared.length
           ? ` Lines ${prepared
               .filter((l) => !isIossLine(l))
@@ -490,6 +503,90 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       verification: "unverified",
       message: `${iossStatusEffects.join(" ")} Assumed non-IOSS; pass euIossImport.`,
     });
+  }
+
+  // Step 3b: GB consignments of GBP 135 or less (intrinsic value). A business supply of such goods
+  // is made in the UK (VATA 1994, s 7(5B)) and no VAT is chargeable on their importation
+  // (s 37(A1)), so VAT is due on the sale, like IOSS sales VAT. The seller accounts for it and
+  // must register (Sch 1A), unless the customer is UK VAT-registered and gives its number, in
+  // which case the customer reverse-charges it (s 7AA). A consignment containing excise goods is
+  // outside the rule (s 7(5B)(d)(i)); HS chapters 22 and 24 stand in for excise goods, as for IOSS.
+  const isGbImport =
+    !isDomestic && destRule?.iso2 === "GB" && effectiveAt >= GB_LOW_VALUE_START_DATE;
+  const gbWithinLimit =
+    isGbImport &&
+    convertMoney(subtotalAfterDiscount, currency, "GBP", fxRates) <=
+      GB_LOW_VALUE_MAX_INTRINSIC_GBP_MINOR;
+  const gbExciseLines = gbWithinLimit ? prepared.filter(possibleExcise) : [];
+  const gbLowValue = gbWithinLimit && gbExciseLines.length === 0;
+  // The reverse charge needs a UK VAT number from the customer. Only its format can be checked,
+  // against the GB checkoutBuyerIds pattern that /requirements also enforces; whether the number
+  // is registered is not checked. A missing or malformed number leaves the sale B2C (HMRC).
+  const gbBuyerVatNumber = req.buyerIdsProvided?.vat_number?.trim() || undefined;
+  const gbVatNumberPattern = destRule?.checkoutBuyerIds.find(
+    (id) => id.field === "vat_number",
+  )?.pattern;
+  const gbVatNumberWellFormed =
+    gbBuyerVatNumber !== undefined &&
+    gbVatNumberPattern !== undefined &&
+    new RegExp(gbVatNumberPattern).test(gbBuyerVatNumber);
+  const gbReverseCharge = gbLowValue && req.buyerType === "B2B" && gbVatNumberWellFormed;
+  const gbSellerOwesVat = gbLowValue && !gbReverseCharge;
+  // Contractual brokerage the seller charges at checkout under DDP: part of the sales VAT base.
+  const gbBrokerageInBase =
+    gbSellerOwesVat && req.incoterms === "DDP" && Boolean(req.carrierBrokerage?.contractual);
+
+  if (gbExciseLines.length > 0) {
+    unknowns.push({
+      code: "GB_LOW_VALUE_EXCISE_ASSUMED",
+      lineId: gbExciseLines.length === 1 ? gbExciseLines[0]?.id : undefined,
+      field: "items",
+      severity: "warning",
+      verification: "unverified",
+      message: `Lines ${gbExciseLines.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be goods subject to excise duty. A consignment that contains excise goods is outside the GBP 135 point-of-sale rule and the reverse charge (VATA 1994, ss 7(5B)(d)(i) and 7AA(1)(e)(i)), so the quote charges import VAT on importation for the whole consignment. If none of the goods are subject to excise duty, UK VAT is due on the sale instead and no import VAT is chargeable (s 37(A1)).`,
+    });
+  }
+
+  if (gbLowValue && req.buyerType === "B2B" && !gbVatNumberWellFormed) {
+    const missing = gbBuyerVatNumber === undefined;
+    unknowns.push({
+      code: missing ? "GB_B2B_VAT_NUMBER_NOT_PROVIDED" : "GB_B2B_VAT_NUMBER_INVALID",
+      field: "buyerIdsProvided.vat_number",
+      severity: "warning",
+      verification: "unverified",
+      message: `buyerType is B2B, but ${missing ? "no UK VAT registration number was provided (buyerIdsProvided.vat_number)" : `the VAT number provided ("${gbBuyerVatNumber}") does not match the GB format ${gbVatNumberPattern ?? "(no pattern loaded)"}`}. HMRC says a seller whose business customer does not give a valid UK VAT registration number treats the sale as business to consumer and accounts for the VAT, so the quote charges UK VAT on the sale. If the customer gives a valid UK VAT number, the customer accounts for the VAT by reverse charge (VATA 1994, s 7AA) and the seller charges none.`,
+    });
+  }
+
+  if (gbSellerOwesVat && req.gbSellerVatRegistered !== true) {
+    const stated = req.gbSellerVatRegistered === false;
+    unknowns.push({
+      code: "GB_SELLER_VAT_REGISTRATION_REQUIRED",
+      field: "gbSellerVatRegistered",
+      severity: stated ? "blocking" : "warning",
+      verification: "unverified",
+      message: `This GB consignment has an intrinsic value of GBP 135 or less. UK VAT is due on the sale, not on import: HMRC says the seller must register for UK VAT, charge the VAT and account for it (VATA 1994, s 7(5B) and Sch 1A; ${HMRC_OVERSEAS_GOODS}). No VAT is chargeable on the importation of these goods (s 37(A1)), and HMRC guidance describes no way for a carrier to account for this VAT on the seller's behalf. ${stated ? "The request says the seller is not registered for UK VAT." : "The request does not say whether the seller is registered for UK VAT; pass gbSellerVatRegistered: true if it is."}`,
+    });
+  }
+
+  if (gbLowValue) {
+    const assumptions =
+      "The GBP 135 test converts the consignment value with the rule pack's FX snapshot, not the rate HMRC would use, which no source fetched for this rule prescribes. It assumes a direct sale (no online marketplace, which would be the deemed supplier under s 5A), a destination in Great Britain (not Northern Ireland), and no overseas postal-operator agreement to pay the import VAT (s 7(5B)(d)(ii)).";
+    trace.push(
+      gbReverseCharge
+        ? {
+            step: "gb_low_value_reverse_charge",
+            description: `GB consignment with an intrinsic value of GBP 135 or less, sold to a business customer that gave a VAT number in the GB format: no VAT is chargeable on the importation (s 37(A1)), and if the customer is registered for UK VAT it accounts for the VAT on its own return by reverse charge (s 7AA). The quote checked only the number's format, not that it is registered; HMRC tells the seller to confirm it with the check a VAT number service. importTax and salesVat are zero. ${assumptions}`,
+            citation: `Value Added Tax Act 1994, ss 7(5B), 7AA and 37(A1); ${HMRC_OVERSEAS_GOODS}; ${HMRC_DIRECT_SALES}`,
+            sourceUrl: VATA_S7AA_URL,
+          }
+        : {
+            step: "gb_low_value_sales_vat",
+            description: `GB consignment with an intrinsic value of GBP 135 or less: the supply is made in the UK (s 7(5B)) and no VAT is chargeable on the importation (s 37(A1)), so importTax is zero. UK VAT on the sale is reported as salesVat at the rate on the goods, charged by the seller at checkout and accounted for on its UK VAT return; it is never due on delivery. Its base is the price of the goods and the shipping charged${gbBrokerageInBase ? ", plus the contractual brokerage charged at checkout under DDP" : ""}. The quote assumes the contract requires delivery to the customer, which makes the delivery charge part of a single supply of delivered goods (VAT Notice 700/24, s 2.2)${gbBrokerageInBase ? "; including brokerage as part of the consideration (s 19(2)) has no UK source specific to it" : ""}. ${assumptions}`,
+            citation: `Value Added Tax Act 1994, ss 7(5B), 19(2) and 37(A1) and Sch 1A; ${HMRC_OVERSEAS_GOODS}; ${HMRC_NOTICE_700_24}, s 2.2`,
+            sourceUrl: VATA_S7_URL,
+          },
+    );
   }
 
   // Step 4: Parcel-level duty & VAT de minimis checks (intrinsic / cif)
@@ -535,9 +632,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   }
 
   // Contractual brokerage the seller collects at checkout under DDP is part of the IOSS sales VAT
-  // base (Art. 78(b)); spread it over the lines by customs value.
+  // base (Art. 78(b)), and of the GB sales VAT base; spread it over the lines by customs value.
   const brokerageAtCheckout =
-    iossExemptImport && req.incoterms === "DDP" && req.carrierBrokerage?.contractual
+    (iossExemptImport || gbBrokerageInBase) &&
+    req.incoterms === "DDP" &&
+    req.carrierBrokerage?.contractual
       ? convertMoney(
           req.carrierBrokerage.contractual.amount,
           req.carrierBrokerage.contractual.currency,
@@ -764,7 +863,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
 
     let lineImportTax = 0;
-    let lineIossSalesVat = 0;
+    let lineSalesVat = 0;
     if (destRule && !parcelVatDeMinimis && importTaxRatePct > 0) {
       if (isDomestic && rawItem.taxMode === "gross") {
         // Domestic gross price already includes local VAT
@@ -777,10 +876,19 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           req.incoterms === "DDP"
             ? lineDuty + (handlingFeeByLine.get(line.id) ?? 0) + (brokerageShares[i] ?? 0)
             : 0;
-        lineIossSalesVat = percentOf(
+        lineSalesVat = percentOf(
           line.customsValueNet + line.allocatedShipping + chargedAtCheckout,
           importTaxRatePct,
         );
+      } else if (gbLowValue) {
+        // VAT on the supply, not on the importation (VATA 1994, ss 7(5B) and 37(A1)). Under a
+        // reverse charge the customer accounts for it (s 7AA), so the seller collects none.
+        if (gbSellerOwesVat) {
+          lineSalesVat = percentOf(
+            line.customsValueNet + line.allocatedShipping + (brokerageShares[i] ?? 0),
+            importTaxRatePct,
+          );
+        }
       } else {
         let taxBase: number;
         switch (destRule.valuationBase) {
@@ -819,7 +927,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       duty: money(lineDuty, currency),
       importTaxRatePct,
       importTax: money(lineImportTax, currency),
-      iossSalesVat: money(lineIossSalesVat, currency),
+      salesVat: money(lineSalesVat, currency),
       unionHandlingFee: money(handlingFeeByLine.get(line.id) ?? 0, currency),
       lineLandedTotal: money(0, currency),
     });
@@ -882,7 +990,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // that still carry VAT after any minimum-collection waiver are named.
   const importReducedRates = (destRule?.reducedRates ?? []).filter((r) => r.appliesToImportGoods);
   const standardRateLines = lineOutputs.filter(
-    (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.iossSalesVat.amount > 0),
+    (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.salesVat.amount > 0),
   );
   if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
     unknowns.push({
@@ -900,7 +1008,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         l.allocatedShipping.amount +
         l.duty.amount +
         l.importTax.amount +
-        l.iossSalesVat.amount +
+        l.salesVat.amount +
         l.unionHandlingFee.amount,
       currency,
     );
@@ -974,20 +1082,20 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // Step 8: Aggregate totals & Incoterms split
   const totalDuty = lineOutputs.reduce((acc, l) => acc + l.duty.amount, 0);
   const totalImportTax = lineOutputs.reduce((acc, l) => acc + l.importTax.amount, 0);
-  // IOSS sales VAT is collected by the seller at checkout under any Incoterm, never on delivery.
-  const totalIossSalesVat = lineOutputs.reduce((acc, l) => acc + l.iossSalesVat.amount, 0);
+  // Sales VAT (EU IOSS, GB low-value consignments) is collected by the seller at checkout under any
+  // Incoterm, never on delivery.
+  const totalSalesVat = lineOutputs.reduce((acc, l) => acc + l.salesVat.amount, 0);
 
   const importCharges = totalDuty + unionHandlingFee + totalImportTax + brokerageContractualMinor;
   const goodsAndShipping = subtotalAfterDiscount + totalShipping;
 
   const checkoutTotal =
-    (req.incoterms === "DDP" ? goodsAndShipping + importCharges : goodsAndShipping) +
-    totalIossSalesVat;
+    (req.incoterms === "DDP" ? goodsAndShipping + importCharges : goodsAndShipping) + totalSalesVat;
   const dueOnDelivery = req.incoterms === "DDP" ? 0 : importCharges;
   const landedTotal = checkoutTotal + dueOnDelivery;
 
   const collectedAtCheckout = ["goods", "shipping"];
-  if (totalIossSalesVat > 0) collectedAtCheckout.push("ioss_sales_vat");
+  if (totalSalesVat > 0) collectedAtCheckout.push("sales_vat");
   const expectedAtImport: string[] = [];
 
   if (req.incoterms === "DDP") {
@@ -1002,10 +1110,19 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     if (brokerageContractualMinor > 0) expectedAtImport.push("brokerage_contractual");
   }
 
+  // Name the base actually used: VAT on the sale (IOSS, GB low-value) has no import valuation base.
+  const salesVatLines = prepared.filter((l) => isIossLine(l) || gbSellerOwesVat).length;
+  const vatBaseSummary = gbReverseCharge
+    ? "reverse-charged by the customer under VATA 1994, s 7AA, no import VAT"
+    : salesVatLines === 0
+      ? `base: ${destRule?.valuationBase}`
+      : salesVatLines === prepared.length
+        ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
+        : `VAT on the sale for IOSS lines; import VAT base for the others: ${destRule?.valuationBase}`;
   if (destRule) {
     trace.push({
       step: "destination_tax_summary",
-      description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, base: ${destRule.valuationBase}) under ${req.incoterms}.`,
+      description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, ${vatBaseSummary}) under ${req.incoterms}.`,
       sourceUrl: destRule.sourceUrl,
       readDate: destRule.readDate,
     });
@@ -1029,7 +1146,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       duty: money(totalDuty, currency),
       unionHandlingFee: money(unionHandlingFee, currency),
       importTax: money(totalImportTax, currency),
-      iossSalesVat: money(totalIossSalesVat, currency),
+      salesVat: money(totalSalesVat, currency),
       brokerageContractual: money(brokerageContractualMinor, currency),
       checkoutTotal: money(checkoutTotal, currency),
       dueOnDelivery: money(dueOnDelivery, currency),
