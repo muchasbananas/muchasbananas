@@ -24,7 +24,7 @@ Research date: 2026-12-05. All "observed" statements below come from requests ma
    - Regulation (EU) 2026/382 art 2: "From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item … shall apply instead of the relief eliminated pursuant to Article 1". Art 4: "It shall apply from 1 July 2026."
    - Delegated Regulation (EU) 2026/1022 art 2(2) applies the new definitions and H7 rules from 1 July 2026. Art 2(3) defers only Annex point (2)(a) and (b), notes on per-item product-identifier data in the H1, H6 and H7 datasets, to 1 November 2026: "By way of derogation from paragraph 2, point (2), letters (a) and (b) of the Annex shall apply from 1 November 2026. However, operators may voluntarily provide the data as per point (2), letters (a) and (b) of the Annex from 1 July 2026."
    - So November is a declaration-data date, not the duty's start. `rules/tariffs/eu.json` (`effectiveFrom: "2026-07-01"`) agrees with the law, as does the TARIC footnote TM01066 text ("From 1 July 2026 until 1 July 2028"). TARIC (SOAP) and XI show measure type 107 (R0382/26, 3.000 EUR) valid from 2026-11-01, which is not the legal start date.
-   - Consequence for ingest: where a TARIC validity date disagrees with the measure's own legal act, the legal act sets `validFrom`. The TARIC date is kept in provenance and the disagreement is logged. Quotes dated July–October 2026 must apply the €3 duty wherever its conditions hold (§2.3 step 3).
+   - Consequence for ingest: the measure's `validFrom` is 2026-07-01, and its evidence for that field is the archived Regulation 2026/382 (arts 2 and 4), not the TARIC row. The TARIC row stays archived as a recorded disagreement (§3.1 item 6). Quotes dated July–October 2026 must apply the €3 duty wherever its conditions hold (§2.3 step 3).
 6. Stale or deprecated inputs in the current ingesters:
    - `japan-html.ts` points at the 2026-04-01 schedule. Japan Customs lists a 2026-12-03 edition.
    - `uk-gt.ts` and `eu-xi.ts` use `/api/v2/...` paths without the `/uk` or `/xi` prefix. The UK docs list "Paths without /uk or /xi are deprecated".
@@ -207,6 +207,8 @@ export const ProvenanceSchema = z.object({
   extractedText: z.string(),      // the raw cell/row text the value was parsed from, verbatim
   deepLink: z.string().url().nullable(), // navigation aid only; never evidence (it can show a later revision)
   legalBasis: LegalActRefSchema.nullable(),
+  field: z.string().nullable(),           // which field this evidences, e.g. "validFrom"; null = whole row
+  supersededBy: z.string().nullable(),    // set on a feed row overridden by law for that field; kept as a recorded disagreement, never served as support
   inForce: z.object({                     // version of the source the value is quoted from
     versionId: z.string(),                // "2026HTSRev23", "CELEX:32025R1926", "TARIC extract 2026-12-01", e-Gov revision id
     applicableFrom: IsoDate,
@@ -289,8 +291,11 @@ export const QuotaSchema = z.object({
 
 // ---------- measure ----------
 export const MeasureKindSchema = z.enum([
-  "mfn",                 // third-country / general / column 1 general
-  "non_mfn_base",        // US column 2: products of countries in HTS General Note 3(b); replaces mfn
+  "mfn",                 // EU third-country duty, GB, CH, SG, US column 1 general, CA MFN
+  "non_mfn_base",        // replaces mfn: US column 2 (HTS General Note 3(b)); CA General Tariff (Customs Tariff s 29)
+  "statutory_general",   // JP general rate (関税定率法 別表)
+  "statutory_temporary", // JP temporary rate (関税暫定措置法); preferred over general
+  "wto_bound",           // JP WTO bound rate; applies to MFN origins when lower than the statutory rate
   "mfn_suspension",      // autonomous suspension replacing mfn (EU 112/115, end-use 105/...)
   "preferential",
   "preferential_quota",
@@ -354,10 +359,16 @@ The engine runs these steps:
    - Either the import uses IOSS (art 2(a); VAT Directive art 143(1)(ca)), in which case every line takes EUR 3 and no preference is available; or it does not, in which case a line that claims a tariff preference is excluded from "goods in postal consignment" (art 1(24)) and keeps its preferential duty, while the other lines take EUR 3. Commission guidance § 5.4: "Declaring a preference is possible as long as the IOSS has not been used to collect the VAT".
    - If IOSS status is unknown and any line could claim a preference, assume non-IOSS and add `unknowns[{field:"euIossImport"}]`, as the current evaluator does.
 
-   For each eligible line, EUR 3 per **item** (goods sharing tariff classification, description and, if declared, origin; Del. Reg. 2015/2446 art 1(61)) **replaces** the ordinary duty: steps 4 and 5 are skipped for that line. Lines that fail a guard fall through to step 4. Whether trade-defence or additional measures apply on top of the EUR 3 duty is not settled here; if such a measure is visible for an eligible line, add an `unknowns[]` entry rather than silently dropping or adding it.
+   For eligible lines the EUR 3 duty **replaces** the ordinary duty: steps 4 and 5 are skipped for them. Lines that fail a guard fall through to step 4. Whether trade-defence or additional measures apply on top of the EUR 3 duty is not settled here; if such a measure is visible for an eligible line, add an `unknowns[]` entry rather than silently dropping or adding it.
+
+   **Item count.** The duty is EUR 3 per **item** of the customs declaration, and an item is "one or more goods in a consignment sharing the same tariff classification, description and, if provided …, origin" (Del. Reg. 2015/2446 art 1(61), inserted by Del. Reg. 2026/1022 art 1(1)(b)). Recital 4 of 2026/1022: the duty "applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line." The count therefore depends on how the declarant groups goods, which the cart does not determine:
+   - If the request carries `euDeclarationItems` (a partition of the cart lines into declaration items), the engine checks that each group shares national code, description and declared origin, rejects any group that does not, and charges EUR 3 per group.
+   - Otherwise it assumes maximal grouping (one item per distinct national code + description + origin) and returns the total as a range: minimum = that grouped count, maximum = one item per cart line (a declarant could split further, for example one line per unit; the range does not cover that). It adds `unknowns[{field:"euDeclarationItems"}]` whenever the two differ. The current evaluator groups by HS6, which is coarser than the tariff classification, so it can undercount when two lines share an HS6 but not a CN8/TARIC code.
 4. **Choose the base duty.**
    - **US column 2.** If the origin is in the visible General Note 3(b) group, the base is the `non_mfn_base` (column 2) measure, and column 1 special rates are not candidates. USITC: "Rates of duty in column 2 apply to products of countries listed in HTS general note 3(b)" and "Countries being given column 1-special duty rates must all be eligible for general or NTR duty rates." If no column 2 measure is visible for the code, the duty is unknown, never the column 1 rate.
-   - Otherwise start from `mfn`. A `mfn_suspension` measure with `replaces_base` overrides it when its conditions hold, for example an end-use authorisation.
+   - **CA General Tariff.** The base is `mfn` only for goods originating in a country on the List of Countries. Otherwise the General Tariff applies: "A General Tariff rate of customs duty of 35% applies to (a) goods that originate in a country that is not set out in the List of Countries; (b) goods that originate in a country set out in the List of Countries and that fail to meet the conditions for entitlement to any other tariff treatments …" (Customs Tariff s 29(1), current to 2026-11-12). The exception in s 29(2) keeps the MFN rate where it "is, or is equivalent to, more than 35%" or a Note or tariff item so provides, so the evaluator takes the GT column as a `non_mfn_base` measure. In the 2026-3 XLSX, GT is 35% for 7,132 items and equals the MFN cell for the other 240 (our parse), which is consistent with s 29(2); the ingest asserts this per item. The evaluator needs the List of Countries as a `GeoGroup`. A GT cell that cannot be parsed is unknown, never the MFN rate.
+   - **JP statutory and WTO rates.** Japan Customs states the order: "customs duties are applied to the preferential rate, WTO bound rate, temporary rate, and general rate, in that order of priority", temporary rates "are applied in preference to general rates", and "WTO bound rates are applicable when they are lower than temporary rates or general rates" (Customs Answer 1105). So the statutory rate is `statutory_temporary` where one is visible, else `statutory_general`. For an origin with WTO or bilateral MFN status the base is the lower of that statutory rate and `wto_bound`; for any other origin it is the statutory rate. Example, 0702.00-000 (2026-04-01 edition): General 5%, no Temporary, WTO 3%, so the base is 3% for a WTO member and 5% otherwise. GSP/LDC and EPA rates are preference candidates on top of that base (next bullets); GSP/LDC rates are not used when an EPA rate is lower than or equal to them.
+   - Otherwise (EU, GB, CH, SG, US column 1, CA List of Countries origins) start from `mfn`.
    - Preference candidates are `preferential` and `preferential_quota` measures. The engine picks the lowest evaluated duty among those whose `proofOfOrigin` the caller can satisfy:
      - With `claimPreference: false`, it uses the base.
      - With no flag, it reports both values and lists the proof required.
@@ -366,7 +377,7 @@ The engine runs these steps:
    - When an `additionalCode` (manufacturer) is required and missing, apply the residual "all other companies" outcome if one exists and add an `unknowns[]` entry. Otherwise raise a blocker.
    - Apply `stacking` rules in this order: base → `adds_to_base` → `cap_total`. This generalises the current US Ch. 99 logic.
 6. **Add excise at import.** Evaluate `excise_at_import` measures (SG: specific per litre of alcohol, kg, g or dal; ad valorem on customs value for motor vehicles) as a separate charge line, not as duty. Report it in its own total. How it enters the GST base must be sourced before GST integration. A code with no visible customs or excise row evaluates to unknown (§1.8).
-7. **Apply the Union handling fee** (`handling_fee`) at parcel level: EUR 2 per item for every B2C distance sale released for free circulation, of any value and whether or not step 3 applied (Reg. 2026/2108 art 20(2); Del. Reg. 2026/2152), from 2026-11-01.
+7. **Apply the Union handling fee** (`handling_fee`) at parcel level: EUR 2 per item for every B2C distance sale released for free circulation, of any value and whether or not step 3 applied (Reg. 2026/2108 art 20(2); Del. Reg. 2026/2152), from 2026-11-01. From 2028-07-01, art 20(4) requires a lower amount for goods sold in distance sales **from a customs warehouse for distance sales** (art 287(5)(a)). That amount is not yet set, so for `effectiveAt` ≥ 2028-07-01 with `fromDistanceSalesWarehouse: true` the fee is unknown with an `unknowns[]` reason; with the flag absent, the engine returns the EUR 2 amount and an `unknowns[{field:"fromDistanceSalesWarehouse"}]` entry.
 8. **Evaluate `DutyExpr`.**
    - Compute exactly, in minor units of the jurisdiction currency, and use FX for specific amounts in a foreign currency. EU specific duties are in EUR. CH is in CHF. US uses cents or dollars.
    - Any `unparsed`, `agriComponent` without a Meursing code, or condition of kind `unsupported` makes the line's duty `unknown` with a reason. It is never 0.
@@ -386,6 +397,8 @@ Some measures need inputs beyond today's request:
 | `documents[]` (proof of origin, certificates, end-use authorisation) | preferences, suspensions, conditional AD rates | TARIC D008/D018 conditions |
 | `composition` (milk fat, sugar, starch) | Meursing agricultural components | EU 1905 90 45 example in TARIC explainer |
 | `inQuota` (caller assertion) | TRQ | EU 091104, CH quota 106 |
+| `euDeclarationItems` (partition of cart lines into declaration items) | EU €3 item count | Del. Reg. 2015/2446 art 1(61); 2026/1022 recital 4 |
+| `fromDistanceSalesWarehouse` | EU handling fee from 2028-07-01 | Reg. 2026/2108 art 20(4) |
 
 ## 3. Evidence for bulk-ingested data
 
@@ -409,7 +422,7 @@ AGENTS.md applies to every served value, including API `trace[]` output, and req
    - UK API against the reference document, for MFN
    - US JSON against the PDF, for a sample
 
-   Where a legal act settles a disagreement (for example a TARIC validity date against the regulation's application date, §0 item 5), the legal act wins and the disagreement is logged. Otherwise the value is withdrawn from quoting and publication, with an `unknowns[]` reason.
+   **Legal overrides need their own evidence.** Where a legal act settles a disagreement with a feed row (for example TARIC dates measure 107 from 2026-11-01, while Regulation 2026/382 arts 2 and 4 apply the duty from 2026-07-01), the overriding value is evidenced by the legal act, archived like any other artifact: a `Provenance` entry with `field: "validFrom"`, the archived OJ text, a locator to the operative sentence ("It shall apply from 1 July 2026."), `extractedText`, version in force and capture. The gate checks each field against the provenance entry that names it, so a capture of the TARIC row cannot back the July date. The TARIC row's provenance is kept on the measure as a recorded disagreement (`supersededBy: "validFrom"`) and is never shown as support for the served value. `trace[]` cites the legal-act evidence that drove the quote. Where no legal act settles the disagreement, the value is withdrawn from quoting and publication, with an `unknowns[]` reason.
 7. **Drift and staleness.** `health.ts` records per-source `sourceVersion` and last success. A value whose source is older than the source's cadence plus a grace period is quoted with `stale: true`, and is never silently treated as current.
 
 ### 3.2 Proposed AGENTS.md additions
@@ -440,8 +453,8 @@ Item 7 of "What a citation must contain" needs no change: the capture is still "
 | 1b | GB | UK API `/uk/api/` with developer-portal OAuth key; enumerate 21 sections → 16,794 declarable codes → commodity calls (≈ 22 min at 750 req/min); same TARIC-style parser on structured components | 16,794 codes; 64 measures on one sampled code (0702009907), so **estimate 10^5–10^6** |
 | 2a | US | One `exportList` JSON per revision; parse general/special/other columns + program letters (`other` → `non_mfn_base` with a General Note 3(b) `GeoGroup`); Ch. 99 from notes; AD/CVD as blocker flag only | 6,858 HTS8, 19,949 HTS10, 3,112 Ch. 99 rows, ~1,800 non-ad-valorem general rates |
 | 2b | CH | BAZG duty XLSX ×4 + tariff_8_digit + FTA list; gross-mass input | 10,203 TN8; 89,366 duty rows for ch. 01–30 alone (all chapters **not counted**) |
-| 3a | CA | CBSA XLSX; 28 rate columns → measures by tariff treatment; SIMA list as blocker flag; surtax orders inventory | 7,372 items × up to 28 treatments |
-| 3b | JP | 97 chapter HTML pages per edition; column header → agreement mapping; e-Gov cross-check | **not counted**; ~20 EPA columns |
+| 3a | CA | CBSA XLSX; 28 rate columns → measures by tariff treatment (GT → `non_mfn_base` with a List of Countries `GeoGroup`); SIMA list as blocker flag; surtax orders inventory | 7,372 items × up to 28 treatments |
+| 3b | JP | 97 chapter HTML pages per edition; expanded-grid column mapping (General → `statutory_general`, Temporary → `statutory_temporary`, WTO → `wto_bound`, GSP/LDC/EPA → `preferential`); e-Gov cross-check | **not counted**; 22 EPA columns |
 | 3c | SG | 597 dutiable lines as `excise_at_import` (specific and ad valorem) plus customs-duty measures; codes without a row stay unknown | 597 |
 
 Risks:
