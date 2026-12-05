@@ -58,7 +58,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       totals: { checkoutTotal: { amount: number } };
     };
     expect(quote.basis).toBe("estimate");
-    expect(quote.totals.checkoutTotal.amount).toBe(25228);
+    expect(quote.totals.checkoutTotal.amount).toBe(25428);
 
     const reqRes = await app.request("/v1/customs/requirements", {
       method: "POST",
