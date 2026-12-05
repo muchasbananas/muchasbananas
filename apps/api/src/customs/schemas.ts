@@ -173,6 +173,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".admin.ch",
   ".europa.eu",
   ".ris.bka.gv.at",
+  ".legislatie.just.ro",
   ".gov.uk",
   ".usitc.gov",
   ".cbp.gov",

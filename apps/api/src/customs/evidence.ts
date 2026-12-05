@@ -30,7 +30,7 @@ export const EvidenceSourceSchema = z
     url: z.string().url(),
     /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
     captureUrl: z.string().url(),
-    language: z.enum(["en", "de", "he"]),
+    language: z.enum(["en", "de", "he", "ro"]),
     /**
      * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
      * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
@@ -452,6 +452,21 @@ const ANY_ARTICLE_HEADING = new RegExp(
   `${NOT_A_REFERENCE}(?:\\bArticle \\d+[a-z]?(?= [A-Z0-9])|\\bDone at |\\bANNEX )`,
 );
 
+/**
+ * Romanian consolidated text (legislatie.just.ro): articles open with "+ Articolul N", paragraphs
+ * with "(N) " and letters with "a) ". A paragraph heading is followed by a capital, and a letter
+ * heading is not preceded by "lit.", "litera" (or by "și" or a comma in a list of letters), so
+ * cross-references ("alin. (1) ,", "lit. f) ,", "lit. i) și j)") and amendment notes ("Litera d)
+ * din Alineatul (1) ,") do not open or close a span.
+ */
+const RO_ANY_HEADING = / \+ (?:Articolul|Capitolul|Titlul|Sec[tţț]iunea|Anexa)\b/;
+const RO_CAPITAL = "(?=[A-ZĂÂÎȘŞȚŢ])";
+const RO_NOT_A_REFERENCE = "(?<!lit\\.)(?<![Ll]itera)(?<![Ll]iterele)(?<!și)(?<!,)";
+const roParagraph = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) ${RO_CAPITAL}`, "g");
+const RO_ANY_PARAGRAPH = new RegExp(` \\(\\d+(?:\\^\\d+)?\\) ${RO_CAPITAL}`);
+const roLetter = (l: string) => new RegExp(`${RO_NOT_A_REFERENCE} ${escapeRe(l)}\\) (?=\\S)`, "g");
+const RO_ANY_LETTER = new RegExp(`${RO_NOT_A_REFERENCE} [a-z](?:\\^\\d+)?\\) (?=\\S)`);
+
 /** Austrian "(1a)" paragraph and "3." item headings. */
 const paragraphHeading = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) `, "g");
 const ANY_PARAGRAPH_HEADING = / \(\d+[a-z]?\) /;
@@ -471,6 +486,10 @@ const nextItemHeading = (n: string) => {
  * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
  *   (the whole annex body, since such a quote includes the annex heading).
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
+ * - Romanian statutes (legislatie.just.ro), cited in the Romanian form without full stops:
+ *   `art N alin (P)` and `art N alin (P) lit L)`, where N, P and L may carry an index
+ *   (`art 315^3 alin (4)`, `art 293 alin (1) lit d^1)`). Text after the pinpoint (", amendment
+ *   note") is ignored; editorial notes on a paragraph lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
  * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
@@ -516,6 +535,23 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
       new RegExp(` \\(${n}\\) `, "g"),
       new RegExp(` \\(${Number(n) + 1}\\) `),
     );
+  }
+  const ro = /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?/.exec(
+    pinpoint,
+  );
+  if (ro?.[1] && ro[2]) {
+    const articles = headingSpans(
+      text,
+      [0, text.length],
+      new RegExp(`\\+ Articolul ${escapeRe(ro[1])} (?=\\S)`, "g"),
+      RO_ANY_HEADING,
+    );
+    const paragraphs = articles.flatMap((a) =>
+      headingSpans(text, a, roParagraph(ro[2] as string), RO_ANY_PARAGRAPH),
+    );
+    const letter = ro[3];
+    if (!letter) return paragraphs;
+    return paragraphs.flatMap((p) => headingSpans(text, p, roLetter(letter), RO_ANY_LETTER));
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {
@@ -876,17 +912,21 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
     hidden: [...HIDDEN_CLASSES],
     /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
     hiddenStyle: HIDDEN_STYLE.source,
+    // Sorted by key: several countries can cite one source, and the index must not depend on the
+    // order in which their pages are read.
     refs: Object.fromEntries(
-      Object.entries(refs).map(([key, ref]) => [
-        key,
-        {
-          pinpoint: ref.pinpoint,
-          quote: ref.quote,
-          emphasis: ref.emphasis,
-          translation: ref.translation ?? null,
-          liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
-        },
-      ]),
+      Object.entries(refs)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, ref]) => [
+          key,
+          {
+            pinpoint: ref.pinpoint,
+            quote: ref.quote,
+            emphasis: ref.emphasis,
+            translation: ref.translation ?? null,
+            liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
+          },
+        ]),
     ),
   };
 }

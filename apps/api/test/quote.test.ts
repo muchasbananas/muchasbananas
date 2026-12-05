@@ -27,7 +27,7 @@ describe("quoteLandedCost() core customs engine", () => {
     });
 
     expect(res.basis).toBe("estimate");
-    expect(res.rulesetVersion).toBe("2026.12.05.1");
+    expect(res.rulesetVersion).toBe("2026.12.05.2");
     expect(res.effectiveAt).toBe("2026-12-05");
     // DE has a reduced VAT rate for imported goods that the engine does not map goods to
     expect(res.unknowns.map((u) => u.code)).toEqual(["REDUCED_VAT_RATE_NOT_EVALUATED"]);
@@ -882,6 +882,17 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(warning?.message).toContain("13%");
     expect(warning?.message).toContain("10%");
 
+    // Romania: 21% standard rate since 1 August 2025 (Codul fiscal art 291(1)); one reduced rate
+    // of 11% (art 291(2)); the former 9% and 5% rates are gone.
+    const ro = quote("RO");
+    const roLine = ro.lines[0];
+    expect(roLine?.importTaxRatePct).toBe(21);
+    expect(roLine?.importTax.amount).toBe(Math.round(((roLine?.duty.amount ?? 0) + 20000) * 0.21));
+    const roWarning = ro.unknowns.find((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED");
+    expect(roWarning?.message).toContain("standard rate (21%)");
+    expect(roWarning?.message).toContain("11% (");
+    expect(roWarning?.message).not.toMatch(/\b(9|5|19)%/);
+
     // No warning where the destination has no reduced rate for imported goods
     const sg = quote("SG");
     expect(sg.totals.importTax.amount).toBeGreaterThan(0);
@@ -959,5 +970,29 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.totals.importTax.amount).toBe(0);
     expect(res.trace.some((t) => t.step === "vat_tax_amount_de_minimis")).toBe(true);
     expect(res.unknowns.some((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED")).toBe(false);
+  });
+
+  it("flags historical Romania VAT dates before 2025-08-01 instead of applying 21%", () => {
+    const res = quoteLandedCost({
+      asOf: "2025-07-31",
+      origin: { country: "CH" },
+      destination: { country: "RO" },
+      incoterms: "DDP",
+      buyerType: "B2C",
+      preferentialOriginProof: true,
+      currency: "EUR",
+      items: [
+        {
+          id: "item1",
+          hs6: "900410",
+          originCountry: "CH",
+          quantity: 1,
+          unitPrice: { amount: 20000, currency: "EUR" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(res.totals.importTax.amount).toBe(0);
+    expect(res.unknowns.some((u) => u.code === "HISTORICAL_RULES_NOT_MODELLED")).toBe(true);
   });
 });

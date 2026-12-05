@@ -379,6 +379,17 @@
       "fetchedVia": "browser",
       "versionInForce": "Page as updated on 11 November 2019 (page date: תאריך עדכון 11.11.2019)",
       "versionQuote": "תאריך עדכון: 11.11.2019"
+    },
+    "ro-codul-fiscal": {
+      "id": "ro-codul-fiscal",
+      "jurisdiction": "RO",
+      "authority": "Romania — Ministerul Justiției, Portal Legislativ (legislatie.just.ro)",
+      "oscola": "Legea nr. 227/2015 privind Codul fiscal (Romania), Monitorul Oficial al României, Partea I, nr. 688 din 10 septembrie 2015, as amended by Legea nr. 204/2026",
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+      "captureUrl": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+      "language": "ro",
+      "versionInForce": "Consolidated form of 25 October 2026, the latest on the portal when fetched (last amended by Legea nr. 204/2026). Art 291(1) and (2) are in the wording of Legea nr. 141/2025, in force from 1 August 2025, with art 291(2)(o) added by Legea nr. 199/2026 from 18 October 2026",
+      "versionQuote": "la 25-10-2026, Articolul 342 , Sectiunea a 2-a , Capitolul I , Titlul VIII a fost completat de Articolul II din LEGEA nr. 204 din 22 octombrie 2026"
     }
   }
 }

@@ -197,6 +197,12 @@
       "sha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
+    },
+    "ro-codul-fiscal": {
+      "path": "rules/evidence/snapshots/ro-codul-fiscal-581c18482a3f9f17.html.gz",
+      "sha256": "581c18482a3f9f17f6db4d83f5df299bd766ca06701f35c3f098c07526fbb9f6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://legislatie.just.ro/Public/DetaliiDocument/171282"
     }
   },
   "images": {

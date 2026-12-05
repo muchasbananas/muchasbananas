@@ -7,6 +7,7 @@
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
 import ilClaims from "../../../../rules/evidence/claims/IL.json" with { type: "json" };
+import roClaims from "../../../../rules/evidence/claims/RO.json" with { type: "json" };
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
 import overlayJson from "../../../../rules/overlays/vat-and-deminimis.json" with { type: "json" };
 import {
@@ -26,7 +27,7 @@ const SITE = "https://muchasbananas.com";
 
 /** Every file in rules/evidence/claims must be listed here (checked in test/evidence.test.ts). */
 export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntries(
-  [atClaims, ilClaims].map((json) => {
+  [atClaims, ilClaims, roClaims].map((json) => {
     const doc = CountryEvidenceSchema.parse(json);
     return [doc.country, doc];
   }),
@@ -146,6 +147,15 @@ const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
     (m) => [`country.checkoutBuyerIds[field=${m[1]?.toLowerCase()}].pattern`],
   ],
 ];
+
+/**
+ * Whether an evidenced country's page states the value at `path` as cited law ("fact") or as
+ * Muchas Bananas policy ("policy"). Undefined for a country without claim-level evidence.
+ */
+export function claimKindForPath(iso2: string, path: string): "fact" | "policy" | undefined {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  return Object.values(doc?.claims ?? {}).find((c) => c.binds.some((b) => b.path === path))?.kind;
+}
 
 export interface ClaimLink {
   id: string;

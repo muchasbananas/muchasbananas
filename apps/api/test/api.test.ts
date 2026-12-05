@@ -11,7 +11,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
   it("serves root, /health, /v1/openapi.json, and /v1/customs/coverage with required headers", async () => {
     const res = await app.request("/v1/customs/coverage");
     expect(res.status).toBe(200);
-    expect(res.headers.get("X-Ruleset-Version")).toBe("2026.12.05.1");
+    expect(res.headers.get("X-Ruleset-Version")).toBe("2026.12.05.2");
     expect(res.headers.get("X-Request-Id")).toBeTruthy();
     expect(res.headers.get("X-RateLimit-Limit")).toBe("30");
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
@@ -40,13 +40,13 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     };
     expect(body.version).toBe(pkg.version);
     expect(body.build).toEqual({ time: null, commit: null });
-    expect(body.rulesetVersion).toBe("2026.12.05.1");
+    expect(body.rulesetVersion).toBe("2026.12.05.2");
 
     const spec = (await (await app.request("/v1/openapi.json")).json()) as {
       info: { version: string; "x-ruleset-version": string };
     };
     expect(spec.info.version).toBe(pkg.version);
-    expect(spec.info["x-ruleset-version"]).toBe("2026.12.05.1");
+    expect(spec.info["x-ruleset-version"]).toBe("2026.12.05.2");
   });
 
   it("handles POST /v1/customs/quote, POST /v1/customs/requirements, GET tariffs & countries", async () => {
@@ -266,6 +266,100 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     };
     expect(legacy.verification).toBe("unverified");
     expect(legacy.evidence).toBeNull();
+  });
+
+  it("serves Romania at 21% and 11% with claim-level evidence, and links its tax step", async () => {
+    const res = await app.request("/v1/customs/countries/RO");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      verification: string;
+      citations: unknown[];
+      country: { standardRatePct: number; reducedRates: { ratePct: number }[] };
+      evidence: {
+        page: string;
+        claims: { id: string; dataPaths: string[]; evidence?: { quote: string }[] }[];
+      };
+    };
+    expect(body.verification).toBe("claim_level_evidence");
+    expect(body.citations).toEqual([]);
+    expect(body.country.standardRatePct).toBe(21);
+    expect(body.country.reducedRates.map((r) => r.ratePct)).toEqual([11]);
+    expect(body.evidence.page).toBe("https://muchasbananas.com/customs/countries/ro");
+    for (const [path, rate] of [
+      ["country.standardRatePct", 21],
+      ["country.reducedRates[ratePct=11].ratePct", 11],
+    ] as const) {
+      const claim = body.evidence.claims.find((c) => c.dataPaths.includes(path));
+      expect(
+        claim?.evidence?.some((e) => e.quote.includes(`${rate}%`)),
+        path,
+      ).toBe(true);
+    }
+
+    const quote = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2B",
+        currency: "EUR",
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+          },
+        ],
+      }),
+    });
+    const qb = (await quote.json()) as {
+      lines: { importTaxRatePct: number }[];
+      trace: { step?: string; verification?: string; claims?: { id: string }[] }[];
+    };
+    expect(qb.lines[0]?.importTaxRatePct).toBe(21);
+    const tax = qb.trace.find((t) => t.step === "destination_tax_summary");
+    // The rate is a cited fact; adding duty to the base is our engine's reading (a policy
+    // claim), so the step stays unverified.
+    expect(tax?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate", "RO.vat.engineBase"]);
+    expect(tax?.verification).toBe("unverified");
+
+    // The VAT ID format check is our policy: the blocker must not call it a legal format.
+    const req = await app.request("/v1/customs/requirements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2B",
+        currency: "EUR",
+        buyerIdsProvided: { vat_number: "DE123" },
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+          },
+        ],
+      }),
+    });
+    const rb = (await req.json()) as {
+      blockers: { code: string; message: string; claims?: { id: string; kind: string }[] }[];
+    };
+    const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
+    expect(invalid?.message).toContain("Muchas Bananas policy, not a legal format of Romania");
+    expect(invalid?.message).not.toContain("required format");
+    expect(invalid?.claims).toEqual([
+      expect.objectContaining({ id: "RO.buyer.vat.format", kind: "policy" }),
+    ]);
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

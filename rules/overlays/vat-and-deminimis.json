@@ -1357,59 +1357,44 @@
       "currency": "RON",
       "tariffJurisdiction": "EU",
       "taxName": "VAT",
-      "standardRatePct": 19,
+      "standardRatePct": 21,
+      "standardRateEffectiveFrom": "2025-08-01",
       "valuationBase": "cif_plus_duty",
       "deMinimis": {
         "dutyRelief": {
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^RO\\d{2,10}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^RO\\d{2,10}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/ro",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
-          "ratePct": 9,
+          "ratePct": 11,
           "category": "reduced",
-          "label": "Reduced (9%)",
-          "scope": "Foodstuffs, medicines, orthopedic products, hotel accommodation",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
-        },
-        {
-          "ratePct": 5,
-          "category": "reduced",
-          "label": "Reduced (5%)",
-          "scope": "Books, newspapers, magazines, firewood",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "label": "Reduced (11%)",
+          "scope": "Medicines for human use; food, including beverages, for human and animal consumption, and live animals and birds of domestic species (CN codes set by the implementing rules), except alcoholic beverages, non-alcoholic beverages of CN code 2202, foods with added sugar whose total sugar content is at least 10 g/100 g of product (other than milk powder for newborns, infants and young children) and food supplements; water for irrigation in agriculture; fertilisers and pesticides of the kind normally used in agricultural production, and seeds and other agricultural products for sowing or planting, as listed by joint order of the ministers of finance and of agriculture (for chemical fertilisers and chemical pesticides, until 31 December 2031); school textbooks, books, newspapers and magazines, on physical media or electronically, except those wholly or predominantly of video or music audio content and those wholly or mainly devoted to advertising; until 31 December 2029, supplies to individuals, or to legal persons and other entities, of firewood (CN 4401 11 00 and 4401 12 00) and of wood pellets, briquettes and similar agglomerated forms (CN 4401 31 00 and 4401 32 00), and of non-agglomerated sawdust and wood waste (CN 4401 41 00 and 4401 49 00) for use as heating fuel by them as final users, on the buyer's own declaration; protein cakes, sugar-based syrups and mixtures with a total sugar content above 10 g/100 g, intended for bees. Imports declared under the special mechanism for declaring and paying import VAT (consignments up to €150) pay the standard rate instead.",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "SK": {
       "iso2": "SK",
