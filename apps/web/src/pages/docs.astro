@@ -72,6 +72,7 @@ const scalarConfig = {
       .mb-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
       .mb-button { font-weight: 500; }
       @media (max-width: 760px) { .mb-nav, .mb-badge { display: none; } }
+      @media (max-width: 420px) { .mb-openapi { display: none; } .mb-header { padding: 0 12px; } }
     </style>
   </head>
   <body>
@@ -89,7 +90,7 @@ const scalarConfig = {
         <a class="mb-badge" href="https://api.muchasbananas.com/v1/customs/coverage" target="_blank" rel="noreferrer">
           <span class="mb-dot"></span>v{RULES_MANIFEST.rulesetVersion}
         </a>
-        <a class="mb-button" href="https://api.muchasbananas.com/v1/openapi.json" target="_blank" rel="noreferrer">openapi.json</a>
+        <a class="mb-button mb-openapi" href="https://api.muchasbananas.com/v1/openapi.json" target="_blank" rel="noreferrer">openapi.json</a>
         <a class="mb-button" href="https://github.com/MuchasBananas/muchasbananas" target="_blank" rel="noreferrer">GitHub</a>
       </div>
     </header>
