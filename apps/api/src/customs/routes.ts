@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ZodError } from "zod";
 import type { AppVariables, Env } from "../env.js";
 import { checkAndTrackUniqueHs6 } from "../middleware/caller.js";
+import { countryEvidenceResponse, linkResponseToClaims } from "./evidence-pack.js";
 import { MissingFxRateError } from "./money.js";
 import { quoteLandedCost } from "./quote.js";
 import { evaluateShipmentRequirements } from "./requirements.js";
@@ -118,7 +119,7 @@ customsRoutes.post("/quote", async (c) => {
 
   const rulePack = await getRuntimeRulePack(c.env);
   try {
-    const result = quoteLandedCost(parsed.data, { rulePack });
+    const result = linkResponseToClaims(quoteLandedCost(parsed.data, { rulePack }));
     return c.json(result, 200);
   } catch (err) {
     if (err instanceof MissingFxRateError) {
@@ -263,14 +264,19 @@ customsRoutes.get("/countries/:iso2", (c) => {
     );
   }
 
+  // Countries with claim-level evidence carry no legacy citations; each value's proof is in
+  // `evidence.claims`. Other countries are unverified (see AGENTS.md, transitional rule).
+  const evidence = countryEvidenceResponse(country.iso2);
   const citations = resolveCountryCitations(pack, country);
 
   c.header("Cache-Control", "public, s-maxage=3600, max-age=300");
   return c.json({
     rulesetVersion: pack.manifest.rulesetVersion,
     knownAt: pack.manifest.knownAt,
+    verification: evidence ? "claim_level_evidence" : "unverified",
     country,
     citations,
+    evidence,
   });
 });
 

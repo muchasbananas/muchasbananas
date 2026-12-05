@@ -140,7 +140,10 @@ export function buildOpenApiSpec() {
             },
           ],
           responses: {
-            "200": { description: "Country tax and de minimis metadata" },
+            "200": {
+              description:
+                'Country tax and de minimis metadata. `verification` is "claim_level_evidence" when every value is backed by a pinpointed, quoted, captured primary source in `evidence.claims` (legacy `citations` is then empty), or "unverified" when it is not.',
+            },
             "404": { description: "Country not found" },
           },
         },

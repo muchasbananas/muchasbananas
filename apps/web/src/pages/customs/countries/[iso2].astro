@@ -1,6 +1,18 @@
 ---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { evidenceKey, type EvidenceRef } from "../../../../../api/src/customs/evidence";
+import SuggestCorrection from "../../../components/SuggestCorrection.astro";
+import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 import Layout from "../../../layouts/Layout.astro";
-import { CITATIONS, formatMinor, VAT_COUNTRIES } from "../../../lib/rules";
+import {
+  CITATIONS,
+  COUNTRY_EVIDENCE,
+  EVIDENCE_CAPTURES,
+  EVIDENCE_SOURCES,
+  formatMinor,
+  VAT_COUNTRIES,
+} from "../../../lib/rules";
 
 export function getStaticPaths() {
   return Object.values(VAT_COUNTRIES).map((country) => ({
@@ -10,11 +22,109 @@ export function getStaticPaths() {
 }
 
 const { country } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, "https://muchasbananas.com").toString();
+const evidence = COUNTRY_EVIDENCE[country.iso2];
 
-// Build Wikipedia-style ordered footnote numbers [1], [2], [3]...
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+// ---------------------------------------------------------------------------
+// Evidence mode: one footnote per distinct piece of evidence, numbered in reading order.
+// ---------------------------------------------------------------------------
+interface Footnote {
+  num: number;
+  key: string;
+  ref: EvidenceRef;
+  claims: { id: string; label: string; display: string }[];
+}
+const footnotes: Footnote[] = [];
+const claimNotes = new Map<string, number[]>();
+const policyClaims: { id: string; label: string; display: string; note: string }[] = [];
+
+// A page that says "every value footnoted" must never render with a value, source, snapshot or
+// capture missing: fail the build instead of dropping the footnote or the image.
+function required<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) {
+    throw new Error(`${country.iso2} evidence page: ${what}. Run bun run check:evidence.`);
+  }
+  return value;
+}
+
+if (evidence) {
+  const order = [
+    ...evidence.cards.map((c) => c.claim),
+    ...evidence.tables.flatMap((t) => [...t.rows.flat(), ...t.notes]),
+  ];
+  for (const id of order) {
+    const claim = required(evidence.claims[id], `claim ${id} is displayed but not defined`);
+    if (claimNotes.has(id)) continue;
+    if (claim.kind === "policy") {
+      policyClaims.push({ id, label: claim.label, display: claim.display, note: claim.policyNote ?? "" });
+      claimNotes.set(id, []);
+      continue;
+    }
+    const nums: number[] = [];
+    for (const ref of claim.evidence) {
+      const key = evidenceKey(ref);
+      required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+      required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot for ${ref.sourceId}`);
+      required(EVIDENCE_CAPTURES.images[key], `no capture for ${id} (${ref.sourceId} ${ref.pinpoint})`);
+      let fn = footnotes.find((f) => f.key === key);
+      if (!fn) {
+        fn = { num: footnotes.length + 1, key, ref, claims: [] };
+        footnotes.push(fn);
+      }
+      fn.claims.push({ id, label: claim.label, display: claim.display });
+      nums.push(fn.num);
+    }
+    claimNotes.set(
+      id,
+      [...new Set(nums)].sort((a, b) => a - b),
+    );
+  }
+}
+
+/** Claims shown in a table cell; their anchor (`#claim-<id>`, linked from API traces) is the cell. */
+const tableClaimIds = new Set(evidence?.tables.flatMap((t) => t.rows.flat()) ?? []);
+
+/** Splits a quote into plain and emphasised runs (first occurrence of each emphasis). */
+function quoteRuns(quote: string, emphasis: readonly string[]) {
+  const marks = new Array<boolean>(quote.length).fill(false);
+  for (const e of emphasis) {
+    const at = quote.indexOf(e);
+    if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
+  }
+  const runs: { text: string; em: boolean }[] = [];
+  for (let i = 0; i < quote.length; i++) {
+    const em = marks[i] ?? false;
+    const last = runs[runs.length - 1];
+    if (last && last.em === em) last.text += quote[i];
+    else runs.push({ text: quote[i] ?? "", em });
+  }
+  return runs;
+}
+
+// Astro builds from apps/web; capture paths in the manifest are relative to the repository root.
+const REPO_ROOT = resolve(process.cwd(), "../..");
+if (!existsSync(resolve(REPO_ROOT, "apps/web/astro.config.mjs"))) {
+  throw new Error(`Run the web build from apps/web (cwd is ${process.cwd()})`);
+}
+const imageUrl = (key: string) => {
+  const rel = required(EVIDENCE_CAPTURES.images[key], `no capture ${key}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `capture file missing: ${rel}`);
+  return rel.replace(/^apps\/web\/public/, "");
+};
+
+// ---------------------------------------------------------------------------
+// Legacy mode: per-source citations that do not meet the standard yet.
+// ---------------------------------------------------------------------------
 const orderedIds: string[] = [];
 const idToNum = new Map<string, number>();
-
 function register(ids?: readonly string[]): number[] {
   const nums: number[] = [];
   for (const id of ids ?? []) {
@@ -28,7 +138,6 @@ function register(ids?: readonly string[]): number[] {
   }
   return nums;
 }
-
 const stdNums = register(country.standardRateCitationIds);
 const reducedNums = (country.reducedRates ?? []).map((r: any) => register(r.citationIds));
 const dutyDmNums = country.deMinimis.dutyRelief ? register(country.deMinimis.dutyRelief.citationIds) : [];
@@ -37,18 +146,18 @@ const simpDmNums = country.deMinimis.simplifiedEntry
   ? register(country.deMinimis.simplifiedEntry.citationIds)
   : [];
 const buyerIdNums = country.checkoutBuyerIds.map((b: any) => register(b.citationIds));
-
-const footnotes = orderedIds
+const legacyFootnotes = orderedIds
   .map((id, idx) => ({ num: idx + 1, citation: CITATIONS[id] }))
   .filter((f): f is { num: number; citation: NonNullable<(typeof CITATIONS)[string]> } =>
     Boolean(f.citation),
   );
-import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 ---
 
 <Layout
   title={`${country.name} (${country.iso2}) Import VAT, Duty & De Minimis Guide — Muchas Bananas`}
-  description={`${country.name} (${country.iso2}) import ${country.taxName}, valuation base, de minimis thresholds and checkout buyer IDs. Unverified: evidence pending.`}
+  description={evidence
+    ? `${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base, low-value consignment rules and checkout buyer IDs, each footnoted to a primary source.`
+    : `${country.name} (${country.iso2}) import ${country.taxName}, valuation base, de minimis thresholds and checkout buyer IDs. Unverified: evidence pending.`}
   activeNav="customs"
 >
   <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
@@ -59,10 +168,13 @@ import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{country.iso2}</span>
-          <span class="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-mono">{country.currency}</span>
-          {country.tariffJurisdiction && (
-            <span class="rounded-full border px-2.5 py-0.5 text-xs font-mono text-muted-foreground">
-              Tariff Schedule: {country.tariffJurisdiction}
+          {evidence ? (
+            <span class="rounded-full border border-emerald-600/40 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
+              Every value footnoted to a primary source
+            </span>
+          ) : (
+            <span class="rounded-full border border-amber-600/40 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+              Unverified — evidence pending
             </span>
           )}
         </div>
@@ -70,218 +182,379 @@ import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
       </div>
     </header>
 
-    <UnverifiedLabel banner />
-
-    <UnverifiedLabel />
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">Standard {country.taxName} Rate</p>
-        <p class="mt-1 text-2xl font-semibold font-mono">
-          {country.standardRatePct}%
-          {stdNums.map((n) => (
-            <sup class="ml-0.5 text-xs font-normal">
-              <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground underline-offset-2 hover:underline">
-                [{n}]
-              </a>
-            </sup>
-          ))}
+    {evidence ? (
+      <>
+        <p class="text-xs text-muted-foreground leading-relaxed max-w-3xl">
+          Each value below carries a footnote. The footnote gives the provision, the exact words of the
+          source with the relevant words highlighted, a translation where the source is not in English,
+          the date we fetched it, and a highlighted capture of the source page. Values marked
+          <span class="font-mono">[P]</span> are Muchas Bananas policy, not law.
         </p>
-      </div>
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">Tax Valuation Base</p>
-        <p class="mt-1 text-lg font-semibold font-mono">{country.valuationBase}</p>
-      </div>
-      <div class="rounded-lg border p-4">
-        <p class="text-xs text-muted-foreground">Origin Declaration Threshold</p>
-        <p class="mt-1 text-lg font-semibold font-mono">
-          {country.originDeclarationThreshold
-            ? formatMinor(country.originDeclarationThreshold.amount, country.originDeclarationThreshold.currency)
-            : "N/A"}
-        </p>
-      </div>
-    </div>
 
-    <section class="space-y-3">
-      <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">{country.taxName} Rate Schedule <UnverifiedLabel /></h2>
-      <div class="rounded-lg border overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
-            <tr>
-              <th class="px-4 py-2.5 text-left font-medium">Rate</th>
-              <th class="px-4 py-2.5 text-left font-medium">Category</th>
-              <th class="px-4 py-2.5 text-left font-medium">Scope</th>
-              <th class="px-4 py-2.5 text-left font-medium">Import Goods</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y text-xs">
-            <tr>
-              <td class="px-4 py-3 font-mono font-semibold">
-                {country.standardRatePct}%
-                {stdNums.map((n) => (
-                  <sup class="ml-0.5 font-normal">
-                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                  </sup>
-                ))}
-              </td>
-              <td class="px-4 py-3 font-medium">Standard</td>
-              <td class="px-4 py-3 text-muted-foreground">Default rate for most taxable goods and services</td>
-              <td class="px-4 py-3 font-mono">Yes</td>
-            </tr>
-            {(country.reducedRates ?? []).map((r: any, idx: number) => (
-              <tr>
-                <td class="px-4 py-3 font-mono font-semibold">
-                  {r.ratePct}%
-                  {(reducedNums[idx] ?? []).map((n: number) => (
-                    <sup class="ml-0.5 font-normal">
+        <div class="grid gap-4 sm:grid-cols-3">
+          {evidence.cards.map(({ title, claim: id }) => {
+            const claim = required(evidence.claims[id], `card claim ${id} not defined`);
+            const nums = claimNotes.get(id) ?? [];
+            return (
+              <div class="rounded-lg border p-4 scroll-mt-20" id={tableClaimIds.has(id) ? undefined : `claim-${id}`}>
+                <p class="text-xs text-muted-foreground">{title}</p>
+                <p class={`mt-1 ${claim.display.length > 60 ? "text-xs leading-relaxed" : "text-sm font-semibold"}`}>
+                  {claim.display}
+                  {nums.map((n) => (
+                    <sup class="ml-0.5 font-mono text-[10px] font-normal">
                       <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
                     </sup>
                   ))}
-                </td>
-                <td class="px-4 py-3 font-medium">{r.label}</td>
-                <td class="px-4 py-3 text-muted-foreground">{r.scope}</td>
-                <td class="px-4 py-3 font-mono text-muted-foreground">
-                  {r.appliesToImportGoods ? "Yes" : "No"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {"taxNotes" in country && country.taxNotes && (
-        <p class="text-xs text-muted-foreground leading-relaxed">{country.taxNotes}</p>
-      )}
-    </section>
-
-    <section class="space-y-3">
-      <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">3-Way De Minimis Thresholds <UnverifiedLabel /></h2>
-      <div class="rounded-lg border overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
-            <tr>
-              <th class="px-4 py-2.5 text-left font-medium">Threshold Type</th>
-              <th class="px-4 py-2.5 text-left font-medium">Limit</th>
-              <th class="px-4 py-2.5 text-left font-medium">Valuation Basis</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y text-xs">
-            <tr>
-              <td class="px-4 py-3 font-medium">Duty Relief</td>
-              <td class="px-4 py-3 font-mono">
-                {country.deMinimis.dutyRelief
-                  ? formatMinor(country.deMinimis.dutyRelief.amount, country.deMinimis.dutyRelief.currency)
-                  : "None (0)"}
-                {dutyDmNums.map((n) => (
-                  <sup class="ml-0.5">
-                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                  </sup>
-                ))}
-              </td>
-              <td class="px-4 py-3 font-mono text-muted-foreground">
-                {country.deMinimis.dutyRelief?.basis ?? "—"}
-              </td>
-            </tr>
-            <tr>
-              <td class="px-4 py-3 font-medium">{country.taxName} Relief</td>
-              <td class="px-4 py-3 font-mono">
-                {country.deMinimis.vatRelief
-                  ? formatMinor(country.deMinimis.vatRelief.amount, country.deMinimis.vatRelief.currency)
-                  : "None (0)"}
-                {vatDmNums.map((n) => (
-                  <sup class="ml-0.5">
-                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                  </sup>
-                ))}
-              </td>
-              <td class="px-4 py-3 font-mono text-muted-foreground">
-                {country.deMinimis.vatRelief?.basis ?? "—"}
-              </td>
-            </tr>
-            <tr>
-              <td class="px-4 py-3 font-medium">Simplified Entry</td>
-              <td class="px-4 py-3 font-mono">
-                {country.deMinimis.simplifiedEntry
-                  ? formatMinor(country.deMinimis.simplifiedEntry.amount, country.deMinimis.simplifiedEntry.currency)
-                  : "—"}
-                {simpDmNums.map((n) => (
-                  <sup class="ml-0.5">
-                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                  </sup>
-                ))}
-              </td>
-              <td class="px-4 py-3 font-mono text-muted-foreground">
-                {country.deMinimis.simplifiedEntry?.basis ?? "—"}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    {country.checkoutBuyerIds.length > 0 && (
-      <section class="space-y-3">
-        <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Checkout Buyer ID Requirements <UnverifiedLabel /></h2>
-        <div class="space-y-2">
-          {country.checkoutBuyerIds.map((field: any, idx: number) => (
-            <div class="rounded-md border p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-medium text-foreground">{field.label}</span>
-                <span class="ml-2 font-mono text-muted-foreground">({field.field})</span>
-                {(buyerIdNums[idx] ?? []).map((n: number) => (
-                  <sup class="ml-1 font-mono">
-                    <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                  </sup>
-                ))}
+                </p>
               </div>
-              <div class="flex items-center gap-2 font-mono">
-                <span class="rounded border px-2 py-0.5">{field.appliesTo}</span>
-                <span class="rounded bg-secondary px-2 py-0.5">
-                  {field.required ? "required" : "optional"}
-                </span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </section>
-    )}
 
-    <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
-      <p class="font-medium text-foreground">Query via API</p>
-      <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/countries/{country.iso2}</code></pre>
-    </section>
-
-    <section class="border-t pt-6 space-y-3" id="references">
-      <h2 class="text-base font-semibold tracking-tight">References &amp; Official Sources</h2>
-      <ol class="space-y-3 text-xs">
-        {footnotes.map(({ num, citation }) => (
-          <li id={`ref-${num}`} class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="font-mono font-semibold text-foreground">[{num}]</span>
-                <span class="font-medium text-foreground">{citation.authority}</span>
-              </div>
-              <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                <span class="rounded border px-1.5 py-0.5">
-                  {citation.quoteVerifiedAt
-                    ? `Quote matched ${citation.quoteVerifiedAt}`
-                    : "Manual (WAF/SPA)"}
-                </span>
-              </div>
+        {evidence.tables.map((table) => (
+          <section class="space-y-3" id={table.id}>
+            <h2 class="text-lg font-semibold tracking-tight">{table.title}</h2>
+            <div class="rounded-lg border overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+                  <tr>
+                    {table.columns.map((col) => (
+                      <th class="px-4 py-2.5 text-left font-medium">{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody class="divide-y text-xs align-top">
+                  {table.rows.map((row) => (
+                    <tr>
+                      {row.map((id, i) => {
+                        const claim = evidence.claims[id];
+                        const nums = claimNotes.get(id) ?? [];
+                        return (
+                          <td id={`claim-${id}`} class={`px-4 py-3 scroll-mt-20 ${i === 0 ? "font-medium" : "text-muted-foreground"}`}>
+                            {claim?.display}
+                            {claim?.kind === "policy" ? (
+                              <sup class="ml-0.5 font-mono text-[10px]">
+                                <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
+                              </sup>
+                            ) : (
+                              nums.map((n) => (
+                                <sup class="ml-0.5 font-mono text-[10px]">
+                                  <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                                </sup>
+                              ))
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <p class="font-mono text-muted-foreground">{citation.law}</p>
-            <blockquote class="border-l-2 pl-3 italic text-muted-foreground leading-relaxed">
-              &ldquo;{citation.verbatimQuote}&rdquo;
-            </blockquote>
-            <a
-              href={citation.url}
-              target="_blank"
-              rel="noreferrer"
-              class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
-            >
-              {citation.url}
-            </a>
-          </li>
+            {table.notes.map((id) => {
+              const claim = required(evidence.claims[id], `note ${id} not defined`);
+              return (
+                <p class="text-xs text-muted-foreground">
+                  {claim.display}
+                  {claim.kind === "policy" ? (
+                    <sup class="ml-0.5 font-mono text-[10px]">
+                      <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
+                    </sup>
+                  ) : (
+                    (claimNotes.get(id) ?? []).map((n) => (
+                      <sup class="ml-0.5 font-mono text-[10px]">
+                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                      </sup>
+                    ))
+                  )}
+                </p>
+              );
+            })}
+          </section>
         ))}
-      </ol>
-    </section>
+
+        <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
+          <p class="font-medium text-foreground">Query via API</p>
+          <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/countries/{country.iso2}</code></pre>
+        </section>
+
+        <section class="border-t pt-6 space-y-4" id="references">
+          <h2 class="text-base font-semibold tracking-tight">References</h2>
+          <p class="text-xs text-muted-foreground">
+            Citations follow OSCOLA. Highlighting in quotations is ours (emphasis added). Translations are
+            the author's own, not official.
+          </p>
+          <ol class="space-y-4 text-xs">
+            {footnotes.map(({ num, key, ref, claims }) => {
+              const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+              const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+              const img = imageUrl(key);
+              return (
+                <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
+                  <p class="leading-relaxed">
+                    <span class="font-mono font-semibold">[{num}]</span>{" "}
+                    {source.oscola}, {ref.pinpoint}{" "}
+                    &lt;<a href={source.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{source.url}</a>&gt;
+                    {` accessed ${longDate(snap.fetchedAt)}`}.
+                  </p>
+                  <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
+                  {source.correctedBy.map((corr) => {
+                    const cs = required(EVIDENCE_SOURCES[corr.sourceId], `unknown source ${corr.sourceId}`);
+                    const csnap = required(EVIDENCE_CAPTURES.snapshots[corr.sourceId], `no snapshot ${corr.sourceId}`);
+                    return (
+                      <div class="space-y-1 border-l-2 pl-3">
+                        <p class="leading-relaxed">
+                          Corrected by {cs.oscola}, {corr.pinpoint}{" "}
+                          &lt;<a href={cs.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{cs.url}</a>&gt;
+                          {` accessed ${longDate(csnap.fetchedAt)}`}:
+                        </p>
+                        <blockquote class="leading-relaxed" lang={cs.language}>
+                          &ldquo;{quoteRuns(corr.quote, corr.emphasis).map((r) =>
+                            r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                          )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                        </blockquote>
+                        <a href={imageUrl(evidenceKey(corr))} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+                          Capture of the corrigendum (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
+                        </a>
+                      </div>
+                    );
+                  })}
+                  <blockquote class="border-l-2 pl-3 leading-relaxed" lang={source.language}>
+                    &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
+                      r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                    )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                  </blockquote>
+                  {ref.translation && (
+                    <p class="pl-3 italic text-muted-foreground" lang="en">
+                      &ldquo;{ref.translation}&rdquo; (author's translation)
+                    </p>
+                  )}
+                  <figure class="space-y-1">
+                    <img
+                      src={img}
+                      loading="lazy"
+                      alt={`Capture of ${source.oscola}, ${ref.pinpoint}, with the quoted words highlighted`}
+                      class="max-h-96 w-auto max-w-full rounded border object-contain object-left"
+                    />
+                    <figcaption class="text-[11px] text-muted-foreground">
+                      Capture of the archived copy fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+                      <span class="font-mono">{snap.sha256.slice(0, 16)}…</span>
+                    </figcaption>
+                  </figure>
+                  <div class="space-y-1 border-t pt-2">
+                    <p class="text-muted-foreground">Supports:</p>
+                    <ul class="space-y-1">
+                      {claims.map((c) => (
+                        <li class="flex flex-wrap items-baseline justify-between gap-2">
+                          <span>{c.label}</span>
+                          <SuggestCorrection pageUrl={pageUrl} claimId={c.id} claimLabel={c.label} currentValue={c.display} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div id="policy" class="rounded-md border p-4 space-y-2 text-xs scroll-mt-20">
+            <p><span class="font-mono font-semibold">[P]</span> Muchas Bananas policy, not law</p>
+            <ul class="space-y-1">
+              {policyClaims.map((p) => (
+                <li class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span>
+                    {p.label} <span class="text-muted-foreground">— {p.note}</span>
+                  </span>
+                  <SuggestCorrection pageUrl={pageUrl} claimId={p.id} claimLabel={p.label} currentValue={p.display} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {evidence.omitted.length > 0 && (
+            <div class="rounded-md border p-4 space-y-1 text-xs text-muted-foreground">
+              <p class="font-medium text-foreground">Not shown on this page</p>
+              <ul class="list-disc pl-4 space-y-1">
+                {evidence.omitted.map((o) => <li>{o.label}</li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+      </>
+    ) : (
+      <>
+        <UnverifiedLabel banner />
+
+        <UnverifiedLabel />
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">Standard {country.taxName} Rate</p>
+            <p class="mt-1 text-2xl font-semibold font-mono">
+              {country.standardRatePct}%
+              {stdNums.map((n) => (
+                <sup class="ml-0.5 text-xs font-normal">
+                  <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                </sup>
+              ))}
+            </p>
+          </div>
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">Tax Valuation Base</p>
+            <p class="mt-1 text-lg font-semibold font-mono">{country.valuationBase}</p>
+          </div>
+          <div class="rounded-lg border p-4">
+            <p class="text-xs text-muted-foreground">Origin Declaration Threshold</p>
+            <p class="mt-1 text-lg font-semibold font-mono">
+              {country.originDeclarationThreshold
+                ? formatMinor(country.originDeclarationThreshold.amount, country.originDeclarationThreshold.currency)
+                : "N/A"}
+            </p>
+          </div>
+        </div>
+
+        <section class="space-y-3">
+          <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">{country.taxName} Rate Schedule <UnverifiedLabel /></h2>
+          <div class="rounded-lg border overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5 text-left font-medium">Rate</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Category</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Scope</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Import Goods</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y text-xs">
+                <tr>
+                  <td class="px-4 py-3 font-mono font-semibold">
+                    {country.standardRatePct}%
+                    {stdNums.map((n) => (
+                      <sup class="ml-0.5 font-normal">
+                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                      </sup>
+                    ))}
+                  </td>
+                  <td class="px-4 py-3 font-medium">Standard</td>
+                  <td class="px-4 py-3 text-muted-foreground">Default rate for most taxable goods and services</td>
+                  <td class="px-4 py-3 font-mono">Yes</td>
+                </tr>
+                {(country.reducedRates ?? []).map((r: any, idx: number) => (
+                  <tr>
+                    <td class="px-4 py-3 font-mono font-semibold">
+                      {r.ratePct}%
+                      {(reducedNums[idx] ?? []).map((n: number) => (
+                        <sup class="ml-0.5 font-normal">
+                          <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                        </sup>
+                      ))}
+                    </td>
+                    <td class="px-4 py-3 font-medium">{r.label}</td>
+                    <td class="px-4 py-3 text-muted-foreground">{r.scope}</td>
+                    <td class="px-4 py-3 font-mono text-muted-foreground">{r.appliesToImportGoods ? "Yes" : "No"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {"taxNotes" in country && country.taxNotes && (
+            <p class="text-xs text-muted-foreground leading-relaxed">{country.taxNotes}</p>
+          )}
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">3-Way De Minimis Thresholds <UnverifiedLabel /></h2>
+          <div class="rounded-lg border overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5 text-left font-medium">Threshold Type</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Limit</th>
+                  <th class="px-4 py-2.5 text-left font-medium">Valuation Basis</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y text-xs">
+                {[
+                  { label: "Duty Relief", t: country.deMinimis.dutyRelief, nums: dutyDmNums, none: "None (0)" },
+                  { label: `${country.taxName} Relief`, t: country.deMinimis.vatRelief, nums: vatDmNums, none: "None (0)" },
+                  { label: "Simplified Entry", t: country.deMinimis.simplifiedEntry, nums: simpDmNums, none: "—" },
+                ].map((row) => (
+                  <tr>
+                    <td class="px-4 py-3 font-medium">{row.label}</td>
+                    <td class="px-4 py-3 font-mono">
+                      {row.t ? formatMinor(row.t.amount, row.t.currency) : row.none}
+                      {row.t && "effectiveTo" in row.t && row.t.effectiveTo ? ` (until ${row.t.effectiveTo})` : ""}
+                      {row.nums.map((n: number) => (
+                        <sup class="ml-0.5">
+                          <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                        </sup>
+                      ))}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-muted-foreground">{row.t?.basis ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {country.checkoutBuyerIds.length > 0 && (
+          <section class="space-y-3">
+            <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Checkout Buyer ID Requirements <UnverifiedLabel /></h2>
+            <div class="space-y-2">
+              {country.checkoutBuyerIds.map((field: any, idx: number) => (
+                <div class="rounded-md border p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-medium text-foreground">{field.label}</span>
+                    <span class="ml-2 font-mono text-muted-foreground">({field.field})</span>
+                    {(buyerIdNums[idx] ?? []).map((n: number) => (
+                      <sup class="ml-1 font-mono">
+                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                      </sup>
+                    ))}
+                  </div>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="rounded border px-2 py-0.5">{field.appliesTo}</span>
+                    <span class="rounded bg-secondary px-2 py-0.5">{field.required ? "required" : "optional"}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="rounded-lg border bg-muted/30 p-4 space-y-2 text-xs">
+          <p class="font-medium text-foreground">Query via API</p>
+          <pre class="overflow-x-auto font-mono text-muted-foreground"><code>curl https://api.muchasbananas.com/v1/customs/countries/{country.iso2}</code></pre>
+        </section>
+
+        <section class="border-t pt-6 space-y-3" id="references">
+          <h2 class="text-base font-semibold tracking-tight">Sources (unverified)</h2>
+          <ol class="space-y-3 text-xs">
+            {legacyFootnotes.map(({ num, citation }) => (
+              <li id={`ref-${num}`} class="rounded-md border p-3.5 space-y-1 scroll-mt-20">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-semibold text-foreground">[{num}]</span>
+                    <span class="font-medium text-foreground">{citation.authority}</span>
+                  </div>
+                  <span class="rounded border border-amber-600/40 px-1.5 py-0.5 font-mono text-[11px] text-amber-900">
+                    Unverified — evidence pending
+                  </span>
+                </div>
+                <p class="font-mono text-muted-foreground">{citation.law}</p>
+                <a
+                  href={citation.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="inline-block text-foreground underline underline-offset-4 hover:text-muted-foreground break-all"
+                >
+                  {citation.url}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </>
+    )}
   </div>
 </Layout>

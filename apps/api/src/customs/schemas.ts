@@ -172,6 +172,7 @@ export type CitationsRegistry = z.infer<typeof CitationsRegistrySchema>;
 export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".admin.ch",
   ".europa.eu",
+  ".ris.bka.gv.at",
   ".gov.uk",
   ".usitc.gov",
   ".cbp.gov",
@@ -210,7 +211,8 @@ export const DeMinimisThresholdSchema = z.object({
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
-  citationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
 export type DeMinimisThreshold = z.infer<typeof DeMinimisThresholdSchema>;
 
@@ -230,7 +232,8 @@ export const ReducedVatEntrySchema = z.object({
   label: z.string().min(1),
   scope: z.string().min(1),
   appliesToImportGoods: z.boolean(),
-  citationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
 export type ReducedVatEntry = z.infer<typeof ReducedVatEntrySchema>;
 
@@ -241,7 +244,8 @@ export const CountryVatRuleSchema = z.object({
   tariffJurisdiction: TariffJurisdictionSchema.nullable(),
   taxName: z.string().min(1),
   standardRatePct: z.number().min(0),
-  standardRateCitationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  standardRateCitationIds: z.array(z.string().min(1)).min(1).optional(),
   reducedRates: z.array(ReducedVatEntrySchema).default([]),
   taxNotes: z.string().optional(),
   valuationBase: z.enum(["cif_plus_duty", "fob_plus_duty", "cif", "goods_only"]),
@@ -320,6 +324,10 @@ export const TraceStepSchema = z.object({
    * (AGENTS.md, "Transitional rule: pages not yet migrated").
    */
   verification: VerificationSchema.optional(),
+  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -534,6 +542,10 @@ export const BlockerSchema = z.object({
   remediation: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 
@@ -659,7 +671,11 @@ export const CustomsDocumentsBundleSchema = z.object({
       eligible: z.boolean(),
       program: z.string(),
       statementText: z.string(),
-      requiresFormalCertificate: z.boolean(),
+      /**
+       * null: undetermined. The destination has no modelled value limit for origin statements
+       * (the limit is set by each agreement), and no approved-exporter or REX number was given.
+       */
+      requiresFormalCertificate: z.boolean().nullable(),
       exporterRef: z.string().nullable(),
       coveredLineIds: z.array(z.string()),
     })

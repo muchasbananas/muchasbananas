@@ -227,6 +227,40 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
     expect(ilToDe.requiredDocuments.some((d) => d.code === "EUR1_MOVEMENT_CERTIFICATE")).toBe(true);
   });
 
+  it("does not fall through to an invoice declaration when the origin-statement limit is unknown (AT)", () => {
+    const shipment = (destination: string, rex?: string) =>
+      evaluateShipmentRequirements({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: destination },
+        incoterms: "DDP",
+        buyerType: "B2B",
+        currency: "EUR",
+        ...(rex ? { merchantCompliance: { rexOrApprovedExporterNumber: rex } } : {}),
+        items: [
+          {
+            id: "tshirts",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 700,
+            unitPrice: { amount: 1000, currency: "EUR" }, // €7,000
+            taxMode: "net",
+          },
+        ],
+      });
+
+    const at = shipment("AT");
+    const codes = at.requiredDocuments.map((d) => d.code);
+    expect(codes).toContain("PREFERENTIAL_ORIGIN_PROOF");
+    expect(codes).not.toContain("ORIGIN_DECLARATION");
+    expect(at.unknowns.map((u) => u.code)).toContain("ORIGIN_PROOF_THRESHOLD_UNKNOWN");
+
+    // An approved exporter may make an origin declaration whatever the value.
+    const atRex = shipment("AT", "CHREX123");
+    expect(atRex.requiredDocuments.map((d) => d.code)).toContain("ORIGIN_DECLARATION");
+    expect(atRex.unknowns.map((u) => u.code)).not.toContain("ORIGIN_PROOF_THRESHOLD_UNKNOWN");
+  });
+
   it("builds consistent Commercial Invoice, CN23, Origin Declaration, and FDA Drop Ball bundles", () => {
     const bundle = buildCustomsDocuments({
       orderId: "ORD-2026-001",

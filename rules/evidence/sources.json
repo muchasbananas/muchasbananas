@@ -1,0 +1,221 @@
+{
+  "sources": {
+    "at-ustg-s1": {
+      "id": "at-ustg-s1",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 97/2025",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=1",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=1",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 24 December 2025, last amended by BGBl I 97/2025",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 97/2025"
+    },
+    "at-ustg-s5": {
+      "id": "at-ustg-s5",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 104/2019",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=5",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=5",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 July 2020, last amended by BGBl I 104/2019",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 104/2019"
+    },
+    "at-ustg-s10": {
+      "id": "at-ustg-s10",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 37/2026",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 July 2026, last amended by BGBl I 37/2026",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 37/2026"
+    },
+    "at-ustg-annex1": {
+      "id": "at-ustg-annex1",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 25/2025",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=1",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=1",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 January 2026, last amended by BGBl I 25/2025",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 25/2025"
+    },
+    "at-ustg-annex2": {
+      "id": "at-ustg-annex2",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 118/2015",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=2",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=2",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 January 2016, last amended by BGBl I 118/2015",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 118/2015"
+    },
+    "at-ustg-annex3": {
+      "id": "at-ustg-annex3",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 37/2026",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=3",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=3",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 July 2026, last amended by BGBl I 37/2026",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 37/2026"
+    },
+    "eu-reg-2013-952": {
+      "id": "eu-reg-2013-952",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Regulation (EU) No 952/2013 of the European Parliament and of the Council of 9 October 2013 laying down the Union Customs Code [2013] OJ L269/1 (consolidated text of 12 December 2022)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2013/952/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02013R0952-20221212",
+      "language": "en",
+      "versionInForce": "Consolidated text of 12 December 2022 (EUR-Lex documentation tool; the Official Journal text is authentic)",
+      "versionQuote": "02013R0952 — EN — 12.12.2022"
+    },
+    "eu-reg-2009-1186": {
+      "id": "eu-reg-2009-1186",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Regulation (EC) No 1186/2009 of 16 November 2009 setting up a Community system of reliefs from customs duty (codified version) [2009] OJ L324/23",
+      "url": "https://eur-lex.europa.eu/eli/reg/2009/1186/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32009R1186",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L 324, 10.12.2009 (Chapter V of Title II deleted from 1 July 2026 by Regulation (EU) 2026/382)",
+      "versionQuote": "Official Journal of the European Union L 324/23"
+    },
+    "eu-reg-2026-382": {
+      "id": "eu-reg-2026-382",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Regulation (EU) 2026/382 of 11 February 2026 amending Regulation (EC) No 1186/2009 as regards the elimination of the threshold-based customs duty relief [2026] OJ L 2026/382",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202600382",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/382, 18.2.2026; corrigenda only (none in English)",
+      "versionQuote": "2026/382 18.2.2026"
+    },
+    "eu-reg-del-2026-1022": {
+      "id": "eu-reg-del-2026-1022",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Commission Delegated Regulation (EU) 2026/1022 of 30 April 2026 amending Delegated Regulation (EU) 2015/2446 as regards definitions, customs declarations and data elements related to the temporary EUR 3 customs duty on distance sales of imported goods in a consignment with an intrinsic value not exceeding EUR 150 [2026] OJ L 2026/1022, as corrected by Corrigendum [2026] OJ L 2026/90556",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/1022/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601022",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/1022, 1.7.2026; the date of adoption in its title, printed as 30 June 2026, reads 30 April 2026 (Corrigendum, OJ L, 2026/90556, 3.7.2026)",
+      "versionQuote": "2026/1022 1.7.2026",
+      "correctedBy": [
+        {
+          "sourceId": "eu-reg-del-2026-1022-corr",
+          "pinpoint": "corrigendum, p 1, title",
+          "quote": "On page 1, in the title: for: ‘of 30 June 2026’, read: ‘of 30 April 2026’.",
+          "emphasis": ["of 30 April 2026"]
+        }
+      ]
+    },
+    "eu-reg-del-2026-1022-corr": {
+      "id": "eu-reg-del-2026-1022-corr",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Corrigendum to Commission Delegated Regulation (EU) 2026/1022 of 30 June 2026 amending Delegated Regulation (EU) 2015/2446 as regards definitions, customs declarations and data elements related to the temporary EUR 3 customs duty on distance sales of imported goods in a consignment with an intrinsic value not exceeding EUR 150 [2026] OJ L 2026/90556",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/1022/corrigendum/2026-07-03/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202690556",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/90556, 3.7.2026",
+      "versionQuote": "2026/90556 3.7.2026"
+    },
+    "eu-reg-2026-2108": {
+      "id": "eu-reg-2026-2108",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Regulation (EU) 2026/2108 of the European Parliament and of the Council of 16 September 2026 establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 [2026] OJ L 2026/2108",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/2108/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602108",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/2108, 19.9.2026",
+      "versionQuote": "2026/2108 19.9.2026"
+    },
+    "eu-reg-del-2026-2152": {
+      "id": "eu-reg-del-2026-2152",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Commission Delegated Regulation (EU) 2026/2152 of 21 September 2026 supplementing Regulation (EU) 2026/2108 of the European Parliament and of the Council by establishing the amount of the Union handling fee [2026] OJ L 2026/2152",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L, 2026/2152, 22.10.2026",
+      "versionQuote": "2026/2152 22.10.2026"
+    },
+    "eu-dir-2009-132": {
+      "id": "eu-dir-2009-132",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Directive 2009/132/EC of 19 October 2009 determining the scope of Article 143(b) and (c) of Directive 2006/112/EC as regards exemption from value added tax on the final importation of certain goods (codified version) [2009] OJ L292/5",
+      "url": "https://eur-lex.europa.eu/eli/dir/2009/132/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32009L0132",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L 292, 10.11.2009 (Title IV deleted from 1 July 2021 by Directive (EU) 2017/2455 as amended by Decision (EU) 2020/1109)",
+      "versionQuote": "Official Journal of the European Union L 292/5"
+    },
+    "eu-dec-2020-1109": {
+      "id": "eu-dec-2020-1109",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Decision (EU) 2020/1109 of 20 July 2020 amending Directives (EU) 2017/2455 and (EU) 2019/1995 as regards the dates of transposition and application in response to the COVID-19 pandemic [2020] OJ L244/3",
+      "url": "https://eur-lex.europa.eu/eli/dec/2020/1109/oj",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32020D1109",
+      "language": "en",
+      "versionInForce": "Text as published in OJ L 244, 29.7.2020",
+      "versionQuote": "Official Journal of the European Union L 244/3"
+    },
+    "at-ustg-s6": {
+      "id": "at-ustg-s6",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 98/2025",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 January 2026, last amended by BGBl I 98/2025",
+      "versionQuote": "BGBl. Nr. 663/1994 zuletzt geändert durch BGBl. I Nr. 98/2025 Typ BG §/Artikel/Anlage § 6 Inkrafttretensdatum 01.01.2026"
+    },
+    "at-ustg-s6-2021": {
+      "id": "at-ustg-s6-2021",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 227/2021 (historical version, in force 1 January 2021 to 30 June 2021)",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30",
+      "language": "de",
+      "versionInForce": "Historical consolidated version in force from 1 January 2021 to 30 June 2021, last amended by BGBl I 227/2021; no longer in force",
+      "versionQuote": "Inkrafttretensdatum 01.01.2021 Außerkrafttretensdatum 30.06.2021"
+    },
+    "at-ustg-s25b": {
+      "id": "at-ustg-s25b",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 108/2022",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=25b",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=25b",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 20 July 2022, last amended by BGBl I 108/2022",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 108/2022 Typ BG §/Artikel/Anlage § 25b Inkrafttretensdatum 20.07.2022"
+    },
+    "at-bgbl-2026-i-37": {
+      "id": "at-bgbl-2026-i-37",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Bundesgesetz, mit dem das Umsatzsteuergesetz 1994 geändert wird, BGBl I 37/2026 (Austria)",
+      "url": "https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_37/BGBLA_2026_I_37.html",
+      "captureUrl": "https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_37/BGBLA_2026_I_37.html",
+      "language": "de",
+      "versionInForce": "Authentic text as promulgated in the Federal Law Gazette on 10 June 2026",
+      "versionQuote": "Ausgegeben am 10. Juni 2026 Teil I"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@muchasbananas/evidence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "bun run capture.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2",
+    "zod": "^4.0.0"
+  }
+}

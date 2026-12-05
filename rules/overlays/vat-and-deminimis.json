@@ -15,60 +15,57 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^ATU\\d{8}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^ATU\\d{8}$"
         },
         {
           "field": "eori",
           "label": "EU EORI Number",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^AT[A-Z0-9]{1,15}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^AT[A-Z0-9]{1,15}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/at",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
-          "ratePct": 13,
+          "ratePct": 4.9,
           "category": "reduced",
-          "label": "Reduced (13%)",
-          "scope": "Cultural events, domestic flights, plants, wine from farm",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "label": "Reduced (4.9%)",
+          "scope": "Annex 3 staple foods; only for supplies and imports that consist exclusively of goods listed only under the CN headings or subheadings given there: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 10,
           "category": "reduced",
           "label": "Reduced (10%)",
-          "scope": "Foodstuffs, books, newspapers, pharmaceuticals, passenger transport",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Annex 1 goods where the 4.9% rate does not apply, including meat, fish, milk and dairy products, vegetables, edible fruit and nuts, bakery products, books, newspapers and medicinal products",
+          "appliesToImportGoods": true
+        },
+        {
+          "ratePct": 13,
+          "category": "reduced",
+          "label": "Reduced (13%)",
+          "scope": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: works of art (paintings and drawings executed entirely by hand, excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles; collages; original engravings, prints and lithographs; original sculptures; hand-woven tapestries and textile wall hangings made to artists' original designs, at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old. The works of art are also taxed at 13% when supplied by the artist or their successor in title, or by a business that is not a reseller and imported the work itself, acquired it from the artist or their successor, or was entitled to full input VAT deduction on acquiring it",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "BE": {
       "iso2": "BE",

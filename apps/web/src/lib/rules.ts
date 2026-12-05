@@ -183,3 +183,36 @@ export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
     },
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Claim-level evidence (AGENTS.md citation standard)
+// ---------------------------------------------------------------------------
+
+import capturesJson from "../../../../rules/evidence/captures.json";
+import evidenceSourcesJson from "../../../../rules/evidence/sources.json";
+import {
+  type CapturesManifest,
+  CapturesManifestSchema,
+  type CountryEvidence,
+  CountryEvidenceSchema,
+  type EvidenceSource,
+  EvidenceSourceSchema,
+} from "../../../api/src/customs/evidence";
+
+export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
+  Object.entries(evidenceSourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
+);
+export const EVIDENCE_CAPTURES: CapturesManifest = CapturesManifestSchema.parse(capturesJson);
+
+const claimFiles = import.meta.glob<{ default: unknown }>(
+  "../../../../rules/evidence/claims/*.json",
+  { eager: true },
+);
+
+/** Countries whose page meets the citation standard, keyed by ISO2. */
+export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntries(
+  Object.values(claimFiles).map((m) => {
+    const doc = CountryEvidenceSchema.parse(m.default);
+    return [doc.country, doc];
+  }),
+);

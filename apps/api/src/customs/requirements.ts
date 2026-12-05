@@ -1,3 +1,4 @@
+import { linkResponseToClaims } from "./evidence-pack.js";
 import { convertMoney } from "./money.js";
 import {
   activeThreshold,
@@ -234,7 +235,25 @@ export function evaluateShipmentRequirements(
         convertMoney(netGoodsValueMinor, currency, threshold.currency, fxRates) > threshold.amount;
 
       const programsLabel = [...ftaPrograms].join(", ");
-      if (exceedsThreshold && !req.merchantCompliance?.rexOrApprovedExporterNumber) {
+      const hasExporterAuthorization = Boolean(req.merchantCompliance?.rexOrApprovedExporterNumber);
+      if (threshold === null && !hasExporterAuthorization) {
+        // The value limit for an origin statement by any exporter is set by each agreement, not by
+        // the destination country, and it is not modelled here. Do not fall through to an
+        // ordinary invoice declaration: above the agreement's limit it would be invalid.
+        unknowns.push({
+          code: "ORIGIN_PROOF_THRESHOLD_UNKNOWN",
+          field: "merchantCompliance.rexOrApprovedExporterNumber",
+          message: `${destRule.name} has no modelled value limit for origin statements under ${programsLabel}; the limit is set by the agreement. Check its origin rules: above that limit, an origin declaration needs an approved exporter or REX number, or the goods need a movement certificate.`,
+          severity: "warning",
+        });
+        requiredDocuments.push({
+          code: "PREFERENTIAL_ORIGIN_PROOF",
+          name: "Proof of preferential origin (origin declaration or movement certificate, depending on the agreement and consignment value)",
+          required: true,
+          reason: `Required to claim preferential tariff treatment under ${programsLabel}. Which proof is valid depends on the agreement's value limit, which is not modelled for ${destRule.iso2}.`,
+          sourceUrl: destRule.sourceUrl,
+        });
+      } else if (exceedsThreshold && !hasExporterAuthorization) {
         requiredDocuments.push({
           code: "EUR1_MOVEMENT_CERTIFICATE",
           name: "EUR.1 Movement Certificate (or Approved Exporter / REX Authorization)",
@@ -271,7 +290,7 @@ export function evaluateShipmentRequirements(
     }
   }
 
-  return {
+  return linkResponseToClaims({
     rulesetVersion: pack.manifest.rulesetVersion,
     effectiveAt,
     knownAt: pack.manifest.knownAt,
@@ -281,5 +300,5 @@ export function evaluateShipmentRequirements(
     blockers,
     trace,
     unknowns,
-  };
+  });
 }

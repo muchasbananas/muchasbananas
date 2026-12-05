@@ -122,6 +122,114 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(body.currency).toBe("MXN");
   });
 
+  it("links Austria API outputs to the claims they rely on, and policy blockers to the policy", async () => {
+    const page = "https://muchasbananas.com/customs/countries/at";
+    const item = {
+      id: "l1",
+      hs6: "610910",
+      originCountry: "CH",
+      quantity: 1,
+      unitPrice: { amount: 5000, currency: "EUR" },
+    };
+    const base = {
+      origin: { country: "CH" },
+      destination: { country: "AT" },
+      incoterms: "DDP",
+      currency: "EUR",
+      items: [item],
+    };
+    type Linked = {
+      verification?: string;
+      step?: string;
+      code?: string;
+      sourceUrl?: string;
+      citation?: string;
+      claims?: { id: string; kind: string }[];
+    };
+
+    const req = await app.request("/v1/customs/requirements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...base,
+        asOf: "2026-12-05",
+        buyerType: "B2B",
+        buyerIdsProvided: { vat_number: "DE123" },
+      }),
+    });
+    const rb = (await req.json()) as {
+      blockers: Linked[];
+      requiredDocuments: { sourceUrl?: string }[];
+    };
+    const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
+    expect(invalid?.sourceUrl).toBe(`${page}#claim-AT.buyer.vat.format`);
+    expect(invalid?.claims).toEqual([
+      expect.objectContaining({ id: "AT.buyer.vat.format", kind: "policy" }),
+    ]);
+    expect(invalid?.citation).toBeUndefined();
+    for (const d of rb.requiredDocuments) expect(d.sourceUrl).toBe(page);
+
+    const quote = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...base, asOf: "2026-06-01", buyerType: "B2C" }),
+    });
+    const qb = (await quote.json()) as { trace: Linked[] };
+    const ids = (step: string) => qb.trace.find((t) => t.step === step)?.claims?.map((c) => c.id);
+    expect(ids("destination_tax_summary")).toEqual(["AT.vat.standard.rate", "AT.vat.base"]);
+    expect(ids("duty_de_minimis")).toEqual(["AT.lv.dutyRelief.name", "AT.lv.dutyRelief.status"]);
+    const tax = qb.trace.find((t) => t.step === "destination_tax_summary");
+    expect(tax?.verification, "tax step rests on evidenced claims").toBeUndefined();
+    for (const t of qb.trace) {
+      if (t.sourceUrl?.startsWith(page))
+        expect(t.sourceUrl === page || t.sourceUrl.startsWith(`${page}#claim-`)).toBe(true);
+    }
+  });
+
+  it("serves Austria with claim-level evidence and no legacy citations", async () => {
+    const res = await app.request("/v1/customs/countries/AT");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      verification: string;
+      citations: unknown[];
+      country: { originDeclarationThreshold: unknown; reducedRates: { ratePct: number }[] };
+      evidence: {
+        page: string;
+        claims: {
+          id: string;
+          dataPaths: string[];
+          evidence?: { pinpoint: string; quote: string; captureUrl: string }[];
+        }[];
+      };
+    };
+    expect(body.verification).toBe("claim_level_evidence");
+    expect(body.citations).toEqual([]);
+    expect(body.country.originDeclarationThreshold).toBeNull();
+    expect(body.evidence.page).toBe("https://muchasbananas.com/customs/countries/at");
+
+    // Every rate the API returns is a data path of a claim whose own quote states that rate.
+    for (const { ratePct } of body.country.reducedRates) {
+      const claim = body.evidence.claims.find((c) =>
+        c.dataPaths.includes(`country.reducedRates[ratePct=${ratePct}].ratePct`),
+      );
+      const shown = String(ratePct).replace(".", ",");
+      expect(
+        claim?.evidence?.some((e) => e.quote.includes(`${shown}%`)),
+        `${ratePct}%`,
+      ).toBe(true);
+    }
+    const r49 = body.evidence.claims.find((c) => c.id === "AT.vat.r4_9.rate");
+    expect(r49?.evidence?.[0]?.pinpoint).toBe("s 10(1a)");
+    expect(r49?.evidence?.[0]?.captureUrl).toMatch(/^https:\/\/muchasbananas\.com\/evidence\//);
+
+    const legacy = (await (await app.request("/v1/customs/countries/DE")).json()) as {
+      verification: string;
+      evidence: unknown;
+    };
+    expect(legacy.verification).toBe("unverified");
+    expect(legacy.evidence).toBeNull();
+  });
+
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {
     const items = Array.from({ length: 6 }, (_, i) => ({
       id: `item_${i}`,

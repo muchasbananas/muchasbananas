@@ -104,18 +104,16 @@ export function getCitation(pack: RulePack, id: string): Citation | null {
 
 export function resolveCountryCitations(pack: RulePack, country: CountryVatRule): Citation[] {
   const ids = new Set<string>();
-  for (const id of country.standardRateCitationIds) ids.add(id);
+  for (const id of country.standardRateCitationIds ?? []) ids.add(id);
   for (const r of country.reducedRates) {
-    for (const id of r.citationIds) ids.add(id);
+    for (const id of r.citationIds ?? []) ids.add(id);
   }
   for (const dm of [
     country.deMinimis.dutyRelief,
     country.deMinimis.vatRelief,
     country.deMinimis.simplifiedEntry,
   ]) {
-    if (dm) {
-      for (const id of dm.citationIds) ids.add(id);
-    }
+    for (const id of dm?.citationIds ?? []) ids.add(id);
   }
   for (const b of country.checkoutBuyerIds) {
     if (b.citationIds) {
