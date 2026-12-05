@@ -1,0 +1,61 @@
+name: Deploy
+
+# Deploys the API and the website to Cloudflare Workers after every merge
+# to main, once tests, type checks, lint and the site build pass.
+# Requires the repository secret CLOUDFLARE_API_TOKEN (Workers Scripts:Edit,
+# Workers KV Storage:Edit, Account Settings:Read, Zone Workers Routes:Edit
+# for muchasbananas.com). The account id is in each wrangler.jsonc.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun run test
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build website
+        run: bun run --cwd apps/web build
+
+      - name: Deploy API
+        working-directory: apps/api
+        run: bunx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Deploy website
+        working-directory: apps/web
+        run: bunx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Smoke test
+        run: |
+          curl -fsS https://api.muchasbananas.com/v1/openapi.json > /dev/null
+          curl -fsS https://muchasbananas.com/ > /dev/null
