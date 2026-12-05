@@ -34,7 +34,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Calculate landed cost quote",
           description:
-            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99/EU €3-per-subheading duty, CIF+Duty VAT/GST, and 3-way de minimis.",
+            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. For EU destinations it also applies the EU low-value customs duty and the Union handling fee per item when buyerType is B2C; the API treats B2C as a distance sale and B2B as not, which approximates the legal test. See https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty for how the quote applies them and what it does not cover. In a cross-border quote to a destination with a loaded tariff schedule, a line whose HS6 code is not in the tariff data gets a MISSING_TARIFF_CELL unknown, unless it is charged the EU low-value duty or the parcel is within a duty de minimis. On the EU low-value path the code is looked up only to check for a preferential rate (non-IOSS); a missing code counts as no preference and the EU low-value duty is charged without a warning. Domestic and intra-EU quotes charge no customs duty and never check the code.",
           requestBody: {
             required: true,
             content: {
@@ -65,7 +65,8 @@ export function buildOpenApiSpec() {
           },
           responses: {
             "200": {
-              description: "Landed cost estimate with trace[] citations and explicit unknowns[]",
+              description:
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown) and a unionHandlingFee.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": { description: "Validation error or line limit exceeded" },
@@ -191,6 +192,11 @@ export function buildOpenApiSpec() {
             discount: { $ref: "#/components/schemas/Money" },
             shipping: { $ref: "#/components/schemas/Money" },
             preferentialOriginProof: { type: "boolean", default: true },
+            euIossImport: {
+              type: "boolean",
+              description:
+                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). It decides whether a line with a preferential rate pays the EU low-value duty instead (see https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty). If omitted where it matters, the quote assumes non-IOSS and adds an unknowns[] warning.",
+            },
             items: {
               type: "array",
               minItems: 1,

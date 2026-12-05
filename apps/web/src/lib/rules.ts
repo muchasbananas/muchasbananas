@@ -52,120 +52,122 @@ export function formatMinor(amount: number, currency: string): string {
   }).format(value);
 }
 
+export interface GuideSource {
+  label: string;
+  url: string;
+}
+
 export interface ComplianceGuide {
   slug: string;
+  /** Must not state legal specifics: it is reused outside the labelled page (index, llms.txt). */
   title: string;
+  /** Neutral one-line description for listings and metadata; no legal claims. */
+  teaser: string;
   category: string;
-  citation: string;
-  sourceUrl: string;
+  /**
+   * "unverified" until every statement on the guide carries claim-level evidence
+   * (AGENTS.md, "Transitional rule: pages not yet migrated").
+   */
+  evidenceStatus: "unverified";
   summary: string;
   bullets: string[];
+  sources: GuideSource[];
   examplePayload: Record<string, unknown>;
 }
 
-export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
+export const UNVERIFIED_LABEL = "Unverified — evidence pending";
+
+/** Guides taken down until they meet the citation standard. Their URLs stay live as notices. */
+export const WITHDRAWN_GUIDES: { slug: string; title: string }[] = [
   {
     slug: "fda-drop-ball-eyewear",
     title: "US FDA Drop Ball Impact Resistance & Class 1 Eyewear Codes",
-    category: "US Compliance",
-    citation: "21 CFR 801.410 & 21 CFR 886.5840–5850",
-    sourceUrl:
-      "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.410",
-    summary:
-      "Every pair of eyeglasses and sunglasses imported into the United States must comply with FDA impact-resistance testing (Drop Ball) and declare the correct Class 1, 510(k)-exempt product code.",
-    bullets: [
-      "Use verified Class 1 product codes only: HQG (Rx lenses/spectacles), HQZ (frames only), HQY (non-Rx sunglasses), HOI (magnifying/reading spectacles). Never use HQJ or HQA (Class 2 surgical devices).",
-      "Plastic, polycarbonate, and Trivex lenses may use statistical batch testing; glass lenses require individual testing (21 CFR 801.410(c)(3)).",
-      "Foreign manufacturers and initial importers must hold an active FDA Establishment Registration and Device Listing (21 CFR Part 807).",
-      "POST /v1/customs/requirements automatically emits carrier hints and pre-ship blockers if Establishment Registration or Drop Ball lot evidence is missing.",
-    ],
-    examplePayload: {
-      origin: { country: "CH" },
-      destination: { country: "US" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "USD",
-      items: [
-        {
-          id: "rx_1",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 24000, currency: "USD" },
-          vertical: "eyewear",
-          verticalAttrs: { category: "rx_spectacles", lensMaterial: "polycarbonate" },
-        },
-      ],
-    },
   },
   {
+    slug: "fta-origin-declarations",
+    title: "Preferential Origin Declarations, EUR.1 Thresholds & EU MDR (MDCG 2025-8)",
+  },
+];
+
+const COMMISSION_GUIDANCE_URL =
+  "https://taxation-customs.ec.europa.eu/document/download/053e5b4e-f0be-4f20-9a23-3e3b659a6676_en?filename=Guidance_5_October_2026.pdf";
+
+export const COMPLIANCE_GUIDES: ComplianceGuide[] = [
+  {
     slug: "eu-2026-low-value-duty",
-    title: "EU 2026 €3 Low-Value Duty Per Distinct Tariff Subheading",
+    title: "EU Low-Value Customs Duty and Union Handling Fee",
     category: "EU Customs",
-    citation: "Regulation (EU) OJ:L_202600382",
-    sourceUrl: "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
+    teaser:
+      "How the quote applies the EU low-value customs duty and the Union handling fee, the legal sources, and what the quote does not cover.",
+    evidenceStatus: "unverified",
     summary:
-      "Starting July 1, 2026, EU parcels with intrinsic value <= €150 incur a temporary €3 customs duty assessed per distinct tariff subheading category — not a flat €3 per parcel — plus a €2 Union handling fee from November 1, 2026.",
+      "From 1 July 2026 until 1 July 2028, goods sold in distance sales in a consignment with an intrinsic value of €150 or less pay a customs duty of €3 per item, unless they are imported outside IOSS and benefit from preferential measures. From 1 November 2026, goods sold in distance sales also pay a €2 Union handling fee per item, at any consignment value.",
     bullets: [
-      "Two lines sharing the same subheading (e.g. two pairs of sunglasses under 9004.10) incur €3 total duty, allocated proportionally via shareOut().",
-      "Two lines with different subheadings (e.g. sunglasses 9004.10 + unmounted Rx lenses 9001.50) incur €6 total duty (€3 × 2 categories).",
-      "Import VAT in the destination EU member state still applies on CIF + Duty.",
-      "Parcels with intrinsic value > €150 revert to standard MFN or preferential FTA rates (e.g. 0% under EU–Switzerland FTA with origin declaration).",
+      "€3 duty: Council Regulation (EU) 2026/382, Art. 2, applies it from 1 July 2026 until 1 July 2028 per item in a consignment with an intrinsic value of €150 or less, where the import is exempt from VAT under IOSS (Directive 2006/112/EC, Art. 143(1)(ca)) or the goods are 'goods in postal consignment'. Delegated Regulation (EU) 2015/2446, Art. 1(24), as amended by Delegated Regulation (EU) 2026/1022, defines those as distance-sale goods in such a consignment, excluding IOSS goods and goods which benefit from preferential measures.",
+      "End date of the €3 duty (unresolved): Art. 2 of Regulation (EU) 2026/382 applies it 'until 1 July 2028'. The quote reads 30 June 2028 as the last day and applies the normal tariff from 1 July 2028. That reading is not settled. Recital 2 of the same regulation says 'Until 1 July 2021, the import VAT was also exempted' for an exemption whose replacement took effect on 1 July 2021; Regulation (EU) 2026/2108, Art. 285, runs one regime 'Until 30 June 2028' and the next 'From 1 July 2028'; the Commission's guidance (§ 3.1) says the duty 'will apply until 1 July 2028' and the normal rate 'after that date'.",
+      "Union handling fee: Regulation (EU) 2026/2108, Art. 20(2), charges it per item on goods sold in distance sales. Delegated Regulation (EU) 2026/2152 sets it at €2 per item (Art. 1) from 1 November 2026 (Art. 2). The Commission's guidance (§ 3.2) confirms it also applies to consignments above €150.",
+      "Distance sale: both charges depend on a distance sale of imported goods as defined in Art. 14(4)(2) of Directive 2006/112/EC: goods dispatched or transported by or on behalf of the supplier (including where the supplier intervenes indirectly) from a third territory or third country to a customer in a member state who is a non-taxable person, or a taxable person or non-taxable legal person whose intra-Community acquisitions are not subject to VAT (point (a)), where the goods are neither new means of transport nor goods supplied after assembly or installation, with or without a trial run, by or on behalf of the supplier (point (b)). The API does not apply this test. It approximates it with buyerType: B2C is treated as a distance sale and B2B is not. Sales that do not fit that approximation, such as a sale to a public body that is not registered for VAT, a sale where the customer arranges transport without the supplier's involvement, or goods the supplier installs or assembles, can be quoted wrongly.",
+      "Item: one or more goods in a consignment sharing the same tariff classification, description and, if the data requirements of the relevant customs declaration provide for it, origin (Delegated Regulation (EU) 2015/2446, Art. 1(61), inserted by Delegated Regulation (EU) 2026/1022). The Commission's guidance (§ 5.2) notes that the H6 and H7 low-value declarations have no country-of-origin data element and the H1 standard declaration has one, and that in practice both charges apply per declaration line, irrespective of quantity.",
+      "How the quote counts items: it groups lines by HS6 code, description and origin in every case. Goods of different origins in a declaration without origin data are therefore counted as separate items, which can overstate both charges. A declaration that classifies goods more finely than HS6 can have more items than the quote counts.",
+      "Example (buyerType B2C, consignment of €150 or less, no preference): two pairs of identical sunglasses under 9004.10 from the same origin, declared together on one declaration line, are one item, so €3 duty and €2 handling fee. Identical goods may also be declared on separate lines, and then each line is an item (Delegated Regulation (EU) 2026/1022, recital 4; guidance § 5.2: both charges apply per declaration line, irrespective of quantity), so €6 duty and €4 handling fee. The quote assumes identical goods are grouped on one line. Sunglasses (9004.10) and unmounted Rx lenses (9001.50) are two items in any case, so €6 duty and €4 handling fee.",
+      "IOSS and preferences: under IOSS, every item in a consignment of €150 or less pays €3, whether or not a preference exists. Outside IOSS, goods that benefit from preferential measures are excluded from the €3 duty and pay the preferential tariff; the Commission's guidance (§ 5.4) says the preference must be claimed in an H1 declaration. Both pay the handling fee. The quote treats a non-IOSS line as benefiting from a preference when the tariff data has a lower preferential rate for its origin and preferentialOriginProof is true. Pass euIossImport; if it is omitted and a preferential rate exists, the quote assumes non-IOSS and returns an unknowns[] warning.",
+      "Consignments above €150 pay the normal tariff (MFN or preferential). The handling fee still applies to distance sales. For buyerType B2B the quote charges neither the €3 duty nor the handling fee.",
+      "VAT on the handling fee: the Commission's guidance (§ 9.2) treats the fee as an incidental expense that forms part of the VAT taxable amount (Directive 2006/112/EC, Arts. 73, 78 first paragraph (b) and 86(1)(b)). Under IOSS the importation is exempt from VAT, so no import VAT is due on the fee; where the fee is charged to the consumer at the moment of sale, it forms part of the taxable amount declared in the IOSS VAT return (§ 9.2.1). Under the special arrangements and the standard procedure, the fee forms part of the taxable amount on which import VAT is charged (§§ 9.2.2–9.2.3). The quote does not yet add the fee to any VAT base; it flags this in unknowns[] (EU_HANDLING_FEE_VAT_BASE).",
+      "VAT on IOSS goods: an IOSS importation is exempt from import VAT (Directive 2006/112/EC, Art. 143(1)(ca)); VAT on the sale becomes chargeable when the payment has been accepted (Art. 369n), which the Commission's guidance (§ 4.1) describes as the time the payment confirmation, payment authorisation message or commitment for payment from the customer is received by or on behalf of the supplier, regardless of when the money is actually paid. It is declared in the IOSS return. The quote reports a VAT amount in importTax for IOSS quotes too and does not distinguish the two.",
+      "Import VAT base: the taxable amount is the customs value (Directive 2006/112/EC, Art. 85) plus, in so far as not already included, duties and charges due by reason of importation (Art. 86(1)(a)) and incidental expenses such as transport and insurance up to the first place of destination in the member state of importation, or to a further place of destination in the EU if known when the chargeable event occurs (Art. 86(1)(b)). The quote adds the whole allocated shipping charge for destinations whose valuation base includes transport; it does not split transport by place of destination.",
+    ],
+    sources: [
+      {
+        label: "Council Regulation (EU) 2026/382, Art. 2 and recital 2",
+        url: "https://eur-lex.europa.eu/eli/reg/2026/382/oj",
+      },
+      {
+        label:
+          "Commission Delegated Regulation (EU) 2026/1022, Art. 1 (amending Delegated Regulation (EU) 2015/2446, Art. 1(24) and (61))",
+        url: "https://eur-lex.europa.eu/eli/reg_del/2026/1022/oj",
+      },
+      {
+        label: "Regulation (EU) 2026/2108, Arts. 20(2) and 285",
+        url: "https://eur-lex.europa.eu/eli/reg/2026/2108/oj",
+      },
+      {
+        label: "Commission Delegated Regulation (EU) 2026/2152, Arts. 1–2",
+        url: "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj",
+      },
+      {
+        label:
+          "Council Directive 2006/112/EC (consolidated version of 14 April 2025), Arts. 14(4)(2), 73, 78, 85, 86, 143(1)(ca), 369l and 369n",
+        url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414",
+      },
+      {
+        label:
+          "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026), §§ 3.1, 3.2, 4.1, 5.2, 5.4 and 9.2",
+        url: COMMISSION_GUIDANCE_URL,
+      },
     ],
     examplePayload: {
       asOf: "2026-12-05",
-      origin: { country: "CH" },
+      origin: { country: "CN" },
       destination: { country: "DE" },
       incoterms: "DDP",
       buyerType: "B2C",
       currency: "EUR",
+      euIossImport: false,
       shipping: { amount: 1000, currency: "EUR" },
       items: [
         {
           id: "sg",
           hs6: "900410",
-          originCountry: "CH",
+          originCountry: "CN",
           quantity: 1,
           unitPrice: { amount: 8000, currency: "EUR" },
         },
         {
           id: "lens",
           hs6: "900150",
-          originCountry: "CH",
+          originCountry: "CN",
           quantity: 1,
           unitPrice: { amount: 6000, currency: "EUR" },
-        },
-      ],
-    },
-  },
-  {
-    slug: "fta-origin-declarations",
-    title: "Preferential Origin Declarations, EUR.1 Thresholds & EU MDR (MDCG 2025-8)",
-    category: "Origin & Compliance",
-    citation: "EU–CH FTA / PEM Convention & MDCG 2025-8",
-    sourceUrl: "https://www.trade-tariff.service.gov.uk/xi/api/v2",
-    summary:
-      "How to claim 0% preferential duty under bilateral FTAs (EU–CH, UK–CH, Japan–CH EPA, CETA, USMCA) without risking post-clearance clawbacks, plus EU MDR Class I rules for prescription eyewear.",
-    bullets: [
-      "Consignments <= €6,000 can use an Invoice Origin Declaration; consignments > €6,000 require an Approved Exporter / REX authorization or a formal EUR.1 Movement Certificate.",
-      "Israel-origin shipments into the EU require customs document code Y864 alongside the origin statement.",
-      "Never pass null originCountry for DDP exports — missing origin triggers a blocking unknown rather than a silent 0% guess.",
-      "Under EU MDR (MDCG 2025-8), individual prescription values alone do NOT make spectacles custom-made (Annex XIII); standard Rx eyewear is an ordinary Class I CE device requiring Declaration of Conformity, EU Authorised Rep (Art. 11), and EU Importer (Art. 13).",
-    ],
-    examplePayload: {
-      asOf: "2026-12-05",
-      origin: { country: "CH" },
-      destination: { country: "DE" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "EUR",
-      items: [
-        {
-          id: "eu_rx",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 22000, currency: "EUR" },
-          vertical: "eyewear",
-          verticalAttrs: { category: "rx_spectacles" },
         },
       ],
     },

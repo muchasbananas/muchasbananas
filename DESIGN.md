@@ -15,13 +15,13 @@
    - Phase 1–3 ships `/v1/customs/*`; later phases add `/v1/shipping/*` under the exact same gateway.
 3. **First-Principles Transparency & Zero Silent Guesses**
    - Every calculation cites its official government URL, `readDate`, `rulesetVersion`, and bitemporal `effectiveAt` / `knownAt`.
-   - Missing tariff cells, missing origin countries, or uncalibrated carrier fees are returned explicitly in `unknowns[]` or `blockers[]` — never silently defaulted to `0%`.
+   - Missing tariff cells, missing origin countries, or uncalibrated carrier fees are returned explicitly in `unknowns[]` or `blockers[]` — never silently defaulted to `0%`. Known gap: `MISSING_TARIFF_CELL` is only raised for cross-border lines that need a duty rate; domestic and intra-EU quotes and lines in a parcel within a duty de minimis are never checked against the tariff data. A line charged the EU low-value duty never gets `MISSING_TARIFF_CELL`: for a non-IOSS line the quote looks up the tariff only to see whether a preferential rate replaces that duty, and treats a missing code as having no preference, so it charges the duty without a warning; for an IOSS line the tariff rate does not change the duty (see the EU guide: https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty).
 4. **85% Universal Core + 15% Pluggable Verticals**
-   - The core engine works for **all ~5,300 HS6 codes** in Top-7 markets (`EU`, `GB`, `US`, `JP`, `CA`, `SG`, `CH`) + 38-country VAT & 3-way de minimis with zero vertical plugin required.
+   - The core engine is HS6-agnostic: it needs no vertical plugin for a code, only a tariff entry. The tariff files for the Top-7 markets (`EU`, `GB`, `US`, `JP`, `CA`, `SG`, `CH`) currently hold 4–6 HS6 entries each; for any other code, the tariff lookup returns HTTP 404 `tariff_not_found` and a cross-border quote line that needs its duty rate gets a `MISSING_TARIFF_CELL` warning in `unknowns[]` (see the known gap above). VAT & 3-way de minimis data covers 38 countries.
    - Industry specifics live strictly behind the `VerticalPack` interface (`eyewear` is Pack #1).
 5. **Legal & Regulatory Boundaries**
    - **CBP Ruling H350722 (`19 USC 1641`)**: Position the public API strictly as **informational landed-cost estimates, normalized public tariff lookups, and merchant-controlled compliance checklists**. Callers pass HS6 codes (or deterministic eyewear attributes) — no AI free-text HS guessing and no third-party US CBP entry filing. Tag every quote `basis: "estimate"`.
-   - **EU 2026 €3 Low-Value Duty (`OJ:L_202600382`)**: For EU parcels ≤ €150, assess the temporary €3 duty **per distinct tariff subheading category in the parcel**, NOT flat €3 per parcel (e.g. `9004.10` + `9001.50` = €6, plus €2 Union handling where applicable).
+   - **EU low-value customs duty and Union handling fee**: the quote applies both per item when `buyerType` is `B2C`, which approximates the legal distance-sale test, and reads the optional `euIossImport` flag. Lines charged the low-value duty report `dutyMethod: "eu_low_value_per_item"`; each line reports its fee share as `unionHandlingFee`. Both policies (amounts, consignment limit, dates, buyer types) are hard-coded as `lowValuePolicy` and `handlingFeePolicy` in the EU ingester (`tools/ingest/src/sources/eu-xi.ts`) and written into `rules/tariffs/eu.json`; they are not read from the XI feed, so a feed refresh cannot update them. The legal rules, sources, and known gaps are on the EU guide (https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty), which is labelled unverified until it carries claim-level evidence.
    - **EU MDR (`MDCG 2025-8`)**: Individual Rx alone does NOT establish Annex XIII custom-made status; standard Rx spectacles are usually ordinary Class I devices requiring Declaration of Conformity, EU Authorised Representative (Art. 11), and Importer (Art. 13).
    - **Commercial Billing Flip**: Pseudonymous/open launch is fine for free anonymous dev usage; before collecting commercial API revenue, attach corporate Impressum, Terms of Service, and Privacy Policy (Swiss `UWG Art. 3`).
 
@@ -64,7 +64,7 @@ muchasbananas/
 │           │   ├── index.astro        # Customs product page + live coverage matrix
 │           │   ├── countries/[iso2].astro     # 38 auto-generated country guides
 │           │   ├── tariffs/[jur]/[hs6].astro  # Tariff lookup SEO/AIO pages
-│           │   └── compliance/[slug].astro    # FDA Drop Ball, EU €3, FTA origin guides
+│           │   └── compliance/[slug].astro    # EU low-value duty guide + withdrawn-guide notices
 │           ├── docs.astro             # Quickstart + Scalar API Reference (/v1/openapi.json)
 │           ├── pricing.astro          # Free anonymous tier + upcoming pay-as-you-go plans
 │           ├── shipping.astro         # Unified shipping preview / waitlist
@@ -102,7 +102,7 @@ muchasbananas/
 
 | Method | Path | Cache / Latency | Purpose |
 |---|---|---|---|
-| `POST` | `/v1/customs/quote` | Edge compute (`<8ms`) | Full per-line & total landed cost, origin VAT stripping, FX, MFN/FTA/Ch.99/EU €3 duty, CIF+Duty VAT, `trace[]`, `unknowns[]` |
+| `POST` | `/v1/customs/quote` | Edge compute (`<8ms`) | Full per-line & total landed cost, origin VAT stripping, FX, MFN/FTA/Ch.99 duty, EU low-value duty and Union handling fee, CIF+Duty VAT, `trace[]`, `unknowns[]` |
 | `POST` | `/v1/customs/requirements` | Edge compute (`<5ms`) | Required checkout fields, carrier/EDI hints, required paperwork, pre-ship `blockers[]` |
 | `GET` | `/v1/customs/tariffs/:jurisdiction/:hs` | CDN Edge cached (`<5ms`) | Normalized tariff lookup (`EU`, `GB`, `US`, `JP`, `CA`, `SG`, `CH`) with MFN, FTA origins, low-value fees, official source URL |
 | `GET` | `/v1/customs/countries/:iso2` | CDN Edge cached (`<3ms`) | VAT/GST rates, valuation base, 3-way de minimis thresholds, required buyer checkout IDs |
@@ -182,7 +182,7 @@ export interface VerticalPack<TAttrs = unknown> {
 
 | Source | Endpoint / Format | Proven Live Status | Extracted Data |
 |---|---|---|---|
-| **EU TARIC (via UK XI API v2)** | `https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/{code10}` (`JSON`) | `200 OK` (~257ms) | MFN, 58 FTA origins (`CH=0%`, `IL` docCode `Y864`), EU Nov 2026 low-value charges (€3 duty + €2 Union handling). *(No EU state VAT)* |
+| **EU TARIC (via UK XI API v2)** | `https://www.trade-tariff.service.gov.uk/xi/api/v2/commodities/{code10}` (`JSON`) | `200 OK` (~257ms) | MFN, 58 FTA origins (`CH=0%`, `IL` docCode `Y864`). *(No EU state VAT. The EU low-value duty and Union handling fee are not in this feed; the ingester adds them as hard-coded policy records.)* |
 | **UK Global Tariff API v2** | `https://www.trade-tariff.service.gov.uk/api/v2/commodities/{code10}` (`JSON`) | `200 OK` (~230ms) | MFN, 56 FTA origins (`CH=0%`), live UK VAT (`20%`) |
 | **USITC HTS Base Search** | `https://hts.usitc.gov/reststop/search?keyword={hs4_or_6}` (`JSON`) | `200 OK` (~200–448ms) | Base MFN & Special FTA rates (leaf rows inherit parent `general`/`special`) |
 | **USITC Chapter 99 Bulk Export** | `https://hts.usitc.gov/reststop/exportList?from=9903.01&to=9903.02&format=JSON&styles=false` (`JSON`) | `200 OK` (68 KB) | Live Chapter 99 headings for automated weekly diff alerts |
@@ -250,7 +250,7 @@ Storefronts configure access to the customs API in their own applications.
 - **Phase 1 — Core Engine & Schemas (`apps/api/src/customs/`)**
   - Initialize Bun workspace (`apps/api`, `apps/web`, `rules`, `tools/ingest`), TypeScript, Biome, Vitest.
   - Build Zod 4 schemas (bitemporal RulePack, quote request/response, requirements), integer minor-unit money/FX/`shareOut()`, `quoteLandedCost()`, `evaluateShipmentRequirements()`, `buildCustomsDocuments()`, and `verticals/eyewear.ts`.
-  - Seed initial verified `rules/` fixtures (EU, GB, US, JP, CA, SG, CH + 38 VAT/de minimis + openFDA eyewear) and achieve 100% unit test coverage on core math, origin VAT stripping, EU €3/subheading, US Ch.99 stacking, and mixed-origin orders.
+  - Seed initial verified `rules/` fixtures (EU, GB, US, JP, CA, SG, CH + 38 VAT/de minimis + openFDA eyewear) and achieve 100% unit test coverage on core math, origin VAT stripping, EU low-value duty and Union handling fee, US Ch.99 stacking, and mixed-origin orders.
 - **Phase 2 — Automated Government Ingesters (`tools/ingest/`)**
   - Implement ingesters for EU XI, UKGT, USITC base + Ch.99 `exportList`, openFDA, Japan HTML, Canada CBSA `.xlsx`, and FX/ECB.
   - Add `--dry-run`, Zod schema validation, staleness health check, and GitHub Actions weekly diff-PR workflow.

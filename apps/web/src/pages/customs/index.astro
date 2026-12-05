@@ -5,6 +5,7 @@ import {
   RULES_MANIFEST,
   TARIFF_FILES,
   type TariffJurKey,
+  UNVERIFIED_LABEL,
   VAT_COUNTRIES,
 } from "../../lib/rules";
 
@@ -61,9 +62,11 @@ const countries = Object.values(VAT_COUNTRIES).sort((a, b) => a.name.localeCompa
             href={`/customs/compliance/${g.slug}`}
             class="rounded-lg border p-5 space-y-2 hover:bg-accent/40 transition-colors block"
           >
-            <span class="text-[11px] font-mono text-muted-foreground">{g.category}</span>
+            <span class="text-[11px] font-mono text-muted-foreground">
+              {g.category}{g.evidenceStatus === "unverified" ? ` · ${UNVERIFIED_LABEL}` : ""}
+            </span>
             <h3 class="font-semibold text-sm leading-snug">{g.title}</h3>
-            <p class="text-xs text-muted-foreground line-clamp-3">{g.summary}</p>
+            <p class="text-xs text-muted-foreground line-clamp-3">{g.teaser}</p>
           </a>
         ))}
       </div>
