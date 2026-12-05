@@ -1,11 +1,11 @@
 {
   "name": "@muchasbananas/web",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "bun run --cwd ../.. check:evidence && astro build",
+    "build": "bun run --cwd ../.. check:evidence && astro build && bun scripts/check-evidence-dist.ts",
     "preview": "astro preview"
   },
   "dependencies": {

@@ -8,11 +8,14 @@ import capturesJson from "../../../../rules/evidence/captures.json" with { type:
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
 import {
+  archivePath,
   CapturesManifestSchema,
   type CountryEvidence,
   CountryEvidenceSchema,
+  type EvidenceRef,
   EvidenceSourceSchema,
   evidenceKey,
+  viewerPath,
 } from "./evidence.js";
 
 const SITE = "https://muchasbananas.com";
@@ -29,6 +32,20 @@ const sources = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
 const captures = CapturesManifestSchema.parse(capturesJson);
+
+/**
+ * Links for one quote: `viewerUrl` shows it highlighted in the archived copy of its source,
+ * `snapshotUrl` is that copy (gzip of the bytes `snapshotSha256` names), and `captureUrl` (a PNG
+ * screenshot) is present only where one is kept.
+ */
+function quoteLinks(ref: EvidenceRef, snapshotSha256: string) {
+  const image = captures.images[evidenceKey(ref)];
+  return {
+    viewerUrl: `${SITE}${viewerPath(ref)}`,
+    snapshotUrl: `${SITE}${archivePath(snapshotSha256)}`,
+    ...(image && { captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}` }),
+  };
+}
 
 export function countryPageUrl(iso2: string): string {
   return `${SITE}/customs/countries/${iso2.toLowerCase()}`;
@@ -52,8 +69,7 @@ export function countryEvidenceResponse(iso2: string) {
             evidence: claim.evidence.map((ref) => {
               const source = sources[ref.sourceId];
               const snapshot = captures.snapshots[ref.sourceId];
-              const image = captures.images[evidenceKey(ref)];
-              if (!source || !snapshot || !image) {
+              if (!source || !snapshot) {
                 throw new Error(`Incomplete evidence for ${id} (${ref.sourceId} ${ref.pinpoint})`);
               }
               return {
@@ -67,19 +83,18 @@ export function countryEvidenceResponse(iso2: string) {
                 translation: ref.translation ?? null,
                 accessedAt: snapshot.fetchedAt,
                 snapshotSha256: snapshot.sha256,
-                captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}`,
+                ...quoteLinks(ref, snapshot.sha256),
                 corrigenda: source.correctedBy.map((corr) => {
                   const cs = sources[corr.sourceId];
                   const csnap = captures.snapshots[corr.sourceId];
-                  const cimg = captures.images[evidenceKey(corr)];
-                  if (!cs || !csnap || !cimg) {
+                  if (!cs || !csnap) {
                     throw new Error(`Incomplete corrigendum ${corr.sourceId} for ${ref.sourceId}`);
                   }
                   return {
                     oscola: `${cs.oscola}, ${corr.pinpoint} <${cs.url}> accessed ${csnap.fetchedAt}`,
                     quote: corr.quote,
                     snapshotSha256: csnap.sha256,
-                    captureUrl: `${SITE}${cimg.path.replace(/^apps\/web\/public/, "")}`,
+                    ...quoteLinks(corr, csnap.sha256),
                   };
                 }),
               };

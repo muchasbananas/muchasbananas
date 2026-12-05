@@ -1,6 +1,6 @@
 /**
  * Claim-level evidence: every value a page displays is a claim, and every factual claim carries
- * verbatim, pinpointed, captured proof from a primary source. See AGENTS.md for the standard.
+ * verbatim, pinpointed, archived proof from a primary source. See AGENTS.md for the standard.
  */
 import { z } from "zod";
 import { Iso2Schema, IsoDateSchema } from "./schemas.js";
@@ -35,10 +35,16 @@ export const EvidenceSourceSchema = z.object({
   /** Text that must appear in the fetched page to prove `versionInForce`. */
   versionQuote: z.string().min(1),
   /**
-   * Corrigenda to this text. Each is cited, pinpointed and captured like claim evidence; its
+   * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
    * emphasis is the corrected wording, which `oscola` must contain.
    */
   correctedBy: z.array(EvidenceRefSchema).default([]),
+  /**
+   * Also store a PNG screenshot of each highlighted quote. Only for a source whose archived copy
+   * cannot be rendered meaningfully without its own scripts; readers otherwise see the quote
+   * highlighted in the archived copy itself (/evidence/view/). When true, the PNG is required.
+   */
+  screenshot: z.boolean().default(false),
 });
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 
@@ -114,18 +120,28 @@ export const CapturesManifestSchema = z.object({
       finalUrl: z.string().url(),
     }),
   ),
-  images: z.record(
-    z.string(),
-    z.object({
-      path: z.string(),
-      sourceId: z.string(),
-      capturedAt: IsoDateSchema,
-      /** SHA-256 of the archived snapshot the screenshot was rendered from. */
-      snapshotSha256: z.string().regex(/^[0-9a-f]{64}$/),
-      /** SHA-256 of the PNG itself; the tests recompute it. */
-      sha256: z.string().regex(/^[0-9a-f]{64}$/),
-    }),
-  ),
+  /**
+   * Optional PNG screenshots, keyed by evidenceKey(). The archived snapshot and its hash are the
+   * proof; a screenshot is required only for a source marked `screenshot: true`.
+   *
+   * Follow-up: the screenshots taken before the evidence viewer existed are no longer linked
+   * from any page. Remove them, and their entries here, in a cleanup PR once the open PRs that
+   * still add screenshots have merged.
+   */
+  images: z
+    .record(
+      z.string(),
+      z.object({
+        path: z.string(),
+        sourceId: z.string(),
+        capturedAt: IsoDateSchema,
+        /** SHA-256 of the archived snapshot the screenshot was rendered from. */
+        snapshotSha256: z.string().regex(/^[0-9a-f]{64}$/),
+        /** SHA-256 of the PNG itself; the tests recompute it. */
+        sha256: z.string().regex(/^[0-9a-f]{64}$/),
+      }),
+    )
+    .default({}),
 });
 export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
 
@@ -219,7 +235,7 @@ export function htmlToVisibleText(html: string): string {
   return normalizeText(out.join(""));
 }
 
-/** Stable key for one piece of evidence; names its capture image. */
+/** Stable key for one piece of evidence; names its viewer URL and any screenshot. */
 export function evidenceKey(ref: EvidenceRef): string {
   const input = `${ref.pinpoint}\u0000${normalizeText(ref.quote)}\u0000${ref.emphasis.join("\u0001")}`;
   let h1 = 0xdeadbeef;
@@ -537,3 +553,106 @@ export function countryRefs(
   const cited = [...new Set(claimRefs.map((r) => r.sourceId))];
   return [...claimRefs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
 }
+
+// ---------------------------------------------------------------------------
+// Where the site serves evidence. The pages, the API, the build and the tests use these paths.
+// ---------------------------------------------------------------------------
+
+/**
+ * URL path of an archived snapshot, named by the SHA-256 of the fetched bytes (the file is
+ * their gzip). A path never changes meaning: a new fetch of a source gets a new path.
+ */
+export function archivePath(sha256: string): string {
+  return `/evidence/archive/${sha256}.html.gz`;
+}
+
+/** URL path of the JSON the viewer reads for one source: its citation, snapshot and quotes. */
+export function sourceIndexPath(sourceId: string): string {
+  return `/evidence/sources/${sourceId}.json`;
+}
+
+/** URL path of the page showing one quote highlighted in its source's archived copy. */
+export function viewerPath(ref: EvidenceRef): string {
+  return `/evidence/view/?ref=${evidenceKey(ref)}`;
+}
+
+/**
+ * The live page with a text fragment (`#:~:text=`) on the start of the quote, so a reader can
+ * compare today's version. Browsers without text fragments open the page at the top.
+ */
+export function liveQuoteUrl(url: string, quote: string): string {
+  const words = normalizeText(quote).split(" ");
+  let start = "";
+  for (const w of words) {
+    const next = start ? `${start} ${w}` : w;
+    if (start && next.length > 60) break;
+    start = next;
+  }
+  // `-`, `&` and `,` have a meaning in a text directive.
+  const encoded = encodeURIComponent(start).replace(/-/g, "%2D");
+  return `${url}${url.includes("#") ? "" : "#"}:~:text=${encoded}`;
+}
+
+/** One source as the site serves it: its archived snapshot and the quotes pages cite from it. */
+export interface ServedSource {
+  source: EvidenceSource;
+  snapshot: CapturesManifest["snapshots"][string];
+  /** Every quote some page shows from this source, keyed by evidenceKey(). */
+  refs: Record<string, EvidenceRef>;
+}
+
+/**
+ * Every source the evidenced pages cite, with its snapshot. The site serves exactly these
+ * archives and source indexes. A ref whose source or snapshot is missing is left out here; the
+ * evidence check and the page build fail on it.
+ */
+export function servedEvidence(
+  countries: readonly CountryEvidence[],
+  sources: Record<string, EvidenceSource | undefined>,
+  captures: CapturesManifest,
+): Record<string, ServedSource> {
+  const served: Record<string, ServedSource> = {};
+  for (const doc of countries) {
+    for (const ref of countryRefs(doc, sources)) {
+      const source = sources[ref.sourceId];
+      const snapshot = captures.snapshots[ref.sourceId];
+      if (!source || !snapshot) continue;
+      const entry = served[ref.sourceId] ?? { source, snapshot, refs: {} };
+      entry.refs[evidenceKey(ref)] = ref;
+      served[ref.sourceId] = entry;
+    }
+  }
+  return Object.fromEntries(Object.entries(served).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** The JSON at sourceIndexPath(): everything the viewer shows besides the archived copy. */
+export function sourceIndex({ source, snapshot, refs }: ServedSource) {
+  return {
+    sourceId: source.id,
+    oscola: source.oscola,
+    authority: source.authority,
+    url: source.url,
+    language: source.language,
+    versionInForce: source.versionInForce,
+    snapshot: {
+      sha256: snapshot.sha256,
+      fetchedAt: snapshot.fetchedAt,
+      finalUrl: snapshot.finalUrl,
+      href: archivePath(snapshot.sha256),
+    },
+    hidden: [...HIDDEN_CLASSES],
+    refs: Object.fromEntries(
+      Object.entries(refs).map(([key, ref]) => [
+        key,
+        {
+          pinpoint: ref.pinpoint,
+          quote: ref.quote,
+          emphasis: ref.emphasis,
+          translation: ref.translation ?? null,
+          liveUrl: liveQuoteUrl(source.url, ref.quote),
+        },
+      ]),
+    ),
+  };
+}
+export type SourceIndex = ReturnType<typeof sourceIndex>;

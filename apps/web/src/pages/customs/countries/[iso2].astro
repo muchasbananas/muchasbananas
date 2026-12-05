@@ -1,7 +1,7 @@
 ---
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { evidenceKey, type EvidenceRef } from "../../../../../api/src/customs/evidence";
+import { archivePath, evidenceKey, type EvidenceRef, viewerPath } from "../../../../../api/src/customs/evidence";
 import SuggestCorrection from "../../../components/SuggestCorrection.astro";
 import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 import Layout from "../../../layouts/Layout.astro";
@@ -11,6 +11,7 @@ import {
   EVIDENCE_CAPTURES,
   EVIDENCE_SOURCES,
   formatMinor,
+  SERVED_EVIDENCE,
   VAT_COUNTRIES,
 } from "../../../lib/rules";
 
@@ -46,8 +47,8 @@ const footnotes: Footnote[] = [];
 const claimNotes = new Map<string, number[]>();
 const policyClaims: { id: string; label: string; display: string; note: string }[] = [];
 
-// A page that says "every value footnoted" must never render with a value, source, snapshot or
-// capture missing: fail the build instead of dropping the footnote or the image.
+// A page that says "every value footnoted" must never render with a value, source or snapshot
+// missing (or a screenshot a source requires): fail the build instead of dropping the footnote.
 function required<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) {
     throw new Error(`${country.iso2} evidence page: ${what}. Run bun run check:evidence.`);
@@ -73,7 +74,6 @@ if (evidence) {
       const key = evidenceKey(ref);
       required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
       required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot for ${ref.sourceId}`);
-      required(EVIDENCE_CAPTURES.images[key], `no capture for ${id} (${ref.sourceId} ${ref.pinpoint})`);
       let fn = footnotes.find((f) => f.key === key);
       if (!fn) {
         fn = { num: footnotes.length + 1, key, ref, claims: [] };
@@ -109,14 +109,27 @@ function quoteRuns(quote: string, emphasis: readonly string[]) {
   return runs;
 }
 
-// Astro builds from apps/web; capture paths in the manifest are relative to the repository root.
+// Astro builds from apps/web; snapshot and image paths in the manifest are relative to the
+// repository root.
 const REPO_ROOT = resolve(process.cwd(), "../..");
 if (!existsSync(resolve(REPO_ROOT, "apps/web/astro.config.mjs"))) {
   throw new Error(`Run the web build from apps/web (cwd is ${process.cwd()})`);
 }
-const imageUrl = (key: string) => {
-  const rel = required(EVIDENCE_CAPTURES.images[key], `no capture ${key}`).path;
-  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `capture file missing: ${rel}`);
+/** Where a reader sees the quote highlighted in the archived copy; fails if it cannot be served. */
+const viewerUrl = (ref: EvidenceRef) => {
+  const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+  if (!existsSync(resolve(REPO_ROOT, snap.path))) required(null, `snapshot file missing: ${snap.path}`);
+  required(SERVED_EVIDENCE[ref.sourceId]?.refs[evidenceKey(ref)], `${ref.sourceId} quote not served`);
+  return viewerPath(ref);
+};
+/**
+ * A screenshot, only for a source whose archived copy cannot be rendered (`screenshot: true`);
+ * for every other source the viewer replaces it, so it is not linked.
+ */
+const screenshotUrl = (ref: EvidenceRef) => {
+  if (!EVIDENCE_SOURCES[ref.sourceId]?.screenshot) return null;
+  const rel = required(EVIDENCE_CAPTURES.images[evidenceKey(ref)], `no screenshot for ${ref.sourceId} ${ref.pinpoint}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `screenshot file missing: ${rel}`);
   return rel.replace(/^apps\/web\/public/, "");
 };
 
@@ -187,7 +200,7 @@ const legacyFootnotes = orderedIds
         <p class="text-xs text-muted-foreground leading-relaxed max-w-3xl">
           Each value below carries a footnote. The footnote gives the provision, the exact words of the
           source with the relevant words highlighted, a translation where the source is not in English,
-          the date we fetched it, and a highlighted capture of the source page. Values marked
+          the date we fetched it, and a link to the quote highlighted in our archived copy of the source. Values marked
           <span class="font-mono">[P]</span> are Muchas Bananas policy, not law.
         </p>
 
@@ -285,10 +298,10 @@ const legacyFootnotes = orderedIds
             the author's own, not official.
           </p>
           <ol class="space-y-4 text-xs">
-            {footnotes.map(({ num, key, ref, claims }) => {
+            {footnotes.map(({ num, ref, claims }) => {
               const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
               const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
-              const img = imageUrl(key);
+              const shot = screenshotUrl(ref);
               return (
                 <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
                   <p class="leading-relaxed">
@@ -313,8 +326,8 @@ const legacyFootnotes = orderedIds
                             r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
                           )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
                         </blockquote>
-                        <a href={imageUrl(evidenceKey(corr))} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
-                          Capture of the corrigendum (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
+                        <a href={viewerUrl(corr)} class="underline underline-offset-2 text-muted-foreground">
+                          View the correction highlighted in the archived copy (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
                         </a>
                       </div>
                     );
@@ -329,18 +342,20 @@ const legacyFootnotes = orderedIds
                       &ldquo;{ref.translation}&rdquo; (author's translation)
                     </p>
                   )}
-                  <figure class="space-y-1">
-                    <img
-                      src={img}
-                      loading="lazy"
-                      alt={`Capture of ${source.oscola}, ${ref.pinpoint}, with the quoted words highlighted`}
-                      class="max-h-96 w-auto max-w-full rounded border object-contain object-left"
-                    />
-                    <figcaption class="text-[11px] text-muted-foreground">
-                      Capture of the archived copy fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
-                      <span class="font-mono">{snap.sha256.slice(0, 16)}…</span>
-                    </figcaption>
-                  </figure>
+                  <p class="space-x-3">
+                    <a href={viewerUrl(ref)} class="underline underline-offset-2">
+                      View the quote highlighted in the archived copy
+                    </a>
+                    <span class="text-[11px] text-muted-foreground">
+                      fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+                      <a href={archivePath(snap.sha256)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                    </span>
+                  </p>
+                  {shot && (
+                    <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+                      Screenshot of the highlighted quote
+                    </a>
+                  )}
                   <div class="space-y-1 border-t pt-2">
                     <p class="text-muted-foreground">Supports:</p>
                     <ul class="space-y-1">

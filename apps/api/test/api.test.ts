@@ -220,7 +220,14 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
         claims: {
           id: string;
           dataPaths: string[];
-          evidence?: { pinpoint: string; quote: string; captureUrl: string }[];
+          evidence?: {
+            pinpoint: string;
+            quote: string;
+            snapshotSha256: string;
+            snapshotUrl: string;
+            viewerUrl: string;
+            captureUrl?: string;
+          }[];
         }[];
       };
     };
@@ -242,7 +249,16 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     }
     const r49 = body.evidence.claims.find((c) => c.id === "AT.vat.r4_9.rate");
     expect(r49?.evidence?.[0]?.pinpoint).toBe("s 10(1a)");
-    expect(r49?.evidence?.[0]?.captureUrl).toMatch(/^https:\/\/muchasbananas\.com\/evidence\//);
+    const e49 = r49?.evidence?.[0];
+    expect(e49?.viewerUrl).toMatch(
+      /^https:\/\/muchasbananas\.com\/evidence\/view\/\?ref=at-ustg-s10--[0-9a-f]{14}$/,
+    );
+    expect(e49?.snapshotUrl).toBe(
+      `https://muchasbananas.com/evidence/archive/${e49?.snapshotSha256}.html.gz`,
+    );
+    // A screenshot is optional; when one is kept it is still linked.
+    if (e49?.captureUrl)
+      expect(e49.captureUrl).toMatch(/^https:\/\/muchasbananas\.com\/evidence\//);
 
     const legacy = (await (await app.request("/v1/customs/countries/DE")).json()) as {
       verification: string;

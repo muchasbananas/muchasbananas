@@ -144,7 +144,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                'Country tax and de minimis metadata. `verification` is "claim_level_evidence" when every value is backed by a pinpointed, quoted, captured primary source in `evidence.claims` (legacy `citations` is then empty), or "unverified" when it is not.',
+                'Country tax and de minimis metadata. `verification` is "claim_level_evidence" when every value is backed by a pinpointed, quoted, archived primary source in `evidence.claims` (legacy `citations` is then empty), or "unverified" when it is not. Each evidence item gives `snapshotSha256` (SHA-256 of the archived copy), `snapshotUrl` (that copy, gzipped), `viewerUrl` (the quote highlighted in the archived copy) and, only where a screenshot is kept, `captureUrl` (a PNG). `captureUrl` is optional.',
             },
             "404": { description: "Country not found" },
           },
