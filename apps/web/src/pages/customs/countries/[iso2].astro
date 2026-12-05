@@ -1,4 +1,6 @@
 ---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { evidenceKey, type EvidenceRef } from "../../../../../api/src/customs/evidence";
 import SuggestCorrection from "../../../components/SuggestCorrection.astro";
 import Layout from "../../../layouts/Layout.astro";
@@ -43,14 +45,23 @@ const footnotes: Footnote[] = [];
 const claimNotes = new Map<string, number[]>();
 const policyClaims: { id: string; label: string; display: string; note: string }[] = [];
 
+// A page that says "every value footnoted" must never render with a value, source, snapshot or
+// capture missing: fail the build instead of dropping the footnote or the image.
+function required<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) {
+    throw new Error(`${country.iso2} evidence page: ${what}. Run bun run check:evidence.`);
+  }
+  return value;
+}
+
 if (evidence) {
   const order = [
-    ...evidence.cards,
+    ...evidence.cards.map((c) => c.claim),
     ...evidence.tables.flatMap((t) => [...t.rows.flat(), ...t.notes]),
   ];
   for (const id of order) {
-    const claim = evidence.claims[id];
-    if (!claim || claimNotes.has(id)) continue;
+    const claim = required(evidence.claims[id], `claim ${id} is displayed but not defined`);
+    if (claimNotes.has(id)) continue;
     if (claim.kind === "policy") {
       policyClaims.push({ id, label: claim.label, display: claim.display, note: claim.policyNote ?? "" });
       claimNotes.set(id, []);
@@ -59,6 +70,9 @@ if (evidence) {
     const nums: number[] = [];
     for (const ref of claim.evidence) {
       const key = evidenceKey(ref);
+      required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+      required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot for ${ref.sourceId}`);
+      required(EVIDENCE_CAPTURES.images[key], `no capture for ${id} (${ref.sourceId} ${ref.pinpoint})`);
       let fn = footnotes.find((f) => f.key === key);
       if (!fn) {
         fn = { num: footnotes.length + 1, key, ref, claims: [] };
@@ -67,7 +81,10 @@ if (evidence) {
       fn.claims.push({ id, label: claim.label, display: claim.display });
       nums.push(fn.num);
     }
-    claimNotes.set(id, nums);
+    claimNotes.set(
+      id,
+      [...new Set(nums)].sort((a, b) => a - b),
+    );
   }
 }
 
@@ -88,8 +105,16 @@ function quoteRuns(quote: string, emphasis: readonly string[]) {
   return runs;
 }
 
-const imageUrl = (key: string) =>
-  EVIDENCE_CAPTURES.images[key]?.path.replace(/^apps\/web\/public/, "") ?? null;
+// Astro builds from apps/web; capture paths in the manifest are relative to the repository root.
+const REPO_ROOT = resolve(process.cwd(), "../..");
+if (!existsSync(resolve(REPO_ROOT, "apps/web/astro.config.mjs"))) {
+  throw new Error(`Run the web build from apps/web (cwd is ${process.cwd()})`);
+}
+const imageUrl = (key: string) => {
+  const rel = required(EVIDENCE_CAPTURES.images[key], `no capture ${key}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `capture file missing: ${rel}`);
+  return rel.replace(/^apps\/web\/public/, "");
+};
 
 // ---------------------------------------------------------------------------
 // Legacy mode: per-source citations that do not meet the standard yet.
@@ -161,13 +186,13 @@ const legacyFootnotes = orderedIds
         </p>
 
         <div class="grid gap-4 sm:grid-cols-3">
-          {evidence.cards.map((id) => {
-            const claim = evidence.claims[id];
+          {evidence.cards.map(({ title, claim: id }) => {
+            const claim = required(evidence.claims[id], `card claim ${id} not defined`);
             const nums = claimNotes.get(id) ?? [];
-            return claim ? (
+            return (
               <div class="rounded-lg border p-4">
-                <p class="text-xs text-muted-foreground">{claim.label}</p>
-                <p class="mt-1 text-sm font-semibold">
+                <p class="text-xs text-muted-foreground">{title}</p>
+                <p class={`mt-1 ${claim.display.length > 60 ? "text-xs leading-relaxed" : "text-sm font-semibold"}`}>
                   {claim.display}
                   {nums.map((n) => (
                     <sup class="ml-0.5 font-mono text-[10px] font-normal">
@@ -176,7 +201,7 @@ const legacyFootnotes = orderedIds
                   ))}
                 </p>
               </div>
-            ) : null;
+            );
           })}
         </div>
 
@@ -221,15 +246,23 @@ const legacyFootnotes = orderedIds
               </table>
             </div>
             {table.notes.map((id) => {
-              const claim = evidence.claims[id];
-              return claim ? (
+              const claim = required(evidence.claims[id], `note ${id} not defined`);
+              return (
                 <p class="text-xs text-muted-foreground">
                   {claim.display}
-                  <sup class="ml-0.5 font-mono text-[10px]">
-                    <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
-                  </sup>
+                  {claim.kind === "policy" ? (
+                    <sup class="ml-0.5 font-mono text-[10px]">
+                      <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
+                    </sup>
+                  ) : (
+                    (claimNotes.get(id) ?? []).map((n) => (
+                      <sup class="ml-0.5 font-mono text-[10px]">
+                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                      </sup>
+                    ))
+                  )}
                 </p>
-              ) : null;
+              );
             })}
           </section>
         ))}
@@ -247,16 +280,16 @@ const legacyFootnotes = orderedIds
           </p>
           <ol class="space-y-4 text-xs">
             {footnotes.map(({ num, key, ref, claims }) => {
-              const source = EVIDENCE_SOURCES[ref.sourceId];
-              const snap = EVIDENCE_CAPTURES.snapshots[ref.sourceId];
+              const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+              const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
               const img = imageUrl(key);
-              return source ? (
+              return (
                 <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
                   <p class="leading-relaxed">
                     <span class="font-mono font-semibold">[{num}]</span>{" "}
                     {source.oscola}, {ref.pinpoint}{" "}
                     &lt;<a href={source.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{source.url}</a>&gt;
-                    {snap ? ` accessed ${longDate(snap.fetchedAt)}` : ""}.
+                    {` accessed ${longDate(snap.fetchedAt)}`}.
                   </p>
                   <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
                   <blockquote class="border-l-2 pl-3 leading-relaxed" lang={source.language}>
@@ -269,20 +302,18 @@ const legacyFootnotes = orderedIds
                       &ldquo;{ref.translation}&rdquo; (author's translation)
                     </p>
                   )}
-                  {img && (
-                    <figure class="space-y-1">
-                      <img
-                        src={img}
-                        loading="lazy"
-                        alt={`Capture of ${source.oscola}, ${ref.pinpoint}, with the quoted words highlighted`}
-                        class="max-h-96 w-auto max-w-full rounded border object-contain object-left"
-                      />
-                      <figcaption class="text-[11px] text-muted-foreground">
-                        Capture of the live page{snap ? `, ${longDate(snap.fetchedAt)}` : ""}. Archived
-                        copy SHA-256 <span class="font-mono">{snap?.sha256.slice(0, 16)}…</span>
-                      </figcaption>
-                    </figure>
-                  )}
+                  <figure class="space-y-1">
+                    <img
+                      src={img}
+                      loading="lazy"
+                      alt={`Capture of ${source.oscola}, ${ref.pinpoint}, with the quoted words highlighted`}
+                      class="max-h-96 w-auto max-w-full rounded border object-contain object-left"
+                    />
+                    <figcaption class="text-[11px] text-muted-foreground">
+                      Capture of the archived copy fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+                      <span class="font-mono">{snap.sha256.slice(0, 16)}…</span>
+                    </figcaption>
+                  </figure>
                   <div class="space-y-1 border-t pt-2">
                     <p class="text-muted-foreground">Supports:</p>
                     <ul class="space-y-1">
@@ -295,7 +326,7 @@ const legacyFootnotes = orderedIds
                     </ul>
                   </div>
                 </li>
-              ) : null;
+              );
             })}
           </ol>
 
@@ -315,9 +346,9 @@ const legacyFootnotes = orderedIds
 
           {evidence.omitted.length > 0 && (
             <div class="rounded-md border p-4 space-y-1 text-xs text-muted-foreground">
-              <p class="font-medium text-foreground">Not shown</p>
+              <p class="font-medium text-foreground">Not shown on this page</p>
               <ul class="list-disc pl-4 space-y-1">
-                {evidence.omitted.map((o) => <li>{o.reason}</li>)}
+                {evidence.omitted.map((o) => <li>{o.label}</li>)}
               </ul>
             </div>
           )}

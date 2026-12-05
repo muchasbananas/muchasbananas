@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "check:evidence": "vitest run apps/api/test/evidence.test.ts apps/api/test/grounding.test.ts",
     "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p tools/ingest/tsconfig.json",
     "ingest": "bun run tools/ingest/src/ingest.ts",
     "ingest:dry-run": "bun run tools/ingest/src/ingest.ts --dry-run",

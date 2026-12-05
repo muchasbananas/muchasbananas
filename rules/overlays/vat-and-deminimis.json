@@ -15,40 +15,33 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^ATU\\d{8}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^ATU\\d{8}$"
         },
         {
           "field": "eori",
           "label": "EU EORI Number",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^AT[A-Z0-9]{1,15}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^AT[A-Z0-9]{1,15}$"
         }
       ],
-      "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/at",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
@@ -56,27 +49,23 @@
           "category": "reduced",
           "label": "Reduced (4.9%)",
           "scope": "Annex 3 staple foods, only under the listed CN codes: milk, yoghurt, butter, fresh hens' eggs, fresh or chilled vegetables, frozen vegetables, edible fruit (CN 0808 and 0809), rice, wheat flour and meal, uncooked pasta, bread, table salt",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 10,
           "category": "reduced",
           "label": "Reduced (10%)",
           "scope": "Annex 1 goods where the 4.9% rate does not apply, including meat, fish, milk and dairy products, vegetables, edible fruit and nuts, bakery products, books, newspapers and medicinal products",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 13,
           "category": "reduced",
           "label": "Reduced (13%)",
-          "scope": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also works of art, stamps, collectors' pieces and antiques over 100 years old",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "BE": {
       "iso2": "BE",

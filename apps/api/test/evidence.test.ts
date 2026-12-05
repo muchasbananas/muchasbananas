@@ -16,8 +16,10 @@ import {
   evidenceKey,
   htmlToVisibleText,
   normalizeText,
+  quoteInPinpoint,
   resolvePath,
 } from "../src/customs/evidence.js";
+import { COUNTRY_EVIDENCE } from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -59,9 +61,120 @@ function numberAppearsIn(n: number, haystack: string): boolean {
   );
 }
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const GERMAN_MONTHS = [
+  "Jänner|Januar",
+  "Februar|Feber",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+];
+
+/** "4.9" also as "4,9"; "0808" only as itself; never a part of a longer number. */
+function numberTokenIn(token: string, haystack: string): boolean {
+  const body = token.replace(/[.,]/g, "[.,]");
+  return new RegExp(`(?<![\\d.,])${body}(?![\\d]|[.,]\\d)`).test(haystack);
+}
+
+/**
+ * Every number a reader sees in a claim (its label and its displayed text) must appear in the
+ * claim's quotes. Dates count as one value: "1 July 2026" must be quoted as "1 July 2026",
+ * "01.07.2026" or "1. Juli 2026".
+ */
+export function unquotedNumbers(shown: string, quotes: string): string[] {
+  const missing: string[] = [];
+  const dateRe = new RegExp(`\\b(\\d{1,2}) (${MONTHS.join("|")}) (\\d{4})\\b`, "g");
+  const rest = shown.replace(dateRe, (whole, d: string, month: string, y: string) => {
+    const m = MONTHS.indexOf(month);
+    const dd = d.padStart(2, "0");
+    const mm = String(m + 1).padStart(2, "0");
+    const forms = [
+      `(?<!\\d)${d} ${month} ${y}`,
+      `(?<!\\d)0?${d}\\.0?${m + 1}\\.${y}`,
+      `(?<!\\d)${d}\\. (?:${GERMAN_MONTHS[m]}) ${y}`,
+      `(?<!\\d)${dd}\\.${mm}\\.${y}`,
+    ];
+    if (!forms.some((f) => new RegExp(f).test(quotes))) missing.push(whole);
+    return " ";
+  });
+  for (const token of rest.match(/\d+(?:[.,]\d+)?/g) ?? []) {
+    if (!numberTokenIn(token, quotes)) missing.push(token);
+  }
+  return missing;
+}
+
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("has at least one fully evidenced country", () => {
     expect(countries.map((c) => c.country)).toContain("AT");
+  });
+
+  it("serves every evidenced country from the API", () => {
+    expect(Object.keys(COUNTRY_EVIDENCE).sort()).toEqual(countries.map((c) => c.country).sort());
+  });
+
+  it("catches a displayed number or date that no quote states", () => {
+    expect(unquotedNumbers("up to €22", "not exceeding EUR 22")).toEqual([]);
+    expect(unquotedNumbers("up to €25", "not exceeding EUR 22")).toEqual(["25"]);
+    expect(unquotedNumbers("4.9%", "ermäßigt sich auf 4,9%")).toEqual([]);
+    expect(unquotedNumbers("from 1 July 2026", "treten mit 1. Juli 2026 in Kraft")).toEqual([]);
+    expect(unquotedNumbers("from 1 July 2026", "Inkrafttretensdatum 01.07.2026")).toEqual([]);
+    expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
+      "1 July 2027",
+    ]);
+    expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
+    expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["150"]);
+  });
+
+  it("locates quotes in the section their pinpoint names, not anywhere on the page", () => {
+    const s10 = visibleSnapshot("at-ustg-s10");
+    const q = "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr";
+    expect(quoteInPinpoint(s10, "s 10(1a)", q)).toBe(true);
+    expect(quoteInPinpoint(s10, "s 10(2)", q)).toBe(false);
+    expect(quoteInPinpoint(s10, "s 10 somewhere", q)).toBe(null);
+    const reg382 = visibleSnapshot("eu-reg-2026-382");
+    const a4 = "It shall apply from 1 July 2026.";
+    expect(quoteInPinpoint(reg382, "art 4", a4)).toBe(true);
+    expect(quoteInPinpoint(reg382, "art 2", a4)).toBe(false);
+    const maintained = "the customs duty relief for goods below EUR 150 was maintained";
+    expect(quoteInPinpoint(reg382, "recital 2", maintained)).toBe(true);
+    expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
+  });
+
+  it("captures each image from the current archived snapshot of its source", () => {
+    const keys = new Set(
+      countries.flatMap((doc) =>
+        Object.values(doc.claims).flatMap((c) => c.evidence.map((ref) => evidenceKey(ref))),
+      ),
+    );
+    for (const [key, image] of Object.entries(captures.images)) {
+      const snap = captures.snapshots[image.sourceId];
+      expect(snap, `${key}: no snapshot for ${image.sourceId}`).toBeDefined();
+      expect(image.snapshotSha256, `${key}: image is from an older snapshot`).toBe(snap?.sha256);
+      expect(image.capturedAt, `${key}: image date differs from snapshot date`).toBe(
+        snap?.fetchedAt,
+      );
+      expect(keys.has(key), `${key}: stale capture no claim uses`).toBe(true);
+    }
   });
 
   it("cites only official government or legal sources", () => {
@@ -90,7 +203,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     describe(doc.country, () => {
       it("renders only defined claims and defines no unused ones", () => {
         const used = new Set([
-          ...doc.cards,
+          ...doc.cards.map((c) => c.claim),
           ...doc.tables.flatMap((t) => [...t.rows.flat(), ...t.notes]),
         ]);
         for (const id of used) expect(doc.claims[id], `undefined claim ${id}`).toBeDefined();
@@ -150,6 +263,10 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
           if (claim.kind === "policy") return;
 
           const quotes = claim.evidence.map((e) => normalizeText(e.quote));
+          expect(
+            unquotedNumbers(`${claim.label} ${claim.display}`, quotes.join(" \u0000 ")),
+            `${id}: numbers or dates shown but stated in no quote`,
+          ).toEqual([]);
           for (const group of claim.mustQuote) {
             const found = group.some((alt) => quotes.some((q) => q.includes(normalizeText(alt))));
             expect(found, `${id}: no quote contains any of ${JSON.stringify(group)}`).toBe(true);
@@ -179,6 +296,10 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             expect(
               visibleSnapshot(ref.sourceId).includes(q),
               `${where}: quote not verbatim in archived source`,
+            ).toBe(true);
+            expect(
+              quoteInPinpoint(visibleSnapshot(ref.sourceId), ref.pinpoint, ref.quote),
+              `${where}: quote not inside the section its pinpoint names (null: pinpoint form not supported)`,
             ).toBe(true);
 
             const key = evidenceKey(ref);

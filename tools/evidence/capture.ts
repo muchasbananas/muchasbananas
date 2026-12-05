@@ -1,18 +1,33 @@
 /**
- * Captures evidence for a country page: fetches every cited source, archives the exact bytes with
- * their SHA-256, highlights each quote on the live page and screenshots it.
+ * Captures evidence for a country page: fetches every cited source once, archives the exact bytes
+ * with their SHA-256, then renders that archived response (not a second live fetch), highlights
+ * each quote and screenshots it.
  *
  *   bun tools/evidence/capture.ts AT                  capture all evidence for AT
  *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's visible text (to pick quotes)
  *
- * Rerunnable: files are overwritten and the access date becomes today.
+ * All or nothing: every file is written to a staging directory first. On any failure the tool
+ * exits non-zero and leaves the snapshots, images and rules/evidence/captures.json untouched.
+ * A source shared by several countries is recaptured for all of them, so no image is ever paired
+ * with a snapshot it was not rendered from.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, type Page } from "playwright";
 import {
+  type CapturesManifest,
   CapturesManifestSchema,
   type CountryEvidence,
   CountryEvidenceSchema,
@@ -22,6 +37,7 @@ import {
   HIDDEN_CLASSES,
   htmlToVisibleText,
   normalizeText,
+  quoteInPinpoint,
 } from "../../apps/api/src/customs/evidence.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -34,11 +50,6 @@ const sources = Object.fromEntries(
     JSON.parse(readFileSync(SOURCES_PATH, "utf8")).sources as Record<string, unknown>,
   ).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
-
-function write(path: string, data: string | Uint8Array) {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, data);
-}
 
 interface HighlightResult {
   ok: boolean;
@@ -172,8 +183,13 @@ async function fetchSource(page: Page, id: string) {
   const res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
   if (!res?.ok()) throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
   const body = await res.body();
-  const html = body.toString("utf8");
-  return { source, body, visible: htmlToVisibleText(html), finalUrl: res.url() };
+  return {
+    source,
+    body,
+    contentType: res.headers()["content-type"] ?? "text/html; charset=utf-8",
+    visible: htmlToVisibleText(body.toString("utf8")),
+    finalUrl: res.url(),
+  };
 }
 
 async function dump(id: string) {
@@ -184,82 +200,147 @@ async function dump(id: string) {
   await browser.close();
 }
 
+const CLAIMS_DIR = resolve(ROOT, "rules/evidence/claims");
+const loadCountries = (): CountryEvidence[] =>
+  readdirSync(CLAIMS_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(CLAIMS_DIR, f), "utf8"))));
+
+const imagePathFor = (key: string) => {
+  const [dir, file] = key.split("--");
+  return `apps/web/public/evidence/${dir}/${file}.png`;
+};
+
 async function capture(country: string) {
-  const claimsPath = resolve(ROOT, `rules/evidence/claims/${country}.json`);
-  const doc: CountryEvidence = CountryEvidenceSchema.parse(
-    JSON.parse(readFileSync(claimsPath, "utf8")),
-  );
-  const manifest = CapturesManifestSchema.parse(
+  const docs = loadCountries();
+  const doc = docs.find((d) => d.country === country);
+  if (!doc) throw new Error(`No rules/evidence/claims/${country}.json`);
+  const manifest: CapturesManifest = CapturesManifestSchema.parse(
     existsSync(CAPTURES_PATH)
       ? JSON.parse(readFileSync(CAPTURES_PATH, "utf8"))
       : { snapshots: {}, images: {} },
   );
 
+  // Every source this country cites, with the refs of every country that cites it.
+  const touched = new Set(
+    Object.values(doc.claims).flatMap((c) => c.evidence.map((ref) => ref.sourceId)),
+  );
   const refsBySource = new Map<string, Map<string, EvidenceRef>>();
-  for (const claim of Object.values(doc.claims)) {
-    for (const ref of claim.evidence) {
-      const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
-      bucket.set(evidenceKey(ref), ref);
-      refsBySource.set(ref.sourceId, bucket);
+  for (const d of docs) {
+    for (const claim of Object.values(d.claims)) {
+      for (const ref of claim.evidence) {
+        if (!touched.has(ref.sourceId)) continue;
+        const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
+        bucket.set(evidenceKey(ref), ref);
+        refsBySource.set(ref.sourceId, bucket);
+      }
     }
   }
 
-  const browser = await chromium.launch();
-  const context = await browser.newContext({
-    viewport: { width: 1200, height: 900 },
-    deviceScaleFactor: 1.5,
-    locale: "en-GB",
-  });
+  const staging = mkdtempSync(join(tmpdir(), "evidence-capture-"));
+  const staged: { from: string; to: string }[] = [];
+  const next: CapturesManifest = { snapshots: {}, images: {} };
   const failures: string[] = [];
 
-  for (const [sourceId, refs] of refsBySource) {
-    const page = await context.newPage();
-    const { source, body, visible, finalUrl } = await fetchSource(page, sourceId);
-    const sha256 = createHash("sha256").update(body).digest("hex");
-    const snapshotRel = `rules/evidence/snapshots/${sourceId}.html.gz`;
-    write(resolve(ROOT, snapshotRel), gzipSync(body, { level: 9 }));
-    manifest.snapshots[sourceId] = { path: snapshotRel, sha256, fetchedAt: today, finalUrl };
-    if (!visible.includes(normalizeText(source.versionQuote))) {
-      failures.push(`${sourceId}: versionQuote not found: "${source.versionQuote}"`);
-    }
-    console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 1200, height: 900 },
+      deviceScaleFactor: 1.5,
+      locale: "en-GB",
+    });
+    for (const [sourceId, refs] of refsBySource) {
+      const page = await context.newPage();
+      try {
+        const { source, body, contentType, visible, finalUrl } = await fetchSource(page, sourceId);
+        const sha256 = createHash("sha256").update(body).digest("hex");
+        const snapshotRel = `rules/evidence/snapshots/${sourceId}.html.gz`;
+        const snapshotTmp = join(staging, `${sourceId}.html.gz`);
+        writeFileSync(snapshotTmp, gzipSync(body, { level: 9 }));
+        staged.push({ from: snapshotTmp, to: resolve(ROOT, snapshotRel) });
+        next.snapshots[sourceId] = { path: snapshotRel, sha256, fetchedAt: today, finalUrl };
+        if (!visible.includes(normalizeText(source.versionQuote))) {
+          failures.push(`${sourceId}: versionQuote not found: "${source.versionQuote}"`);
+        }
+        console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
 
-    for (const [key, ref] of refs) {
-      if (!visible.includes(normalizeText(ref.quote))) {
-        failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
-        continue;
+        // Screenshots render the archived bytes: the document request is answered from `body`,
+        // so the capture shows exactly the snapshot whose hash and date it is captioned with.
+        const documentUrl = new URL(source.captureUrl).href;
+        await page.route(
+          (url) => url.href === documentUrl,
+          (route) => route.fulfill({ status: 200, contentType, body }),
+        );
+        for (const [key, ref] of refs) {
+          if (!visible.includes(normalizeText(ref.quote))) {
+            failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
+            continue;
+          }
+          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote) !== true) {
+            failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
+            continue;
+          }
+          // Fresh DOM for every quote so earlier highlights never leak into a capture.
+          await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
+          const result = await page.evaluate(highlightInPage, {
+            quote: ref.quote,
+            emphasis: ref.emphasis,
+            hidden: [...HIDDEN_CLASSES],
+          });
+          if (!result.ok || !result.clip) {
+            failures.push(`${key}: ${result.error}`);
+            continue;
+          }
+          const imageRel = imagePathFor(key);
+          const imageTmp = join(staging, `${key}.png`);
+          await page.screenshot({ path: imageTmp, clip: result.clip, fullPage: true });
+          staged.push({ from: imageTmp, to: resolve(ROOT, imageRel) });
+          next.images[key] = {
+            path: imageRel,
+            sourceId,
+            capturedAt: today,
+            snapshotSha256: sha256,
+          };
+          console.log(`  [captured] ${ref.pinpoint} -> ${imageRel}`);
+        }
+      } catch (err) {
+        failures.push(`${sourceId}: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        await page.close();
       }
-      // Fresh DOM for every quote so earlier highlights never leak into a capture.
-      await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
-      const result = await page.evaluate(highlightInPage, {
-        quote: ref.quote,
-        emphasis: ref.emphasis,
-        hidden: [...HIDDEN_CLASSES],
-      });
-      if (!result.ok || !result.clip) {
-        failures.push(`${key}: ${result.error}`);
-        continue;
-      }
-      const [dir, file] = key.split("--");
-      const imageRel = `apps/web/public/evidence/${dir}/${file}.png`;
-      mkdirSync(dirname(resolve(ROOT, imageRel)), { recursive: true });
-      await page.screenshot({ path: resolve(ROOT, imageRel), clip: result.clip, fullPage: true });
-      manifest.images[key] = { path: imageRel, sourceId, capturedAt: today };
-      console.log(`  [captured] ${ref.pinpoint} -> ${imageRel}`);
     }
-    await page.close();
+  } finally {
+    await browser.close();
   }
-  await browser.close();
 
+  if (failures.length > 0) {
+    rmSync(staging, { recursive: true, force: true });
+    console.error(`\n${failures.length} failure(s); nothing was written:\n${failures.join("\n")}`);
+    process.exit(1);
+  }
+
+  // Commit: drop every old image of a recaptured source, move the new files in, then replace
+  // the manifest in one rename.
+  for (const [key, image] of Object.entries(manifest.images)) {
+    if (!touched.has(image.sourceId)) continue;
+    delete manifest.images[key];
+    if (!next.images[key]) rmSync(resolve(ROOT, image.path), { force: true });
+  }
+  for (const { from, to } of staged) {
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, readFileSync(from));
+  }
+  rmSync(staging, { recursive: true, force: true });
+  Object.assign(manifest.snapshots, next.snapshots);
+  Object.assign(manifest.images, next.images);
   const sorted = {
     snapshots: Object.fromEntries(Object.entries(manifest.snapshots).sort()),
     images: Object.fromEntries(Object.entries(manifest.images).sort()),
   };
-  write(CAPTURES_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
-  if (failures.length > 0) {
-    console.error(`\n${failures.length} failure(s):\n${failures.join("\n")}`);
-    process.exit(1);
-  }
+  const tmpManifest = `${CAPTURES_PATH}.tmp`;
+  writeFileSync(tmpManifest, `${JSON.stringify(sorted, null, 2)}\n`);
+  renameSync(tmpManifest, CAPTURES_PATH);
+  console.log(`\nWrote ${staged.length} files and ${CAPTURES_PATH}`);
 }
 
 const args = process.argv.slice(2);

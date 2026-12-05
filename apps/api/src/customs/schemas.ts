@@ -211,7 +211,8 @@ export const DeMinimisThresholdSchema = z.object({
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
-  citationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
 export type DeMinimisThreshold = z.infer<typeof DeMinimisThresholdSchema>;
 
@@ -231,7 +232,8 @@ export const ReducedVatEntrySchema = z.object({
   label: z.string().min(1),
   scope: z.string().min(1),
   appliesToImportGoods: z.boolean(),
-  citationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
 export type ReducedVatEntry = z.infer<typeof ReducedVatEntrySchema>;
 
@@ -242,7 +244,8 @@ export const CountryVatRuleSchema = z.object({
   tariffJurisdiction: TariffJurisdictionSchema.nullable(),
   taxName: z.string().min(1),
   standardRatePct: z.number().min(0),
-  standardRateCitationIds: z.array(z.string().min(1)).min(1),
+  /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
+  standardRateCitationIds: z.array(z.string().min(1)).min(1).optional(),
   reducedRates: z.array(ReducedVatEntrySchema).default([]),
   taxNotes: z.string().optional(),
   valuationBase: z.enum(["cif_plus_duty", "fob_plus_duty", "cif", "goods_only"]),

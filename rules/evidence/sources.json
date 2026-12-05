@@ -153,6 +153,50 @@
       "language": "en",
       "versionInForce": "Text as published in OJ L 244, 29.7.2020",
       "versionQuote": "Official Journal of the European Union L 244/3"
+    },
+    "at-ustg-s6": {
+      "id": "at-ustg-s6",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 98/2025",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 1 January 2026, last amended by BGBl I 98/2025",
+      "versionQuote": "BGBl. Nr. 663/1994 zuletzt geändert durch BGBl. I Nr. 98/2025 Typ BG §/Artikel/Anlage § 6 Inkrafttretensdatum 01.01.2026"
+    },
+    "at-ustg-s6-2021": {
+      "id": "at-ustg-s6-2021",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 227/2021 (historical version, in force 1 January 2021 to 30 June 2021)",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30",
+      "language": "de",
+      "versionInForce": "Historical consolidated version in force from 1 January 2021 to 30 June 2021, last amended by BGBl I 227/2021; no longer in force",
+      "versionQuote": "Inkrafttretensdatum 01.01.2021 Außerkrafttretensdatum 30.06.2021"
+    },
+    "at-ustg-s25b": {
+      "id": "at-ustg-s25b",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 108/2022",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=25b",
+      "captureUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=25b",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 20 July 2022, last amended by BGBl I 108/2022",
+      "versionQuote": "zuletzt geändert durch BGBl. I Nr. 108/2022 Typ BG §/Artikel/Anlage § 25b Inkrafttretensdatum 20.07.2022"
+    },
+    "at-bgbl-2026-i-37": {
+      "id": "at-bgbl-2026-i-37",
+      "jurisdiction": "AT",
+      "authority": "Republic of Austria — Rechtsinformationssystem des Bundes (RIS)",
+      "oscola": "Bundesgesetz, mit dem das Umsatzsteuergesetz 1994 geändert wird, BGBl I 37/2026 (Austria)",
+      "url": "https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_37/BGBLA_2026_I_37.html",
+      "captureUrl": "https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_37/BGBLA_2026_I_37.html",
+      "language": "de",
+      "versionInForce": "Authentic text as promulgated in the Federal Law Gazette on 10 June 2026",
+      "versionQuote": "Ausgegeben am 10. Juni 2026 Teil I"
     }
   }
 }

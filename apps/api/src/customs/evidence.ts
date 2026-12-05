@@ -66,7 +66,13 @@ export type Claim = z.infer<typeof ClaimSchema>;
 
 export const CountryEvidenceSchema = z.object({
   country: Iso2Schema,
-  cards: z.array(z.string()),
+  /** Summary cards: a fixed heading (no values) over one claim's displayed text. */
+  cards: z.array(
+    z.object({
+      title: z.string().regex(/^[^\d€$£%]+$/, "card titles must not state a value"),
+      claim: z.string(),
+    }),
+  ),
   tables: z.array(
     z.object({
       id: z.string(),
@@ -77,8 +83,19 @@ export const CountryEvidenceSchema = z.object({
     }),
   ),
   claims: z.record(z.string(), ClaimSchema),
-  /** Values in the rule data deliberately not shown, and why. */
-  omitted: z.array(z.object({ path: z.string(), reason: z.string() })).default([]),
+  /**
+   * Values in the rule data deliberately not shown. `label` names the field and is the only part
+   * rendered, so it must not carry the value or a legal assertion; `reason` is for maintainers.
+   */
+  omitted: z
+    .array(
+      z.object({
+        path: z.string(),
+        label: z.string().regex(/^[^\d€$£%]+$/, "omitted label must not state a value"),
+        reason: z.string(),
+      }),
+    )
+    .default([]),
 });
 export type CountryEvidence = z.infer<typeof CountryEvidenceSchema>;
 
@@ -94,7 +111,13 @@ export const CapturesManifestSchema = z.object({
   ),
   images: z.record(
     z.string(),
-    z.object({ path: z.string(), sourceId: z.string(), capturedAt: IsoDateSchema }),
+    z.object({
+      path: z.string(),
+      sourceId: z.string(),
+      capturedAt: IsoDateSchema,
+      /** SHA-256 of the archived snapshot the screenshot was rendered from. */
+      snapshotSha256: z.string().regex(/^[0-9a-f]{64}$/),
+    }),
   ),
 });
 export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
@@ -222,4 +245,147 @@ export function resolvePath(context: unknown, path: string): unknown {
     }
   }
   return cur;
+}
+
+// ---------------------------------------------------------------------------
+// Pinpoint sections: where in a source's visible text a pinpoint's words must be.
+// ---------------------------------------------------------------------------
+
+/** Half-open [start, end) character ranges of `text`. */
+export type Span = readonly [number, number];
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Spans that start at a heading matched by `startRe` and end at the next heading matched by
+ * `endRe` (or `limit`). Every match of `startRe` yields a candidate: the text form of a statute
+ * repeats numbers in cross-references, so a quote passes if any candidate contains it.
+ */
+function headingSpans(text: string, within: Span, startRe: RegExp, endRe: RegExp): Span[] {
+  const [from, limit] = within;
+  const slice = text.slice(from, limit);
+  const spans: Span[] = [];
+  for (const m of slice.matchAll(startRe)) {
+    const start = (m.index ?? 0) + (m[0].length - m[0].trimStart().length);
+    endRe.lastIndex = 0;
+    const rest = slice.slice(start + 1);
+    const next = rest.search(endRe);
+    spans.push([from + start, next < 0 ? limit : from + start + 1 + next]);
+  }
+  return spans;
+}
+
+/**
+ * "Article 23" followed by a capital or digit ("Article 23 1. Subject to", "Article 4 This
+ * Regulation") is a heading unless a referring word or an opening quote precedes it. This
+ * excludes cross-references ("in Article 23", "Article 23(1)", "pursuant to Article 1 of") and
+ * quoted insertions ("‘Article 143a"). A stray match (a correlation table) can only end a span
+ * early, which fails the check rather than passing it.
+ */
+const NOT_A_REFERENCE = "(?<!‘)(?<!\\b(?:in|to|of|and|or|nor|under|with|by|from|see|than) )";
+const articleHeading = (n: string) =>
+  new RegExp(`${NOT_A_REFERENCE}\\bArticle ${escapeRe(n)}(?= [A-Z0-9])`, "g");
+const ANY_ARTICLE_HEADING = new RegExp(
+  `${NOT_A_REFERENCE}(?:\\bArticle \\d+[a-z]?(?= [A-Z0-9])|\\bDone at |\\bANNEX )`,
+);
+
+/** Austrian "(1a)" paragraph and "3." item headings. */
+const paragraphHeading = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) `, "g");
+const ANY_PARAGRAPH_HEADING = / \(\d+[a-z]?\) /;
+const itemHeading = (n: string) => new RegExp(`(?:^| )${escapeRe(n)}\\. (?=\\S)`, "g");
+const nextItemHeading = (n: string) => {
+  const next = String(Number.parseInt(n, 10) + 1);
+  return new RegExp(` ${next}\\. (?=\\S)`);
+};
+
+/**
+ * Resolves an OSCOLA pinpoint to the spans of `text` its quote must fall in. Supported forms:
+ *
+ * - EU acts: `art N…` (first `art N` in the pinpoint, so `art 1(1)(a), inserting … art 1(24)`
+ *   resolves to the amending Article 1), `recital N`.
+ * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
+ *   (the whole annex body, since such a quote includes the annex heading).
+ * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
+ * - `… document metadata`: the RIS header above the statute text (validity dates).
+ *
+ * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
+ * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) and
+ * EU paragraph numbers inside an article are not resolved further than their article, item or
+ * paragraph, and numbered items match on their number, so a quote is only proven to lie
+ * between item K and item K+1 (or the end of the enclosing paragraph).
+ */
+export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+  if (/document metadata/.test(pinpoint)) {
+    const end = text.search(/ Text /);
+    return end < 0 ? null : [[0, end]];
+  }
+  const recital = /^recital (\d+)$/.exec(pinpoint);
+  if (recital?.[1]) {
+    const enacting = text.search(/HAS ADOPTED THIS (?:REGULATION|DIRECTIVE|DECISION)/);
+    const n = recital[1];
+    return headingSpans(
+      text,
+      [0, enacting < 0 ? text.length : enacting],
+      new RegExp(` \\(${n}\\) `, "g"),
+      new RegExp(` \\(${Number(n) + 1}\\) `),
+    );
+  }
+  const art = /\bart (\d+[a-z]?)/.exec(pinpoint);
+  if (art?.[1]) {
+    const enacting = text.search(/HAS ADOPTED THIS (?:REGULATION|DIRECTIVE|DECISION)/);
+    return headingSpans(
+      text,
+      [Math.max(0, enacting), text.length],
+      articleHeading(art[1]),
+      ANY_ARTICLE_HEADING,
+    );
+  }
+  const gazette = /^Z (\d+)\b/.exec(pinpoint);
+  if (gazette?.[1]) {
+    const start = text.search(/wird wie folgt geändert:/);
+    if (start < 0) return null;
+    return headingSpans(
+      text,
+      [start, text.length],
+      itemHeading(gazette[1]),
+      nextItemHeading(gazette[1]),
+    );
+  }
+  const body = (): Span => {
+    const start = text.search(/ Text /);
+    const end = text.search(/ (?:Schlagworte|Im RIS seit|Anmerkung) /);
+    return [Math.max(0, start), end < 0 ? text.length : end];
+  };
+  const annexRange = /^annex \d+ items (\d+)[–-](\d+)$/.exec(pinpoint);
+  if (annexRange?.[1] && annexRange[2]) {
+    // A run of items is quoted with the annex's heading line, so the span is the annex body.
+    return [body()];
+  }
+  const annexItem = /^annex \d+ item (\d+)/.exec(pinpoint);
+  if (annexItem?.[1]) {
+    return headingSpans(text, body(), itemHeading(annexItem[1]), nextItemHeading(annexItem[1]));
+  }
+  const section = /^s \d+[a-z]?\((\d+[a-z]?)\)(?: no (\d+))?/.exec(pinpoint);
+  if (section?.[1]) {
+    const paragraphs = headingSpans(
+      text,
+      body(),
+      paragraphHeading(section[1]),
+      ANY_PARAGRAPH_HEADING,
+    );
+    const item = section[2];
+    if (!item) return paragraphs;
+    return paragraphs.flatMap((p) =>
+      headingSpans(text, p, itemHeading(item), nextItemHeading(item)),
+    );
+  }
+  return null;
+}
+
+/** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
+export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
+  const spans = pinpointSpans(text, pinpoint);
+  if (spans === null) return null;
+  const q = normalizeText(quote);
+  return spans.some(([s, e]) => text.slice(s, e).includes(q));
 }

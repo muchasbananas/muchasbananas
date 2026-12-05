@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COUNTRY_EVIDENCE } from "../src/customs/evidence-pack.js";
 import { loadDefaultRulePack } from "../src/customs/rulepack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
@@ -20,43 +21,39 @@ describe("strict fact-grounding & official government citation enforcement", () 
     const validIds = new Set(Object.keys(pack.citations.citations));
 
     for (const [iso2, country] of Object.entries(pack.vatAndDeMinimis.countries)) {
-      expect(country.standardRateCitationIds.length).toBeGreaterThan(0);
-      for (const id of country.standardRateCitationIds) {
-        expect(validIds.has(id), `${iso2}.standardRateCitationIds references unknown "${id}"`).toBe(
-          true,
-        );
-      }
+      const idLists: [string, string[] | undefined][] = [
+        ["standardRateCitationIds", country.standardRateCitationIds],
+        ...country.reducedRates.map((r): [string, string[] | undefined] => [
+          `reducedRates[${r.ratePct}]`,
+          r.citationIds,
+        ]),
+        ...Object.entries(country.deMinimis)
+          .filter(([, dm]) => dm !== null)
+          .map(([name, dm]): [string, string[] | undefined] => [
+            `deMinimis.${name}`,
+            dm?.citationIds,
+          ]),
+        ...country.checkoutBuyerIds.map((b): [string, string[] | undefined] => [
+          `checkoutBuyerIds.${b.field}`,
+          b.citationIds,
+        ]),
+      ];
 
-      for (const r of country.reducedRates) {
-        expect(r.citationIds.length).toBeGreaterThan(0);
-        for (const id of r.citationIds) {
-          expect(
-            validIds.has(id),
-            `${iso2}.reducedRates[${r.ratePct}] references unknown "${id}"`,
-          ).toBe(true);
-        }
-      }
-
-      for (const [dmName, dm] of Object.entries(country.deMinimis)) {
-        if (!dm) continue;
-        expect(dm.citationIds.length).toBeGreaterThan(0);
-        for (const id of dm.citationIds) {
-          expect(validIds.has(id), `${iso2}.deMinimis.${dmName} references unknown "${id}"`).toBe(
-            true,
+      if (COUNTRY_EVIDENCE[iso2]) {
+        // Claim-level evidence replaces the registry: a legacy citation here would be served by
+        // the API next to values whose proof lives in rules/evidence, without proving them.
+        for (const [where, ids] of idLists) {
+          expect(ids, `${iso2}.${where}: remove legacy citationIds (claim-level evidence)`).toBe(
+            undefined,
           );
         }
+        continue;
       }
 
-      for (const b of country.checkoutBuyerIds) {
-        expect(
-          b.citationIds?.length ?? 0,
-          `${iso2}.checkoutBuyerIds.${b.field} missing citationIds`,
-        ).toBeGreaterThan(0);
-        for (const id of b.citationIds ?? []) {
-          expect(
-            validIds.has(id),
-            `${iso2}.checkoutBuyerIds.${b.field} references unknown "${id}"`,
-          ).toBe(true);
+      for (const [where, ids] of idLists) {
+        expect(ids?.length ?? 0, `${iso2}.${where} missing citationIds`).toBeGreaterThan(0);
+        for (const id of ids ?? []) {
+          expect(validIds.has(id), `${iso2}.${where} references unknown "${id}"`).toBe(true);
         }
       }
     }

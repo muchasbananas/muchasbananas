@@ -122,6 +122,50 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(body.currency).toBe("MXN");
   });
 
+  it("serves Austria with claim-level evidence and no legacy citations", async () => {
+    const res = await app.request("/v1/customs/countries/AT");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      verification: string;
+      citations: unknown[];
+      country: { originDeclarationThreshold: unknown; reducedRates: { ratePct: number }[] };
+      evidence: {
+        page: string;
+        claims: {
+          id: string;
+          dataPaths: string[];
+          evidence?: { pinpoint: string; quote: string; captureUrl: string }[];
+        }[];
+      };
+    };
+    expect(body.verification).toBe("claim_level_evidence");
+    expect(body.citations).toEqual([]);
+    expect(body.country.originDeclarationThreshold).toBeNull();
+    expect(body.evidence.page).toBe("https://muchasbananas.com/customs/countries/at");
+
+    // Every rate the API returns is a data path of a claim whose own quote states that rate.
+    for (const { ratePct } of body.country.reducedRates) {
+      const claim = body.evidence.claims.find((c) =>
+        c.dataPaths.includes(`country.reducedRates[ratePct=${ratePct}].ratePct`),
+      );
+      const shown = String(ratePct).replace(".", ",");
+      expect(
+        claim?.evidence?.some((e) => e.quote.includes(`${shown}%`)),
+        `${ratePct}%`,
+      ).toBe(true);
+    }
+    const r49 = body.evidence.claims.find((c) => c.id === "AT.vat.r4_9.rate");
+    expect(r49?.evidence?.[0]?.pinpoint).toBe("s 10(1a)");
+    expect(r49?.evidence?.[0]?.captureUrl).toMatch(/^https:\/\/muchasbananas\.com\/evidence\//);
+
+    const legacy = (await (await app.request("/v1/customs/countries/DE")).json()) as {
+      verification: string;
+      evidence: unknown;
+    };
+    expect(legacy.verification).toBe("unverified");
+    expect(legacy.evidence).toBeNull();
+  });
+
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {
     const items = Array.from({ length: 6 }, (_, i) => ({
       id: `item_${i}`,

@@ -1,6 +1,19 @@
 {
   "country": "AT",
-  "cards": ["AT.vat.standard.rate", "AT.vat.base", "AT.customs.territory"],
+  "cards": [
+    {
+      "title": "Standard VAT rate",
+      "claim": "AT.vat.standard.rate"
+    },
+    {
+      "title": "Import VAT base",
+      "claim": "AT.vat.base"
+    },
+    {
+      "title": "Customs territory",
+      "claim": "AT.customs.territory"
+    }
+  ],
   "tables": [
     {
       "id": "vat",
@@ -17,7 +30,7 @@
         ["AT.vat.r10.rate", "AT.vat.r10.category", "AT.vat.r10.scope", "AT.vat.r10.import"],
         ["AT.vat.r13.rate", "AT.vat.r13.category", "AT.vat.r13.scope", "AT.vat.r13.import"]
       ],
-      "notes": ["AT.vat.tableScope"]
+      "notes": ["AT.vat.engineLimitation", "AT.vat.tableScope"]
     },
     {
       "id": "low-value",
@@ -108,11 +121,19 @@
       ]
     },
     "AT.vat.standard.scope": {
-      "label": "Imports of goods are taxable and pay 20% unless a reduced rate below applies.",
-      "display": "All imported goods not covered by a reduced rate below",
+      "label": "Taxable imports of goods pay 20% unless a reduced rate below applies; exempt imports pay no import VAT.",
+      "display": "Taxable imports of goods not covered by a reduced rate below. Exempt imports pay no import VAT; exemptions include goods whose VAT is declared under the special scheme for distance sales of imported goods (consignments up to €150), if the supplier's identification number for that scheme is presented to customs no later than when the import declaration is lodged.",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["die Einfuhr von Gegenständen"], ["für jeden steuerpflichtigen Umsatz"]],
+      "mustQuote": [
+        ["die Einfuhr von Gegenständen"],
+        ["für jeden steuerpflichtigen Umsatz"],
+        ["Steuerfrei ist die Einfuhr"],
+        ["Sonderregelung gemäß § 25b"],
+        ["Identifikationsnummer des Lieferers der zuständigen Zollstelle vorgelegt"],
+        ["Einfuhr-Versandhandel"],
+        ["150 Euro"]
+      ],
       "evidence": [
         {
           "sourceId": "at-ustg-s1",
@@ -127,6 +148,27 @@
           "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 20% der Bemessungsgrundlage (§§ 4 und 5).",
           "emphasis": ["für jeden steuerpflichtigen Umsatz"],
           "translation": "The tax on every taxable transaction is 20% of the taxable amount (ss 4 and 5)."
+        },
+        {
+          "sourceId": "at-ustg-s6",
+          "pinpoint": "s 6(4)",
+          "quote": "(4) Steuerfrei ist die Einfuhr",
+          "emphasis": ["Steuerfrei ist die Einfuhr"],
+          "translation": "(4) The following imports are exempt from tax:"
+        },
+        {
+          "sourceId": "at-ustg-s6",
+          "pinpoint": "s 6(4) no 9",
+          "quote": "9. der Gegenstände, für die die Umsatzsteuer im Rahmen der Sonderregelung gemäß § 25b zu erklären ist und für die spätestens bei der Abgabe der Einfuhrzollanmeldung die, für die Anwendung dieser Sonderregelung zu erteilende, Identifikationsnummer des Lieferers der zuständigen Zollstelle vorgelegt wurde.",
+          "emphasis": ["Sonderregelung gemäß § 25b", "Identifikationsnummer des Lieferers"],
+          "translation": "9. of goods for which the VAT is to be declared under the special scheme of s 25b and for which the supplier's identification number, issued for the application of that special scheme, was presented to the competent customs office no later than when the import customs declaration was lodged."
+        },
+        {
+          "sourceId": "at-ustg-s25b",
+          "pinpoint": "s 25b(1)",
+          "quote": "Unternehmer gemäß Z 1 können für Einfuhr-Versandhandel gemäß § 3 Abs. 8a, bei dem der Einzelwert der Waren je Sendung 150 Euro nicht übersteigt, auf Antrag, abweichend von den allgemeinen Vorschriften, die nachstehende Sonderregelung in Anspruch nehmen",
+          "emphasis": ["Einfuhr-Versandhandel", "150 Euro", "Sonderregelung"],
+          "translation": "Businesses under no 1 may, on application and by way of derogation from the general rules, use the following special scheme for distance sales of imported goods under s 3(8a) where the value of the goods per consignment does not exceed 150 euros"
         }
       ]
     },
@@ -147,8 +189,8 @@
       ]
     },
     "AT.vat.base": {
-      "label": "The import VAT base is the customs value plus customs duty and transport, insurance and other incidental costs up to the first destination in the EU.",
-      "display": "Customs value + customs duty + transport, insurance and other incidental costs to the first EU destination",
+      "label": "The import VAT base is the customs value plus, to the extent not already included, charges owed outside Austria's VAT territory, customs duty and other charges the Austrian customs office collects on import, and incidental costs to the first EU destination or a further EU destination known when import VAT arises.",
+      "display": "Customs value, plus each of the following to the extent not already included: import duties, taxes and other charges owed outside Austria's VAT territory; customs duty, excise duties and other charges with equivalent effect that the Austrian customs office collects on the import, as they stand when the tax becomes due; transport, insurance and packing costs, commission and brokerage to the first destination in the EU, or to a further EU destination known when import VAT arises. Import VAT itself is not part of the base.",
       "kind": "fact",
       "binds": [
         {
@@ -158,9 +200,14 @@
       ],
       "mustQuote": [
         ["Zollwert"],
-        ["hinzuzurechnen"],
+        ["soweit sie darin nicht enthalten sind"],
+        ["nicht im Inland"],
         ["Beträge an Zoll"],
-        ["Beförderungs-, Versicherungs-"]
+        ["Verbrauchsteuern"],
+        ["vom Zollamt Österreich zu erheben"],
+        ["Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne"],
+        ["anderen in der Gemeinschaft gelegenen Bestimmungsort"],
+        ["gehört nicht zur Bemessungsgrundlage"]
       ],
       "evidence": [
         {
@@ -174,22 +221,50 @@
           "sourceId": "at-ustg-s5",
           "pinpoint": "s 5(4)",
           "quote": "Der sich aus den Abs. 1 bis 3 ergebenden Bemessungsgrundlage sind hinzuzurechnen, soweit sie darin nicht enthalten sind:",
-          "emphasis": ["hinzuzurechnen"],
+          "emphasis": ["hinzuzurechnen, soweit sie darin nicht enthalten sind"],
           "translation": "The following are to be added to the taxable amount resulting from paras 1 to 3, to the extent not already included:"
+        },
+        {
+          "sourceId": "at-ustg-s5",
+          "pinpoint": "s 5(4) no 1",
+          "quote": "1. die nicht im Inland, ausgenommen die Gebiete Jungholz und Mittelberg, für den eingeführten Gegenstand geschuldeten Beträge an Einfuhrabgaben, Steuern und sonstigen Abgaben;",
+          "emphasis": [
+            "nicht im Inland",
+            "Beträge an Einfuhrabgaben, Steuern und sonstigen Abgaben"
+          ],
+          "translation": "1. the amounts of import duties, taxes and other charges owed for the imported goods outside the domestic territory (the areas of Jungholz and Mittelberg excepted);"
         },
         {
           "sourceId": "at-ustg-s5",
           "pinpoint": "s 5(4) no 2",
           "quote": "die im Zeitpunkt der Entstehung der Steuerschuld auf den Gegenstand entfallenden Beträge an Zoll einschließlich der Abschöpfung, Verbrauchsteuern und Monopolabgaben sowie an anderen Abgaben mit gleicher Wirkung wie Zölle, wenn, diese Abgaben anläßlich oder im Zusammenhang mit der Einfuhr von Gegenständen vom Zollamt Österreich zu erheben sind;",
-          "emphasis": ["Beträge an Zoll"],
+          "emphasis": [
+            "im Zeitpunkt der Entstehung der Steuerschuld",
+            "Beträge an Zoll",
+            "Verbrauchsteuern",
+            "anderen Abgaben mit gleicher Wirkung wie Zölle",
+            "vom Zollamt Österreich"
+          ],
           "translation": "the amounts of customs duty, including levies, excise duties and monopoly charges, and other charges having equivalent effect to customs duties, attributable to the goods at the time the tax becomes due, where these charges are to be collected by the Austrian Customs Office on or in connection with the import of the goods;"
         },
         {
           "sourceId": "at-ustg-s5",
           "pinpoint": "s 5(4) no 3",
-          "quote": "die auf den eingeführten Gegenstand entfallenden Nebenkosten wie Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne bis zum ersten Bestimmungsort im Gebiet eines Mitgliedstaates der Europäischen Union.",
-          "emphasis": ["Beförderungs-, Versicherungs-", "bis zum ersten Bestimmungsort"],
-          "translation": "incidental expenses attributable to the imported goods, such as transport, insurance and packing costs, commission and brokerage, up to the first place of destination in the territory of a Member State of the European Union."
+          "quote": "die auf den eingeführten Gegenstand entfallenden Nebenkosten wie Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne bis zum ersten Bestimmungsort im Gebiet eines Mitgliedstaates der Europäischen Union. Das gilt auch, wenn sich diese Nebenkosten aus der Beförderung nach einem anderen in der Gemeinschaft gelegenen Bestimmungsort ergeben, der im Zeitpunkt des Entstehens der Einfuhrumsatzsteuer bekannt ist.",
+          "emphasis": [
+            "Beförderungs-, Versicherungs-, Verpackungskosten, Provisionen und Maklerlöhne",
+            "bis zum ersten Bestimmungsort",
+            "anderen in der Gemeinschaft gelegenen Bestimmungsort",
+            "im Zeitpunkt des Entstehens der Einfuhrumsatzsteuer bekannt"
+          ],
+          "translation": "incidental expenses attributable to the imported goods, such as transport, insurance and packing costs, commission and brokerage, up to the first place of destination in the territory of a Member State of the European Union. This also applies where these incidental expenses result from transport to another place of destination within the Community that is known when the import VAT becomes chargeable."
+        },
+        {
+          "sourceId": "at-ustg-s5",
+          "pinpoint": "s 5(6)",
+          "quote": "Die Umsatzsteuer (Einfuhrumsatzsteuer) gehört nicht zur Bemessungsgrundlage.",
+          "emphasis": ["gehört nicht zur Bemessungsgrundlage"],
+          "translation": "The VAT (import VAT) does not form part of the taxable amount."
         }
       ]
     },
@@ -215,25 +290,34 @@
       ]
     },
     "AT.vat.r4_9.category": {
-      "label": "The 4.9% rate is a reduced rate; Annex 3 entered into force on 1 July 2026.",
-      "display": "Reduced, in force from 1 July 2026",
+      "label": "The 4.9% rate is a reduced rate in force from 1 July 2026, for transactions after 30 June 2026.",
+      "display": "Reduced, in force from 1 July 2026 (transactions after 30 June 2026)",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["ermäßigt sich"], ["01.07.2026"]],
+      "mustQuote": [
+        ["ermäßigt sich"],
+        ["treten mit 1. Juli 2026 in Kraft"],
+        ["nach dem 30. Juni 2026"]
+      ],
       "evidence": [
         {
           "sourceId": "at-ustg-s10",
           "pinpoint": "s 10(1a)",
           "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
-          "emphasis": ["ermäßigt sich"],
+          "emphasis": ["4,9%"],
           "translation": "The tax is reduced to 4.9% for supplies and imports of the goods listed in Annex 3."
         },
         {
-          "sourceId": "at-ustg-annex3",
-          "pinpoint": "annex 3, document metadata",
-          "quote": "Anl. 3 Inkrafttretensdatum 01.07.2026",
-          "emphasis": ["01.07.2026"],
-          "translation": "Annex 3, date of entry into force 01.07.2026"
+          "sourceId": "at-bgbl-2026-i-37",
+          "pinpoint": "Z 3, inserting s 28(69) into the Umsatzsteuergesetz 1994",
+          "quote": "(69) § 10 Abs. 1a, 2, 3, 4 und Anlage 3 sowie § 26a Abs. 4, jeweils in der Fassung des Bundesgesetzes BGBl. I Nr. 37/2026, treten mit 1. Juli 2026 in Kraft und sind auf Umsätze und sonstige Sachverhalte anzuwenden, die nach dem 30. Juni 2026 ausgeführt werden bzw. sich ereignen.",
+          "emphasis": [
+            "§ 10 Abs. 1a",
+            "Anlage 3",
+            "treten mit 1. Juli 2026 in Kraft",
+            "nach dem 30. Juni 2026"
+          ],
+          "translation": "(69) Section 10(1a), (2), (3) and (4) and Annex 3, and section 26a(4), each as amended by Federal Act BGBl I 37/2026, enter into force on 1 July 2026 and apply to transactions and other events carried out or occurring after 30 June 2026."
         }
       ]
     },
@@ -341,7 +425,7 @@
       "display": "Reduced, where 4.9% does not apply",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["Abs. 1a nicht anzuwenden"], ["ermäßigt sich"]],
+      "mustQuote": [["Abs. 1a nicht anzuwenden"], ["ermäßigt sich"], ["4,9%"], ["10%"]],
       "evidence": [
         {
           "sourceId": "at-ustg-s10",
@@ -349,6 +433,13 @@
           "quote": "Ist der Steuersatz nach Abs. 1a nicht anzuwenden, ermäßigt sich die Steuer auf 10% für",
           "emphasis": ["Ist der Steuersatz nach Abs. 1a nicht anzuwenden", "ermäßigt sich"],
           "translation": "Where the rate under para 1a does not apply, the tax is reduced to 10% for"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["4,9%"],
+          "translation": "The tax is reduced to 4.9% for supplies and imports of the goods listed in Annex 3."
         }
       ]
     },
@@ -372,7 +463,9 @@
         ["Backwaren"],
         ["Bücher"],
         ["Zeitungen"],
-        ["Arzneimittel"]
+        ["Arzneimittel"],
+        ["10%"],
+        ["4,9%"]
       ],
       "evidence": [
         {
@@ -444,6 +537,20 @@
           "quote": "34. Arzneimittel.",
           "emphasis": ["Arzneimittel"],
           "translation": "34. Medicinal products."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2)",
+          "quote": "Ist der Steuersatz nach Abs. 1a nicht anzuwenden, ermäßigt sich die Steuer auf 10% für",
+          "emphasis": ["10%"],
+          "translation": "Where the rate under para 1a does not apply, the tax is reduced to 10% for"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["4,9%"],
+          "translation": "The tax is reduced to 4.9% for supplies and imports of the goods listed in Annex 3."
         }
       ]
     },
@@ -457,7 +564,7 @@
           "equals": true
         }
       ],
-      "mustQuote": [["die Einfuhr"]],
+      "mustQuote": [["die Einfuhr"], ["10%"]],
       "evidence": [
         {
           "sourceId": "at-ustg-s10",
@@ -465,6 +572,13 @@
           "quote": "die Lieferungen und die Einfuhr der in der Anlage 1 aufgezählten Gegenstände;",
           "emphasis": ["die Einfuhr", "Anlage 1"],
           "translation": "supplies and imports of the goods listed in Annex 1;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2)",
+          "quote": "Ist der Steuersatz nach Abs. 1a nicht anzuwenden, ermäßigt sich die Steuer auf 10% für",
+          "emphasis": ["10%"],
+          "translation": "Where the rate under para 1a does not apply, the tax is reduced to 10% for"
         }
       ]
     },
@@ -494,7 +608,13 @@
       "display": "Reduced, where 4.9% and 10% do not apply",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["Abs. 1a oder Abs. 2 nicht anzuwenden"], ["ermäßigt sich"]],
+      "mustQuote": [
+        ["Abs. 1a oder Abs. 2 nicht anzuwenden"],
+        ["ermäßigt sich"],
+        ["4,9%"],
+        ["10%"],
+        ["13%"]
+      ],
       "evidence": [
         {
           "sourceId": "at-ustg-s10",
@@ -505,17 +625,31 @@
             "ermäßigt sich"
           ],
           "translation": "Where the rate under para 1a or para 2 does not apply, the tax is reduced to 13% for"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["4,9%"],
+          "translation": "The tax is reduced to 4.9% for supplies and imports of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2)",
+          "quote": "Ist der Steuersatz nach Abs. 1a nicht anzuwenden, ermäßigt sich die Steuer auf 10% für",
+          "emphasis": ["10%"],
+          "translation": "Where the rate under para 1a does not apply, the tax is reduced to 10% for"
         }
       ]
     },
     "AT.vat.r13.scope": {
-      "label": "The 13% rate covers Annex 2 items 1–9 on supply and import, and items 10–13 on import.",
-      "display": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also works of art, stamps, collectors' pieces and antiques over 100 years old",
+      "label": "The 13% rate covers Annex 2 items 1–9 on supply and import, and items 10–13 on import only, as listed.",
+      "display": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old",
       "kind": "fact",
       "binds": [
         {
           "path": "country.reducedRates[ratePct=13].scope",
-          "equals": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also works of art, stamps, collectors' pieces and antiques over 100 years old"
+          "equals": "Annex 2 goods where the 4.9% and 10% rates do not apply, including live animals, live plants, fresh cut flowers, prepared animal feed and firewood; on import also: paintings and drawings executed entirely by hand (excluding drawings of CN heading 4906 and hand-painted or hand-decorated manufactured articles), collages, original engravings, prints and lithographs, original sculptures, and hand-woven tapestries and wall textiles made to artists' original designs (at most eight copies of each work); stamps and similar items neither valid nor intended for circulation in the country of destination; zoological, botanical, mineralogical or anatomical collections and collectors' pieces, and collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest; antiques over 100 years old"
         }
       ],
       "mustQuote": [
@@ -526,10 +660,22 @@
         ["Blumen und Blüten"],
         ["zubereitetes Futter"],
         ["Brennholz"],
-        ["Kunstgegenstände"],
-        ["Briefmarken"],
-        ["Sammlungsstücke"],
-        ["Antiquitäten, mehr als 100 Jahre alt"]
+        ["Antiquitäten, mehr als 100 Jahre alt"],
+        ["vollständig mit der Hand geschaffen"],
+        ["ausgenommen Zeichnungen der Position 4906 00 00"],
+        ["Collagen"],
+        ["Originalstiche, –schnitte und –steindrucke"],
+        ["Originalerzeugnisse der Bildhauerkunst"],
+        ["Tapisserien, handgewebt"],
+        ["Textilwaren für Wandbekleidung"],
+        ["höchstens acht Kopien je Werk"],
+        ["Briefmarken, Stempelmarken, Steuerzeichen"],
+        ["weder gültig noch zum Umlauf vorgesehen"],
+        ["anatomische Sammlungsstücke und Sammlungen"],
+        ["völkerkundlichem oder münzkundlichem Wert"],
+        ["4,9%"],
+        ["10%"],
+        ["13%"]
       ],
       "evidence": [
         {
@@ -584,23 +730,39 @@
         {
           "sourceId": "at-ustg-annex2",
           "pinpoint": "annex 2 item 10",
-          "quote": "10. Kunstgegenstände, und zwar",
-          "emphasis": ["Kunstgegenstände"],
-          "translation": "10. Works of art, namely"
+          "quote": "10. Kunstgegenstände, und zwar a) Gemälde (zB Ölgemälde, Aquarelle, Pastelle) und Zeichnungen, vollständig mit der Hand geschaffen, ausgenommen Zeichnungen der Position 4906 00 00 und handbemalte oder handverzierte gewerbliche Erzeugnisse; Collagen und ähnliche dekorative Bildwerke (Position 9701 der Kombinierten Nomenklatur), b) Originalstiche, –schnitte und –steindrucke (Position 9702 00 00 der Kombinierten Nomenklatur), c) Originalerzeugnisse der Bildhauerkunst, aus Stoffen aller Art (Position 9703 00 00 der Kombinierten Nomenklatur), d) Tapisserien, handgewebt, nach Originalentwürfen von Künstlern, jedoch höchstens acht Kopien je Werk (aus Position 5805 00 00 der Kombinierten Nomenklatur), e) Textilwaren für Wandbekleidung nach Originalentwürfen von Künstlern, jedoch höchstens acht Kopien je Werk (aus Position 6304 der Kombinierten Nomenklatur).",
+          "emphasis": [
+            "Kunstgegenstände, und zwar",
+            "vollständig mit der Hand geschaffen",
+            "ausgenommen Zeichnungen der Position 4906 00 00 und handbemalte oder handverzierte gewerbliche Erzeugnisse",
+            "Collagen",
+            "Originalstiche, –schnitte und –steindrucke",
+            "Originalerzeugnisse der Bildhauerkunst",
+            "Tapisserien, handgewebt, nach Originalentwürfen von Künstlern",
+            "Textilwaren für Wandbekleidung nach Originalentwürfen von Künstlern",
+            "höchstens acht Kopien je Werk"
+          ],
+          "translation": "10. Works of art, namely a) paintings (e.g. oil paintings, watercolours, pastels) and drawings executed entirely by hand, other than drawings of heading 4906 00 00 and hand-painted or hand-decorated manufactured articles; collages and similar decorative plaques (heading 9701 of the Combined Nomenclature), b) original engravings, prints and lithographs (heading 9702 00 00), c) original sculptures and statuary, in any material (heading 9703 00 00), d) tapestries, hand-woven, from original designs provided by artists, provided that there are not more than eight copies of each (ex heading 5805 00 00), e) textile wall hangings from original designs provided by artists, provided that there are not more than eight copies of each (ex heading 6304)."
         },
         {
           "sourceId": "at-ustg-annex2",
           "pinpoint": "annex 2 item 11",
           "quote": "Briefmarken, Stempelmarken, Steuerzeichen, Ersttagsbriefe, Ganzsachen und dergleichen, entwertet oder nicht entwertet, jedoch im Bestimmungsland weder gültig noch zum Umlauf vorgesehen (Position 9704 00 00 der Kombinierten Nomenklatur),",
-          "emphasis": ["Briefmarken"],
+          "emphasis": [
+            "Briefmarken, Stempelmarken, Steuerzeichen",
+            "jedoch im Bestimmungsland weder gültig noch zum Umlauf vorgesehen"
+          ],
           "translation": "Postage or revenue stamps, first-day covers, postal stationery and the like, used or unused, but not current or intended for circulation in the country of destination (CN 9704 00 00),"
         },
         {
           "sourceId": "at-ustg-annex2",
           "pinpoint": "annex 2 item 12",
-          "quote": "Zoologische, botanische, mineralogische oder anatomische Sammlungsstücke und Sammlungen;",
-          "emphasis": ["Sammlungsstücke"],
-          "translation": "Collections and collectors' pieces of zoological, botanical, mineralogical or anatomical interest;"
+          "quote": "Zoologische, botanische, mineralogische oder anatomische Sammlungsstücke und Sammlungen; Sammlungsstücke von geschichtlichem, archäologischem, paläontologischem, völkerkundlichem oder münzkundlichem Wert (Position 9705 00 00 der Kombinierten Nomenklatur).",
+          "emphasis": [
+            "Zoologische, botanische, mineralogische oder anatomische Sammlungsstücke und Sammlungen",
+            "Sammlungsstücke von geschichtlichem, archäologischem, paläontologischem, völkerkundlichem oder münzkundlichem Wert"
+          ],
+          "translation": "Collections and collectors' pieces of zoological, botanical, mineralogical or anatomical interest; collectors' pieces of historical, archaeological, palaeontological, ethnographic or numismatic interest (heading 9705 00 00 of the Combined Nomenclature)."
         },
         {
           "sourceId": "at-ustg-annex2",
@@ -608,6 +770,27 @@
           "quote": "Antiquitäten, mehr als 100 Jahre alt (Position 9706 00 00 der Kombinierten Nomenklatur).",
           "emphasis": ["Antiquitäten, mehr als 100 Jahre alt"],
           "translation": "Antiques of an age exceeding 100 years (CN 9706 00 00)."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["4,9%"],
+          "translation": "The tax is reduced to 4.9% for supplies and imports of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2)",
+          "quote": "Ist der Steuersatz nach Abs. 1a nicht anzuwenden, ermäßigt sich die Steuer auf 10% für",
+          "emphasis": ["10%"],
+          "translation": "Where the rate under para 1a does not apply, the tax is reduced to 10% for"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3)",
+          "quote": "Ist der Steuersatz nach Abs. 1a oder Abs. 2 nicht anzuwenden, ermäßigt sich die Steuer auf 13% für",
+          "emphasis": ["13%"],
+          "translation": "Where the rate under para 1a or para 2 does not apply, the tax is reduced to 13% for"
         }
       ]
     },
@@ -621,7 +804,7 @@
           "equals": true
         }
       ],
-      "mustQuote": [["die Einfuhr"]],
+      "mustQuote": [["die Einfuhr"], ["13%"]],
       "evidence": [
         {
           "sourceId": "at-ustg-s10",
@@ -636,6 +819,13 @@
           "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
           "emphasis": ["die Einfuhr", "Anlage 2 Z 10 bis 13"],
           "translation": "imports of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3)",
+          "quote": "Ist der Steuersatz nach Abs. 1a oder Abs. 2 nicht anzuwenden, ermäßigt sich die Steuer auf 13% für",
+          "emphasis": ["13%"],
+          "translation": "Where the rate under para 1a or para 2 does not apply, the tax is reduced to 13% for"
         }
       ]
     },
@@ -647,8 +837,8 @@
       "policyNote": "Editorial scope of this page: it covers imports of goods."
     },
     "AT.lv.dutyRelief.name": {
-      "label": "Until 30 June 2026, EU law relieved consignments with an intrinsic value up to EUR 150 from customs duty.",
-      "display": "Customs duty relief for consignments with an intrinsic value up to €150",
+      "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",
+      "display": "Customs duty relief for consignments of negligible value (intrinsic value up to €150) dispatched direct from a third country, except alcoholic products, perfumes and toilet waters, and tobacco",
       "kind": "fact",
       "binds": [
         {
@@ -660,13 +850,41 @@
           "equals": "intrinsic"
         }
       ],
-      "mustQuote": [["EUR 150"]],
+      "mustQuote": [
+        ["EUR 150"],
+        ["dispatched direct from a third country"],
+        ["admitted free of import duties"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"]
+      ],
       "evidence": [
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(1)",
+          "quote": "1. Subject to Article 24, any consignments made up of goods of negligible value dispatched direct from a third country to a consignee in the Community shall be admitted free of import duties.",
+          "emphasis": [
+            "Subject to Article 24",
+            "dispatched direct from a third country",
+            "admitted free of import duties"
+          ]
+        },
         {
           "sourceId": "eu-reg-2009-1186",
           "pinpoint": "art 23(2)",
           "quote": "2. For the purposes of paragraph 1, ‘goods of negligible value’ means goods the intrinsic value of which does not exceed a total of EUR 150 per consignment.",
           "emphasis": ["intrinsic value", "EUR 150"]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 24",
+          "quote": "Article 24 The relief shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "shall not apply",
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
         }
       ]
     },
@@ -680,13 +898,27 @@
           "equals": "2026-06-30"
         }
       ],
-      "mustQuote": [["is deleted"], ["1 July 2026"]],
+      "mustQuote": [
+        ["is deleted"],
+        ["1 July 2026"],
+        ["instead of the relief eliminated pursuant to Article 1"]
+      ],
       "evidence": [
         {
           "sourceId": "eu-reg-2026-382",
           "pinpoint": "art 1",
           "quote": "Article 1 Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted.",
           "emphasis": ["is deleted"]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
         },
         {
           "sourceId": "eu-reg-2026-382",
@@ -730,8 +962,8 @@
       ]
     },
     "AT.lv.flatDuty.status": {
-      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028; goods outside IOSS that benefit from a preferential measure are excluded; an item is goods sharing the same tariff classification, description and origin.",
-      "display": "€3 per item, 1 July 2026 – 1 July 2028. Goods outside IOSS that benefit from a preferential rate are excluded. An item is goods sharing the same tariff classification, description and origin.",
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028. Where the import is not VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those in customs union agreements, are excluded. An item is goods sharing the same tariff classification and description and, where provided under the declaration's data requirements, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028. Where the import is not exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those provided for in customs union agreements, are excluded. An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
       "kind": "fact",
       "binds": [
         {
@@ -746,8 +978,13 @@
       "mustQuote": [
         ["EUR 3 per item"],
         ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
         ["goods which benefit from preferential measures"],
-        ["sharing the same tariff classification, description"]
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"]
       ],
       "evidence": [
         {
@@ -757,7 +994,9 @@
           "emphasis": [
             "From 1 July 2026 until 1 July 2028",
             "EUR 3 per item",
-            "intrinsic value of which does not exceed a total of EUR 150"
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
           ]
         },
         {
@@ -766,35 +1005,71 @@
           "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
           "emphasis": [
             "sold in distance sales of imported goods",
-            "goods which benefit from preferential measures"
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
           ]
         },
         {
           "sourceId": "eu-reg-del-2026-1022",
           "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
           "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
-          "emphasis": ["sharing the same tariff classification, description", "origin"]
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
         }
       ]
     },
     "AT.lv.vatRelief.name": {
-      "label": "EU law allowed Member States to exempt imports of negligible value up to EUR 22 from VAT.",
-      "display": "VAT exemption for imports of negligible value (up to €22)",
+      "label": "Until 30 June 2021, Austria exempted from import VAT goods of a total value up to EUR 22, except alcoholic products, perfumes and toilet waters, and tobacco, using the option EU law gave Member States.",
+      "display": "Import VAT exemption for goods of a total value up to €22 (except alcoholic products, perfumes and toilet waters, and tobacco)",
       "kind": "fact",
       "binds": [],
-      "mustQuote": [["EUR 22"]],
+      "mustQuote": [
+        ["22 Euro"],
+        ["alkoholische Erzeugnisse, Parfums und Toilettewasser sowie Tabak"],
+        ["Außerkrafttretensdatum 30.06.2021"],
+        ["Member States may grant exemption"]
+      ],
       "evidence": [
+        {
+          "sourceId": "at-ustg-s6-2021",
+          "pinpoint": "s 6(4) no 9",
+          "quote": "9. der Gegenstände, deren Gesamtwert 22 Euro nicht übersteigt. Von der Befreiung ausgenommen sind alkoholische Erzeugnisse, Parfums und Toilettewasser sowie Tabak und Tabakwaren.",
+          "emphasis": [
+            "deren Gesamtwert 22 Euro nicht übersteigt",
+            "alkoholische Erzeugnisse, Parfums und Toilettewasser sowie Tabak und Tabakwaren"
+          ],
+          "translation": "9. of goods whose total value does not exceed 22 euros. Alcoholic products, perfumes and toilet waters, and tobacco and tobacco products are excluded from the exemption."
+        },
+        {
+          "sourceId": "at-ustg-s6-2021",
+          "pinpoint": "s 6, document metadata (validity of the version)",
+          "quote": "§ 6 Inkrafttretensdatum 01.01.2021 Außerkrafttretensdatum 30.06.2021",
+          "emphasis": ["Außerkrafttretensdatum 30.06.2021"],
+          "translation": "s 6, date of entry into force 01.01.2021, date of expiry 30.06.2021"
+        },
         {
           "sourceId": "eu-dir-2009-132",
           "pinpoint": "title IV, art 23",
-          "quote": "TITLE IV IMPORTS OF NEGLIGIBLE VALUE Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
-          "emphasis": ["TITLE IV IMPORTS OF NEGLIGIBLE VALUE", "not exceeding EUR 22"]
+          "quote": "Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
+          "emphasis": ["Member States may grant exemption", "not exceeding EUR 22"]
         }
       ]
     },
     "AT.lv.vatRelief.status": {
-      "label": "The VAT exemption for imports of negligible value was deleted with effect from 1 July 2021; import VAT is due from the first euro.",
-      "display": "Abolished from 1 July 2021: import VAT is due from the first euro",
+      "label": "Austria's EUR 22 import VAT exemption was last in force on 30 June 2021, and the EU provision allowing it was deleted with effect from 1 July 2021. Other import VAT exemptions still apply.",
+      "display": "Abolished from 1 July 2021. Other exemptions still apply (see the standard-rate row above).",
       "kind": "fact",
       "binds": [
         {
@@ -802,13 +1077,43 @@
           "equals": null
         }
       ],
-      "mustQuote": [["1 July 2021"], ["is deleted"]],
+      "mustQuote": [
+        ["1 July 2021"],
+        ["is deleted"],
+        ["Außerkrafttretensdatum 30.06.2021"],
+        ["22 Euro"],
+        ["Steuerfrei ist die Einfuhr"]
+      ],
       "evidence": [
+        {
+          "sourceId": "at-ustg-s6-2021",
+          "pinpoint": "s 6(4) no 9",
+          "quote": "9. der Gegenstände, deren Gesamtwert 22 Euro nicht übersteigt. Von der Befreiung ausgenommen sind alkoholische Erzeugnisse, Parfums und Toilettewasser sowie Tabak und Tabakwaren.",
+          "emphasis": [
+            "deren Gesamtwert 22 Euro nicht übersteigt",
+            "alkoholische Erzeugnisse, Parfums und Toilettewasser sowie Tabak und Tabakwaren"
+          ],
+          "translation": "9. of goods whose total value does not exceed 22 euros. Alcoholic products, perfumes and toilet waters, and tobacco and tobacco products are excluded from the exemption."
+        },
+        {
+          "sourceId": "at-ustg-s6-2021",
+          "pinpoint": "s 6, document metadata (validity of the version)",
+          "quote": "§ 6 Inkrafttretensdatum 01.01.2021 Außerkrafttretensdatum 30.06.2021",
+          "emphasis": ["Außerkrafttretensdatum 30.06.2021"],
+          "translation": "s 6, date of entry into force 01.01.2021, date of expiry 30.06.2021"
+        },
         {
           "sourceId": "eu-dec-2020-1109",
           "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
           "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
           "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        },
+        {
+          "sourceId": "at-ustg-s6",
+          "pinpoint": "s 6(4)",
+          "quote": "(4) Steuerfrei ist die Einfuhr",
+          "emphasis": ["Steuerfrei ist die Einfuhr"],
+          "translation": "(4) The following imports are exempt from tax:"
         }
       ]
     },
@@ -983,15 +1288,24 @@
         }
       ],
       "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "AT.vat.engineLimitation": {
+      "label": "The Muchas Bananas quote API does not yet apply Austria's reduced rates or import VAT exemptions.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies the 20% standard rate to every imported line unless a product vertical sets another rate. It does not yet map goods to the 4.9%, 10% or 13% rates above, so its import VAT estimate for those goods is too high.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
     }
   },
   "omitted": [
     {
       "path": "country.originDeclarationThreshold",
-      "reason": "The EUR 6,000 limit for origin statements by any exporter is set per trade agreement, not by Austrian or EU-wide law; it is not shown until it is cited per agreement."
+      "label": "Origin declaration threshold",
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
     },
     {
       "path": "country.currency",
+      "label": "Currency as a separate value",
       "reason": "Shown only inside cited amounts."
     }
   ]
