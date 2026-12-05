@@ -2198,6 +2198,7 @@
       "tariffJurisdiction": null,
       "taxName": "VAT",
       "standardRatePct": 18,
+      "standardRateEffectiveFrom": "2025-01-01",
       "valuationBase": "cif_plus_duty",
       "deMinimis": {
         "dutyRelief": {
@@ -2205,6 +2206,7 @@
           "currency": "USD",
           "basis": "intrinsic",
           "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
           "excludedHsPrefixes": ["22", "24", "854340"],
           "aggregatesShipmentsWithinHours": 72,
           "someDiscountsNotDeducted": true
@@ -2214,6 +2216,7 @@
           "currency": "USD",
           "basis": "intrinsic",
           "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
           "excludedHsPrefixes": ["22", "24", "854340"],
           "aggregatesShipmentsWithinHours": 72,
           "coversOtherImportTaxes": true,

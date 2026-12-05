@@ -214,6 +214,12 @@ export const DeMinimisThresholdSchema = z.object({
   /** Buyer types the relief is open to; absent means every buyer (e.g. own-use imports only). */
   appliesToBuyerTypes: z.array(BuyerTypeSchema).min(1).optional(),
   /**
+   * The law restricts the relief to personal / own-use imports in a reasonable non-commercial
+   * quantity. The API only sees `buyerType: "B2C"`, not whether customs will accept the goods and
+   * quantity as personal use, so it warns and leaves relief trace steps conditional/unverified.
+   */
+  requiresPersonalUse: z.literal(true).optional(),
+  /**
    * HS chapters, headings or subheadings the relief does not cover. The engine applies no
    * relief to a consignment containing such a line and returns a warning, because whether the
    * excluded goods count towards the threshold is not modelled.
@@ -271,6 +277,8 @@ export const CountryVatRuleSchema = z.object({
   tariffJurisdiction: TariffJurisdictionSchema.nullable(),
   taxName: z.string().min(1),
   standardRatePct: z.number().min(0),
+  /** Earliest date from which `standardRatePct` is known to apply, when proven by evidence. */
+  standardRateEffectiveFrom: IsoDateSchema.optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   standardRateCitationIds: z.array(z.string().min(1)).min(1).optional(),
   reducedRates: z.array(ReducedVatEntrySchema).default([]),

@@ -19,40 +19,59 @@ export const EvidenceRefSchema = z.object({
 export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
 
 /** One fetched document (a page of a statute, an act on EUR-Lex). Formatted per OSCOLA. */
-export const EvidenceSourceSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  jurisdiction: z.string().min(2),
-  authority: z.string().min(1),
-  /** OSCOLA reference without pinpoint, URL or access date. */
-  oscola: z.string().min(1),
-  /** Canonical URL cited to readers (ELI where one exists). */
-  url: z.string().url(),
-  /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
-  captureUrl: z.string().url(),
-  language: z.enum(["en", "de", "he"]),
-  /**
-   * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
-   * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
-   * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
-   */
-  fetchedVia: z.enum(["http", "browser"]).default("http"),
-  /** Version of the text in force when fetched, in words. */
-  versionInForce: z.string().min(1),
-  /** Text that must appear in the fetched page to prove `versionInForce`. */
-  versionQuote: z.string().min(1),
-  /**
-   * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
-   * emphasis is the corrected wording, which `oscola` must contain.
-   */
-  correctedBy: z.array(EvidenceRefSchema).default([]),
-  /**
-   * Also store a PNG screenshot of each highlighted quote. Only for a source whose archived copy
-   * cannot be rendered meaningfully without its own scripts; readers otherwise see the quote
-   * highlighted in the archived copy itself (/evidence/view/). When true, the PNG is required.
-   */
-  screenshot: z.boolean().default(false),
-});
+export const EvidenceSourceSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    jurisdiction: z.string().min(2),
+    authority: z.string().min(1),
+    /** OSCOLA reference without pinpoint, URL or access date. */
+    oscola: z.string().min(1),
+    /** Canonical URL cited to readers (ELI where one exists). */
+    url: z.string().url(),
+    /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
+    captureUrl: z.string().url(),
+    language: z.enum(["en", "de", "he"]),
+    /**
+     * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
+     * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
+     * therefore require `screenshot: true`.
+     */
+    format: z.enum(["html", "pdf"]).default("html"),
+    /**
+     * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
+     * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
+     * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
+     */
+    fetchedVia: z.enum(["http", "browser"]).default("http"),
+    /** Version of the text in force when fetched, in words. */
+    versionInForce: z.string().min(1),
+    /** Text that must appear in the fetched page to prove `versionInForce`. */
+    versionQuote: z.string().min(1),
+    /**
+     * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
+     * emphasis is the corrected wording, which `oscola` must contain.
+     */
+    correctedBy: z.array(EvidenceRefSchema).default([]),
+    /**
+     * Also store a PNG screenshot of each highlighted quote. Only for a source whose archived copy
+     * cannot be rendered meaningfully without its own scripts; readers otherwise see the quote
+     * highlighted in the archived copy itself (/evidence/view/). When true, the PNG is required.
+     */
+    screenshot: z.boolean().default(false),
+  })
+  .superRefine((s, ctx) => {
+    if (s.format === "pdf" && !s.screenshot) {
+      ctx.addIssue({
+        code: "custom",
+        message: "pdf sources cannot render in the HTML viewer and must set screenshot: true",
+      });
+    }
+  });
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
+
+/** Repository path of a source's archived snapshot: the gzip of the fetched bytes. */
+export const snapshotPath = (source: Pick<EvidenceSource, "id" | "format">, sha256: string) =>
+  `rules/evidence/snapshots/${source.id}-${sha256.slice(0, 16)}.${source.format}.gz`;
 
 const ScalarSchema = z.union([z.number(), z.string(), z.boolean(), z.null()]);
 
@@ -578,6 +597,53 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
     if (!first || !last) return null;
     return [[page[0] + first.index, page[0] + last.index + last[0].length]];
   }
+  const pdfSections = /^ss (\d+)[–-](\d+) \(p (\d+)\)$/.exec(pinpoint);
+  if (pdfSections?.[1] && pdfSections[2] && pdfSections[3]) {
+    const marker = `[[PAGE ${pdfSections[3]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${pdfSections[1]} \\. `);
+    const startMatch = startRe.exec(pageSlice);
+    if (!startMatch) return null;
+    const start = afterMarker + startMatch.index;
+    const nextSec = Number(pdfSections[2]) + 1;
+    const rest = pageSlice.slice(startMatch.index + startMatch[0].length);
+    const endRel = rest.search(new RegExp(` (?:${nextSec} \\. |י"ח באדר|שר האוצר)`));
+    return [[start, endRel < 0 ? pageEnd : start + startMatch[0].length + endRel]];
+  }
+  const ilLawSection = /^s (\d+)\(([a-z])\)(?:[–-]\(([a-z])\))? \(p (\d+)\)$/.exec(pinpoint);
+  if (ilLawSection?.[1] && ilLawSection[2] && ilLawSection[4]) {
+    const hebrewSub = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+    const startIdx = ilLawSection[2].charCodeAt(0) - 97;
+    const endIdx = (ilLawSection[3] ?? ilLawSection[2]).charCodeAt(0) - 97;
+    const sub = hebrewSub[startIdx];
+    const nextSub = hebrewSub[endIdx + 1];
+    if (!sub || endIdx < startIdx) return null;
+    const marker = `[[PAGE ${ilLawSection[4]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${ilLawSection[1]} \\. \\( ${sub} \\) `);
+    const m = startRe.exec(pageSlice);
+    if (!m) return null;
+    const start = afterMarker + m.index;
+    const rest = pageSlice.slice(m.index + m[0].length);
+    const nextNum = Number(ilLawSection[1]) + 1;
+    const stopParts = [
+      ...(nextSub ? [`\\( ${nextSub} \\) `] : []),
+      `${ilLawSection[1]} א \\. `,
+      `${nextNum} \\. `,
+    ];
+    const endRel = rest.search(new RegExp(` (?:${stopParts.join("|")})`));
+    return [[start, endRel < 0 ? pageEnd : start + m[0].length + endRel]];
+  }
   const section = /^s \d+[a-z]?\((\d+[a-z]?)\)(?: no (\d+))?/.exec(pinpoint);
   if (section?.[1]) {
     const paragraphs = headingSpans(
@@ -728,8 +794,8 @@ export function countryRefs(
  * URL path of an archived snapshot, named by the SHA-256 of the fetched bytes (the file is
  * their gzip). A path never changes meaning: a new fetch of a source gets a new path.
  */
-export function archivePath(sha256: string): string {
-  return `/evidence/archive/${sha256}.html.gz`;
+export function archivePath(sha256: string, format: EvidenceSource["format"] = "html"): string {
+  return `/evidence/archive/${sha256}.${format}.gz`;
 }
 
 /** URL path of the JSON the viewer reads for one source: its citation, snapshot and quotes. */
@@ -795,6 +861,7 @@ export function servedEvidence(
 export function sourceIndex({ source, snapshot, refs }: ServedSource) {
   return {
     sourceId: source.id,
+    format: source.format,
     oscola: source.oscola,
     authority: source.authority,
     url: source.url,
@@ -804,7 +871,7 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
       sha256: snapshot.sha256,
       fetchedAt: snapshot.fetchedAt,
       finalUrl: snapshot.finalUrl,
-      href: archivePath(snapshot.sha256),
+      href: archivePath(snapshot.sha256, source.format),
     },
     hidden: [...HIDDEN_CLASSES],
     /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
@@ -817,7 +884,7 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
           quote: ref.quote,
           emphasis: ref.emphasis,
           translation: ref.translation ?? null,
-          liveUrl: liveQuoteUrl(source.url, ref.quote),
+          liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
         },
       ]),
     ),

@@ -51,17 +51,28 @@
   ],
   "claims": {
     "IL.vat.standard.rate": {
-      "label": "Israel's VAT rate is 18%.",
+      "label": "Israel's VAT rate is 18% from 1 January 2025.",
       "display": "18%",
       "kind": "fact",
       "binds": [
         {
           "path": "country.standardRatePct",
           "equals": 18
+        },
+        {
+          "path": "country.standardRateEffectiveFrom",
+          "equals": "2025-01-01"
         }
       ],
-      "mustQuote": [["ל-18%"]],
+      "mustQuote": [["18%"], ["1 בינואר 2025"], ["ל-18%"]],
       "evidence": [
+        {
+          "sourceId": "il-vat-order-2024",
+          "pinpoint": "ss 1–2 (p 2)",
+          "quote": "1 . בסעיף 1 לצו מס ערך מוסף (שיעור המס על עסקה ועל יבוא טובין), התשס\"ה- 2005 2 , במקום \" 17% \" יבוא \" 18% .\" תחילה 2 . תחילתו של צו זה ביום א' בטבת התשפ\"ה ( 1 בינואר 2025 .)",
+          "emphasis": ["\" 18% .\"", "1 בינואר 2025"],
+          "translation": "1. In section 1 of the Value Added Tax Order (Rate of Tax on a Transaction and on Import of Goods), 5765–2005, for \"17%\" substitute \"18%\". Commencement: 2. The commencement of this Order is on 1 Tevet 5785 (1 January 2025)."
+        },
         {
           "sourceId": "il-ita-vat-history",
           "pinpoint": "list of rate changes",
@@ -119,15 +130,31 @@
       "policyNote": "Editorial scope of this page."
     },
     "IL.vat.base": {
-      "label": "For personal imports, the tax is calculated on the value of the goods plus shipping and insurance.",
-      "display": "Value of the goods plus shipping and insurance charges, if any",
+      "label": "As a general rule, Israel charges import VAT on the customs value of the goods (including shipping and insurance), plus customs duty and any other tax or levy on the import; statutory exceptions apply under s 11(b) (s 26(b) imports) and s 11(c) (goods repaired, renewed or improved abroad and returned).",
+      "display": "Generally customs value of the goods (including shipping and insurance, if any), plus customs duty and any other tax or levy on the import; statutory exceptions apply for s 26(b) imports (s 11(b)) and goods repaired, renewed or improved abroad and returned (s 11(c))",
       "kind": "fact",
       "binds": [],
       "mustQuote": [
+        ["בתוספת המכס וכל מס או היטל אחר החלים על היבוא"],
+        ["למעט טובין שחל עליהם סעיף קטן ( ב ,)"],
+        ["מחירם של טובין כאמור בסעיף 26 ( ב )"],
+        ["ערכו של התיקון , החידוש או השיפור"],
         ["ערך החבילה בתוספת דמי המשלוח והביטוח"],
         ["עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים"]
       ],
       "evidence": [
+        {
+          "sourceId": "il-vat-law-1975",
+          "pinpoint": "s 11(a)–(c) (p 5)",
+          "quote": "11 . ( א ) מחירם של טובין ביבוא , למעט טובין שחל עליהם סעיף קטן ( ב ,) הוא ערכם כאמור בסעיפים 129 עד 134 א , לפי הענין לפקודת המכס במועד תשלום המס , בתוספת המכס וכל מס או היטל אחר החלים על היבוא . ( ב ) מחירם של טובין כאמור בסעיף 26 ( ב ) הוא התמורה בלירות ישראליות של מטבע החוץ לפי שער הקניה שלו בעת רכישת המטבע בעד תשלום התמורה או בעת העברתו לחוץ לארץ לשם תשלום , לפי המוק דם ; לא נרכש ולא הועבר מטבע חוץ כאמור - יהא מחיר הטובין המחיר כאמור בסעיף . 7 ( ג ) טובין שיוצאו מישראל ובהיותם מחוץ לישראל תוקנו , חודשו או שופרו , והוחזרו לישראל , מחירם ביבוא הוא ערכו של התיקון , החידוש או השיפור בתוספת התשלומים כאמור בסעיף קטן ( א .)",
+          "emphasis": [
+            "למעט טובין שחל עליהם סעיף קטן ( ב ,)",
+            "בתוספת המכס וכל מס או היטל אחר החלים על היבוא",
+            "מחירם של טובין כאמור בסעיף 26 ( ב )",
+            "ערכו של התיקון , החידוש או השיפור"
+          ],
+          "translation": "11. (a) The price of goods on import, except goods to which subsection (b) applies, is their value as stated in sections 129 to 134A, as the case may be, of the Customs Ordinance at the time of payment of the tax, plus customs duty and any other tax or levy applicable to the import. (b) The price of goods referred to in section 26(b) is the consideration in Israeli pounds of the foreign currency at its buying rate when the currency was purchased to pay the consideration or when it was transferred abroad for payment, whichever is earlier; if no foreign currency was purchased or transferred as stated, the price of the goods shall be the price as stated in section 7. (c) For goods exported from Israel and while outside Israel repaired, renewed or improved and returned to Israel, their price on import is the value of the repair, renewal or improvement plus the payments stated in subsection (a)."
+        },
         {
           "sourceId": "il-ita-guide-ch5",
           "pinpoint": "ch 5",
@@ -145,8 +172,8 @@
       ]
     },
     "IL.vat.engineBase": {
-      "label": "Our quote API adds any customs duty to the base it charges VAT on.",
-      "display": "Our quote API charges VAT on the value of the goods plus shipping, insurance and any customs duty. The sources cited on this page state that shipping and insurance are taxed but not whether customs duty is part of the VAT base. With no Israeli customs tariff loaded, the API computes no duty, so this does not change a quote today.",
+      "label": "Our quote API adds allocated shipping and any customs duty to the base it charges VAT on.",
+      "display": "Our quote API charges VAT on the value of the goods plus allocated shipping and any customs duty. It has no insurance field and does not compute purchase tax or other import levies, so omitting applicable purchase tax or insurance can understate VAT. With no Israeli customs tariff loaded, the API computes no duty, so adding duty does not change a quote today.",
       "kind": "policy",
       "binds": [
         {
@@ -389,12 +416,22 @@
       ]
     },
     "IL.lv.personal.status": {
-      "label": "A business's import of goods for its own use or for trade is a commercial import, not a personal import.",
-      "display": "Both exemptions are for goods for own use. A business's import for its own use or for trade is a commercial import, not a personal import.",
+      "label": "Personal import applies to goods for own personal use in a reasonable quantity; a business's import of goods for its own use or for trade is a commercial import, not a personal import.",
+      "display": "Both exemptions apply only to goods for own personal use imported in a reasonable quantity. A business's import for its own use or for trade is a commercial import, not a personal import.",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.requiresPersonalUse",
+          "equals": true
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.requiresPersonalUse",
+          "equals": true
+        }
+      ],
       "mustQuote": [
         ["לא ייחשב יבוא אישי אלא מסחרי"],
+        ["בכמות סבירה לשימוש עצמי"],
         ["מיועדים לשימוש עצמי"],
         ["מיועדים לשימושעצמי"]
       ],
@@ -420,6 +457,13 @@
             "אינו עולה על 500 דולר ארה\"ב"
           ],
           "translation": "Goods packed in one package or in several packages and intended for own use as defined in section 129 of the Customs Ordinance, excluding tobacco products, alcohol and intoxicating beverages, provided that their transaction price does not exceed 500 US dollars, and excluding goods classified in item 98.02"
+        },
+        {
+          "sourceId": "il-ita-personal-import-info",
+          "pinpoint": "section \"כללי\" (General)",
+          "quote": "המושג יבוא אישי מתייחס ליבוא טובין, שנועדו לשימושו האישי הפרטי של האדם, ומיובאים בכמות סבירה לשימוש עצמי.",
+          "emphasis": ["לשימושו האישי הפרטי של האדם", "בכמות סבירה לשימוש עצמי"],
+          "translation": "The term personal import refers to the import of goods intended for a person's private personal use and imported in a reasonable quantity for own use."
         },
         {
           "sourceId": "il-ita-personal-import-info",
@@ -574,7 +618,7 @@
     },
     "IL.lv.engineLimitation": {
       "label": "How the Muchas Bananas quote API applies the Israeli low-value rules.",
-      "display": "Product limitation: our quote API (/v1/customs/quote) applies these exemptions only to B2C quotes. It applies no exemption to a consignment with a line in HS chapter 22 or 24 or subheading 8543.40, which may hold excluded goods, and returns a DE_MINIMIS_EXCLUDED_GOODS warning; a line with no HS code cannot be checked, so it returns a DE_MINIMIS_EXCLUSION_NOT_EVALUATED warning. It deducts a discount before testing the thresholds and, because it cannot tell whether customs recognises that discount, returns a DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT warning. It cannot see other packages, so it returns a SPLIT_CONSIGNMENT_NOT_EVALUATED warning when it applies an exemption. It does not compute purchase tax (OTHER_IMPORT_TAXES_NOT_EVALUATED warning), and it converts currencies at the exchange rates it has loaded, not the customs rate for the arrival date.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies these exemptions only to B2C quotes, without verifying personal use or reasonable quantity; it returns a DE_MINIMIS_PERSONAL_USE_NOT_EVALUATED warning and leaves relief trace steps conditional and unverified. It applies no exemption to a consignment with a line in HS chapter 22 or 24 or subheading 8543.40, which may hold excluded goods, and returns a DE_MINIMIS_EXCLUDED_GOODS warning; a line with no HS code cannot be checked, so it returns a DE_MINIMIS_EXCLUSION_NOT_EVALUATED warning. It deducts a discount before testing the thresholds and, because it cannot tell whether customs recognises that discount, returns a DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT warning. It cannot see other packages, so it returns a SPLIT_CONSIGNMENT_NOT_EVALUATED warning when it applies an exemption. It does not compute purchase tax (OTHER_IMPORT_TAXES_NOT_EVALUATED warning), and it converts currencies at the exchange rates it has loaded, not the customs rate for the arrival date.",
       "kind": "policy",
       "binds": [
         {

@@ -15,6 +15,7 @@ import {
   type CountryEvidence,
   CountryEvidenceSchema,
   type EvidenceRef,
+  type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
   resolvePath,
@@ -41,11 +42,15 @@ const captures = CapturesManifestSchema.parse(capturesJson);
  * `snapshotUrl` is that copy (gzip of the bytes `snapshotSha256` names), and `captureUrl` (a PNG
  * screenshot) is present only where one is kept.
  */
-function quoteLinks(ref: EvidenceRef, snapshotSha256: string) {
+function quoteLinks(
+  ref: EvidenceRef,
+  snapshotSha256: string,
+  format: EvidenceSource["format"] = "html",
+) {
   const image = captures.images[evidenceKey(ref)];
   return {
-    viewerUrl: `${SITE}${viewerPath(ref)}`,
-    snapshotUrl: `${SITE}${archivePath(snapshotSha256)}`,
+    ...(format === "html" && { viewerUrl: `${SITE}${viewerPath(ref)}` }),
+    snapshotUrl: `${SITE}${archivePath(snapshotSha256, format)}`,
     ...(image && { captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}` }),
   };
 }
@@ -86,7 +91,7 @@ export function countryEvidenceResponse(iso2: string) {
                 translation: ref.translation ?? null,
                 accessedAt: snapshot.fetchedAt,
                 snapshotSha256: snapshot.sha256,
-                ...quoteLinks(ref, snapshot.sha256),
+                ...quoteLinks(ref, snapshot.sha256, source.format),
                 corrigenda: source.correctedBy.map((corr) => {
                   const cs = sources[corr.sourceId];
                   const csnap = captures.snapshots[corr.sourceId];
@@ -97,7 +102,7 @@ export function countryEvidenceResponse(iso2: string) {
                     oscola: `${cs.oscola}, ${corr.pinpoint} <${cs.url}> accessed ${csnap.fetchedAt}`,
                     quote: corr.quote,
                     snapshotSha256: csnap.sha256,
-                    ...quoteLinks(corr, csnap.sha256),
+                    ...quoteLinks(corr, csnap.sha256, cs.format),
                   };
                 }),
               };
@@ -114,10 +119,23 @@ export function countryEvidenceResponse(iso2: string) {
  */
 const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
   [/^destination_tax_summary$/, () => ["country.standardRatePct", "country.valuationBase"]],
-  [/^vat_(tax_amount_)?de_minimis$/, () => ["country.deMinimis.vatRelief.amount"]],
+  [/^origin_vat_strip$/, () => ["country.standardRatePct"]],
+  [
+    /^vat_(tax_amount_)?de_minimis$/,
+    () => [
+      "country.deMinimis.vatRelief.amount",
+      "country.deMinimis.vatRelief.appliesToBuyerTypes",
+      "country.deMinimis.vatRelief.requiresPersonalUse",
+    ],
+  ],
   [
     /^duty_(tax_amount_)?de_minimis$/,
-    () => ["country.deMinimis.dutyRelief.amount", "country.deMinimis.dutyRelief.effectiveTo"],
+    () => [
+      "country.deMinimis.dutyRelief.amount",
+      "country.deMinimis.dutyRelief.effectiveTo",
+      "country.deMinimis.dutyRelief.appliesToBuyerTypes",
+      "country.deMinimis.dutyRelief.requiresPersonalUse",
+    ],
   ],
   [
     /^MISSING_BUYER_ID_(.+)$/,
@@ -151,15 +169,22 @@ const bindsPath = (doc: CountryEvidence, id: string, path: string) =>
 export function claimsForOutput(iso2: string, stepOrCode: string): ClaimLink[] {
   const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
   if (!doc) return [];
-  return (outputPaths(stepOrCode) ?? []).flatMap((path) =>
-    Object.entries(doc.claims)
-      .filter(([, claim]) => claim.binds.some((b) => b.path === path))
-      .map(([id, claim]) => ({
-        id,
-        kind: claim.kind,
-        url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
-      })),
-  );
+  const seen = new Set<string>();
+  const links: ClaimLink[] = [];
+  for (const path of outputPaths(stepOrCode) ?? []) {
+    for (const [id, claim] of Object.entries(doc.claims)) {
+      if (seen.has(id)) continue;
+      if (claim.binds.some((b) => b.path === path || b.path.startsWith(`${path}.`))) {
+        seen.add(id);
+        links.push({
+          id,
+          kind: claim.kind,
+          url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
+        });
+      }
+    }
+  }
+  return links;
 }
 
 /**

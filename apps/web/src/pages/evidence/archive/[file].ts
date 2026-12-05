@@ -14,8 +14,8 @@ import { SERVED_EVIDENCE } from "../../../lib/rules";
 const REPO_ROOT = resolve(process.cwd(), "../..");
 
 export const getStaticPaths = (() =>
-  Object.values(SERVED_EVIDENCE).map(({ snapshot }) => ({
-    params: { file: archivePath(snapshot.sha256).split("/").pop() },
+  Object.values(SERVED_EVIDENCE).map(({ source, snapshot }) => ({
+    params: { file: archivePath(snapshot.sha256, source.format).split("/").pop() },
     props: { path: snapshot.path },
   }))) satisfies GetStaticPaths;
 

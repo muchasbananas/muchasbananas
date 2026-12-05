@@ -185,6 +185,18 @@
       "sha256": "09bc2c5bc35c855784d15d0995d8c3b01b28bdf7478728476795660b923359c1",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30055&isDiscountCode=True"
+    },
+    "il-vat-law-1975": {
+      "path": "rules/evidence/snapshots/il-vat-law-1975-18e1d21d2093d67f.pdf.gz",
+      "sha256": "18e1d21d2093d67f42b9dfb67657c3363e02a0dc0eb61e2643088a72ec6485ba",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://www.btl.gov.il/Laws1/00_0022_000000.pdf"
+    },
+    "il-vat-order-2024": {
+      "path": "rules/evidence/snapshots/il-vat-order-2024-4dd764c71d37ae6a.pdf.gz",
+      "sha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
     }
   },
   "images": {
@@ -684,6 +696,20 @@
       "capturedAt": "2026-12-05",
       "snapshotSha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "sha256": "d8e7b5e7b5e3ed735eff4871eab6ad48ca28c73634cbe79c6941d1f2da84dc1a"
+    },
+    "il-vat-law-1975--10b418024ce401": {
+      "path": "apps/web/public/evidence/il-vat-law-1975/10b418024ce401-18e1d21d2093.png",
+      "sourceId": "il-vat-law-1975",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "18e1d21d2093d67f42b9dfb67657c3363e02a0dc0eb61e2643088a72ec6485ba",
+      "sha256": "b3c2936b358d313cd13202b6afbb1f44b13d4b76cd45a60cbfba59a2ead3c59c"
+    },
+    "il-vat-order-2024--089b9b66c18a82": {
+      "path": "apps/web/public/evidence/il-vat-order-2024/089b9b66c18a82-4dd764c71d37.png",
+      "sourceId": "il-vat-order-2024",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
+      "sha256": "8e8aa0ea15ef4f8032bb885a3de4442ccb58464e5a4e16aae5eb6937cdd6b839"
     }
   }
 }

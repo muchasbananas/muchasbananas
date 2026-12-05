@@ -330,6 +330,32 @@
       "versionInForce": "Guidance as updated on 21 June 2026 (page date: תאריך עדכון 21.06.2026)",
       "versionQuote": "תאריך עדכון: 21.06.2026"
     },
+    "il-vat-law-1975": {
+      "id": "il-vat-law-1975",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — National Insurance Institute (btl.gov.il), consolidated statutory compilation",
+      "oscola": "חוק מס ערך מוסף, התשל\"ו-1975 (Value Added Tax Law 5736-1975) (Israel), SH 791 p 52 as amended up to Amendment No 67 (SH 3510, 31 March 2026, p 405)",
+      "url": "https://www.btl.gov.il/Laws1/00_0022_000000.pdf#page=5",
+      "captureUrl": "https://www.btl.gov.il/Laws1/00_0022_000000.pdf",
+      "language": "he",
+      "format": "pdf",
+      "screenshot": true,
+      "versionInForce": "Consolidated Value Added Tax Law 5736-1975 updated through Amendment No 67 (SH 3510, 31 March 2026, p 405); s 11 as last amended by Amendment No 16 (Customs Ordinance (Amendment No 15) Law 5758-1997, SH 1643, 28 December 1997, p 32, ss 5–6), in force from 1 January 1998",
+      "versionQuote": "ס \" ח 3510 , התשפ \" ו ( 31.3.2026 ,) עמ ' 405"
+    },
+    "il-vat-order-2024": {
+      "id": "il-vat-order-2024",
+      "jurisdiction": "IL",
+      "authority": "State of Israel — Ministry of Justice, Reshumot (Official Gazette)",
+      "oscola": "צו מס ערך מוסף (שיעור המס על עסקה ועל יבוא טובין) (תיקון), התשפ\"ד-2024 (Value Added Tax Order (Rate of Tax on a Transaction and on Import of Goods) (Amendment) 5784-2024) (Israel), KT 11179 (28 February 2024) p 1840",
+      "url": "https://reshumot.justice.gov.il/officialGazette/generalSL/11179",
+      "captureUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28",
+      "language": "he",
+      "format": "pdf",
+      "screenshot": true,
+      "versionInForce": "Authentic text as promulgated in Kovetz HaTakanot (Official Gazette, Secondary Legislation) No 11179 on 28 February 2024, p 1840, amending s 1 of the 2005 Order from 17% to 18% with effect from 1 January 2025",
+      "versionQuote": "קובץ התקנות 11179 , י\"ט באדר א' התשפ\"ד, 28.2.2024"
+    },
     "il-ita-vat-history": {
       "id": "il-ita-vat-history",
       "jurisdiction": "IL",
