@@ -6,6 +6,9 @@
 
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
+import usFdaEyewearGuide from "../../../../rules/evidence/guides/us-fda-eyewear.json" with {
+  type: "json",
+};
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
 import {
   archivePath,
@@ -15,8 +18,11 @@ import {
   type EvidenceRef,
   EvidenceSourceSchema,
   evidenceKey,
+  type GuideEvidence,
+  GuideEvidenceSchema,
   viewerPath,
 } from "./evidence.js";
+import type { ClaimLink } from "./schemas.js";
 
 const SITE = "https://muchasbananas.com";
 
@@ -49,6 +55,32 @@ function quoteLinks(ref: EvidenceRef, snapshotSha256: string) {
 
 export function countryPageUrl(iso2: string): string {
   return `${SITE}/customs/countries/${iso2.toLowerCase()}`;
+}
+
+/** Every file in rules/evidence/guides must be listed here (checked in test/evidence.test.ts). */
+export const GUIDE_EVIDENCE: Record<string, GuideEvidence> = Object.fromEntries(
+  [usFdaEyewearGuide].map((json) => {
+    const doc = GuideEvidenceSchema.parse(json);
+    return [doc.slug, doc];
+  }),
+);
+
+export function guidePageUrl(slug: string): string {
+  return `${SITE}/customs/compliance/${slug}`;
+}
+
+/**
+ * Links to claims of an evidenced guide. Throws on an unknown guide or claim, so an engine output
+ * can never point at proof that does not exist.
+ */
+export function guideClaimLinks(slug: string, ids: readonly string[]): ClaimLink[] {
+  const doc = GUIDE_EVIDENCE[slug];
+  if (!doc) throw new Error(`No evidenced guide ${slug}`);
+  return ids.map((id) => {
+    const claim = doc.claims[id];
+    if (!claim) throw new Error(`Guide ${slug} has no claim ${id}`);
+    return { id, kind: claim.kind, url: `${guidePageUrl(slug)}#claim-${encodeURIComponent(id)}` };
+  });
 }
 
 /** The country's claims with their full citations, or null if it has no claim-level evidence. */
@@ -126,11 +158,7 @@ const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
   ],
 ];
 
-export interface ClaimLink {
-  id: string;
-  kind: "fact" | "policy";
-  url: string;
-}
+export type { ClaimLink };
 
 /** The claims behind one engine output of an evidenced country, in the order of OUTPUT_DATA_PATHS. */
 export function claimsForOutput(iso2: string, stepOrCode: string): ClaimLink[] {

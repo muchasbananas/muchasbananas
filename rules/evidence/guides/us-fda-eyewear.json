@@ -1,0 +1,2259 @@
+{
+  "slug": "us-fda-eyewear",
+  "title": "US FDA Rules for Eyewear Sold to US Consumers",
+  "teaser": "What US FDA rules say about sunglasses, prescription eyeglasses, frames, replacement lenses and prescription inserts shipped from abroad to US consumers, with each statement footnoted to its source.",
+  "category": "US Compliance",
+  "scope": [
+    "Written for a seller outside the United States that ships eyewear directly to consumers in the United States, duties and taxes paid (DDP), by an express or postal carrier.",
+    "Products: non-prescription sunglasses, prescription eyeglasses, frames sold alone, replacement prescription lenses (clear and tinted), replacement non-corrective (plano) lenses (clear and tinted), and prescription inserts for goggles and for sunglasses.",
+    "Covers FDA regulatory requirements and how they are checked at import. Tariff classification and duty rates are not covered.",
+    "Where the cited sources do not settle a point for this kind of seller, the guide says so in a note marked “Not settled by these sources”. Each note only says what the cited sources do not say, and links the claims whose sources it means.",
+    "Not cited: documents FDA publishes only as PDFs (among them its list of affirmation of compliance codes and its question-and-answer guidance on impact-resistant lenses) and pages that refuse automated fetching (among them FDA import alerts and its product classification database). This guide's tools cannot archive them yet."
+  ],
+  "sections": [
+    {
+      "id": "classification",
+      "title": "Device classification",
+      "blocks": [
+        {
+          "claim": "cls.devices"
+        },
+        {
+          "table": {
+            "id": "classification",
+            "title": "Device types in 21 CFR part 886",
+            "columns": [
+              "Device type",
+              "Regulation",
+              "Device class",
+              "Premarket notification (510(k))",
+              "Product code"
+            ],
+            "rows": [
+              [
+                "cls.frame.type",
+                "cls.frame.reg",
+                "cls.frame.class",
+                "cls.frame.510k",
+                "cls.frame.code"
+              ],
+              [
+                "cls.rxlens.type",
+                "cls.rxlens.reg",
+                "cls.rxlens.class",
+                "cls.rxlens.510k",
+                "cls.rxlens.code"
+              ],
+              ["cls.sun.type", "cls.sun.reg", "cls.sun.class", "cls.sun.510k", "cls.sun.code"]
+            ]
+          }
+        },
+        {
+          "claim": "cls.limits"
+        },
+        {
+          "claim": "cls.map.sunglasses"
+        },
+        {
+          "claim": "cls.map.rxglasses"
+        },
+        {
+          "claim": "cls.map.frames"
+        },
+        {
+          "claim": "cls.map.rxlenses"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether a frame sold empty and meant only for sun or non-corrective (plano) lenses is a spectacle frame or a part of sunglasses.",
+            "about": ["cls.map.frames", "cls.map.sunglasses"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say which classification regulation covers a non-corrective (plano) lens, clear or tinted, sold on its own.",
+            "about": ["cls.map.sunglasses", "cls.map.rxlenses"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether the carrier of a prescription insert for goggles or sunglasses is a spectacle frame.",
+            "about": ["cls.map.frames", "cls.map.rxlenses"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether other product codes under the same regulations apply to these products.",
+            "about": ["cls.frame.code", "cls.rxlens.code", "cls.sun.code"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "impact-resistance",
+      "title": "Impact resistance (21 CFR 801.410)",
+      "blocks": [
+        {
+          "claim": "imp.rule"
+        },
+        {
+          "claim": "imp.lenses"
+        },
+        {
+          "claim": "imp.exception"
+        },
+        {
+          "claim": "imp.contacts"
+        },
+        {
+          "claim": "imp.test"
+        },
+        {
+          "claim": "imp.equal"
+        },
+        {
+          "claim": "imp.glass"
+        },
+        {
+          "claim": "imp.special"
+        },
+        {
+          "claim": "imp.batch"
+        },
+        {
+          "claim": "imp.importer"
+        },
+        {
+          "claim": "imp.records.sale"
+        },
+        {
+          "claim": "imp.records.test"
+        },
+        {
+          "claim": "imp.certificate"
+        },
+        {
+          "claim": "imp.aql"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether a seller outside the United States that sells to a US consumer before the goods are imported is an importer for resale.",
+            "about": ["imp.importer"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited text does not say who must keep the records of sale and distribution.",
+            "about": ["imp.records.sale"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether a prescription insert for goggles or sunglasses counts as eyeglasses or sunglasses for this rule, or which lenses in an insert must be tested.",
+            "about": ["imp.rule", "imp.lenses"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration",
+      "title": "Establishment registration and device listing (21 CFR part 807)",
+      "blocks": [
+        {
+          "claim": "reg.foreign"
+        },
+        {
+          "claim": "reg.importbar"
+        },
+        {
+          "claim": "reg.activities"
+        },
+        {
+          "claim": "reg.who"
+        },
+        {
+          "claim": "reg.wholesale"
+        },
+        {
+          "claim": "reg.initialimporter"
+        },
+        {
+          "claim": "reg.consumerimporter"
+        },
+        {
+          "claim": "reg.importers"
+        },
+        {
+          "claim": "reg.agent"
+        },
+        {
+          "claim": "reg.exemptions"
+        },
+        {
+          "claim": "reg.fdatable"
+        },
+        {
+          "claim": "reg.timing"
+        },
+        {
+          "claim": "reg.fee"
+        },
+        {
+          "claim": "reg.feewaiver"
+        },
+        {
+          "claim": "reg.notregistered"
+        },
+        {
+          "claim": "reg.verify"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether a seller outside the United States that buys finished, labeled eyewear and resells it to US consumers is a foreign exporter that must register.",
+            "about": ["reg.foreign", "reg.who", "reg.fdatable", "reg.verify"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether anyone is the initial importer, and who, when a seller outside the United States ships to a consumer duties paid.",
+            "about": ["reg.initialimporter", "reg.consumerimporter"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether a seller outside the United States that mounts prescription lenses in frames for individual orders is a manufacturer that must register.",
+            "about": ["reg.activities", "reg.exemptions"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say how a foreign establishment that ships directly to consumers reports each consumer as an importer, or how a firm that files no US federal income tax return can qualify for the small-business fee waiver.",
+            "about": ["reg.consumerimporter", "reg.importers", "reg.feewaiver"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "labeling",
+      "title": "Labeling (21 CFR part 801)",
+      "blocks": [
+        {
+          "claim": "lab.name"
+        },
+        {
+          "claim": "lab.english"
+        },
+        {
+          "claim": "lab.udi"
+        },
+        {
+          "claim": "lab.udiexception"
+        },
+        {
+          "claim": "lab.rx"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether prescription spectacle lenses are prescription devices that must bear “Rx only”.",
+            "about": ["lab.rx", "cls.map.rxlenses"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether the UDI exception for class I devices exempt from good manufacturing practice applies to these products.",
+            "about": ["lab.udi", "lab.udiexception"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited text does not say how a place of business outside the United States is stated.",
+            "about": ["lab.name"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "import-entry",
+      "title": "Import entry",
+      "blocks": [
+        {
+          "claim": "ent.ace"
+        },
+        {
+          "claim": "ent.device"
+        },
+        {
+          "claim": "ent.irc"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say which affirmation of compliance codes the filer uses for these data, or which of them are mandatory for each kind of device.",
+            "about": ["ent.device", "ent.irc"]
+          }
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether the impact-resistance affirmation applies to frames shipped without lenses, to loose replacement lenses, or to prescription inserts.",
+            "about": ["ent.irc", "imp.lenses"]
+          }
+        },
+        {
+          "claim": "ent.verify"
+        },
+        {
+          "claim": "ent.dm.suspended"
+        },
+        {
+          "claim": "ent.type86"
+        },
+        {
+          "claim": "ent.informal"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether eyewear regulated by FDA is restricted merchandise that cannot use informal entry through an express carrier.",
+            "about": ["ent.informal"]
+          }
+        },
+        {
+          "claim": "ent.mail"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether FDA's requirements make a mail shipment subject to the requirements of another government agency, whether such shipments may use the interim postal entry process before the compliance date, or how FDA data is sent for a postal informal entry.",
+            "about": ["ent.mail"]
+          }
+        },
+        {
+          "claim": "ent.personal"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether an order shipped by a seller outside the United States to a US consumer is intended for commercial distribution under this policy.",
+            "about": ["ent.personal"]
+          }
+        },
+        {
+          "claim": "ent.notice"
+        },
+        {
+          "claim": "ent.window"
+        },
+        {
+          "claim": "ent.refused"
+        },
+        {
+          "claim": "ent.mailvalue"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether express carriers' duties-paid programmes will act as importer of record for a seller outside the United States.",
+            "about": ["ent.notice", "chg.fior"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "title": "Recent and pending changes",
+      "blocks": [
+        {
+          "claim": "chg.qmsr"
+        },
+        {
+          "open": {
+            "text": "The cited sources do not say whether FDA's eyewear guidance page reflects the Quality Management System Regulation.",
+            "about": ["chg.qmsr", "imp.certificate"]
+          }
+        },
+        {
+          "claim": "chg.dm"
+        },
+        {
+          "claim": "chg.reg"
+        },
+        {
+          "claim": "chg.fior"
+        },
+        {
+          "claim": "chg.mail"
+        },
+        {
+          "claim": "chg.repeal"
+        },
+        {
+          "claim": "chg.lvs"
+        }
+      ]
+    }
+  ],
+  "claims": {
+    "cls.frame.type": {
+      "label": "What the spectacle frame device type covers",
+      "display": "Spectacle frame: a device made of metal or plastic intended to hold prescription spectacle lenses worn by a patient to correct refractive errors",
+      "kind": "fact",
+      "mustQuote": [["intended to hold prescription spectacle lenses"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(a)",
+          "quote": "A spectacle frame is a device made of metal or plastic intended to hold prescription spectacle lenses worn by a patient to correct refractive errors.",
+          "emphasis": ["intended to hold prescription spectacle lenses"]
+        }
+      ]
+    },
+    "cls.frame.reg": {
+      "label": "Classification regulation for the spectacle frame",
+      "display": "§ 886.5842",
+      "kind": "fact",
+      "mustQuote": [["§ 886.5842 Spectacle frame."]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842",
+          "quote": "§ 886.5842 Spectacle frame.",
+          "emphasis": ["886.5842"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQZ.regulationNumber",
+          "equals": "21 CFR 886.5842"
+        }
+      ]
+    },
+    "cls.frame.class": {
+      "label": "Device class of the spectacle frame",
+      "display": "Class I",
+      "kind": "fact",
+      "mustQuote": [["Class I (general controls)"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": ["Class I (general controls)"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQZ.deviceClass",
+          "equals": "1"
+        }
+      ]
+    },
+    "cls.frame.510k": {
+      "label": "Premarket notification for the spectacle frame",
+      "display": "Exempt, subject to § 886.9",
+      "kind": "fact",
+      "mustQuote": [["exempt from the premarket notification procedures"], ["886.9"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": ["exempt from the premarket notification procedures", "886.9"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQZ.exempt510k",
+          "equals": true
+        }
+      ]
+    },
+    "cls.frame.code": {
+      "label": "FDA product code for the spectacle frame",
+      "display": "HQZ",
+      "kind": "fact",
+      "mustQuote": [["Spectacle frames HQZ 886.5842"]],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Device Listing’",
+          "quote": "Spectacle frames HQZ 886.5842",
+          "emphasis": ["HQZ"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQZ.productCode",
+          "equals": "HQZ"
+        }
+      ]
+    },
+    "cls.rxlens.type": {
+      "label": "What the prescription spectacle lens device type covers",
+      "display": "Prescription spectacle lens: a glass or plastic lens worn in a spectacle frame to correct vision in accordance with the patient's prescription, including tinted, reflective, polarizing or photosensitized prescription sunglass lenses",
+      "kind": "fact",
+      "mustQuote": [
+        ["to provide refractive corrections in accordance with a prescription for the patient"],
+        ["Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(a)",
+          "quote": "A prescription spectacle lens is a glass or plastic device that is a lens intended to be worn by a patient in a spectacle frame to provide refractive corrections in accordance with a prescription for the patient. The device may be modified to protect the eyes from bright sunlight (i.e., prescription sunglasses). Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized.",
+          "emphasis": [
+            "to provide refractive corrections in accordance with a prescription for the patient",
+            "Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized."
+          ]
+        }
+      ]
+    },
+    "cls.rxlens.reg": {
+      "label": "Classification regulation for the prescription spectacle lens",
+      "display": "§ 886.5844",
+      "kind": "fact",
+      "mustQuote": [["§ 886.5844 Prescription spectacle lens."]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844",
+          "quote": "§ 886.5844 Prescription spectacle lens.",
+          "emphasis": ["886.5844"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQG.regulationNumber",
+          "equals": "21 CFR 886.5844"
+        }
+      ]
+    },
+    "cls.rxlens.class": {
+      "label": "Device class of the prescription spectacle lens",
+      "display": "Class I",
+      "kind": "fact",
+      "mustQuote": [["Class I (general controls)"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": ["Class I (general controls)"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQG.deviceClass",
+          "equals": "1"
+        }
+      ]
+    },
+    "cls.rxlens.510k": {
+      "label": "Premarket notification for the prescription spectacle lens",
+      "display": "Exempt, subject to § 886.9",
+      "kind": "fact",
+      "mustQuote": [["exempt from the premarket notification procedures"], ["886.9"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": ["exempt from the premarket notification procedures", "886.9"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQG.exempt510k",
+          "equals": true
+        }
+      ]
+    },
+    "cls.rxlens.code": {
+      "label": "FDA product code for the prescription spectacle lens",
+      "display": "HQG",
+      "kind": "fact",
+      "mustQuote": [["Prescription Spectacle lens HQG 886.5844"]],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Device Listing’",
+          "quote": "Prescription Spectacle lens HQG 886.5844",
+          "emphasis": ["HQG"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQG.productCode",
+          "equals": "HQG"
+        }
+      ]
+    },
+    "cls.sun.type": {
+      "label": "What the sunglasses (nonprescription) device type covers",
+      "display": "Sunglasses (nonprescription): spectacle frames or clips with absorbing, reflective, tinted, polarizing or photosensitized lenses worn to protect the eyes from bright sunlight, not to correct vision",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses"
+        ],
+        ["but not to provide refractive corrections"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850(a)",
+          "quote": "Sunglasses (nonprescription) are devices that consist of spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses intended to be worn by a person to protect the eyes from bright sunlight but not to provide refractive corrections.",
+          "emphasis": [
+            "spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses",
+            "but not to provide refractive corrections"
+          ]
+        }
+      ]
+    },
+    "cls.sun.reg": {
+      "label": "Classification regulation for the sunglasses (nonprescription)",
+      "display": "§ 886.5850",
+      "kind": "fact",
+      "mustQuote": [["§ 886.5850 Sunglasses (nonprescription)."]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850",
+          "quote": "§ 886.5850 Sunglasses (nonprescription).",
+          "emphasis": ["886.5850"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQY.regulationNumber",
+          "equals": "21 CFR 886.5850"
+        }
+      ]
+    },
+    "cls.sun.class": {
+      "label": "Device class of the sunglasses (nonprescription)",
+      "display": "Class I",
+      "kind": "fact",
+      "mustQuote": [["Class I (general controls)"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter subject to § 886.9",
+          "emphasis": ["Class I (general controls)"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQY.deviceClass",
+          "equals": "1"
+        }
+      ]
+    },
+    "cls.sun.510k": {
+      "label": "Premarket notification for the sunglasses (nonprescription)",
+      "display": "Exempt, subject to § 886.9",
+      "kind": "fact",
+      "mustQuote": [["exempt from the premarket notification procedures"], ["886.9"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter subject to § 886.9",
+          "emphasis": ["exempt from the premarket notification procedures", "886.9"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQY.exempt510k",
+          "equals": true
+        }
+      ]
+    },
+    "cls.sun.code": {
+      "label": "FDA product code for the sunglasses (nonprescription)",
+      "display": "HQY",
+      "kind": "fact",
+      "mustQuote": [["Sunglasses HQY 886.5850"]],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Device Listing’",
+          "quote": "Sunglasses HQY 886.5850",
+          "emphasis": ["HQY"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "fdaEyewear.productCodes.HQY.productCode",
+          "equals": "HQY"
+        }
+      ]
+    },
+    "cls.devices": {
+      "label": "FDA treats these eyewear products as 510(k)-exempt medical devices",
+      "display": "FDA's guidance page for these products says sunglasses, spectacle frames and spectacle lenses are medical devices exempt from premarket notification (510(k)), and that other FDA rules still apply to them.",
+      "kind": "fact",
+      "mustQuote": [
+        ["are medical devices exempt from the Premarket Notification 510(k) submission"],
+        ["several other FDA regulations apply"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Sunglasses, Spectacle Frames, Spectacle Lens and Magnifying Spectacles’",
+          "quote": "Sunglasses, spectacle frames, spectacle lens, and magnifying spectacles are medical devices exempt from the Premarket Notification 510(k) submission to the Food and Drug Administration (FDA). Although these devices are 510(k) exempt, several other FDA regulations apply:",
+          "emphasis": [
+            "are medical devices exempt from the Premarket Notification 510(k) submission",
+            "several other FDA regulations apply"
+          ]
+        }
+      ]
+    },
+    "cls.limits": {
+      "label": "Limits of the exemption from premarket notification",
+      "display": "The exemption from premarket notification is limited. A manufacturer must still submit a premarket notification before marketing a device of one of these types if it is intended for a use different from that of legally marketed devices of the type (for example, a different medical purpose), or if it operates using a different fundamental scientific technology.",
+      "kind": "fact",
+      "mustQuote": [
+        ["must still submit a premarket notification"],
+        ["intended for a use different from the intended use of a legally marketed device"],
+        ["operates using a different fundamental scientific technology"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-9",
+          "pinpoint": "s 886.9",
+          "quote": "manufacturers of any commercially distributed class I or II device for which FDA has granted an exemption from the requirement of premarket notification must still submit a premarket notification to FDA before introducing or delivering for introduction into interstate commerce for commercial distribution the device when: ( a ) The device is intended for a use different from the intended use of a legally marketed device in that generic type of device; e.g., the device is intended for a different medical purpose,",
+          "emphasis": [
+            "must still submit a premarket notification",
+            "intended for a use different from the intended use of a legally marketed device"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-886-9",
+          "pinpoint": "s 886.9(b)",
+          "quote": "( b ) The modified device operates using a different fundamental scientific technology than a legally marketed device in that generic type of device;",
+          "emphasis": ["operates using a different fundamental scientific technology"]
+        }
+      ]
+    },
+    "cls.map.sunglasses": {
+      "label": "Non-prescription sunglasses are the sunglasses (nonprescription) device type",
+      "display": "Non-prescription sunglasses: frames or clips with tinted, reflective, polarizing or similar lenses that protect the eyes from bright sunlight and do not correct vision are the sunglasses (nonprescription) type.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses"
+        ],
+        ["but not to provide refractive corrections"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850(a)",
+          "quote": "Sunglasses (nonprescription) are devices that consist of spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses intended to be worn by a person to protect the eyes from bright sunlight but not to provide refractive corrections.",
+          "emphasis": [
+            "spectacle frames or clips with absorbing, reflective, tinted, polarizing, or photosensitized lenses",
+            "but not to provide refractive corrections"
+          ]
+        }
+      ]
+    },
+    "cls.map.rxglasses": {
+      "label": "Prescription eyeglasses combine two classified device types",
+      "display": "Prescription eyeglasses combine two of these types: a spectacle frame, which holds prescription spectacle lenses, and prescription spectacle lenses worn in that frame.",
+      "kind": "fact",
+      "mustQuote": [
+        ["intended to hold prescription spectacle lenses"],
+        ["intended to be worn by a patient in a spectacle frame"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(a)",
+          "quote": "A spectacle frame is a device made of metal or plastic intended to hold prescription spectacle lenses worn by a patient to correct refractive errors.",
+          "emphasis": ["intended to hold prescription spectacle lenses"]
+        },
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(a)",
+          "quote": "A prescription spectacle lens is a glass or plastic device that is a lens intended to be worn by a patient in a spectacle frame to provide refractive corrections in accordance with a prescription for the patient. The device may be modified to protect the eyes from bright sunlight (i.e., prescription sunglasses). Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized.",
+          "emphasis": [
+            "to provide refractive corrections in accordance with a prescription for the patient",
+            "Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized."
+          ]
+        }
+      ]
+    },
+    "cls.map.frames": {
+      "label": "Frames sold alone for prescription lenses are spectacle frames",
+      "display": "Frames sold alone: a frame intended to hold prescription spectacle lenses is the spectacle frame type.",
+      "kind": "fact",
+      "mustQuote": [["intended to hold prescription spectacle lenses"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(a)",
+          "quote": "A spectacle frame is a device made of metal or plastic intended to hold prescription spectacle lenses worn by a patient to correct refractive errors.",
+          "emphasis": ["intended to hold prescription spectacle lenses"]
+        }
+      ]
+    },
+    "cls.map.rxlenses": {
+      "label": "Replacement prescription lenses, clear or tinted, are prescription spectacle lenses",
+      "display": "Replacement prescription lenses, clear or tinted: a lens that corrects vision in accordance with a prescription is the prescription spectacle lens type, and the regulation names tinted prescription sunglass lenses expressly.",
+      "kind": "fact",
+      "mustQuote": [
+        ["to provide refractive corrections in accordance with a prescription for the patient"],
+        ["Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(a)",
+          "quote": "A prescription spectacle lens is a glass or plastic device that is a lens intended to be worn by a patient in a spectacle frame to provide refractive corrections in accordance with a prescription for the patient. The device may be modified to protect the eyes from bright sunlight (i.e., prescription sunglasses). Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized.",
+          "emphasis": [
+            "to provide refractive corrections in accordance with a prescription for the patient",
+            "Prescription sunglass lenses may be reflective, tinted, polarizing, or photosensitized."
+          ]
+        }
+      ]
+    },
+    "imp.rule": {
+      "label": "Eyeglasses and sunglasses must have impact-resistant lenses",
+      "display": "Eyeglasses and sunglasses must be fitted with impact-resistant lenses, and all lenses must be impact-resistant, subject to the exception below.",
+      "kind": "fact",
+      "mustQuote": [
+        ["eyeglasses and sunglasses must be fitted with impact-resistant lenses"],
+        ["All lenses must be impact-resistant"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(1)",
+          "quote": "To protect the public more adequately from potential eye injury, eyeglasses and sunglasses must be fitted with impact-resistant lenses, except in those cases where the physician or optometrist finds that such lenses will not fulfill the visual requirements of the particular patient, directs in writing the use of other lenses, and gives written notification thereof to the patient.",
+          "emphasis": [
+            "eyeglasses and sunglasses must be fitted with impact-resistant lenses",
+            "except in those cases where the physician or optometrist finds that such lenses will not fulfill the visual requirements of the particular patient, directs in writing the use of other lenses, and gives written notification thereof to the patient"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(h)",
+          "quote": "All lenses must be impact-resistant except when the physician or optometrist finds that impact-resistant lenses will not fulfill the visual requirements for a particular patient.",
+          "emphasis": ["All lenses must be impact-resistant"]
+        }
+      ]
+    },
+    "imp.lenses": {
+      "label": "The rule also reaches lenses and the lens manufacturer",
+      "display": "The testing duties fall on lenses and on the lens manufacturer, and FDA's guidance page says that lenses for spectacles and sunglasses sold in the United States must comply with the rule.",
+      "kind": "fact",
+      "mustQuote": [
+        ["A lens manufacturer shall conduct tests of lenses"],
+        [
+          "Lenses for spectacles/sunglasses sold in the U.S. must comply with the impact-resistant lens regulation"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(1)",
+          "quote": "A lens manufacturer shall conduct tests of lenses using the impact test described in paragraph (d)(2) of this section or any equal or superior test. Whatever test is used, the lenses shall be capable of withstanding the impact test described in paragraph (d)(2) of this section if the Food and Drug Administration examines them for performance.",
+          "emphasis": ["A lens manufacturer shall conduct tests of lenses"]
+        },
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Impact Resistant Lens Requirements’",
+          "quote": "Lenses for spectacles/sunglasses sold in the U.S. must comply with the impact-resistant lens regulation, 21 CFR 801.410 , Use of impact-resistant lenses in eyeglasses and sunglasses.",
+          "emphasis": [
+            "Lenses for spectacles/sunglasses sold in the U.S. must comply with the impact-resistant lens regulation"
+          ]
+        }
+      ]
+    },
+    "imp.exception": {
+      "label": "Exception when a physician or optometrist directs other lenses",
+      "display": "The one exception: a physician or optometrist finds that impact-resistant lenses will not meet a particular patient's visual needs, directs the use of other lenses in writing, and notifies the patient in writing.",
+      "kind": "fact",
+      "mustQuote": [
+        ["directs in writing the use of other lenses"],
+        ["gives written notification thereof to the patient"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(1)",
+          "quote": "To protect the public more adequately from potential eye injury, eyeglasses and sunglasses must be fitted with impact-resistant lenses, except in those cases where the physician or optometrist finds that such lenses will not fulfill the visual requirements of the particular patient, directs in writing the use of other lenses, and gives written notification thereof to the patient.",
+          "emphasis": [
+            "eyeglasses and sunglasses must be fitted with impact-resistant lenses",
+            "except in those cases where the physician or optometrist finds that such lenses will not fulfill the visual requirements of the particular patient, directs in writing the use of other lenses, and gives written notification thereof to the patient"
+          ]
+        }
+      ]
+    },
+    "imp.contacts": {
+      "label": "The rule does not cover contact lenses",
+      "display": "The rule does not apply to contact lenses.",
+      "kind": "fact",
+      "mustQuote": [["does not apply to contact lenses"]],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(i)",
+          "quote": "( i ) This statement of policy does not apply to contact lenses.",
+          "emphasis": ["does not apply to contact lenses"]
+        }
+      ]
+    },
+    "imp.test": {
+      "label": "The drop-ball test",
+      "display": "The test (the referee test): a steel ball weighing about 0.56 ounce is dropped from a height of 50 inches onto the horizontal upper surface of the lens. The lens passes if it does not fracture.",
+      "kind": "fact",
+      "mustQuote": [
+        ["shall be the “referee test,”"],
+        ["0.56 ounce"],
+        ["50 inches"],
+        ["the lens must not fracture"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(1)",
+          "quote": "( 1 ) For the purpose of this regulation, the impact test described in paragraph (d)(2) of this section shall be the “referee test,” defined as “one which will be utilized to determine compliance with a regulation.”",
+          "emphasis": ["shall be the “referee test,”"]
+        },
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(2)",
+          "quote": "steel ball weighing approximately 0.56 ounce is dropped from a height of 50 inches upon the horizontal upper surface of the lens.",
+          "emphasis": ["0.56 ounce", "50 inches"]
+        },
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(2)",
+          "quote": "To pass the test, the lens must not fracture;",
+          "emphasis": ["the lens must not fracture"]
+        }
+      ]
+    },
+    "imp.equal": {
+      "label": "Equal or superior tests are allowed",
+      "display": "The lens manufacturer may test with the drop-ball test or any equal or superior test, but the lenses must withstand the drop-ball test if FDA examines them.",
+      "kind": "fact",
+      "mustQuote": [
+        ["or any equal or superior test"],
+        ["if the Food and Drug Administration examines them for performance"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(1)",
+          "quote": "A lens manufacturer shall conduct tests of lenses using the impact test described in paragraph (d)(2) of this section or any equal or superior test. Whatever test is used, the lenses shall be capable of withstanding the impact test described in paragraph (d)(2) of this section if the Food and Drug Administration examines them for performance.",
+          "emphasis": [
+            "or any equal or superior test",
+            "if the Food and Drug Administration examines them for performance"
+          ]
+        }
+      ]
+    },
+    "imp.glass": {
+      "label": "Prescription glass lenses are tested one by one",
+      "display": "Glass lenses for prescription use: each finished impact-resistant glass lens for prescription use must be tested individually. The raised multifocal and special lenses listed below are exceptions, and impact-resistant laminated glass lenses are tested by sampling instead.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Each finished impact-resistant glass lens for prescription use shall be individually tested"
+        ],
+        ["including impact-resistant laminated glass lenses"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(3)",
+          "quote": "Each finished impact-resistant glass lens for prescription use shall be individually tested for impact resistance and shall be capable of withstanding the impact test described in paragraph (d)(2) of this section. Raised multifocal lenses shall be impact resistant but need not be tested beyond initial design testing. Prism segment multifocal, slab-off prism, lenticular cataract, iseikonic, depressed segment one-piece multifocal, bioconcave, myodisc and minus lenticular, custom laminate and cemented assembly lenses shall be impact resistant but need not be subjected to impact testing.",
+          "emphasis": [
+            "Each finished impact-resistant glass lens for prescription use shall be individually tested"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(3)",
+          "quote": "To demonstrate that all other types of impact-resistant lenses, including impact-resistant laminated glass lenses (i.e., lenses other than those described in the three preceding sentences of this paragraph (c)(3) ), are capable of withstanding the impact test described in this regulation, the manufacturer of these lenses shall subject to an impact test a statistically significant sampling of lenses from each production batch, and the lenses so tested shall be representative of the finished forms as worn by the wearer, including finished forms that are of minimal lens thickness and have been subjected to any treatment used to impart impact resistance. All nonprescription lenses and plastic prescription lenses tested on the basis of statistical significance shall be tested in uncut-finished or finished form.",
+          "emphasis": [
+            "including impact-resistant laminated glass lenses",
+            "a statistically significant sampling of lenses from each production batch"
+          ]
+        }
+      ]
+    },
+    "imp.special": {
+      "label": "Lens types that need not be tested",
+      "display": "Raised multifocal lenses must be impact resistant but need not be tested beyond initial design testing. Certain special lenses (prism segment multifocal, slab-off prism, lenticular cataract, iseikonic, depressed segment one-piece multifocal, bioconcave, myodisc and minus lenticular, custom laminate and cemented assembly lenses) must be impact resistant but need not be impact-tested.",
+      "kind": "fact",
+      "mustQuote": [
+        ["need not be tested beyond initial design testing"],
+        ["need not be subjected to impact testing"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(3)",
+          "quote": "Each finished impact-resistant glass lens for prescription use shall be individually tested for impact resistance and shall be capable of withstanding the impact test described in paragraph (d)(2) of this section. Raised multifocal lenses shall be impact resistant but need not be tested beyond initial design testing. Prism segment multifocal, slab-off prism, lenticular cataract, iseikonic, depressed segment one-piece multifocal, bioconcave, myodisc and minus lenticular, custom laminate and cemented assembly lenses shall be impact resistant but need not be subjected to impact testing.",
+          "emphasis": [
+            "need not be tested beyond initial design testing",
+            "need not be subjected to impact testing"
+          ]
+        }
+      ]
+    },
+    "imp.batch": {
+      "label": "All other lenses are tested by statistical sampling of each batch",
+      "display": "All other impact-resistant lenses: the lens manufacturer must impact-test a statistically significant sample of lenses from each production batch, representative of the finished forms as worn. Non-prescription lenses and plastic prescription lenses tested this way must be tested in uncut-finished or finished form.",
+      "kind": "fact",
+      "mustQuote": [
+        ["a statistically significant sampling of lenses from each production batch"],
+        [
+          "All nonprescription lenses and plastic prescription lenses tested on the basis of statistical significance shall be tested in uncut-finished or finished form"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(c)(3)",
+          "quote": "To demonstrate that all other types of impact-resistant lenses, including impact-resistant laminated glass lenses (i.e., lenses other than those described in the three preceding sentences of this paragraph (c)(3) ), are capable of withstanding the impact test described in this regulation, the manufacturer of these lenses shall subject to an impact test a statistically significant sampling of lenses from each production batch, and the lenses so tested shall be representative of the finished forms as worn by the wearer, including finished forms that are of minimal lens thickness and have been subjected to any treatment used to impart impact resistance. All nonprescription lenses and plastic prescription lenses tested on the basis of statistical significance shall be tested in uncut-finished or finished form.",
+          "emphasis": [
+            "a statistically significant sampling of lenses from each production batch",
+            "All nonprescription lenses and plastic prescription lenses tested on the basis of statistical significance shall be tested in uncut-finished or finished form"
+          ]
+        }
+      ]
+    },
+    "imp.importer": {
+      "label": "An importer for resale counts as the manufacturer",
+      "display": "Who tests: the lens manufacturer. For this rule, “manufacturer” includes an importer for resale, who may have the tests done in the country of origin but must make the results available to FDA on request, as soon as practicable.",
+      "kind": "fact",
+      "mustQuote": [
+        ["A lens manufacturer shall conduct tests of lenses"],
+        ["includes an importer for resale"],
+        ["conducted in the country of origin"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(d)(1)",
+          "quote": "A lens manufacturer shall conduct tests of lenses using the impact test described in paragraph (d)(2) of this section or any equal or superior test. Whatever test is used, the lenses shall be capable of withstanding the impact test described in paragraph (d)(2) of this section if the Food and Drug Administration examines them for performance.",
+          "emphasis": ["A lens manufacturer shall conduct tests of lenses"]
+        },
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(g)",
+          "quote": "( g ) For the purpose of this section, the term “manufacturer” includes an importer for resale. Such importer may have the tests required by paragraph (d) of this section conducted in the country of origin but must make the results thereof available, upon request, to the Food and Drug Administration, as soon as practicable.",
+          "emphasis": [
+            "includes an importer for resale",
+            "conducted in the country of origin",
+            "must make the results thereof available, upon request, to the Food and Drug Administration"
+          ]
+        }
+      ]
+    },
+    "imp.records.sale": {
+      "label": "Sale and distribution records are kept for 3 years",
+      "display": "Records: copies of invoices, shipping documents and records of sale or distribution of all impact-resistant lenses, including finished eyeglasses and sunglasses, must be kept for 3 years. A retailer need not keep the names and addresses of individuals who buy non-prescription eyeglasses and sunglasses at retail.",
+      "kind": "fact",
+      "mustQuote": [
+        ["shall be kept and maintained for a period of 3 years"],
+        ["need not be kept and maintained by the retailer"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(e)",
+          "quote": "( e ) Copies of invoice(s), shipping document(s), and records of sale or distribution of all impact resistant lenses, including finished eyeglasses and sunglasses, shall be kept and maintained for a period of 3 years; however, the names and addresses of individuals purchasing nonprescription eyeglasses and sunglasses at the retail level need not be kept and maintained by the retailer.",
+          "emphasis": [
+            "shall be kept and maintained for a period of 3 years",
+            "need not be kept and maintained by the retailer"
+          ]
+        }
+      ]
+    },
+    "imp.records.test": {
+      "label": "Test records are kept for 3 years",
+      "display": "Whoever conducts the tests must keep the results and a description of the test method and test apparatus for 3 years, and make them available to FDA on request.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "shall maintain the results thereof and a description of the test method and of the test apparatus for a period of 3 years"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-410",
+          "pinpoint": "s 801.410(f)",
+          "quote": "( f ) In addition, those persons conducting tests in accordance with paragraph (d) of this section shall maintain the results thereof and a description of the test method and of the test apparatus for a period of 3 years. These records shall be made available upon request at any reasonable hour by any officer or employee acting on behalf of the Secretary of Health and Human Services.",
+          "emphasis": [
+            "shall maintain the results thereof and a description of the test method and of the test apparatus for a period of 3 years"
+          ]
+        }
+      ]
+    },
+    "imp.certificate": {
+      "label": "FDA guidance: a certificate should accompany each lot at entry",
+      "display": "FDA's guidance page adds that a certificate showing the lenses comply with 21 CFR 801.410 should accompany each lot of spectacle lenses or sunglasses seeking entry into the US, stating that the eyewear was sampled and found impact resistant using a statistically significant method. This is guidance (“should”), not the text of the rule.",
+      "kind": "fact",
+      "mustQuote": [
+        ["should accompany each lot of spectacle lenses/sunglasses seeking entry into the U.S."]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Impact Resistant Lens Requirements’",
+          "quote": "A certificate illustrating the lens' compliance with the 21 CFR 801.410 should accompany each lot of spectacle lenses/sunglasses seeking entry into the U.S. The certificate should reflect that the eyewear have been \"sampled\" and are impact resistant, using a statistically significant method.",
+          "emphasis": [
+            "should accompany each lot of spectacle lenses/sunglasses seeking entry into the U.S."
+          ]
+        }
+      ]
+    },
+    "imp.aql": {
+      "label": "FDA guidance: acceptable sampling plans",
+      "display": "The same page lists acceptable sampling methods: ANSI/ASQC Z1.4/1993, ISO 2859-1/1999 and MIL-STD 105, meeting an Acceptable Quality Level of 6.5, general inspection level II.",
+      "kind": "fact",
+      "mustQuote": [["meeting an Acceptable Quality Level of 6.5, General inspection level II"]],
+      "evidence": [
+        {
+          "sourceId": "us-fda-eyewear-devices",
+          "pinpoint": "section ‘Impact Resistant Lens Requirements’",
+          "quote": "Acceptable sampling methods include: ANSI/ASQC Z1.4/1993, Sampling Procedures and Tables for Inspection by Attributes ISO 2859-1/1999, Sampling Procedures for Inspection by Attributes -- Part 1: Sampling Schemes Indexed by Acceptance Quality Limit (AQL) for Lot-by-Lot Inspection MIL-STD 105, meeting an Acceptable Quality Level of 6.5, General inspection level II.",
+          "emphasis": [
+            "ANSI/ASQC Z1.4/1993",
+            "ISO 2859-1/1999",
+            "MIL-STD 105, meeting an Acceptable Quality Level of 6.5, General inspection level II"
+          ]
+        }
+      ]
+    },
+    "reg.foreign": {
+      "label": "Foreign establishments must register and list",
+      "display": "An establishment outside the United States that manufactures, prepares, propagates, compounds or processes a device imported or offered for import into the United States must register with FDA and list its devices.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Any establishment within any foreign country engaged in the manufacture, preparation, propagation, compounding, or processing of a device that is imported or offered for import into the United States shall register such establishment and list such devices"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-40",
+          "pinpoint": "s 807.40(a)",
+          "quote": "( a ) Any establishment within any foreign country engaged in the manufacture, preparation, propagation, compounding, or processing of a device that is imported or offered for import into the United States shall register such establishment and list such devices",
+          "emphasis": ["shall register such establishment and list such devices"]
+        }
+      ]
+    },
+    "reg.importbar": {
+      "label": "Unlisted devices or devices from unregistered foreign establishments may not be imported",
+      "display": "No device may be imported or offered for import unless it is listed and was made at a registered foreign establishment.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "No device may be imported or offered for import into the United States unless it is the subject of a device listing"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-40",
+          "pinpoint": "s 807.40(c)",
+          "quote": "( c ) No device may be imported or offered for import into the United States unless it is the subject of a device listing as required under subpart B of this part and is manufactured, prepared, propagated, compounded, or processed at a registered foreign establishment;",
+          "emphasis": [
+            "No device may be imported or offered for import into the United States unless it is the subject of a device listing",
+            "registered foreign establishment"
+          ]
+        }
+      ]
+    },
+    "reg.activities": {
+      "label": "Activities that count as manufacture",
+      "display": "For these rules, manufacture includes relabeling or repackaging on the way to the consumer, the initial importation of devices made by foreign establishments, and initiating specifications for devices made by another party.",
+      "kind": "fact",
+      "mustQuote": [
+        ["Repackaging or otherwise changing the container, wrapper, or labeling"],
+        ["Initial importation of devices manufactured in foreign establishments"],
+        ["Initiation of specifications for devices that are manufactured by a second party"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-3",
+          "pinpoint": "s 807.3(d)",
+          "quote": "These terms include the following activities: ( 1 ) Repackaging or otherwise changing the container, wrapper, or labeling of any device package in furtherance of the distribution of the device from the original place of manufacture to the person who makes final delivery or sale to the ultimate consumer; ( 2 ) Initial importation of devices manufactured in foreign establishments; or ( 3 ) Initiation of specifications for devices that are manufactured by a second party for subsequent commercial distribution by the person initiating specifications.",
+          "emphasis": [
+            "Repackaging or otherwise changing the container, wrapper, or labeling",
+            "Initial importation of devices manufactured in foreign establishments",
+            "Initiation of specifications for devices that are manufactured by a second party"
+          ]
+        }
+      ]
+    },
+    "reg.who": {
+      "label": "Who must register and list",
+      "display": "Registration and listing apply to anyone engaged in manufacture, including a specification developer, a repackager or relabeler, and an initial importer. An initial importer may meet its listing duty for devices it did not specify, repackage or relabel by giving the manufacturer's name and address.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Initiates or develops specifications for a device that is to be manufactured by a second party"
+        ],
+        ["Repackages or relabels a device"],
+        ["Acts as an initial importer"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-20",
+          "pinpoint": "s 807.20(a)",
+          "quote": "( 1 ) Initiates or develops specifications for a device that is to be manufactured by a second party; ( 2 ) Sterilizes or otherwise makes a device for or on behalf of a specifications developer or any other person; ( 3 ) Repackages or relabels a device;",
+          "emphasis": [
+            "Initiates or develops specifications for a device that is to be manufactured by a second party",
+            "Repackages or relabels a device"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-807-20",
+          "pinpoint": "s 807.20(a)(5)",
+          "quote": "( 5 ) Acts as an initial importer as defined in § 807.3(g) , except that initial importers may fulfill their listing obligation for any device for which they did not initiate or develop the specifications for the device or repackage or relabel the device by submitting the name and address of the manufacturer.",
+          "emphasis": [
+            "Acts as an initial importer",
+            "by submitting the name and address of the manufacturer"
+          ]
+        }
+      ]
+    },
+    "reg.wholesale": {
+      "label": "Wholesale distributors are excluded",
+      "display": "A wholesale distributor that does not manufacture, repackage, process or relabel a device does not have to register or list.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Registration and listing requirements shall not pertain to any person who acts as a wholesale distributor"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-20",
+          "pinpoint": "s 807.20(c)",
+          "quote": "( c ) Registration and listing requirements shall not pertain to any person who acts as a wholesale distributor, as defined in § 807.3(t) , and who does not manufacture, repackage, process, or relabel a device.",
+          "emphasis": [
+            "Registration and listing requirements shall not pertain to any person who acts as a wholesale distributor"
+          ]
+        }
+      ]
+    },
+    "reg.initialimporter": {
+      "label": "Definition of initial importer",
+      "display": "An initial importer is an importer that moves a device from a foreign manufacturer towards the person who makes the final sale to the consumer, without repackaging or relabeling it. FDA's registration page adds that the initial importer must be a company or individual in the United States.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Initial importer means any importer who furthers the marketing of a device from a foreign manufacturer"
+        ],
+        ["The initial importer must be a company or individual in the U.S."]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-3",
+          "pinpoint": "s 807.3(g)",
+          "quote": "( g ) Initial importer means any importer who furthers the marketing of a device from a foreign manufacturer to the person who makes the final delivery or sale of the device to the ultimate consumer or user, but does not repackage, or otherwise change the container, wrapper, or labeling of the device or device package.",
+          "emphasis": [
+            "Initial importer means any importer who furthers the marketing of a device from a foreign manufacturer"
+          ]
+        },
+        {
+          "sourceId": "us-fda-who-must-register",
+          "pinpoint": "section ‘Definitions of Establishment Activities’",
+          "quote": "The initial importer must be a company or individual in the U.S.",
+          "emphasis": ["must be a company or individual in the U.S."]
+        }
+      ]
+    },
+    "reg.consumerimporter": {
+      "label": "A consumer who receives a direct shipment counts as an importer",
+      "display": "For the registration rules, an importer is a company or individual in the United States that owns, receives or is the consignee of the foreign establishment's imported device. The consumer is not an importer unless the foreign establishment ships the device directly to the consumer.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "An importer does not include the consumer or patient who ultimately purchases, receives, or uses the device, unless the foreign establishment ships the device directly to the consumer or patient"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-3",
+          "pinpoint": "s 807.3(x)",
+          "quote": "( x ) Importer means, for purposes of this part, a company or individual in the United States that is an owner, consignee, or recipient, even if not the initial owner, consignee, or recipient, of the foreign establishment's device that is imported into the United States. An importer does not include the consumer or patient who ultimately purchases, receives, or uses the device, unless the foreign establishment ships the device directly to the consumer or patient.",
+          "emphasis": [
+            "unless the foreign establishment ships the device directly to the consumer or patient"
+          ]
+        }
+      ]
+    },
+    "reg.importers": {
+      "label": "Foreign establishments report their importers",
+      "display": "A registered foreign establishment must report, on initial registration, every year and when they change, each known importer of its devices and each person who imports or offers its devices for import.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "of any importer (defined in § 807.3(x) ) of the establishment's devices that is known to the foreign establishment"
+        ],
+        [
+          "of each person who imports or offers for import the establishment's devices into the United States"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-41",
+          "pinpoint": "s 807.41(a)",
+          "quote": "( a ) Upon initial registration, annually, and at the time of any changes, each foreign establishment required to register and list as provided in § 807.40(a) must, using the FDA electronic device registration and listing system, submit the name, address, telephone and fax numbers, email address, and registration number, if any has been assigned, of any importer (defined in § 807.3(x) ) of the establishment's devices that is known to the foreign establishment.",
+          "emphasis": [
+            "of any importer (defined in § 807.3(x) ) of the establishment's devices that is known to the foreign establishment"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-807-41",
+          "pinpoint": "s 807.41(b)",
+          "quote": "( b ) Upon initial registration, annually, and at the time of any changes, each foreign establishment required to register and list as provided in § 807.40(a) must, using the FDA electronic device registration and listing system, submit the name, address, telephone and fax numbers, email address, and registration number, if any has been assigned, of each person who imports or offers for import the establishment's devices into the United States.",
+          "emphasis": [
+            "of each person who imports or offers for import the establishment's devices into the United States"
+          ]
+        }
+      ]
+    },
+    "reg.agent": {
+      "label": "Foreign establishments designate one US agent",
+      "display": "A foreign establishment must name one United States agent, who lives or has a place of business in the United States. The agent helps FDA communicate with the establishment, answers questions about its imported products, and helps schedule inspections. A mailbox or answering service does not qualify.",
+      "kind": "fact",
+      "mustQuote": [
+        ["Each foreign establishment shall designate only one United States agent"],
+        [
+          "The United States agent shall reside or maintain a place of business in the United States"
+        ],
+        ["This definition excludes mailboxes, answering machines or services"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-40",
+          "pinpoint": "s 807.40(b)",
+          "quote": "Each foreign establishment shall designate only one United States agent and may designate the United States agent to act as its official correspondent. ( 1 ) The United States agent shall reside or maintain a place of business in the United States. ( 2 ) Upon request from FDA, the United States agent shall assist FDA in communications with the foreign establishment, respond to questions concerning the foreign establishment's products that are imported or offered for import into the United States, and assist FDA in scheduling inspections of the foreign establishment.",
+          "emphasis": [
+            "Each foreign establishment shall designate only one United States agent",
+            "The United States agent shall reside or maintain a place of business in the United States"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-807-3",
+          "pinpoint": "s 807.3(s)",
+          "quote": "( s ) United States agent means a person residing or maintaining a place of business in the United States whom a foreign establishment designates as its agent. This definition excludes mailboxes, answering machines or services, or other places where an individual acting as the foreign establishment's agent is not physically present.",
+          "emphasis": ["This definition excludes mailboxes, answering machines or services"]
+        }
+      ]
+    },
+    "reg.exemptions": {
+      "label": "Retail, optician and practitioner exemptions are limited to persons in a State",
+      "display": "The exemptions for licensed practitioners (including optometrists), retail establishments selling to the user, and dispensers such as opticians apply only to persons located in a State.",
+      "kind": "fact",
+      "mustQuote": [
+        ["are limited to those classes of persons located in any State"],
+        ["optometrists"],
+        ["retail establishments making final delivery or sale to the ultimate user"],
+        ["optician"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-65",
+          "pinpoint": "s 807.65",
+          "quote": "The exemptions in paragraphs (d) , (e) , (f) , and (i) of this section are limited to those classes of persons located in any State",
+          "emphasis": ["are limited to those classes of persons located in any State"]
+        },
+        {
+          "sourceId": "us-cfr21-807-65",
+          "pinpoint": "s 807.65(d)",
+          "quote": "( d ) Licensed practitioners, including physicians, dentists, and optometrists, who manufacture or otherwise alter devices solely for use in their practice.",
+          "emphasis": ["optometrists"]
+        },
+        {
+          "sourceId": "us-cfr21-807-65",
+          "pinpoint": "s 807.65(e)",
+          "quote": "( e ) Pharmacies, surgical supply outlets, or other similar retail establishments making final delivery or sale to the ultimate user.",
+          "emphasis": ["retail establishments making final delivery or sale to the ultimate user"]
+        },
+        {
+          "sourceId": "us-cfr21-807-65",
+          "pinpoint": "s 807.65(i)",
+          "quote": "( i ) Persons who dispense devices to the ultimate consumer or whose major responsibility is to render a service necessary to provide the consumer (i.e., patient, physician, layman, etc.) with a device or the benefits to be derived from the use of a device; for example, a hearing aid dispenser, optician,",
+          "emphasis": ["optician"]
+        }
+      ]
+    },
+    "reg.fdatable": {
+      "label": "FDA's table for foreign establishments",
+      "display": "FDA's registration page lists, for foreign establishments, that a manufacturer, contract manufacturer and foreign exporter each register, list and pay the fee. FDA defines a foreign exporter as a foreign establishment that exports a device to the United States, including a device first made in the United States and further processed abroad.",
+      "kind": "fact",
+      "mustQuote": [
+        ["Manufacturer YES 807.40(a) YES 807.40(a) YES"],
+        ["Contract Manufacturer YES 807.40(a) YES 807.40(a) YES"],
+        ["Foreign Exporter YES 807.40(a) YES 807.40(a) YES"],
+        [
+          "Foreign Exporter - A foreign establishment that exports a device to the U.S., including a device that was originally manufactured"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-who-must-register",
+          "pinpoint": "section ‘Foreign Establishments’",
+          "quote": "Contract Manufacturer YES 807.40(a) YES 807.40(a) YES",
+          "emphasis": ["Contract Manufacturer YES 807.40(a) YES 807.40(a) YES"]
+        },
+        {
+          "sourceId": "us-fda-who-must-register",
+          "pinpoint": "section ‘Foreign Establishments’",
+          "quote": "Foreign Exporter YES 807.40(a) YES 807.40(a) YES",
+          "emphasis": ["Foreign Exporter YES 807.40(a) YES 807.40(a) YES"]
+        },
+        {
+          "sourceId": "us-fda-who-must-register",
+          "pinpoint": "section ‘Foreign Establishments’",
+          "quote": "Manufacturer YES 807.40(a) YES 807.40(a) YES",
+          "emphasis": ["Manufacturer YES 807.40(a) YES 807.40(a) YES"]
+        },
+        {
+          "sourceId": "us-fda-who-must-register",
+          "pinpoint": "section ‘Definitions of Establishment Activities’",
+          "quote": "Foreign Exporter - A foreign establishment that exports a device to the U.S., including a device that was originally manufactured, prepared, propagated, compounded, or processed in the U.S. before being further manufactured, prepared, propagated, compounded, or processed in a foreign country.",
+          "emphasis": [
+            "Foreign Exporter - A foreign establishment that exports a device to the U.S., including a device that was originally manufactured"
+          ]
+        }
+      ]
+    },
+    "reg.timing": {
+      "label": "When to register",
+      "display": "A new establishment registers and lists within 30 days of starting the activity. Registration is renewed every fiscal year between October 1 and December 31, and listing information is reviewed and updated in the same period.",
+      "kind": "fact",
+      "mustQuote": [
+        ["shall register within 30 days after entering into such an operation"],
+        [
+          "Annual registration shall take place during the period beginning on October 1 and ending on December 31 of each fiscal year"
+        ],
+        [
+          "during the period beginning on October 1 and ending on December 31, owners or operators shall review and update all of their device listing information"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-807-22",
+          "pinpoint": "s 807.22(a)",
+          "quote": "shall register within 30 days after entering into such an operation and submit device listing information at that time.",
+          "emphasis": ["shall register within 30 days after entering into such an operation"]
+        },
+        {
+          "sourceId": "us-cfr21-807-22",
+          "pinpoint": "s 807.22(b)(1)",
+          "quote": "( 1 ) Annual registration for each fiscal year is required for all establishments. Annual registration shall take place during the period beginning on October 1 and ending on December 31 of each fiscal year;",
+          "emphasis": [
+            "Annual registration shall take place during the period beginning on October 1 and ending on December 31 of each fiscal year"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-807-22",
+          "pinpoint": "s 807.22(b)(3)",
+          "quote": "( 3 ) Every fiscal year, during the period beginning on October 1 and ending on December 31, owners or operators shall review and update all of their device listing information that is on file at FDA, reporting any changes or deletions to listings and any new listings that were not previously reported.",
+          "emphasis": [
+            "during the period beginning on October 1 and ending on December 31, owners or operators shall review and update all of their device listing information"
+          ]
+        }
+      ]
+    },
+    "reg.fee": {
+      "label": "Annual establishment registration fee for FY 2027",
+      "display": "The annual establishment registration fee for FY 2027 (October 1, 2026, through September 30, 2027) is $13,785.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "The annual fee for establishment registration, after adjustments, is set at $13,785 for FY 2027."
+        ],
+        ["which apply from October 1, 2026, through September 30, 2027"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-15335",
+          "pinpoint": "48134",
+          "quote": "This notice establishes the fee rates for FY 2027, which apply from October 1, 2026, through September 30, 2027,",
+          "emphasis": ["which apply from October 1, 2026, through September 30, 2027"]
+        },
+        {
+          "sourceId": "us-fr-2026-15335",
+          "pinpoint": "48138",
+          "quote": "The annual fee for establishment registration, after adjustments, is set at $13,785 for FY 2027.",
+          "emphasis": ["$13,785"]
+        }
+      ]
+    },
+    "reg.feewaiver": {
+      "label": "Small-business waiver of the annual fee is discretionary",
+      "display": "FDA may, but need not, waive the annual fee (not the initial registration) for a small business, defined by gross receipts or sales of $1,000,000 or less on its most recent US federal income tax return, if paying would be a financial hardship.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "may, but is not required to, grant a waiver of the annual establishment registration fee (excluding the initial registration)"
+        ],
+        [
+          "$1,000,000 or less in gross receipts or sales in the most recent Federal (U.S.) income tax return"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-15335",
+          "pinpoint": "48139",
+          "quote": "For FY 2027, FDA may, but is not required to, grant a waiver of the annual establishment registration fee (excluding the initial registration) to applicants that qualify as a small business if FDA finds that the establishment is a small business and paying the fee for such a year represents a financial hardship to the establishment as determined by FDA. For the purpose of the annual registration fee waiver, a small business is defined as one with $1,000,000 or less in gross receipts or sales in the most recent Federal (U.S.) income tax return",
+          "emphasis": [
+            "may, but is not required to, grant a waiver of the annual establishment registration fee (excluding the initial registration)",
+            "$1,000,000 or less in gross receipts or sales in the most recent Federal (U.S.) income tax return"
+          ]
+        }
+      ]
+    },
+    "reg.notregistered": {
+      "label": "Not registered until the fee is paid",
+      "display": "An establishment that must pay the fee is not legally registered for FY 2027 until it has registered and paid.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "is not legally registered in FY 2027 until it has completed the steps below to register and pay any applicable fee"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-15335",
+          "pinpoint": "48141",
+          "quote": "An establishment required to pay an annual establishment registration fee is not legally registered in FY 2027 until it has completed the steps below to register and pay any applicable fee",
+          "emphasis": [
+            "is not legally registered in FY 2027 until it has completed the steps below to register and pay any applicable fee"
+          ]
+        }
+      ]
+    },
+    "reg.verify": {
+      "label": "FDA checks the registration of the manufacturer, shipper and importer at entry",
+      "display": "FDA's import guidance says that when an entry is sent to FDA, it verifies that the declared manufacturer and shipper are registered, and uses its device data system to verify that the declared importer is registered.",
+      "kind": "fact",
+      "mustQuote": [
+        ["we verify that the declared manufacturer and shipper are registered with the FDA"],
+        ["We also use CDRH’s data system to verify that the declared importer is registered"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-importing-devices",
+          "pinpoint": "section ‘How does the FDA verify registration and listing?’",
+          "quote": "When an entry is transmitted to the FDA, we verify that the declared manufacturer and shipper are registered with the FDA by comparing the submitted information with CDRH’s establishment registration and listing database. We also use CDRH’s data system to verify that the declared importer is registered.",
+          "emphasis": [
+            "we verify that the declared manufacturer and shipper are registered with the FDA",
+            "We also use CDRH’s data system to verify that the declared importer is registered"
+          ]
+        }
+      ]
+    },
+    "lab.name": {
+      "label": "The label names the manufacturer, packer or distributor",
+      "display": "The label of a packaged device must name the manufacturer, packer or distributor and its place of business. If the named company is not the manufacturer, the name must be qualified, for example “Manufactured for …” or “Distributed by …”.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "shall specify conspicuously the name and place of business of the manufacturer, packer, or distributor"
+        ],
+        ["“Distributed by _____”"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-1",
+          "pinpoint": "s 801.1(a)",
+          "quote": "( a ) The label of a device in package form shall specify conspicuously the name and place of business of the manufacturer, packer, or distributor.",
+          "emphasis": [
+            "shall specify conspicuously the name and place of business of the manufacturer, packer, or distributor"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-801-1",
+          "pinpoint": "s 801.1(c)",
+          "quote": "( c ) Where a device is not manufactured by the person whose name appears on the label, the name shall be qualified by a phrase that reveals the connection such person has with such device; such as, “Manufactured for ___”, “Distributed by _____”, or any other wording that expresses the facts.",
+          "emphasis": ["“Manufactured for ___”, “Distributed by _____”"]
+        }
+      ]
+    },
+    "lab.english": {
+      "label": "Required label information in English",
+      "display": "Required label and labeling information must appear in English (or in one of the other formats the rule allows, such as permitted symbols). If the label uses a foreign language anywhere, all required label information must also appear in that language.",
+      "kind": "fact",
+      "mustQuote": [
+        ["( A ) The English language;"],
+        ["If the label contains any representation in a foreign language"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-15",
+          "pinpoint": "s 801.15(c)(1)(i)",
+          "quote": "( i ) All words, statements, and other information required by or under authority of the act to appear on the label or labeling for a device shall appear thereon in one or more of the following formats: ( A ) The English language;",
+          "emphasis": ["( A ) The English language;"]
+        },
+        {
+          "sourceId": "us-cfr21-801-15",
+          "pinpoint": "s 801.15(c)(2)",
+          "quote": "( 2 ) If the label contains any representation in a foreign language, all words, statements, and other information required by or under authority of the act to appear on the label shall appear thereon in the foreign language.",
+          "emphasis": ["If the label contains any representation in a foreign language"]
+        }
+      ]
+    },
+    "lab.udi": {
+      "label": "Unique device identifier on label and package",
+      "display": "The label of every medical device, and every device package, must bear a unique device identifier (UDI). For a class I device the UDI need not include a production identifier.",
+      "kind": "fact",
+      "mustQuote": [
+        ["The label of every medical device shall bear a unique device identifier (UDI)"],
+        ["The UDI of a class I device is not required to include a production identifier"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-20",
+          "pinpoint": "s 801.20(a)",
+          "quote": "( 1 ) The label of every medical device shall bear a unique device identifier (UDI) that meets the requirements of this sub part and part 830 of this chapter . ( 2 ) Every device package shall bear a UDI",
+          "emphasis": [
+            "The label of every medical device shall bear a unique device identifier (UDI)",
+            "Every device package shall bear a UDI"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-801-30",
+          "pinpoint": "s 801.30(d)",
+          "quote": "( d ) The UDI of a class I device is not required to include a production identifier.",
+          "emphasis": [
+            "The UDI of a class I device is not required to include a production identifier"
+          ]
+        }
+      ]
+    },
+    "lab.udiexception": {
+      "label": "UDI exception for class I devices exempt from good manufacturing practice",
+      "display": "One exception covers a class I device that FDA has by regulation exempted from the good manufacturing practice requirements of part 820. The classification texts for spectacle frames, prescription spectacle lenses and non-prescription sunglasses state an exemption from premarket notification only.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "A class I device that FDA has by regulation exempted from the good manufacturing practice requirements of part 820"
+        ],
+        ["The device is exempt from the premarket notification procedures in subpart E of part 807"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-30",
+          "pinpoint": "s 801.30(a)(2)",
+          "quote": "( 2 ) A class I device that FDA has by regulation exempted from the good manufacturing practice requirements of part 820 of this chapter",
+          "emphasis": [
+            "A class I device that FDA has by regulation exempted from the good manufacturing practice requirements of part 820"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-886-5842",
+          "pinpoint": "s 886.5842(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": [
+            "The device is exempt from the premarket notification procedures in subpart E of part 807"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-886-5844",
+          "pinpoint": "s 886.5844(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter , subject to the limitations in § 886.9",
+          "emphasis": [
+            "The device is exempt from the premarket notification procedures in subpart E of part 807"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-886-5850",
+          "pinpoint": "s 886.5850(b)",
+          "quote": "( b ) Classification. Class I (general controls). The device is exempt from the premarket notification procedures in subpart E of part 807 of this chapter subject to § 886.9",
+          "emphasis": [
+            "The device is exempt from the premarket notification procedures in subpart E of part 807"
+          ]
+        }
+      ]
+    },
+    "lab.rx": {
+      "label": "Prescription device labeling",
+      "display": "A device that is not safe except under a licensed practitioner's supervision, and so cannot carry adequate directions for lay use, is exempt from the directions-for-use requirement if it is sold only on a practitioner's order and its label bears “Rx only” or the federal caution statement.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "is not safe except under the supervision of a practitioner licensed by law to direct the use of such device"
+        ],
+        ["The symbol statement “Rx only”"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-801-109",
+          "pinpoint": "s 801.109",
+          "quote": "A device which, because of any potentiality for harmful effect, or the method of its use, or the collateral measures necessary to its use is not safe except under the supervision of a practitioner licensed by law to direct the use of such device, and hence for which “adequate directions for use” cannot be prepared, shall be exempt from section 502(f)(1) of the act if all the following conditions are met:",
+          "emphasis": [
+            "is not safe except under the supervision of a practitioner licensed by law to direct the use of such device"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-801-109",
+          "pinpoint": "s 801.109(b)",
+          "quote": "( b ) The label of the device, other than surgical instruments, bears: ( 1 ) The symbol statement “Rx only” or “℞ only”",
+          "emphasis": ["The symbol statement “Rx only”"]
+        }
+      ]
+    },
+    "chg.qmsr": {
+      "label": "The quality management system regulation applies from February 2, 2026",
+      "display": "FDA's amended quality system rule for devices, the Quality Management System Regulation, took effect on February 2, 2026. It applies to finished devices imported or offered for import into the United States, and its definition of manufacturer includes anyone who assembles a finished device, relabelers and specification developers.",
+      "kind": "fact",
+      "mustQuote": [
+        ["This rule is effective February 2, 2026."],
+        ["or that is imported or offered for import into the United States"],
+        [
+          "Manufacturer means any person who designs, manufactures, fabricates, assembles, or processes a finished device"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2024-01709",
+          "pinpoint": "7496",
+          "quote": "DATES: This rule is effective February 2, 2026.",
+          "emphasis": ["This rule is effective February 2, 2026."]
+        },
+        {
+          "sourceId": "us-cfr21-820-1",
+          "pinpoint": "s 820.1(a)(1)",
+          "quote": "( 1 ) Finished devices. The provisions of this part shall apply to any finished device, as defined in this part, intended for human use, that is manufactured in any State or Territory of the United States, the District of Columbia, or the Commonwealth of Puerto Rico, or that is imported or offered for import into the United States.",
+          "emphasis": ["or that is imported or offered for import into the United States"]
+        },
+        {
+          "sourceId": "us-cfr21-820-3",
+          "pinpoint": "s 820.3(b)",
+          "quote": "Manufacturer means any person who designs, manufactures, fabricates, assembles, or processes a finished device. Manufacturer includes, but is not limited to, those who perform the functions of contract sterilization, installation, relabeling, remanufacturing, repacking, or specification development, and initial distributors of foreign entities performing these functions.",
+          "emphasis": [
+            "Manufacturer means any person who designs, manufactures, fabricates, assembles, or processes a finished device"
+          ]
+        }
+      ]
+    },
+    "ent.ace": {
+      "label": "Data the filer sends to FDA in ACE",
+      "display": "When an entry is filed in ACE, CBP's electronic entry system, the filer must send FDA data for a medical device, including the complete FDA product code (consistent with the invoice description), the full intended use code, and the importer of record's telephone and email address.",
+      "kind": "fact",
+      "mustQuote": [
+        ["the ACE filer shall submit the following information"],
+        ["medical devices"],
+        [
+          "The Complete FDA Product Code, which must be consistent with the invoice description of the product"
+        ],
+        ["The Full Intended Use Code"],
+        ["telephone and email address of the importer of record"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-1-72",
+          "pinpoint": "s 1.72",
+          "quote": "When filing an entry in ACE, the ACE filer shall submit the following information for food contact substances, drugs, biological products, HCT/Ps, medical devices, veterinary devices, radiation-emitting electronic products, cosmetics, and tobacco products.",
+          "emphasis": ["the ACE filer shall submit the following information", "medical devices"]
+        },
+        {
+          "sourceId": "us-cfr21-1-72",
+          "pinpoint": "s 1.72(a)",
+          "quote": "( 2 ) The Complete FDA Product Code, which must be consistent with the invoice description of the product. ( 3 ) The Full Intended Use Code.",
+          "emphasis": [
+            "The Complete FDA Product Code, which must be consistent with the invoice description of the product",
+            "The Full Intended Use Code"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-1-72",
+          "pinpoint": "s 1.72(b)",
+          "quote": "( b ) Importer of record contact information, which is the telephone and email address of the importer of record.",
+          "emphasis": ["telephone and email address of the importer of record"]
+        }
+      ]
+    },
+    "ent.device": {
+      "label": "Device data: registration, listing and premarket number",
+      "display": "For a medical device the filer must also send the registration number of the foreign manufacturer or foreign exporter and the device listing number, and, for a device that has one, the premarket number.",
+      "kind": "fact",
+      "mustQuote": [
+        ["an ACE filer must submit the following information"],
+        ["Registration Number for Foreign Manufacturers, Foreign Exporters"],
+        ["Device Listing Number"],
+        ["For a medical device that has one, the Premarket Number"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-1-76",
+          "pinpoint": "s 1.76",
+          "quote": "In addition to the data required to be submitted in § 1.72 , an ACE filer must submit the following information at the time of filing entry in ACE for medical devices regulated by the FDA Center for Devices and Radiological Health.",
+          "emphasis": ["an ACE filer must submit the following information"]
+        },
+        {
+          "sourceId": "us-cfr21-1-76",
+          "pinpoint": "s 1.76(a)",
+          "quote": "( a ) Registration and listing. For a medical device, the Registration Number for Foreign Manufacturers, Foreign Exporters, and/or Domestic Manufacturers, and the Device Listing Number, required under section 510 of the Federal Food, Drug, and Cosmetic Act and part 807 of this chapter .",
+          "emphasis": [
+            "Registration Number for Foreign Manufacturers, Foreign Exporters",
+            "Device Listing Number"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-1-76",
+          "pinpoint": "s 1.76(c)",
+          "quote": "( c ) Premarket number. For a medical device that has one, the Premarket Number.",
+          "emphasis": ["For a medical device that has one, the Premarket Number"]
+        }
+      ]
+    },
+    "ent.irc": {
+      "label": "Affirmation of compliance for impact-resistant lenses",
+      "display": "For impact-resistant lenses in eyeglasses and sunglasses, the filer must also send an Affirmation of Compliance with the impact-resistance rule.",
+      "kind": "fact",
+      "mustQuote": [
+        ["For impact resistant lenses in eyeglasses and sunglasses, an Affirmation of Compliance"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-1-76",
+          "pinpoint": "s 1.76(f)",
+          "quote": "( f ) Impact resistant lens. For impact resistant lenses in eyeglasses and sunglasses, an Affirmation of Compliance with the applicable requirements of § 801.410 of this chapter .",
+          "emphasis": [
+            "For impact resistant lenses in eyeglasses and sunglasses, an Affirmation of Compliance"
+          ]
+        }
+      ]
+    },
+    "ent.verify": {
+      "label": "Devices without registration and listing are subject to refusal",
+      "display": "FDA's guidance says that if a firm lacks the required registration and listing, the product will be subject to refusal at import.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "If a firm lacks the required registration and listing, the product will be subject to refusal"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-importing-devices",
+          "pinpoint": "section ‘How does the FDA verify registration and listing?’",
+          "quote": "If a firm lacks the required registration and listing, the product will be subject to refusal.",
+          "emphasis": [
+            "If a firm lacks the required registration and listing, the product will be subject to refusal"
+          ]
+        }
+      ]
+    },
+    "ent.dm.suspended": {
+      "label": "No duty-free de minimis entry for parcels of USD 800 or less",
+      "display": "The exemption that let shipments of $800 or less enter free of duty and tax is suspended for every mode of transport, both for the international postal network and for all other modes, including express carriers.",
+      "kind": "fact",
+      "mustQuote": [
+        ["Importations not over $800"],
+        [
+          "is suspended for merchandise arriving via all modes other than through the international postal network"
+        ],
+        ["is suspended for merchandise arriving through the international postal network"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr19-10-151",
+          "pinpoint": "s 10.151(b)",
+          "quote": "( b ) The exemption provided in paragraph (a) of this section is suspended for merchandise arriving via all modes other than through the international postal network until such time as CBP determines that the application of the exemption is no longer inconsistent with the purpose of 19 U.S.C. 1321(a) , no longer jeopardizes the revenue, and no longer facilitates unlawful importations.",
+          "emphasis": [
+            "is suspended for merchandise arriving via all modes other than through the international postal network"
+          ]
+        },
+        {
+          "sourceId": "us-cfr19-145-31",
+          "pinpoint": "s 145.31",
+          "quote": "§ 145.31 Importations not over $800 in value.",
+          "emphasis": ["Importations not over $800"]
+        },
+        {
+          "sourceId": "us-cfr19-145-31",
+          "pinpoint": "s 145.31(b)",
+          "quote": "( b ) The exemption provided in paragraph (a) of this section is suspended for merchandise arriving through the international postal network until such time as CBP determines that the application of the exemption is no longer inconsistent with the purpose of 19 U.S.C. 1321(a) , no longer jeopardizes the revenue, and no longer facilitates unlawful importations.",
+          "emphasis": [
+            "is suspended for merchandise arriving through the international postal network"
+          ]
+        }
+      ]
+    },
+    "ent.type86": {
+      "label": "Type 86 entries can no longer be used",
+      "display": "CBP stated that type 86 entries, the electronic de minimis entries, may no longer be used. CBP says this leaves Entry Type 11 as the main informal entry method for these shipments, and formal entry remains an option.",
+      "kind": "fact",
+      "mustQuote": [
+        ["type 86 entries may no longer be utilized"],
+        [
+          "This leaves Entry Type 11 as the main appropriate informal entry method for these shipments, although formal entry remains an option"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2025-16802",
+          "pinpoint": "42420",
+          "quote": "E. Status of ACE Entry Type 86 Test Pursuant to section 4(c) of Executive Order 14324 directing the Secretary of Homeland Security to take all necessary actions to implement and effectuate that order, type 86 entries may no longer be utilized.",
+          "emphasis": ["type 86 entries may no longer be utilized"]
+        },
+        {
+          "sourceId": "us-fr-2026-12670",
+          "pinpoint": "37799",
+          "quote": "This leaves Entry Type 11 as the main appropriate informal entry method for these shipments, although formal entry remains an option.",
+          "emphasis": [
+            "This leaves Entry Type 11 as the main appropriate informal entry method for these shipments, although formal entry remains an option"
+          ]
+        }
+      ]
+    },
+    "ent.informal": {
+      "label": "Informal entry is limited to $2,500",
+      "display": "Informal entry is available for shipments not exceeding $2,500 in value. For express consignment operators and carriers the same limit applies, but informal entry may not be used for prohibited or restricted merchandise.",
+      "kind": "fact",
+      "mustQuote": [
+        ["Shipments of merchandise not exceeding $2,500 in value"],
+        [
+          "Informal entry procedures may generally be used for shipments not exceeding $2,500 in value which are imported by express consignment operators and carriers"
+        ],
+        ["may not be used for prohibited or restricted merchandise"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr19-143-21",
+          "pinpoint": "s 143.21(a)",
+          "quote": "( a ) Shipments of merchandise not exceeding $2,500 in value (except for articles valued in excess of $250 classified in Chapter 99, Subchapters III and IV, HTSUS);",
+          "emphasis": ["Shipments of merchandise not exceeding $2,500 in value"]
+        },
+        {
+          "sourceId": "us-cfr19-128-24",
+          "pinpoint": "s 128.24(a)",
+          "quote": "Informal entry procedures may generally be used for shipments not exceeding $2,500 in value which are imported by express consignment operators and carriers. Individual shipments valued at $2,500 or less may be consolidated on one entry. Such procedures, however, may not be used for prohibited or restricted merchandise, merchandise which is subject to a quota or other quantitative restraints, or for any articles precluded from informal entry procedures by virtue of section 498, Tariff Act of 1930, as amended, ( 19 U.S.C. 1498 ).",
+          "emphasis": [
+            "Informal entry procedures may generally be used for shipments not exceeding $2,500 in value which are imported by express consignment operators and carriers",
+            "may not be used for prohibited or restricted merchandise"
+          ]
+        }
+      ]
+    },
+    "ent.mail": {
+      "label": "Mail subject to another agency's requirements needs formal entry",
+      "display": "A mail shipment subject to the requirements of another government agency requires formal entry. Compliance with that rule is required from January 20, 2027.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "Formal entry is required for any mail shipment subject to the requirements of another government agency"
+        ],
+        ["The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr19-145-12",
+          "pinpoint": "s 145.12(a)(2)(v)",
+          "quote": "( v ) Formal entry is required for any mail shipment subject to the requirements of another government agency.",
+          "emphasis": [
+            "Formal entry is required for any mail shipment subject to the requirements of another government agency"
+          ]
+        },
+        {
+          "sourceId": "us-fr-2026-21600",
+          "pinpoint": "66639",
+          "quote": "DATES: The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027.",
+          "emphasis": [
+            "The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027"
+          ]
+        }
+      ]
+    },
+    "ent.personal": {
+      "label": "Personal importation covers goods not for further sale",
+      "display": "FDA defines a personal importation as a product not for further sale or distribution into U.S. commerce, and lists a shipment that appears to be intended for commercial distribution as a reason to refuse a personal importation.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "A personal importation is a product not for further sale or distribution into U.S. commerce"
+        ],
+        ["Shipment appears to be intended for commercial distribution"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-personal-importation",
+          "pinpoint": "section ‘What is personal importation?’",
+          "quote": "A personal importation is a product not for further sale or distribution into U.S. commerce.",
+          "emphasis": [
+            "A personal importation is a product not for further sale or distribution into U.S. commerce"
+          ]
+        },
+        {
+          "sourceId": "us-fda-personal-importation",
+          "pinpoint": "section ‘When would the FDA refuse a personal importation?’",
+          "quote": "Product is on an FDA import alert for previous violations . Shipment appears to be intended for commercial distribution.",
+          "emphasis": ["Shipment appears to be intended for commercial distribution"]
+        }
+      ]
+    },
+    "ent.notice": {
+      "label": "Notice of possible refusal goes to the importer of record",
+      "display": "If a device may be refused admission, FDA gives the owner or consignee a written or electronic notice stating the reasons and a period in which to introduce testimony. The owner or consignee is the importer of record.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "shall give the owner or consignee a written or electronic notice to that effect, stating the reasons therefor"
+        ],
+        ["an opportunity to introduce testimony"],
+        ["namely, the “importer of record.”"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-cfr21-1-94",
+          "pinpoint": "s 1.94(a)",
+          "quote": "( a ) If it appears that the article may be subject to refusal of admission or that the article is a drug or device that may be subject to destruction under section 801(a) of the Federal Food, Drug, and Cosmetic Act, the division director shall give the owner or consignee a written or electronic notice to that effect, stating the reasons therefor. The notice shall specify a place and a period of time during which the owner or consignee shall have an opportunity to introduce testimony.",
+          "emphasis": [
+            "shall give the owner or consignee a written or electronic notice to that effect, stating the reasons therefor",
+            "an opportunity to introduce testimony"
+          ]
+        },
+        {
+          "sourceId": "us-cfr21-1-83",
+          "pinpoint": "s 1.83(a)",
+          "quote": "( a ) The term owner or consignee means the person who makes entry under the provisions of section 484 of the Tariff Act of 1930, as amended ( 19 U.S.C. 1484 ), namely, the “importer of record.”",
+          "emphasis": ["namely, the “importer of record.”"]
+        }
+      ]
+    },
+    "ent.window": {
+      "label": "Time to respond to a detention",
+      "display": "FDA's guidance says its procedures allow 10 business days from the date of detention, and the notice generally gives 20 calendar days.",
+      "kind": "fact",
+      "mustQuote": [
+        ["allows 10 business days from the date of detention"],
+        ["generally specifies a timeframe of 20 calendar days following the date of detention"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-detention-hearing",
+          "pinpoint": "section ‘What is the “respond by” date on the Notice of Detention and Hearing?’",
+          "quote": "FDA’s Regulatory Procedures Manual allows 10 business days from the date of detention. To allow for weekends, holidays, and mailing time the Notice of FDA Action generally specifies a timeframe of 20 calendar days following the date of detention shown on the notice.",
+          "emphasis": [
+            "allows 10 business days from the date of detention",
+            "generally specifies a timeframe of 20 calendar days following the date of detention"
+          ]
+        }
+      ]
+    },
+    "ent.refused": {
+      "label": "A refused shipment is exported or destroyed within 90 days",
+      "display": "FDA's guidance says a refused shipment must be destroyed or exported under CBP and FDA supervision within 90 days of the refusal notice, and that FDA has no authority to extend that period.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "must either be destroyed or exported under the supervision of Customs and Border Protection (CBP) and FDA within 90 days"
+        ],
+        ["No, FDA has no authority to grant such extensions"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-import-refusals",
+          "pinpoint": "section ‘What is an import refusal?’",
+          "quote": "A refused shipment must either be destroyed or exported under the supervision of Customs and Border Protection (CBP) and FDA within 90 days of the date of the Notice of FDA Action (Refusal Notice).",
+          "emphasis": [
+            "must either be destroyed or exported under the supervision of Customs and Border Protection (CBP) and FDA within 90 days"
+          ]
+        },
+        {
+          "sourceId": "us-fda-import-refusals",
+          "pinpoint": "section ‘Can I request an extension beyond the 90 days to FDA?’",
+          "quote": "Can I request an extension beyond the 90 days to FDA? No, FDA has no authority to grant such extensions.",
+          "emphasis": ["No, FDA has no authority to grant such extensions"]
+        }
+      ]
+    },
+    "ent.mailvalue": {
+      "label": "Mailed devices of $2,500 or less may be destroyed",
+      "display": "FDA's guidance says a device imported through international mail, valued at $2,500 or less, for which the notice says it is potentially subject to destruction, is subject to refusal and possible destruction.",
+      "kind": "fact",
+      "mustQuote": [
+        ["imported through international mail, is valued at $2,500 or less"],
+        ["subject to refusal and possible destruction"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fda-detention-hearing",
+          "pinpoint": "section ‘The Notice of FDA Action I received indicates that my product may be destroyed. What does that mean?’",
+          "quote": "If your product is a drug or device that was imported through international mail, is valued at $2,500 or less, and you received a Notice of FDA Action indicating that the drug or device is potentially subject to destruction, then FDA made the determination that the drug or device product violates the law and is subject to refusal and possible destruction.",
+          "emphasis": [
+            "imported through international mail, is valued at $2,500 or less",
+            "subject to refusal and possible destruction"
+          ]
+        }
+      ]
+    },
+    "chg.dm": {
+      "label": "De minimis suspended since August 29, 2025",
+      "display": "The duty-free de minimis exemption stopped applying to shipments entered on or after August 29, 2025, regardless of value, country of origin, mode of transportation or method of entry.",
+      "kind": "fact",
+      "mustQuote": [
+        ["shall no longer apply to any shipment"],
+        ["regardless of value, country of origin, mode of transportation, or method of entry"],
+        ["on or after 12:01 a.m. eastern daylight time on August 29, 2025"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2025-16802",
+          "pinpoint": "42419",
+          "quote": "Consistent with Executive Order 14324, the duty-free de minimis exemption provided under 19 U.S.C. 1321(a)(2)(C) shall no longer apply to any shipment of articles not covered by 50 U.S.C. 1702(b), regardless of value, country of origin, mode of transportation, or method of entry, that is entered for consumption, or withdrawn from warehouse for consumption, on or after 12:01 a.m. eastern daylight time on August 29, 2025.",
+          "emphasis": [
+            "shall no longer apply to any shipment",
+            "regardless of value, country of origin, mode of transportation, or method of entry",
+            "on or after 12:01 a.m. eastern daylight time on August 29, 2025"
+          ]
+        }
+      ]
+    },
+    "chg.reg": {
+      "label": "Suspension written into CBP's regulations from June 24, 2026",
+      "display": "CBP wrote the suspension into its regulations by two interim final rules. The rule for express and other non-postal modes took effect on June 24, 2026. In the rule for the international postal network, only the suspension in 19 CFR 145.31 took effect on June 24, 2026; the rest of that rule took effect on July 24, 2026.",
+      "kind": "fact",
+      "mustQuote": [
+        ["This interim final rule is effective on June 24, 2026"],
+        [
+          "This interim final rule is effective on July 24, 2026, except for amendatory instruction 4 (19 CFR 145.31), which is effective on June 24, 2026"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-12670",
+          "pinpoint": "37789",
+          "quote": "DATES: This interim final rule is effective on June 24, 2026.",
+          "emphasis": ["This interim final rule is effective on June 24, 2026"]
+        },
+        {
+          "sourceId": "us-fr-2026-12669",
+          "pinpoint": "37801",
+          "quote": "DATES: Effective date: This interim final rule is effective on July 24, 2026, except for amendatory instruction 4 (19 CFR 145.31), which is effective on June 24, 2026.",
+          "emphasis": [
+            "This interim final rule is effective on July 24, 2026, except for amendatory instruction 4 (19 CFR 145.31), which is effective on June 24, 2026"
+          ]
+        }
+      ]
+    },
+    "chg.fior": {
+      "label": "Foreign importers of record: new rule from January 5, 2027",
+      "display": "From January 5, 2027, a foreign importer of record may enter merchandise for consumption only under new conditions: one not validated through CBP's CTPAT programme must designate a licensed customs broker validated through CTPAT to make entry or act as importer of record. The restriction applies where a formal entry is required, or where an informal entry must be filed on CBP Form 3461 or CBP Form 7501 or their electronic equivalents. Customs brokers may ask for delayed compliance with their new duties and must comply fully no later than May 6, 2027.",
+      "kind": "fact",
+      "mustQuote": [
+        ["This interim final rule is effective on January 5, 2027"],
+        [
+          "A foreign importer of record, as defined in Sec. 110.3 of this chapter, may not enter merchandise for consumption except pursuant to the requirements in paragraph (b)"
+        ],
+        [
+          "must designate a customs broker licensed under 19 U.S.C. 1641 who is validated through the CTPAT program"
+        ],
+        ["to make entry or act as the importer of record for the entry"],
+        [
+          "for which a formal entry is required to be filed or, if an informal entry is filed, for which an informal entry is required to be filed on CBP Form 3461 or CBP Form 7501, or their electronic equivalents"
+        ],
+        ["licensed customs brokers may submit requests for delayed compliance"],
+        [
+          "All customs brokers are expected to be in full compliance with the requirements of this rule no later than May 6, 2027"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-22735",
+          "pinpoint": "69977",
+          "quote": "DATES: This interim final rule is effective on January 5, 2027. As explained in Section VII, licensed customs brokers may submit requests for delayed compliance with the changes in Sec. 111.29 of title 19 of the Code of Federal Regulations (19 CFR 111.29) prior to January 5, 2027. All customs brokers are expected to be in full compliance with the requirements of this rule no later than May 6, 2027.",
+          "emphasis": [
+            "This interim final rule is effective on January 5, 2027",
+            "licensed customs brokers may submit requests for delayed compliance",
+            "All customs brokers are expected to be in full compliance with the requirements of this rule no later than May 6, 2027"
+          ]
+        },
+        {
+          "sourceId": "us-fr-2026-22735",
+          "pinpoint": "70006",
+          "quote": "Sec. 141.21 Entry by foreign importer of record. (a) A foreign importer of record, as defined in Sec. 110.3 of this chapter, may not enter merchandise for consumption except pursuant to the requirements in paragraph (b) of this section. This restriction is applicable to merchandise entered for consumption (Sec. 141.0a(f)) for which a formal entry is required to be filed or, if an informal entry is filed, for which an informal entry is required to be filed on CBP Form 3461 or CBP Form 7501, or their electronic equivalents.",
+          "emphasis": [
+            "A foreign importer of record, as defined in Sec. 110.3 of this chapter, may not enter merchandise for consumption except pursuant to the requirements in paragraph (b)",
+            "for which a formal entry is required to be filed or, if an informal entry is filed, for which an informal entry is required to be filed on CBP Form 3461 or CBP Form 7501, or their electronic equivalents"
+          ]
+        },
+        {
+          "sourceId": "us-fr-2026-22735",
+          "pinpoint": "70006",
+          "quote": "(2) If the foreign importer of record is not validated through the CTPAT program, the foreign importer of record must designate a customs broker licensed under 19 U.S.C. 1641 who is validated through the CTPAT program (6 U.S.C. 961(a)) to make entry or act as the importer of record for the entry.",
+          "emphasis": [
+            "must designate a customs broker licensed under 19 U.S.C. 1641 who is validated through the CTPAT program",
+            "to make entry or act as the importer of record for the entry"
+          ]
+        }
+      ]
+    },
+    "chg.mail": {
+      "label": "Formal entry for regulated mail from January 20, 2027",
+      "display": "From January 20, 2027, mail shipments subject to another government agency's requirements need formal entry (see Import entry above).",
+      "kind": "fact",
+      "mustQuote": [
+        ["The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-21600",
+          "pinpoint": "66639",
+          "quote": "DATES: The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027.",
+          "emphasis": [
+            "The compliance date for 19 CFR 145.12(a)(2)(v) and (vi) is January 20, 2027"
+          ]
+        }
+      ]
+    },
+    "chg.repeal": {
+      "label": "Statutory end of de minimis on July 1, 2027",
+      "display": "CBP records that legislation enacted on July 4, 2025 terminates the de minimis exemption effective July 1, 2027.",
+      "kind": "fact",
+      "mustQuote": [
+        ["enacted the termination of the de minimis exemption effective July 1, 2027"],
+        ["On July 4, 2025, the President signed into law"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-12670",
+          "pinpoint": "37798",
+          "quote": "On July 4, 2025, the President signed into law the ``One Big Beautiful Bill'' Act, which, among other things, enacted the termination of the de minimis exemption effective July 1, 2027.",
+          "emphasis": [
+            "On July 4, 2025, the President signed into law",
+            "enacted the termination of the de minimis exemption effective July 1, 2027"
+          ]
+        }
+      ]
+    },
+    "chg.lvs": {
+      "label": "Proposed rule on low-value shipments",
+      "display": "CBP has proposed changing the filing requirements for informal entries of goods valued at $2,500 or less and creating a new electronic informal entry type for mail. This is a proposal, not law. Comments were due by December 7, 2026.",
+      "kind": "fact",
+      "mustQuote": [
+        [
+          "This document proposes to amend the U.S. Customs and Border Protection regulations to modify filing requirements for informal entries of goods valued at $2,500 or less and to establish a new electronic informal entry type for merchandise entering through the mail environment"
+        ],
+        ["Comments on the rule must be received on or before December 7, 2026"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "us-fr-2026-20650",
+          "pinpoint": "64532",
+          "quote": "SUMMARY: This document proposes to amend the U.S. Customs and Border Protection regulations to modify filing requirements for informal entries of goods valued at $2,500 or less and to establish a new electronic informal entry type for merchandise entering through the mail environment.",
+          "emphasis": [
+            "This document proposes to amend the U.S. Customs and Border Protection regulations to modify filing requirements for informal entries of goods valued at $2,500 or less and to establish a new electronic informal entry type for merchandise entering through the mail environment"
+          ]
+        },
+        {
+          "sourceId": "us-fr-2026-20650",
+          "pinpoint": "64532",
+          "quote": "DATES: Comments on the rule must be received on or before December 7, 2026.",
+          "emphasis": ["Comments on the rule must be received on or before December 7, 2026"]
+        }
+      ]
+    }
+  }
+}
