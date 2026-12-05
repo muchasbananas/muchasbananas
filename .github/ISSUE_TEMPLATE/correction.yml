@@ -1,0 +1,65 @@
+name: Suggest a correction
+description: Tell us a fact on the site is wrong, and show us where the official source says so.
+title: "[Correction] "
+labels:
+  - correction
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep this information accurate. You don't need any technical knowledge: just fill in the boxes below in plain words.
+
+        If you came here from a "Suggest a correction" link, the first boxes are already filled in for you.
+  - type: input
+    id: page
+    attributes:
+      label: Which page is wrong?
+      description: The web address of the page. Leave it as it is if it is already filled in.
+      placeholder: https://muchasbananas.com/customs/countries/de
+  - type: input
+    id: claim
+    attributes:
+      label: Which fact is wrong?
+      description: Filled in for you if you used the link on the page. Otherwise, name the fact, for example "Standard VAT rate".
+  - type: textarea
+    id: current_value
+    attributes:
+      label: What does the page say now?
+      description: Copy what the page shows today.
+  - type: textarea
+    id: proposed_value
+    attributes:
+      label: What should it say?
+      description: The correct value or wording.
+      placeholder: "For example: 19%"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Where does the official source say this?
+      description: Paste the web address of a government or legal website only, such as a tax authority, customs authority, official journal, or law database. News sites, blogs, and other companies' websites can't be used as proof.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Copy the exact sentence that proves it — any language
+      description: Copy and paste the sentence from that website word for word, in its original language. Please don't translate or summarise it.
+    validations:
+      required: true
+  - type: input
+    id: pinpoint
+    attributes:
+      label: Where on that page is it? (optional)
+      description: The article, section, paragraph, or page number, if there is one. For example "Article 12, paragraph 1" or "page 4".
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag and drop a screenshot of the sentence here, or click this box and paste it.
+  - type: markdown
+    attributes:
+      value: |
+        **What happens next:** we treat your suggestion as a lead. Someone on our side opens the official source, checks the sentence and the date it applies from, and saves a copy as evidence. If it checks out, we fix the page and link the change here. If it doesn't, we explain why in a reply. Either way, you'll get an answer on this page.

@@ -1,0 +1,34 @@
+---
+interface Props {
+  pageUrl: string;
+  claimId: string;
+  claimLabel: string;
+  currentValue: string;
+}
+
+const { pageUrl, claimId, claimLabel, currentValue } = Astro.props;
+
+// Keys must match the field ids in .github/ISSUE_TEMPLATE/correction.yml.
+const params: Record<string, string> = {
+  template: "correction.yml",
+  title: `[Correction] ${claimLabel}`,
+  page: pageUrl,
+  claim: claimId,
+  current_value: currentValue,
+};
+
+const query = Object.entries(params)
+  .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+  .join("&");
+const href = `https://github.com/MuchasBananas/muchasbananas/issues/new?${query}`;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+  aria-label={`Suggest a correction to ${claimLabel} (opens GitHub in a new tab)`}
+>
+  Suggest a correction
+</a>
