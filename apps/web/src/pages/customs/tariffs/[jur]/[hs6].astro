@@ -27,11 +27,12 @@ const { jur, entry } = Astro.props;
 const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
   [string, { ratePct: number; program: string; proofRequired?: string; docCode?: string }]
 >;
+import UnverifiedLabel from "../../../../components/UnverifiedLabel.astro";
 ---
 
 <Layout
   title={`${jur} Tariff HS ${entry.hs6} (${entry.mfnRatePct}% MFN) — Muchas Bananas`}
-  description={`Normalized ${jur} customs duty rate for HS6 ${entry.hs6} (${entry.description}): ${entry.mfnRatePct}% MFN and ${ftaList.length} preferential FTA partner origins.`}
+  description={`${jur} customs duty data for HS6 ${entry.hs6} (${entry.description}): MFN rate and preferential origins. Unverified: evidence pending.`}
   activeNav="customs"
 >
   <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
@@ -49,6 +50,9 @@ const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
       </div>
     </header>
 
+    <UnverifiedLabel banner />
+
+    <UnverifiedLabel />
     <div class="grid gap-4 sm:grid-cols-3">
       <div class="rounded-lg border p-4">
         <p class="text-xs text-muted-foreground">MFN Duty Rate</p>
@@ -70,7 +74,7 @@ const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
 
     {ftaList.length > 0 && (
       <section class="space-y-3">
-        <h2 class="text-lg font-semibold tracking-tight">Preferential FTA Rates</h2>
+        <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Preferential FTA Rates <UnverifiedLabel /></h2>
         <div class="rounded-lg border overflow-hidden">
           <table class="w-full text-sm">
             <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
@@ -112,7 +116,7 @@ const ftaList = Object.entries(entry.ftaRates ?? {}) as Array<
               <span class="font-mono font-semibold text-foreground">[1]</span>
               <span class="font-medium text-foreground">{jur} Official Customs Tariff Schedule (HS {entry.hs6})</span>
             </div>
-            <span class="font-mono text-[11px] text-muted-foreground">verified {entry.readDate}</span>
+            <span class="font-mono text-[11px] text-muted-foreground">read {entry.readDate}</span>
           </div>
           <a
             href={entry.sourceUrl}

@@ -11,6 +11,7 @@ import {
 
 const jurisdictions = Object.keys(TARIFF_FILES) as TariffJurKey[];
 const countries = Object.values(VAT_COUNTRIES).sort((a, b) => a.name.localeCompare(b.name));
+import UnverifiedLabel from "../../components/UnverifiedLabel.astro";
 ---
 
 <Layout title="Customs API Coverage — Muchas Bananas" activeNav="customs">
@@ -22,6 +23,8 @@ const countries = Object.values(VAT_COUNTRIES).sort((a, b) => a.name.localeCompa
         Normalized government tariff schedules across Top-7 jurisdictions, 38-country VAT/GST &amp; 3-way de minimis metadata, and deep compliance guides.
       </p>
     </div>
+
+    <UnverifiedLabel banner />
 
     <section class="space-y-4">
       <h2 class="text-lg font-semibold tracking-tight">Top-7 Tariff Jurisdictions</h2>
@@ -55,7 +58,7 @@ const countries = Object.values(VAT_COUNTRIES).sort((a, b) => a.name.localeCompa
     </section>
 
     <section class="space-y-4">
-      <h2 class="text-lg font-semibold tracking-tight">Compliance Guides</h2>
+      <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Compliance Guides <UnverifiedLabel /></h2>
       <div class="grid gap-4 sm:grid-cols-3">
         {COMPLIANCE_GUIDES.map((g) => (
           <a
@@ -73,8 +76,8 @@ const countries = Object.values(VAT_COUNTRIES).sort((a, b) => a.name.localeCompa
     </section>
 
     <section class="space-y-4">
-      <h2 class="text-lg font-semibold tracking-tight">
-        38-Country VAT, Valuation Base &amp; De Minimis Guides
+      <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">
+        38-Country VAT, Valuation Base &amp; De Minimis Guides <UnverifiedLabel />
       </h2>
       <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {countries.map((c) => (
