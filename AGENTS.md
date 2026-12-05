@@ -53,13 +53,19 @@ Format references in OSCOLA (Oxford University Standard for the Citation of Lega
 - Foreign statute: `Umsatzsteuergesetz 1994 (Austria), BGBl 663/1994 as amended by BGBl I 37/2026, s 10(1) <https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10&FassungVom=2026-12-05> accessed 5 December 2026.`
 - Official web guidance: `HM Revenue & Customs, 'VAT rates' (GOV.UK) <https://www.gov.uk/vat-rates> accessed 5 December 2026.`
 
-### Transitional rule: pages not yet migrated
+### Verified and unverified pages
 
-Claim-level evidence (pinpoint, verbatim quote, capture) is being added country by country. Until a page or text has been migrated:
+Every page that shows legal or fiscal values is in one of two states.
 
-- It must carry a visible "Unverified — evidence pending" label next to every legal or fiscal value it shows. A legacy registry citation does not remove the label.
-- No new legal claim may be published without either full evidence under this standard or that label. Adding an unlabelled, unevidenced claim is a build-breaking defect, not a follow-up.
-- Marketing and summary copy (the homepage, `llms.txt`, OpenAPI descriptions, README) must not state legal specifics (rates, thresholds, dates, scopes) beyond what a verified country page backs. Where it mentions such a fact, it must link to that page instead of restating the evidence.
+**Verified.** The page has claim-level evidence (for country pages, a file in `rules/evidence/claims/`). Every value it displays is a claim with evidence that meets this standard, or a labelled Muchas Bananas policy. The build checks in "Updating pages" apply to every verified page, with no exceptions: a displayed value without evidence fails the build.
+
+**Unverified.** The page has not been migrated yet. Its values come from the legacy data and registry citations, which do not meet this standard. Until it is migrated:
+
+- The page carries a visible "Unverified — evidence pending" label at the top, and again on every table, card group, or section that shows legal or fiscal values (rates, thresholds, dates, scopes, formats). A label per cell is not required. A legacy citation never replaces the label.
+- No new legal or fiscal claim may be added to an unverified page. To add one, migrate the page first: give every value on it claim-level evidence, which makes it verified. Correcting a wrong existing value on an unverified page is allowed: confirm it against the primary source as in "Updating pages" steps 1 and 3, and give the source, pinpoint, quote, version in force, and access date in the pull request. The label stays until the page is migrated.
+- The build checks do not run on unverified pages, because they have no claim-level evidence to check. The label is what tells the reader that.
+
+Unverified pages today: country pages without a claims file, tariff pages, compliance guides, and the rates shown in the customs index. Marketing and summary copy (the homepage, `llms.txt`, OpenAPI descriptions, README) must not state legal specifics (rates, thresholds, dates, scopes) beyond what a verified page backs. Where it mentions such a fact, it links to that page instead of restating it.
 
 ### When data and source disagree
 
@@ -71,12 +77,12 @@ If a source blocks automated fetching (WAF, single-page app), do not mark it ver
 
 ### Updating pages
 
-When you add or change any published fact:
+When you add or change any published fact on a verified page (for unverified pages, see above):
 
 1. Fetch the primary source and confirm the value in the version in force today.
 2. Run the capture tool to produce the highlighted crop, page copy, and hash.
 3. Add the evidence to the claim, with pinpoint, quote, translation, and access date.
-4. Run the tests. The build must fail if any displayed claim lacks evidence, if a quote does not contain its claimed value, if a capture file is missing, or if a source URL is not an official government or legal domain.
+4. Run the tests. For every verified page, the build must fail if any displayed value lacks evidence, if a quote does not contain its claimed value, if a quote is not in the section its pinpoint names, if a capture file is missing, or if a source URL is not an official government or legal domain.
 5. Never weaken, skip, or special-case these checks to make a build pass. Fix the data or the evidence.
 
 ## Handling correction suggestions
@@ -94,7 +100,7 @@ Readers report wrong facts through the "Suggest a correction" form (`.github/ISS
 
 ### If the source confirms the suggestion
 
-1. Follow "Updating pages": run the capture tool, add the full evidence, run the tests.
+1. On a verified page, follow "Updating pages": run the capture tool, add the full evidence, run the tests. On an unverified page, follow the correction rule in "Verified and unverified pages".
 2. Open a pull request that links the issue (`Refs #123`) and lists the source, pinpoint, quote, version in force, and access date.
 3. Never merge. A human reviews and merges.
 

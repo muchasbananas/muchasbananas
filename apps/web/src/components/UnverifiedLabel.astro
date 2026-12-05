@@ -1,0 +1,26 @@
+---
+/**
+ * "Unverified — evidence pending" (AGENTS.md, "Verified and unverified pages"). Use `banner` once at
+ * the top of an unverified page and the default badge on every table, card group, or section
+ * that shows legal or fiscal values.
+ */
+interface Props {
+  banner?: boolean;
+}
+const { banner = false } = Astro.props;
+---
+
+{banner ? (
+  <div class="rounded-lg border border-amber-600/40 bg-amber-50 p-4 text-xs text-amber-900 leading-relaxed" role="note">
+    <p class="font-medium">Unverified — evidence pending</p>
+    <p>
+      The values on this page have not yet been checked against primary sources to our citation
+      standard. The references point to a source, but their quotes do not necessarily prove the
+      values shown. Do not rely on them.
+    </p>
+  </div>
+) : (
+  <span class="rounded-full border border-amber-600/40 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900 align-middle">
+    Unverified — evidence pending
+  </span>
+)}

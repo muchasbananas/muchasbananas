@@ -16,11 +16,15 @@ body:
       label: Which page is wrong?
       description: The web address of the page. Leave it as it is if it is already filled in.
       placeholder: https://muchasbananas.com/customs/countries/de
+    validations:
+      required: true
   - type: input
     id: claim
     attributes:
       label: Which fact is wrong?
       description: Filled in for you if you used the link on the page. Otherwise, name the fact, for example "Standard VAT rate".
+    validations:
+      required: true
   - type: textarea
     id: current_value
     attributes:
