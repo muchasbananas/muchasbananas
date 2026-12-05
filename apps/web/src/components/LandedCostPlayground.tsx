@@ -56,7 +56,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     importTaxRatePct: number;
     importTax: MoneyOut;
-    iossSalesVat?: MoneyOut;
+    salesVat?: MoneyOut;
     lineLandedTotal: MoneyOut;
   }>;
   totals: {
@@ -68,7 +68,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     unionHandlingFee: MoneyOut;
     importTax: MoneyOut;
-    iossSalesVat?: MoneyOut;
+    salesVat?: MoneyOut;
     checkoutTotal: MoneyOut;
     dueOnDelivery: MoneyOut;
     landedTotal: MoneyOut;
@@ -469,15 +469,15 @@ export function LandedCostPlayground() {
                 </div>
                 <div className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">VAT / GST</p>
-                  {(result.totals.iossSalesVat?.amount ?? 0) > 0 && (
+                  {(result.totals.salesVat?.amount ?? 0) > 0 && (
                     <p className="mt-1 text-lg font-semibold font-mono">
-                      {fmt(result.totals.iossSalesVat as MoneyOut)}
+                      {fmt(result.totals.salesVat as MoneyOut)}
                       <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                        IOSS sales VAT (at checkout)
+                        VAT on the sale (at checkout)
                       </span>
                     </p>
                   )}
-                  {((result.totals.iossSalesVat?.amount ?? 0) === 0 ||
+                  {((result.totals.salesVat?.amount ?? 0) === 0 ||
                     result.totals.importTax.amount > 0) && (
                     <p className="mt-1 text-lg font-semibold font-mono">
                       {fmt(result.totals.importTax)}
@@ -540,7 +540,7 @@ export function LandedCostPlayground() {
                         <TableCell className="text-right font-mono text-xs">
                           {fmt({
                             ...line.importTax,
-                            amount: line.importTax.amount + (line.iossSalesVat?.amount ?? 0),
+                            amount: line.importTax.amount + (line.salesVat?.amount ?? 0),
                           })}
                         </TableCell>
                         <TableCell className="text-right font-mono text-xs font-medium">

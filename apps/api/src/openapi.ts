@@ -68,7 +68,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and an iossSalesVat. For EU imports under IOSS, importTax is zero and VAT on the sale is reported in iossSalesVat (lines and totals); it is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. collection.assumptions lists facts the collection split depends on that the request does not establish.",
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see https://muchasbananas.com/customs/countries/gb and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. collection.assumptions lists facts the collection split depends on that the request does not establish.",
               content: { "application/json": { schema: { type: "object" } } },
             },
             "400": {
@@ -203,7 +203,18 @@ export function buildOpenApiSpec() {
             euIossImport: {
               type: "boolean",
               description:
-                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). It decides whether a line with a preferential rate pays the EU low-value duty instead, and whether VAT is reported as import VAT (importTax) or as IOSS sales VAT collected at checkout (iossSalesVat) (see https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty). If omitted where it matters, the quote assumes non-IOSS and adds an unknowns[] warning.",
+                "EU only. Whether the goods are imported under the Import One-Stop Shop (IOSS). It decides whether a line with a preferential rate pays the EU low-value duty instead, and whether VAT is reported as import VAT (importTax) or as IOSS sales VAT collected at checkout (salesVat) (see https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty). If omitted where it matters, the quote assumes non-IOSS and adds an unknowns[] warning.",
+            },
+            gbSellerVatRegistered: {
+              type: "boolean",
+              description:
+                "GB only. Whether the seller is registered for UK VAT. For a GB low-value consignment, UK VAT is due on the sale and reported as salesVat, not as importTax, and the seller must be registered to charge it. If this is false, the quote adds a blocking GB_SELLER_VAT_REGISTRATION_REQUIRED entry to unknowns[]; if omitted, a warning with the same code.",
+            },
+            buyerIdsProvided: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              description:
+                "Buyer identifiers collected at checkout, keyed by the destination's checkoutBuyerIds field (for example vat_number). For a GB low-value consignment with buyerType B2B, a vat_number moves the VAT to the customer by reverse charge; without one the quote treats the sale as B2C and adds a GB_B2B_VAT_NUMBER_NOT_PROVIDED warning.",
             },
             items: {
               type: "array",

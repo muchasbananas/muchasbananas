@@ -288,24 +288,24 @@ describe("quoteLandedCost() core customs engine", () => {
 
       // IOSS, DDP: 19% of (50.00 goods + 3.00 duty + 2.00 fee charged at checkout) = 10.45
       expect(ioss.totals.importTax.amount).toBe(0);
-      expect(ioss.totals.iossSalesVat.amount).toBe(1045);
-      expect(ioss.lines[0]?.iossSalesVat.amount).toBe(1045);
+      expect(ioss.totals.salesVat.amount).toBe(1045);
+      expect(ioss.lines[0]?.salesVat.amount).toBe(1045);
       expect(ioss.totals.checkoutTotal.amount).toBe(5000 + 300 + 200 + 1045);
       expect(ioss.totals.dueOnDelivery.amount).toBe(0);
-      expect(ioss.collection.collectedAtCheckout).toContain("ioss_sales_vat");
+      expect(ioss.collection.collectedAtCheckout).toContain("sales_vat");
 
       // IOSS, DAP: VAT is still collected at checkout; only duty and fee are due on delivery.
       // The fee is not charged at sale, so it stays out of the sales VAT base: 19% of 50.00
       const iossDap = parcel({ items, euIossImport: true, incoterms: "DAP" });
       expect(iossDap.totals.importTax.amount).toBe(0);
-      expect(iossDap.totals.iossSalesVat.amount).toBe(950);
+      expect(iossDap.totals.salesVat.amount).toBe(950);
       expect(iossDap.totals.checkoutTotal.amount).toBe(5000 + 950);
       expect(iossDap.totals.dueOnDelivery.amount).toBe(300 + 200);
       expect(iossDap.collection.expectedAtImport).not.toContain("import_tax");
 
       // Non-IOSS: import VAT on 50.00 + 3.00 duty + 2.00 fee = 10.45, no sales VAT field
       expect(nonIoss.totals.importTax.amount).toBe(1045);
-      expect(nonIoss.totals.iossSalesVat.amount).toBe(0);
+      expect(nonIoss.totals.salesVat.amount).toBe(0);
       // Unknown status assumes non-IOSS and says so
       expect(unknown.totals.importTax.amount).toBe(1045);
       expect(unknown.unknowns.some((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")).toBe(true);
@@ -316,7 +316,7 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(vatStep?.description).toContain("assumes it follows the Incoterm");
       expect(vatStep?.citation).toContain("9.2.1");
       expect(vatStep?.sourceUrl).toContain("taxation-customs.ec.europa.eu");
-      expect(ioss.trace.some((t) => t.step === "eu_ioss_sales_vat")).toBe(true);
+      expect(ioss.trace.some((t) => t.step === "eu_sales_vat")).toBe(true);
       const sum = ioss.lines.reduce((acc, l) => acc + l.lineLandedTotal.amount, 0);
       expect(sum).toBe(ioss.totals.landedTotal.amount);
     });
@@ -333,7 +333,7 @@ describe("quoteLandedCost() core customs engine", () => {
 
       const ioss = parcel({ ...base, euIossImport: true });
       expect(ioss.totals.importTax.amount).toBe(0);
-      expect(ioss.totals.iossSalesVat.amount).toBe(950);
+      expect(ioss.totals.salesVat.amount).toBe(950);
       expect(ioss.totals.dueOnDelivery.amount).toBe(300);
     });
 
@@ -342,7 +342,7 @@ describe("quoteLandedCost() core customs engine", () => {
         euIossImport: true,
         items: [{ ...usShirt("wine", 5000), hs6: "220421" }],
       });
-      expect(wine.totals.iossSalesVat.amount).toBe(0);
+      expect(wine.totals.salesVat.amount).toBe(0);
       expect(wine.totals.importTax.amount).toBeGreaterThan(0);
       expect(wine.unknowns.some((u) => u.code === "EU_IOSS_EXCISE_ASSUMED")).toBe(true);
 
@@ -351,7 +351,7 @@ describe("quoteLandedCost() core customs engine", () => {
         euIossImport: true,
         items: [usShirt("shirt", 5000), { ...usShirt("wine", 5000), hs6: "220421" }],
       });
-      expect(mixed.lines.map((l) => [l.importTax.amount > 0, l.iossSalesVat.amount > 0])).toEqual([
+      expect(mixed.lines.map((l) => [l.importTax.amount > 0, l.salesVat.amount > 0])).toEqual([
         [false, true],
         [true, false],
       ]);
@@ -361,14 +361,14 @@ describe("quoteLandedCost() core customs engine", () => {
         euIossImport: true,
         items: [usShirt("shirt", 5000)],
       });
-      expect(before.totals.iossSalesVat.amount).toBe(0);
+      expect(before.totals.salesVat.amount).toBe(0);
       expect(before.totals.importTax.amount).toBeGreaterThan(0);
       expect(before.unknowns.find((u) => u.code === "EU_IOSS_NOT_AVAILABLE")?.message).toContain(
         "1 July 2021",
       );
 
       const over = parcel({ euIossImport: true, items: [usShirt("shirt", 20000)] });
-      expect(over.totals.iossSalesVat.amount).toBe(0);
+      expect(over.totals.salesVat.amount).toBe(0);
       expect(over.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
     });
 
@@ -407,7 +407,7 @@ describe("quoteLandedCost() core customs engine", () => {
           items: [usShirt("shirt", 5000)],
         });
         expect(res.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
-        expect(res.totals.iossSalesVat.amount).toBe(0);
+        expect(res.totals.salesVat.amount).toBe(0);
       }
     });
 
@@ -440,7 +440,7 @@ describe("quoteLandedCost() core customs engine", () => {
         carrierBrokerage: { contractual: { amount: 1000, currency: "EUR" } },
       });
       // 19% of (50.00 goods + 3.00 duty + 2.00 fee + 10.00 brokerage) = 12.35
-      expect(res.totals.iossSalesVat.amount).toBe(1235);
+      expect(res.totals.salesVat.amount).toBe(1235);
       expect(res.totals.checkoutTotal.amount).toBe(5000 + 300 + 200 + 1000 + 1235);
     });
 
@@ -770,7 +770,9 @@ describe("quoteLandedCost() core customs engine", () => {
     });
     expect(gbLow.lines[0]?.dutyMethod).toBe("de_minimis_relief");
     expect(gbLow.totals.duty.amount).toBe(0);
-    expect(gbLow.totals.importTax.amount).toBe(2000);
+    // GBP 135 or less: VAT is due on the sale, not on import (VATA 1994, ss 7(5B), 37(A1)).
+    expect(gbLow.totals.importTax.amount).toBe(0);
+    expect(gbLow.totals.salesVat.amount).toBe(2000);
     expect(gbLow.totals.brokerageContractual.amount).toBe(500);
     expect(gbLow.carrierBrokerage?.observedVariable?.sampleSize).toBe(42);
     expect(gbLow.carrierBrokerage?.contingent).toHaveLength(1);
