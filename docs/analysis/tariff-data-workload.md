@@ -19,24 +19,24 @@ Terms:
 
 | Jur. | Codes | Rate cells / measures | Normalized JSON (current) | Raw snapshot | Updates / year | Records changed / update |
 |---|---|---|---|---|---|---|
-| EU | 16,803 (O) | 171,642 attached; 1,230,672 expanded (O) | 42.5 MB attached measures + 57.5 MB conditions, footnotes, exclusions (O); ~284 MB expanded (E) | 115.5 MB monthly extract (O) | ~250 daily deltas + 12 monthly extracts (O) | median 578, max 5,936 measure rows per daily delta (O, 30 deltas); ~109k–390k per year (E) |
-| GB | 16,794 (O) | ~1.15M expanded (E, 199-code sample, 95% CI 1.12–1.19M) | ~720 MB expanded with conditions (E) | no bulk file; ~5.1 GB as per-code API pull (E) | daily (O) | median 0, mean ~38 commodity change events per day (O, 2026-09-09 to 2026-12-05); ~94k expanded measures per year (E, wide error) |
+| EU | 16,803 (O) | 171,642 attached; 1,230,672 expanded (O) | normalized: 42.5 MB measures + 57.5 MB conditions, footnotes, exclusions (O). Expanded: 284 MB flat (O rows × mean row size); ~3.2 GB with conditions inlined (E) | 115.5 MB monthly extract (O) | ~250 daily deltas + 12 monthly extracts (O) | median 578, max 5,936 measure rows per daily delta (O, 30 deltas); ~109k–390k per year (E) |
+| GB | 16,794 (O) | ~1.15M expanded (E, 199-code sample, 95% CI 1.12–1.19M) | expanded: ~0.41 GB flat; ~1.6 GB with conditions inlined (E) | no bulk file; ~5.1 GB as per-code API pull (E) | daily (O) | median 0, mean ~38 commodity change events per day (O, 2026-09-09 to 2026-12-05); ~94k expanded measures per year, ~13k at source level (E, wide error) |
 | US | 19,949 HTS10 + 3,112 ch. 99 rows (O) | 145,343 (O) | 21.0 MB (O) | 12.6 MB JSON + 18.8 MB PDF (O) | 24 in 2026, 33 in 2025 (O) | median 16 change-record rows per revision, max 811 (O); staged 1 January cuts not measured |
 | CA | 7,372 (O) | 177,954 (O) | 26.3 MB (O) | 3.9 MB XLSX (O) | 1–4 editions (O) | 1,349 cells (0.76%) T2026-3 → T2027 (O); ~6.7k cells when a new FTA column arrives (E) |
 | JP | 9,659 (O) | 201,334 (O) | 24.2 MB (O) | 40.2 MB HTML (0.83 MB gzip) (O) | 2–7 editions (O) | ~16.6k cells in the April edition, ~400 in the others (E, 6-chapter sample) |
 | CH | 7,511 with duty rows; 10,203 in TN8 list (O) | 250,855 (O) | 62.8 MB (O) | 29.7 MB XLSX (O) | monthly per BAZG FAQ (docs) | ≥15k rows per year, in bursts of ~6k (E, lower bound) |
 | SG | 597 (O) | 1,194 (O; 1,186 parsed) | ~106 KB (O) | 79 KB PDF (O) | 1–8 amending orders (O) | 10–100 cells per order (E) |
-| **Total** | **~79k** | **~1.1M at source level (EU attached, GB at EU fan-out); ~3.2M with EU and GB expanded** (E) | **~0.3 GB at source level; ~1.2 GB expanded** (E) | | | **~1k–3.5k records per day** (E, §3.3) |
+| **Total** | **~79k** | **~1.1M at source level (EU attached, GB at EU fan-out); ~3.2M with EU and GB expanded** (E) | **normalized ~0.33 GB; expanded ~0.8–1.0 GB flat, ~4.9 GB with conditions inlined** (E, §2.4) | | | **~0.6k–1.8k measures/cells per working day; ~1.5k–4.8k including EU conditions** (E, §3.2) |
 
-(O) Observed, (E) Estimated.
+(O) Observed, (E) Estimated. Size bases are defined in §2.4.
 
 ## The five numbers that matter most for storage
 
-1. **73 measures per EU code** (median 74, p95 102, max 326). An EU per-code record is ~46 KB at the median normalized size (73 × 628 B, Estimated). One attached EU measure fans out to 7.2 codes on average (Observed: 1,230,672 / 171,642).
-2. **~1.2M expanded measures each for EU and GB**, against ~150k–250k rate cells for each other jurisdiction. Two jurisdictions hold ~75% of the rows.
-3. **EU writes ~110k–390k measure rows a year, published every working day**, with peaks of 5,936 measures and 19,231 conditions in one delta. Every other source publishes 1–33 times a year.
-4. **85–94% of non-EU/GB cells are free or zero** (US 85%, CA 93%, JP 87%, CH 94%). In CH chapters 31–97, 52 of 161,489 rows are non-zero.
-5. **Read:write ratio of ~75:1 at 1k quotes/day and ~750,000:1 at 10M quotes/day** (Estimated, §5.3). Reads are point lookups by code; listings and history are rare.
+1. **73.2 measures per EU code on average** (median 74, p95 102, max 326; Observed). One attached EU measure fans out to 7.2 codes (Observed: 1,230,672 / 171,642). A self-contained EU per-code record (measures with components and conditions inlined) averages **189 KB**: median 172 KB, p95 329 KB, max 954 KB (Estimated from 150 sampled codes, §2.2). Without conditions it is ~26 KB.
+2. **EU and GB hold ~75% of the rows**: ~1.2M expanded measures each, against 145k–251k rate cells for US, CA, JP and CH and 1.2k for SG. All data together is ~0.33 GB normalized, ~0.8–1.0 GB expanded flat, and **~4.9 GB expanded with conditions inlined** (Estimated, §2.4).
+3. **EU writes ~110k–390k measure rows a year (plus ~0.2M–0.75M condition rows), published every working day**, with peaks of 5,936 measures and 19,231 conditions in one delta. Every other source publishes 1–33 times a year. All sources together: ~1.5k–4.8k records per working day (Estimated, §3.2).
+4. **History cost depends on layout, by a factor of ~100 to ~8,000.** Row-level normalized EU history grows ~0.06–0.23 GB a year. Rewriting whole EU per-code records on every change grows ~27–73 GB a year flat, or ~0.2–0.5 TB a year with conditions inlined (Estimated upper bounds, §3.3).
+5. **Reads are point lookups that outnumber writes by ~50–440 : 1 at 1k quotes/day and ~0.5M–4.4M : 1 at 10M quotes/day** (Estimated, §5.3). A quote reads ~160–440 rows (2.5 lines). At 10M quotes/day the peak is ~1,450 line lookups/s.
 
 ## 1. Entities and counts
 
@@ -193,19 +193,21 @@ Codes without a row are unknown, not nil (design doc §1.8).
 
 Typical EU record: type 142 (tariff preference), origin TR, `0.000 %`, legal act Decision 0223/98.
 
-These are cells without evidence. Evidence adds ~333 B per item (median of the 91 evidence items in `rules/evidence/claims/AT.json`) plus a capture reference (§4).
+EU and GB records are heavily right-skewed: the **mean** self-contained record is 2,609 B (EU, XI sample) and 1,399 B (GB), against a median of ~628 B. Totals in §2.2 and §2.4 use means. These are cells without evidence. Evidence adds ~333 B per item (median of the 91 evidence items in `rules/evidence/claims/AT.json`) plus a capture reference (§4).
 
 ### 2.2 Per-code record (all measures for one code)
 
-| Jur. | Cells per code (mean) | Per-code JSON (E: mean × median cell) |
-|---|---|---|
-| EU | 73.2 expanded measures | ~46 KB (max code 326 measures; with the 64 KB tail, a worst-case code can exceed 1 MB, not measured) |
-| GB | 68.7 | ~43 KB |
-| US | 7.3 (145,343 / 19,949) | ~1 KB |
-| CA | 24.1 | ~3.5 KB |
-| JP | 20.8 (per line) | ~2.5 KB |
-| CH | 33.4 (per TN8 with rows) | ~8.4 KB |
-| SG | 2 | ~0.2 KB |
+EU and GB: summed per sampled code, using the record shape of §2.1 (script `scripts/rec_sizes.py` and `rec_sizes_flat.py` in the scratchpad; 150 XI codes for EU, 199 UK codes for GB; Estimated). "Flat" drops the components and conditions and keeps the duty string and a condition count. Other jurisdictions: observed normalized total ÷ codes.
+
+| Jur. | Cells per code (mean) | Conditions per code (mean) | Per-code JSON, flat (mean) | Per-code JSON, conditions inlined: mean / median / p95 / max |
+|---|---|---|---|---|
+| EU | 73.2 expanded measures (O) | 89.9 (E, XI sample) | 26 KB | 189 / 172 / 329 / 954 KB |
+| GB | 68.7 (E) | 38.9 (E) | 24 KB | 96 / 89 / 161 / 470 KB |
+| US | 7.3 (145,343 / 19,949) | — | 1.05 KB | same |
+| CA | 24.1 | — | 3.6 KB | same |
+| JP | 20.8 (per line) | — | 2.5 KB | same |
+| CH | 33.4 (per TN8 with rows) | — | 8.4 KB | same |
+| SG | 2 | — | 0.18 KB | same |
 
 ### 2.3 Duty-expression types
 
@@ -220,22 +222,31 @@ Classifier for US, CA, JP, CH, SG: `scripts/dutyclass.py` in the scratchpad (fre
 | Min / max | 656 | 524 | 2 | 24 | 291 | 1,059 | 0 | 0 |
 | Conditional | 35,555 (20.7%) | 218,921 (17.8%) | 831 | 327 | 0 | 494 | in columns, not text | 0 |
 | Agricultural components | 1,269 | 1,958 | — | — | — | — | — | — |
-| Empty / unit only | 4,797 | 30,586 | 192 | — | — | — | — | — |
-| Unparseable | 470 | 609 | 110 | 3,227 | 44 | 3,386 (2,724 are "(Free)") | 0 | 8 (wrap) |
+| Empty / unit only | 4,797 | 30,586 | 192 | 11 | — | — | — | — |
+| Unparseable / unparsed | 470 | 609 | 110 | 3,227 | 44 | 3,386 (2,724 are "(Free)") | 0 | 8 (line wrap) |
 
-All O. "Duties Import" in the EU also carries non-duty measures (controls, supplementary units), which is why some rows are empty. US unparseable is mostly "No change" (1,766, ch. 99 column 2), "The duty provided in the applicable subheading" (489) and "See 98xx" cross-references (~600).
+All O. The US column sums to 145,343. The SG column sums to 1,190 of 1,194: the parser reports 1,186 parsed cells but its type tally covers 1,182, and the 4-cell gap was not resolved. "Duties Import" in the EU also carries non-duty measures (controls, supplementary units), which is why some rows are empty. US unparseable is mostly "No change" (1,766, ch. 99 column 2), "The duty provided in the applicable subheading" (489) and "See 98xx" cross-references (~600).
 
 ### 2.4 Dataset size per jurisdiction
 
-| Jur. | Raw per snapshot | Normalized JSON | Basis |
-|---|---|---|---|
-| EU | 115.5 MB monthly extract (77.6 MB of it is the expanded file); 29–59 MB per month before 2026-08 | attached measures 42.5 MB (gzip 1.6 MB); conditions 19.4 MB; footnote links 29.8 MB; exclusions 8.3 MB; expanded ~284 MB | O; expanded E |
-| GB | none (no bulk file); API pull ~5.1 GB | ~720 MB expanded with conditions (1.15M × 627 B); ~235 MB as flat rows (× 204 B) | E |
-| US | 12.6 MB JSON (692,618 B gzip) + 18.8 MB PDF | 21.0 MB | O |
-| CA | 3.9 MB XLSX (+ 46–60 MB PDF) | 26.3 MB | O |
-| JP | 40.2 MB HTML (828,692 B gzip) | 24.2 MB | O |
-| CH | 29.7 MB XLSX | 62.8 MB (~60 MB of it describes zero rates) | O |
-| SG | 79 KB PDF | ~106 KB | O |
+Three size bases. Totals only add figures on the same basis.
+
+- **Normalized:** one row per measure or cell at source level, with conditions, footnote links and exclusions as separate shared rows.
+- **Expanded flat:** one row per measure per declarable code, without conditions.
+- **Expanded, conditions inlined:** one self-contained record per measure per code, with components and conditions embedded (the shape a per-code value would hold).
+
+US, CA, JP, CH and SG have no separate condition rows, so the same figure applies on all three bases (observed sums of the normalized cells).
+
+| Jur. | Raw per snapshot | Normalized | Expanded flat | Expanded, conditions inlined | Basis |
+|---|---|---|---|---|---|
+| EU | 115.5 MB monthly extract (77.6 MB of it is the expanded file); 29–59 MB per month before 2026-08 | 100.0 MB: measures 42.5 (gzip 1.6), conditions 19.4, footnote links 29.8, exclusions 8.3 | 284 MB (TARIC row shape: 1,230,672 rows × 231 B mean row); 437 MB (API shape, 95% CI 407–468) | 3.18 GB (95% CI 2.91–3.44) | normalized O; expanded flat TARIC O (sum computed as rows × mean); others E from the 150-code XI sample |
+| GB | none (no bulk file); API pull ~5.1 GB | not measured; assumed ~0.1 GB like EU | 410 MB (95% CI 398–421) | 1.62 GB (95% CI 1.52–1.71) | E from the 199-code sample |
+| US | 12.6 MB JSON (692,618 B gzip) + 18.8 MB PDF | 21.0 MB | same | same | O |
+| CA | 3.9 MB XLSX (+ 46–60 MB PDF) | 26.3 MB | same | same | O |
+| JP | 40.2 MB HTML (828,692 B gzip) | 24.2 MB | same | same | O |
+| CH | 29.7 MB XLSX | 62.8 MB (~60 MB of it describes zero rates) | same | same | O |
+| SG | 79 KB PDF | ~106 KB | same | same | O |
+| **Total** | | **~0.33 GB** (with the GB assumption) | **~0.83 GB** (EU TARIC shape) **to ~0.98 GB** (EU API shape) | **~4.9 GB** (4.6–5.3) | E |
 
 ## 3. Change rate (writes)
 
@@ -252,7 +263,7 @@ All O. "Duties Import" in the EU also carries non-duty measures (controls, suppl
 
 This window is a year-end peak (preferences staged for 2027-01-01, anti-dumping changes).
 
-Monthly extract diffs, Feb–Dec 2026 (11 months, O): 54,623 measures added, 21,463 removed, 23,594 changed. Most months are a few thousand rows. Nov → Dec: 18,394 added, 391 removed, 11,466 changed, most of the changes only adding an end date of 2026-12-31. Monthly diffs miss changes made and undone within a month and count expiry as removal.
+Monthly extract diffs across the twelve 2026 extracts (January to December, 11 month-to-month transitions, O): 54,623 measures added, 21,463 removed, 23,594 changed. Most months are a few thousand rows. Nov → Dec: 18,394 added, 391 removed, 11,466 changed, most of the changes only adding an end date of 2026-12-31. Monthly diffs miss changes made and undone within a month and count expiry as removal.
 
 **GB.** `/uk/api/updates/latest`: CDS daily extract applied 2026-12-05T05:20Z (O). No history endpoint. `/uk/api/changes/{date}` returns data only from 2026-09-09 (about 3 months retained, O):
 
@@ -294,15 +305,18 @@ Extrapolated: ~16.6k cells in the April edition, ~400 in the rest, ~17k per year
 
 | Jur. | Per year | Per month | Per working day | Shape | Basis |
 |---|---|---|---|---|---|
-| EU measures | 109k–390k | 9k–33k | 440–1,560 | daily, peaks before 1 Jan | E: low = 11-month diff annualized; high = 30-delta mean × 250 |
-| EU conditions | ~745k | ~62k | ~3,000 | daily | E: 30-delta mean × 250 |
-| GB (expanded) | ~94k | ~8k | ~380 | daily, spiky | E, wide error |
+| EU measures | 109k–390k | 9k–33k | 440–1,560 | daily, peaks before 1 Jan | E: low = 99,680 changes over 11 transitions × 12/11; high = 30-delta mean (1,568) × 250 |
+| EU conditions | 207k–745k | 17k–62k | 830–2,980 | daily | E: high = 30-delta mean (2,979) × 250; low = EU measures low × 1.9 (conditions per measure row in the 30 deltas: 89,379 / 47,033) |
+| GB | ~94k expanded; ~13k at source level | ~8k / ~1.1k | ~380 / ~50 | daily, spiky | E, wide error; source level = expanded ÷ EU fan-out 7.2 (assumes TARIC-like attachment) |
 | US | 10^3–10^4 cells + January staging | — | — | 24–33 revisions | E |
 | CA | ~1.3k–8k cells | — | — | 1–4 editions | E |
 | JP | ~17k cells | — | — | April step + small | E |
 | CH | ≥15k–18k rows | — | — | 3 bursts of ~6k | E |
 | SG | 10–800 cells | — | — | 1–8 orders | E |
-| **All** | **~0.25M–0.53M measures/cells (+0.75M EU conditions)** | | **~1k–3.5k records** | | E |
+| **All, measures/cells (source level)** | **156k–457k** | | **630–1,830** | | E: sum of rows above, GB at source level; ÷ 250 working days |
+| **All, including EU conditions** | **363k–1,202k** | | **1,450–4,810** | | E: previous row + EU conditions |
+
+If EU and GB are stored expanded per code, EU measure changes become 0.78M–2.8M a year (× 7.2) and GB ~94k (E).
 
 ### 3.3 Bitemporal growth if every version is kept
 
@@ -310,13 +324,26 @@ Row-level history (a changed record adds one row; the old row gets a `knownTo`):
 
 | Jur. | 1 year | 5 years | Basis |
 |---|---|---|---|
-| EU attached measures | 0.28–0.56M rows (62–123 MB) | 0.7–2.1M rows (160–470 MB) | E from §3.2 |
-| EU expanded (× 7.2) | 2–4M rows | 5–15M rows (1–3 GB) | E |
-| EU conditions | +0.75M rows (~0.15 GB) | +3.7M rows (~0.7 GB) | E at ~200 B per row |
-| GB expanded | 1.15M + 94k (~0.78 GB) | 1.6M (~1 GB) | E |
-| US, CA, JP, CH, SG | +1–6% per year | +5–30% | E from §3.2 |
+| EU measures, normalized | 0.28–0.56M rows (69–139 MB) | 0.72–2.12M rows (178–523 MB) | E: 171,642 + §3.2 per year, × 247 B mean row (42.5 MB / 171,642) |
+| EU conditions, normalized | 0.32–0.85M rows (57–152 MB) | 1.14–3.83M rows (0.20–0.68 GB) | E: 109,147 + 207k–745k per year, × 178 B mean row (19.4 MB / 109,147) |
+| EU expanded flat | 2.0–4.0M rows (0.47–0.93 GB) | 5.2–15.3M rows (1.2–3.5 GB) | E: 1.23M + 0.78M–2.8M per year, × 231 B |
+| EU expanded, conditions inlined | 5.3–10.5 GB | 13.5–40 GB | E: same rows × 2,609 B mean record |
+| GB expanded flat | 1.24M rows (0.44 GB) | 1.62M rows (0.58 GB) | E: 1.15M + 94k per year, × 355 B |
+| GB expanded, conditions inlined | 1.74 GB | 2.27 GB | E: same rows × 1,399 B |
+| US | +0.7–7% per year | +3–35% | E: 1k–10k / 145,343 |
+| CA | +0.7–4.5% | +4–22% | E: 1.3k–8k / 177,954 |
+| JP | +8.4% | +42% | E: 17k / 201,334 |
+| CH | +6–7.2% (lower bound) | +30–36% | E: 15k–18k / 250,855 |
+| SG | +1–67% (tiny base) | +4–335% | E: 10–800 / 1,194 |
 
-Whole-record history (each change rewrites the code's whole per-code record, §2.2): an EU code record is ~46 KB. If the median delta (578 attached measures × 7.2 fan-out) touches ~4,000 codes, 250 publications a year write ~1M code versions, ~46 GB a year (E, upper bound: it assumes no two measures in a delta share a code). That is roughly 100–400 times the row-level growth above.
+Whole-record history (each change rewrites the code's whole per-code record, §2.2). Codes touched per EU delta, assuming no two changed measures share a code (upper bounds, E): median delta 578 × 7.2 = ~4.2k codes; mean delta 1,568 × 7.2 = ~11.3k; max delta 5,936 × 7.2 = 42.7k, capped at all 16,803 codes. Over 250 deltas a year that is 1.05M–2.8M code versions:
+
+| Per-code record | Size | EU growth per year |
+|---|---|---|
+| Flat | 26 KB mean | ~27–73 GB |
+| Conditions inlined | 189 KB mean | ~0.2–0.53 TB |
+
+Row-level normalized EU history (measures + conditions) grows ~0.06–0.23 GB a year (E: 109k–390k measure rows × 247 B + 207k–745k condition rows × 178 B). Whole-record history is ~100 times (27 GB vs 0.23 GB) to ~8,000 times (0.53 TB vs 0.065 GB) larger.
 
 ## 4. Evidence volume
 
@@ -361,7 +388,7 @@ Capture storage at the observed mean of 41.5 KB per PNG (E):
 
 | | Items | Captures per full snapshot | Per year (recapture changed values only, §3.2) |
 |---|---|---|---|
-| Per cell | ~1.11M | ~46 GB | ~0.25–0.53M captures, ~10–22 GB |
+| Per cell | ~1.11M | ~46 GB | ~0.16–0.46M captures (measures/cells changed, §3.2, source level), ~6.5–19 GB |
 | Per row | ~0.63M | ~26 GB | lower; not modelled |
 
 Not measured: whether captures can be shared between cells that cite the same source row and the same value. 85–94% of non-EU/GB cells are free, which would cut the count if they could.
@@ -374,7 +401,7 @@ Latency targets are from DESIGN.md (API table and "Zero-DB hot path"). Cardinali
 
 | # | Read | Key | Records per call | Frequency | Latency need |
 |---|---|---|---|---|---|
-| R1 | `POST /v1/customs/quote`, per line | (jurisdiction, national code or HS6, origin, effectiveAt, knownAt) | 1 code + ancestors (≤5 nodes), its measures (EU/GB ~70, others 2–33, §2.2), geo-group membership for the origin, legal act + evidence per applied measure (~2–5), FX (1), country VAT rule (1) | every quote; 1–5 lines anonymous, ≤200 internal (`apps/api/src/middleware/caller.ts`) | hot path, single-digit ms (DESIGN.md: "Zero-DB hot path", "Zero outbound fetch()") |
+| R1 | `POST /v1/customs/quote`, per line | (jurisdiction, national code or HS6, origin, effectiveAt, knownAt) | 1 code + ancestors (≤5 nodes), its measures (EU/GB ~70, others 2–33, §2.2) and their conditions (EU ~90, GB ~39), geo-group membership for the origin, legal act + evidence per applied measure (~2–5), FX (1), country VAT rule (1) | every quote; 1–5 lines anonymous, ≤200 internal (`apps/api/src/middleware/caller.ts`) | hot path, single-digit ms (DESIGN.md: "Zero-DB hot path", "Zero outbound fetch()") |
 | R2 | Quote with only HS6 | (jurisdiction, HS6) → all declarable descendants | EU: CN8 9,776 / declarable 16,803 over 5,616 HS6, ~3 codes per HS6 on average (E), each with its measures | when the caller lacks a national code | same as R1 |
 | R3 | `POST /v1/customs/requirements` | (destination, HS6/national code, origin) | country rule + measures of control types (conditions, certificates) for the code | before checkout and label | `<5 ms` (DESIGN.md) |
 | R4 | Planned `/v1/customs/inputs` | (jurisdiction, national code, origin) | the distinct units and condition kinds over the code's measures (`netMassKg`, `grossMassKg`, ABV, documents…; design doc §2.3 table) | per product, cacheable | low; cacheable per code |
@@ -402,15 +429,21 @@ Latency targets are from DESIGN.md (API table and "Zero-DB hot path"). Cardinali
 
 ### 5.3 Quote reads at three scenarios
 
-Assumptions (E): 2.5 lines per quote (anonymous maximum is 5); destination mix weighted to EU and GB; ~60 records read per line (EU/GB ~70 measures + ~5 tree nodes + ~3 geo + ~4 evidence; US ~15; others 5–40), so ~150 records per quote. With a per-code blob store, one line is one key read (plus FX and country rule, often cached in the isolate). Writes: ~2,000 records per day (§3.2 middle).
+Assumptions (E):
 
-| Scenario | Quotes / day | Line lookups / day | Records read / day | Per-code key reads / month | Records read / month | Read:write (records) |
+- 2.5 lines per quote (anonymous maximum is 5).
+- Rows read per line, with conditions as separate rows: the code's measures + conditions + ~12 overhead rows (~5 tree nodes, ~3 geo-group rows, ~4 evidence rows). EU 73 + 90 + 12 = ~175; GB 69 + 39 + 12 = ~120; US ~20; CA ~36; JP ~33; CH ~45; SG ~14.
+- Destination mix is unknown. The range runs from an even mix of the seven jurisdictions (~63 rows per line, ~160 per quote) to all-EU (~175 per line, ~440 per quote).
+- With a per-code store, one line is one key read (plus FX and country rule, often cached in the isolate).
+- Writes: 363k–1,202k records a year including EU conditions (§3.2). The ratio compares reads and writes over a year; low end = fewest rows per quote over most writes.
+
+| Scenario | Quotes / day | Line lookups / day | Rows read / day | Per-code key reads / month | Rows read / month | Read:write (rows) |
 |---|---|---|---|---|---|---|
-| A | 1,000 | 2,500 | 150k | 75k | 4.5M | ~75 : 1 |
-| B | 100,000 | 250k | 15M | 7.5M | 450M | ~7,500 : 1 |
-| C | 10,000,000 | 25M | 1.5B | 750M | 45B | ~750,000 : 1 |
+| A | 1,000 | 2,500 | 160k–440k | 75k | 4.8M–13.2M | ~50 : 1 to ~440 : 1 |
+| B | 100,000 | 250k | 16M–44M | 7.5M | 480M–1.3B | ~4,900 : 1 to ~44,000 : 1 |
+| C | 10,000,000 | 25M | 1.6B–4.4B | 750M | 48B–132B | ~490,000 : 1 to ~4.4M : 1 |
 
-Peak rate at C: 10M / 86,400 = ~116 quotes/s average; ~580/s at a 5× peak (E).
+Peak rate at C (E): 10M / 86,400 = ~116 quotes/s (~290 line lookups/s) on average; at a 5× peak, ~580 quotes/s and **~1,450 line lookups/s**.
 
 Code popularity is not known (pre-launch, no consumers). If it is skewed, an edge cache absorbs most per-code reads; if uniform over ~79k codes, every code is read ~300 times a day at C and ~0.03 times a day at A, so at A almost every KV read would be a cold read.
 
@@ -473,13 +506,13 @@ Facts only: which pattern each option serves well or badly at the measured sizes
 
 | Pattern / quantity | Bundled JSON (today) | KV | D1 | R2 | Static assets (build time) |
 |---|---|---|---|---|---|
-| Size of current data, source level (~0.3 GB) or expanded (~1.2 GB) | Does not fit: EU attached measures alone are 42.5 MB plus 57.5 MB of related rows; Worker limit 64 MiB and memory 128 MB | Fits; ~79k per-code values of ≤46 KB median | Fits within 10 GB per database, with 5-year history (§3.3) | Fits | n/a |
-| R1 quote per line | Fastest, but cannot hold the data | 1 key read per code; edge-cached when hot, slower when cold | ~60–150 rows read per line at the indexed point-query rate; single primary unless replicas are used | 1 Class B op per object; not cached at the edge by itself | n/a (API is dynamic) |
-| R1 at scenario C (750M per-code reads/month) | — | ~$370/month in key reads (E: (750M − 10M) × $0.50/M) | 45B rows read/month: ~$20/month (E: (45B − 25B) × $0.001/M); throughput bound by single-threaded DB, ~580 quotes/s peak (E) | ~$270/month Class B (E: 750M × $0.36/M) | — |
+| Size of current data (§2.4): normalized ~0.33 GB; expanded flat ~0.8–1.0 GB; expanded with conditions inlined ~4.9 GB | Does not fit: EU normalized alone is 100 MB; Worker limit 64 MiB and memory 128 MB | Fits: ~79k per-code values; EU mean 189 KB, max 954 KB with conditions inlined, against a 25 MiB value limit | Fits within 10 GB per database on every basis today. With 5-year history (§3.3): normalized EU ~0.4–1.2 GB and expanded flat ~2–4.3 GB in total fit; expanded with conditions inlined reaches 13.5–40 GB for EU alone and does not fit one database | Fits | n/a |
+| R1 quote per line | Fastest, but cannot hold the data | 1 key read per code; edge-cached when hot, slower when cold | ~14–175 rows read per line (§5.3), by indexed range reads; single primary unless replicas are used | 1 Class B op per object; not cached at the edge by itself | n/a (API is dynamic) |
+| R1 at scenario C (750M per-code reads/month) | — | ~$370/month in key reads (E: (750M − 10M) × $0.50/M) | 48B–132B rows read/month: ~$23–107/month (E: (rows − 25B) × $0.001/M). Throughput: ~1,450 line lookups/s at peak. One query per line exceeds the documented single-database ceiling of 1,000 queries/s at 1 ms each; one batched query per quote is ~580/s and stays under it only if each takes < 1.7 ms while reading up to ~440 rows (not benchmarked). Read replicas spread reads across regions | ~$270/month Class B (E: 750M × $0.36/M) | — |
 | R7 listing "all Swiss rates" | — | Needs `list()` in pages of 1,000 keys plus one read per value, or a separate pre-built listing value | One query; 250,855 rows read for CH | One object per listing | Fits if split: CH normalized 62.8 MB exceeds 25 MiB per file, so per chapter (~97 files) or per page |
 | R8 filter / R11 search | Must be pre-computed | Must be pre-computed | Indexes and FTS5 | Must be pre-computed | Must be pre-computed (client-side index) |
-| R12 "as known at" replay | — | One value per version, or a version list per key; whole-record versioning costs ~46 GB/year for EU (§3.3) | Row-level validity and `knownFrom/knownTo` columns; history 0.2–3 GB over 5 years (§3.3) | Immutable snapshot objects per ingest | Only the versions built |
-| W1 EU daily write | — | ~4,000 per-code values per delta (E upper bound), 1M/year, within the 1M writes/month included; 1 write/s per key is no constraint at daily cadence; changes visible within ~60 s | 1.5k–25k rows per delta + index rows; ~1.1M+/year, well within 50M/month included; must batch big reloads | New snapshot objects | Requires a site rebuild and deploy |
+| R12 "as known at" replay | — | One value per version, or a version list per key; whole-record versioning grows ~27–73 GB/year (flat) or ~0.2–0.53 TB/year (conditions inlined) for EU (§3.3), stored at $0.50/GB-month | Row-level validity and `knownFrom/knownTo` columns; normalized EU history 0.4–1.2 GB over 5 years (§3.3) | Immutable snapshot objects per ingest | Only the versions built |
+| W1 EU daily write | — | Per-code values rewritten per delta (E upper bounds): ~4.2k median, ~11.3k mean, up to all 16,803; ~2.8M/year at the mean (~235k/month), within the 1M writes/month included; 1 write/s per key is no constraint at daily cadence; changes visible within ~60 s | ~1.5k (median: 578 + 883) to ~25k (max: 5,936 + 19,231) rows per delta, ×2 with one index; 0.36M–1.2M rows/year (0.7M–2.4M with index rows), well within 50M/month included; big reloads must be batched | New snapshot objects | Requires a site rebuild and deploy |
 | Consistency during an ingest | — | Eventually consistent per key: a quote can read some codes from the new delta and some from the old for up to ~60 s | Transactional on the primary; replicas lag asynchronously | Per object | Atomic per deploy |
 | Raw archive (2–4 GB/year, §4.2) and captures (~26–46 GB, §4.3) | — | Possible (25 MiB values) but stored data costs $0.50/GB-month | Not suited: 10 GB per database, 2 MB per row | Suited: $0.015/GB-month, ~$0.70/month for 46 GB | Not suited: 1.1M capture files exceeds 100,000 files per version |
 | Per-code static pages (R6) | — | — | — | — | ~79k codes across 7 jurisdictions fits under 100,000 files per version (Paid) but not 20,000 (Free); little room left for captures or other pages |
