@@ -58,7 +58,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       totals: { checkoutTotal: { amount: number } };
     };
     expect(quote.basis).toBe("estimate");
-    expect(quote.totals.checkoutTotal.amount).toBe(25428);
+    expect(quote.totals.checkoutTotal.amount).toBe(25466);
 
     const reqRes = await app.request("/v1/customs/requirements", {
       method: "POST",
@@ -93,6 +93,33 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(countryRes.status).toBe(200);
     const country = (await countryRes.json()) as { country: { standardRatePct: number } };
     expect(country.country.standardRatePct).toBe(19);
+  });
+
+  it("returns 400 unsupported_currency, not 500, when a quote needs a missing FX rate", async () => {
+    const res = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "US" },
+        destination: { country: "DE" },
+        buyerType: "B2C",
+        currency: "MXN",
+        items: [
+          {
+            id: "shirt",
+            hs6: "610910",
+            originCountry: "US",
+            quantity: 1,
+            unitPrice: { amount: 100000, currency: "MXN" },
+          },
+        ],
+      }),
+    });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string; currency: string };
+    expect(body.error).toBe("unsupported_currency");
+    expect(body.currency).toBe("MXN");
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

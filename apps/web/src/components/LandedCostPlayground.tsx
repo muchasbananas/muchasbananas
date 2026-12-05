@@ -56,6 +56,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     importTaxRatePct: number;
     importTax: MoneyOut;
+    iossSalesVat?: MoneyOut;
     lineLandedTotal: MoneyOut;
   }>;
   totals: {
@@ -67,6 +68,7 @@ interface QuoteApiResponse {
     duty: MoneyOut;
     unionHandlingFee: MoneyOut;
     importTax: MoneyOut;
+    iossSalesVat?: MoneyOut;
     checkoutTotal: MoneyOut;
     dueOnDelivery: MoneyOut;
     landedTotal: MoneyOut;
@@ -466,10 +468,24 @@ export function LandedCostPlayground() {
                   </p>
                 </div>
                 <div className="rounded-lg border p-3">
-                  <p className="text-xs text-muted-foreground">Import VAT / GST</p>
-                  <p className="mt-1 text-lg font-semibold font-mono">
-                    {fmt(result.totals.importTax)}
-                  </p>
+                  <p className="text-xs text-muted-foreground">VAT / GST</p>
+                  {(result.totals.iossSalesVat?.amount ?? 0) > 0 && (
+                    <p className="mt-1 text-lg font-semibold font-mono">
+                      {fmt(result.totals.iossSalesVat as MoneyOut)}
+                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                        IOSS sales VAT (at checkout)
+                      </span>
+                    </p>
+                  )}
+                  {((result.totals.iossSalesVat?.amount ?? 0) === 0 ||
+                    result.totals.importTax.amount > 0) && (
+                    <p className="mt-1 text-lg font-semibold font-mono">
+                      {fmt(result.totals.importTax)}
+                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                        import VAT
+                      </span>
+                    </p>
+                  )}
                   <p className="text-[11px] text-muted-foreground font-mono">
                     {result.lines[0]?.importTaxRatePct ?? 0}%
                   </p>
@@ -522,7 +538,10 @@ export function LandedCostPlayground() {
                           {fmt(line.duty)}
                         </TableCell>
                         <TableCell className="text-right font-mono text-xs">
-                          {fmt(line.importTax)}
+                          {fmt({
+                            ...line.importTax,
+                            amount: line.importTax.amount + (line.iossSalesVat?.amount ?? 0),
+                          })}
                         </TableCell>
                         <TableCell className="text-right font-mono text-xs font-medium">
                           {fmt(line.lineLandedTotal)}

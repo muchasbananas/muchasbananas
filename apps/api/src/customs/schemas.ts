@@ -303,6 +303,8 @@ export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 // API Request & Response Schemas
 // ---------------------------------------------------------------------------
 
+export const VerificationSchema = z.enum(["unverified"]);
+
 export const TraceStepSchema = z.object({
   step: z.string().min(1),
   lineId: z.string().optional(),
@@ -313,6 +315,11 @@ export const TraceStepSchema = z.object({
   readDate: IsoDateSchema.optional(),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
+  /**
+   * "unverified": the legal statement in this step has no claim-level evidence yet
+   * (AGENTS.md, "Transitional rule: pages not yet migrated").
+   */
+  verification: VerificationSchema.optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -322,6 +329,8 @@ export const UnknownItemSchema = z.object({
   field: z.string().optional(),
   message: z.string().min(1),
   severity: z.enum(["warning", "blocking"]),
+  /** Set when the message states legal rules that have no claim-level evidence yet. */
+  verification: VerificationSchema.optional(),
 });
 export type UnknownItem = z.infer<typeof UnknownItemSchema>;
 
@@ -380,7 +389,23 @@ export const QuoteRequestSchema = z.object({
   carrierBrokerage: CarrierBrokerageInputSchema.optional(),
   /** Whether the import is VAT-exempt under the EU Import One-Stop Shop (Directive 2006/112/EC, Art. 143(1)(ca)). */
   euIossImport: z.boolean().optional(),
-  items: z.array(QuoteItemInputSchema).min(1),
+  /** Line ids key every per-line result, so they must be unique. */
+  items: z
+    .array(QuoteItemInputSchema)
+    .min(1)
+    .superRefine((items, ctx) => {
+      const seen = new Set<string>();
+      items.forEach((item, index) => {
+        if (seen.has(item.id)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [index, "id"],
+            message: `Duplicate line id "${item.id}"; each item needs a unique id.`,
+          });
+        }
+        seen.add(item.id);
+      });
+    }),
 });
 export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
 
@@ -409,6 +434,8 @@ export const QuoteLineOutputSchema = z.object({
   duty: MoneyOutputSchema,
   importTaxRatePct: z.number(),
   importTax: MoneyOutputSchema,
+  /** EU IOSS only: VAT on the sale, collected at checkout; the importation itself is VAT-exempt. */
+  iossSalesVat: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   lineLandedTotal: MoneyOutputSchema,
 });
@@ -443,6 +470,7 @@ export const QuoteTotalsOutputSchema = z.object({
   duty: MoneyOutputSchema,
   unionHandlingFee: MoneyOutputSchema,
   importTax: MoneyOutputSchema,
+  iossSalesVat: MoneyOutputSchema,
   brokerageContractual: MoneyOutputSchema,
   checkoutTotal: MoneyOutputSchema,
   dueOnDelivery: MoneyOutputSchema,
@@ -454,6 +482,8 @@ export const CollectionOutputSchema = z.object({
   collectedAtCheckout: z.array(z.string()),
   expectedAtImport: z.array(z.string()),
   payer: z.enum(["merchant", "buyer", "mixed"]),
+  /** Facts the split depends on that the request does not establish (unverified statements). */
+  assumptions: z.array(z.string()).optional(),
 });
 export type CollectionOutput = z.infer<typeof CollectionOutputSchema>;
 

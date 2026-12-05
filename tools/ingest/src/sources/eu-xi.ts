@@ -219,7 +219,7 @@ export async function ingestEuXi(ctx: IngestContext): Promise<SourceIngestResult
     handlingFeePolicy: {
       id: "eu-union-handling-fee",
       citation:
-        "Regulation (EU) 2026/2108, Art. 20(2); Commission Delegated Regulation (EU) 2026/2152, Art. 1",
+        "Regulation (EU) 2026/2108, Art. 20(2); Commission Delegated Regulation (EU) 2026/2152, Arts. 1 (amount) and 2 (application from 1 November 2026)",
       sourceUrl: "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj",
       effectiveFrom: "2026-11-01",
       effectiveTo: null,

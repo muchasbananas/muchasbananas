@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quoteLandedCost } from "../src/customs/quote.js";
+import { QuoteRequestSchema } from "../src/customs/schemas.js";
 
 describe("quoteLandedCost() core customs engine", () => {
   it("computes the DESIGN.md CH -> DE DDP quote with FTA 0% duty and 19% CIF+Duty VAT", () => {
@@ -28,7 +29,8 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.basis).toBe("estimate");
     expect(res.rulesetVersion).toBe("2026.12.05");
     expect(res.effectiveAt).toBe("2026-12-05");
-    expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
+    // DE has a reduced VAT rate for imported goods that the engine does not map goods to
+    expect(res.unknowns.map((u) => u.code)).toEqual(["REDUCED_VAT_RATE_NOT_EVALUATED"]);
 
     const line = res.lines[0];
     expect(line).toBeDefined();
@@ -37,22 +39,22 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(line?.duty.amount).toBe(0);
     expect(line?.customsValueNet.amount).toBe(20000);
     expect(line?.allocatedShipping.amount).toBe(1200);
-    // 19% of (200.00 + 12.00 + 0.00) = 40.28 EUR
-    expect(line?.importTax.amount).toBe(4028);
+    // 19% of (200.00 goods + 12.00 shipping + 0.00 duty + 2.00 handling fee) = 40.66 EUR
+    expect(line?.importTax.amount).toBe(4066);
     // B2C distance sale: EUR 2 Union handling fee per item from 2026-11-01, regardless of value
     expect(line?.unionHandlingFee.amount).toBe(200);
-    expect(line?.lineLandedTotal.amount).toBe(25428);
+    expect(line?.lineLandedTotal.amount).toBe(25466);
 
     expect(res.totals.subtotalBeforeDiscount.amount).toBe(22000);
     expect(res.totals.discount.amount).toBe(2000);
     expect(res.totals.subtotal.amount).toBe(20000);
     expect(res.totals.shipping.amount).toBe(1200);
     expect(res.totals.duty.amount).toBe(0);
-    expect(res.totals.importTax.amount).toBe(4028);
+    expect(res.totals.importTax.amount).toBe(4066);
     expect(res.totals.unionHandlingFee.amount).toBe(200);
-    expect(res.totals.checkoutTotal.amount).toBe(25428);
+    expect(res.totals.checkoutTotal.amount).toBe(25466);
     expect(res.totals.dueOnDelivery.amount).toBe(0);
-    expect(res.totals.landedTotal.amount).toBe(25428);
+    expect(res.totals.landedTotal.amount).toBe(25466);
     expect(res.collection.payer).toBe("merchant");
     expect(res.trace.some((t) => t.sourceUrl?.includes("trade-tariff.service.gov.uk"))).toBe(true);
   });
@@ -84,8 +86,8 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.lines[0]?.subtotal.amount).toBe(20000);
     expect(res.lines[0]?.originVatStripped.amount).toBe(1620);
     expect(res.totals.originVatStripped.amount).toBe(1620);
-    // 19% of (200.00 + 10.00) = 39.90 EUR
-    expect(res.totals.importTax.amount).toBe(3990);
+    // 19% of (200.00 goods + 10.00 shipping + 2.00 handling fee for one item) = 40.28 EUR
+    expect(res.totals.importTax.amount).toBe(4028);
     expect(res.trace.some((t) => t.step === "origin_vat_strip")).toBe(true);
   });
 
@@ -143,7 +145,14 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(res.totals.duty.amount).toBe(600);
       // Handling fee is EUR 2 per item, not per parcel
       expect(res.totals.unionHandlingFee.amount).toBe(400);
-      expect(res.unknowns.map((u) => u.code)).toEqual(["EU_HANDLING_FEE_VAT_BASE"]);
+      // IOSS status still matters here: it decides whether the fee enters the import VAT base
+      expect(res.unknowns.map((u) => u.code).sort()).toEqual([
+        "EU_IOSS_STATUS_UNKNOWN",
+        "REDUCED_VAT_RATE_NOT_EVALUATED",
+      ]);
+      expect(res.unknowns.find((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")?.message).toContain(
+        "collected at checkout",
+      );
     });
 
     it("lets non-IOSS lines with a preferential rate keep it (2015/2446 Art. 1(24) as amended)", () => {
@@ -192,10 +201,39 @@ describe("quoteLandedCost() core customs engine", () => {
       });
       expect(descriptions.totals.duty.amount).toBe(600);
 
+      // <= EUR 150: H7 has no origin data element, but H1 (with origin) is mandatory for goods
+      // under prohibitions and restrictions. The quote cannot tell, so it keeps the higher H1
+      // count and warns how many items fewer an H6/H7 declaration would give.
       const origins = parcel({
         items: [usShirt("a", 5000), { ...usShirt("b", 5000), originCountry: "CN" }],
       });
       expect(origins.totals.duty.amount).toBe(600);
+      expect(origins.totals.unionHandlingFee.amount).toBe(400);
+      const grouping = origins.unknowns.find((u) => u.code === "EU_ITEM_GROUPING_ASSUMED_H1");
+      expect(grouping?.severity).toBe("warning");
+      expect(grouping?.message).toContain("a, b");
+      expect(grouping?.message).toContain("1 fewer item");
+      // No warning when origin does not change the count
+      expect(same.unknowns.some((u) => u.code === "EU_ITEM_GROUPING_ASSUMED_H1")).toBe(false);
+
+      // > EUR 150: the H1 declaration has origin, so different origins are separate items
+      const overLimit = parcel({
+        items: [usShirt("a", 10000), { ...usShirt("b", 10000), originCountry: "CN" }],
+      });
+      expect(overLimit.totals.unionHandlingFee.amount).toBe(400);
+      const overLimitSameOrigin = parcel({ items: [usShirt("a", 10000), usShirt("b", 10000)] });
+      expect(overLimitSameOrigin.totals.unionHandlingFee.amount).toBe(200);
+
+      // Non-IOSS lines keeping a preference are separate items from the EUR 3 lines
+      const preferential = parcel({
+        euIossImport: false,
+        items: [
+          { ...usShirt("ch", 4000), originCountry: "CH", hs6: "900410" },
+          { ...usShirt("us", 4000), hs6: "900410" },
+        ],
+      });
+      expect(preferential.lines.map((l) => l.dutyMethod)).toEqual(["fta", "eu_low_value_per_item"]);
+      expect(preferential.totals.unionHandlingFee.amount).toBe(400);
     });
 
     it("keeps the EUR 150 duty relief only before it was deleted on 2026-07-01 (Art. 1, Art. 4)", () => {
@@ -237,7 +275,213 @@ describe("quoteLandedCost() core customs engine", () => {
       expect(parcel({ items }).totals.unionHandlingFee.amount).toBe(200);
       const b2b = parcel({ items, buyerType: "B2B" });
       expect(b2b.totals.unionHandlingFee.amount).toBe(0);
-      expect(b2b.unknowns.some((u) => u.code === "EU_HANDLING_FEE_VAT_BASE")).toBe(false);
+      // B2C import VAT includes the fee: 19% of (500.00 + 2.00) = 95.38; B2B: 19% of 500.00 = 95.00
+      expect(parcel({ items }).totals.importTax.amount).toBe(9538);
+      expect(b2b.totals.importTax.amount).toBe(9500);
+    });
+
+    it("reports IOSS VAT as sales VAT collected at checkout, never as import VAT (Art. 143(1)(ca); guidance 9.2.1)", () => {
+      const items = [usShirt("shirt", 5000)];
+      const ioss = parcel({ items, euIossImport: true });
+      const nonIoss = parcel({ items, euIossImport: false });
+      const unknown = parcel({ items });
+
+      // IOSS, DDP: 19% of (50.00 goods + 3.00 duty + 2.00 fee charged at checkout) = 10.45
+      expect(ioss.totals.importTax.amount).toBe(0);
+      expect(ioss.totals.iossSalesVat.amount).toBe(1045);
+      expect(ioss.lines[0]?.iossSalesVat.amount).toBe(1045);
+      expect(ioss.totals.checkoutTotal.amount).toBe(5000 + 300 + 200 + 1045);
+      expect(ioss.totals.dueOnDelivery.amount).toBe(0);
+      expect(ioss.collection.collectedAtCheckout).toContain("ioss_sales_vat");
+
+      // IOSS, DAP: VAT is still collected at checkout; only duty and fee are due on delivery.
+      // The fee is not charged at sale, so it stays out of the sales VAT base: 19% of 50.00
+      const iossDap = parcel({ items, euIossImport: true, incoterms: "DAP" });
+      expect(iossDap.totals.importTax.amount).toBe(0);
+      expect(iossDap.totals.iossSalesVat.amount).toBe(950);
+      expect(iossDap.totals.checkoutTotal.amount).toBe(5000 + 950);
+      expect(iossDap.totals.dueOnDelivery.amount).toBe(300 + 200);
+      expect(iossDap.collection.expectedAtImport).not.toContain("import_tax");
+
+      // Non-IOSS: import VAT on 50.00 + 3.00 duty + 2.00 fee = 10.45, no sales VAT field
+      expect(nonIoss.totals.importTax.amount).toBe(1045);
+      expect(nonIoss.totals.iossSalesVat.amount).toBe(0);
+      // Unknown status assumes non-IOSS and says so
+      expect(unknown.totals.importTax.amount).toBe(1045);
+      expect(unknown.unknowns.some((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")).toBe(true);
+      expect(nonIoss.unknowns.some((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")).toBe(false);
+
+      const vatStep = ioss.trace.find((t) => t.step === "eu_union_handling_fee_vat");
+      expect(vatStep?.description).toContain("IOSS sales VAT base");
+      expect(vatStep?.description).toContain("assumes it follows the Incoterm");
+      expect(vatStep?.citation).toContain("9.2.1");
+      expect(vatStep?.sourceUrl).toContain("taxation-customs.ec.europa.eu");
+      expect(ioss.trace.some((t) => t.step === "eu_ioss_sales_vat")).toBe(true);
+      const sum = ioss.lines.reduce((acc, l) => acc + l.lineLandedTotal.amount, 0);
+      expect(sum).toBe(ioss.totals.landedTotal.amount);
+    });
+
+    it("warns about unknown IOSS status even before the handling fee applies, and moves VAT under IOSS", () => {
+      const items = [usShirt("shirt", 5000)];
+      const base = { asOf: "2026-10-15", incoterms: "DAP" as const, items };
+      const unknown = parcel(base);
+      expect(unknown.totals.unionHandlingFee.amount).toBe(0);
+      expect(unknown.unknowns.some((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")).toBe(true);
+      // Assumed non-IOSS: 19% of (50.00 + 3.00 duty) = 10.07 import VAT, due on delivery
+      expect(unknown.totals.importTax.amount).toBe(1007);
+      expect(unknown.totals.dueOnDelivery.amount).toBe(300 + 1007);
+
+      const ioss = parcel({ ...base, euIossImport: true });
+      expect(ioss.totals.importTax.amount).toBe(0);
+      expect(ioss.totals.iossSalesVat.amount).toBe(950);
+      expect(ioss.totals.dueOnDelivery.amount).toBe(300);
+    });
+
+    it("does not apply IOSS to possible excise goods, before 1 July 2021, or above EUR 150 (Art. 369l)", () => {
+      const wine = parcel({
+        euIossImport: true,
+        items: [{ ...usShirt("wine", 5000), hs6: "220421" }],
+      });
+      expect(wine.totals.iossSalesVat.amount).toBe(0);
+      expect(wine.totals.importTax.amount).toBeGreaterThan(0);
+      expect(wine.unknowns.some((u) => u.code === "EU_IOSS_EXCISE_ASSUMED")).toBe(true);
+
+      // Mixed consignment: the shirt stays under IOSS, the wine does not
+      const mixed = parcel({
+        euIossImport: true,
+        items: [usShirt("shirt", 5000), { ...usShirt("wine", 5000), hs6: "220421" }],
+      });
+      expect(mixed.lines.map((l) => [l.importTax.amount > 0, l.iossSalesVat.amount > 0])).toEqual([
+        [false, true],
+        [true, false],
+      ]);
+
+      const before = parcel({
+        asOf: "2021-06-30",
+        euIossImport: true,
+        items: [usShirt("shirt", 5000)],
+      });
+      expect(before.totals.iossSalesVat.amount).toBe(0);
+      expect(before.totals.importTax.amount).toBeGreaterThan(0);
+      expect(before.unknowns.find((u) => u.code === "EU_IOSS_NOT_AVAILABLE")?.message).toContain(
+        "1 July 2021",
+      );
+
+      const over = parcel({ euIossImport: true, items: [usShirt("shirt", 20000)] });
+      expect(over.totals.iossSalesVat.amount).toBe(0);
+      expect(over.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
+    });
+
+    it("labels the EUR 3 duty trace (IOSS) per item, not from the request flag", () => {
+      const res = parcel({
+        euIossImport: true,
+        items: [usShirt("shirt", 5000), { ...usShirt("wine", 5000), hs6: "220421" }],
+      });
+      const duty = res.trace.filter((t) => t.step === "eu_low_value_duty");
+      expect(duty.find((t) => t.description.includes("lines shirt"))?.description).toContain(
+        "(IOSS)",
+      );
+      expect(duty.find((t) => t.description.includes("lines wine"))?.description).not.toContain(
+        "(IOSS)",
+      );
+      // The wine code is not in the tariff data: flagged on the flat-duty path, labelled unverified
+      const missing = res.unknowns.find((u) => u.code === "MISSING_TARIFF_CELL");
+      expect(missing?.lineId).toBe("wine");
+      expect(missing?.verification).toBe("unverified");
+    });
+
+    it("rejects euIossImport outside EU imports with a warning instead of ignoring it", () => {
+      for (const [origin, destination] of [
+        ["US", "US"],
+        ["FR", "DE"],
+      ]) {
+        const res = quoteLandedCost({
+          asOf: "2026-12-05",
+          origin: { country: origin as string },
+          destination: { country: destination as string },
+          incoterms: "DDP",
+          buyerType: "B2C",
+          preferentialOriginProof: true,
+          currency: "EUR",
+          euIossImport: true,
+          items: [usShirt("shirt", 5000)],
+        });
+        expect(res.unknowns.some((u) => u.code === "EU_IOSS_NOT_AVAILABLE")).toBe(true);
+        expect(res.totals.iossSalesVat.amount).toBe(0);
+      }
+    });
+
+    it("flags the ambiguous end date of the EUR 3 duty on 1 July 2028 only", () => {
+      const items = [usShirt("shirt", 5000)];
+      const onDate = parcel({ asOf: "2028-07-01", items, euIossImport: false });
+      expect(onDate.lines[0]?.dutyMethod).toBe("mfn");
+      expect(
+        onDate.unknowns.find((u) => u.code === "EU_LOW_VALUE_END_DATE_AMBIGUOUS")?.message,
+      ).toContain("until 1 July 2028");
+      const before = parcel({ asOf: "2028-06-30", items, euIossImport: false });
+      expect(before.unknowns.some((u) => u.code === "EU_LOW_VALUE_END_DATE_AMBIGUOUS")).toBe(false);
+    });
+
+    it("marks the buyer-pays split under IOSS and DAP as an assumption (guidance 6.4; 2026/2108 Art. 20(5))", () => {
+      const items = [usShirt("shirt", 5000)];
+      const dap = parcel({ items, euIossImport: true, incoterms: "DAP" });
+      expect(dap.collection.payer).toBe("buyer");
+      expect(dap.collection.assumptions?.[0]).toContain("does not establish");
+      expect(parcel({ items, euIossImport: true }).collection.assumptions).toBeUndefined();
+      expect(
+        parcel({ items, euIossImport: false, incoterms: "DAP" }).collection.assumptions,
+      ).toBeUndefined();
+    });
+
+    it("includes contractual brokerage collected at checkout in the IOSS sales VAT base (Art. 78(b))", () => {
+      const res = parcel({
+        euIossImport: true,
+        items: [usShirt("shirt", 5000)],
+        carrierBrokerage: { contractual: { amount: 1000, currency: "EUR" } },
+      });
+      // 19% of (50.00 goods + 3.00 duty + 2.00 fee + 10.00 brokerage) = 12.35
+      expect(res.totals.iossSalesVat.amount).toBe(1235);
+      expect(res.totals.checkoutTotal.amount).toBe(5000 + 300 + 200 + 1000 + 1235);
+    });
+
+    it("labels every trace step and legal warning as unverified (AGENTS.md transitional rule)", () => {
+      const res = parcel({ items: [usShirt("shirt", 5000)] });
+      expect(res.trace.length).toBeGreaterThan(0);
+      expect(res.trace.every((t) => t.verification === "unverified")).toBe(true);
+      const reduced = res.unknowns.find((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED");
+      expect(reduced?.verification).toBe("unverified");
+      expect(res.unknowns.find((u) => u.code === "EU_IOSS_STATUS_UNKNOWN")?.verification).toBe(
+        "unverified",
+      );
+    });
+
+    it("cites the fee amount and the fee's VAT treatment as separate trace steps", () => {
+      const res = parcel({ items: [usShirt("shirt", 5000)], euIossImport: false });
+      const fee = res.trace.find((t) => t.step === "eu_union_handling_fee");
+      const vat = res.trace.find((t) => t.step === "eu_union_handling_fee_vat");
+      expect(fee?.citation).toContain("2026/2152, Arts. 1");
+      expect(fee?.sourceUrl).toBe("https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj");
+      expect(vat?.citation).toContain("section");
+      expect(vat?.citation).toContain("9.2");
+      expect(vat?.sourceUrl).toContain("Guidance_5_October_2026.pdf");
+    });
+
+    it("keeps the fee in the VAT base when IOSS is claimed above EUR 150 (guidance section 9.2.3)", () => {
+      const items = [usShirt("shirt", 20000)];
+      const res = parcel({ items, euIossImport: true });
+      // 19% of (200.00 goods + 24.00 duty at 12% + 2.00 fee) = 42.94
+      expect(res.totals.importTax.amount).toBe(4294);
+    });
+
+    it("flags an HS6 code missing from the tariff data on the EUR 3 path too", () => {
+      const res = parcel({
+        euIossImport: true,
+        items: [{ ...usShirt("bag", 5000), hs6: "420222" }],
+      });
+      expect(res.lines[0]?.dutyMethod).toBe("eu_low_value_per_item");
+      expect(res.lines[0]?.duty.amount).toBe(300);
+      const missing = res.unknowns.find((u) => u.code === "MISSING_TARIFF_CELL");
+      expect(missing?.lineId).toBe("bag");
     });
 
     it("keeps line totals summing to the landed total when the handling fee applies", () => {
@@ -580,5 +824,137 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(intraEu.totals.duty.amount).toBe(0);
     expect(intraEu.totals.originVatStripped.amount).toBe(0);
     expect(intraEu.totals.importTax.amount).toBe(0);
+  });
+  it("rejects duplicate line ids, which would break every per-line result", () => {
+    const line = {
+      id: "dup",
+      hs6: "610910",
+      originCountry: "US",
+      quantity: 1,
+      unitPrice: { amount: 10000, currency: "EUR" },
+      taxMode: "net" as const,
+    };
+    const request = {
+      asOf: "2026-12-05",
+      origin: { country: "US" },
+      destination: { country: "DE" },
+      incoterms: "DDP" as const,
+      buyerType: "B2C" as const,
+      preferentialOriginProof: true,
+      currency: "EUR",
+      items: [line, { ...line, unitPrice: { amount: 30000, currency: "EUR" } }],
+    };
+    const parsed = QuoteRequestSchema.safeParse(request);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.path).toEqual(["items", 1, "id"]);
+    expect(() => quoteLandedCost(request)).toThrow(/Duplicate line id/);
+  });
+
+  it("warns that reduced VAT rates are not evaluated, naming them, instead of silently using the standard rate", () => {
+    const quote = (country: string) =>
+      quoteLandedCost({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country },
+        currency: "EUR",
+        incoterms: "DDP",
+        buyerType: "B2B",
+        preferentialOriginProof: true,
+        items: [
+          {
+            id: "food",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 20000, currency: "EUR" },
+            taxMode: "net",
+          },
+        ],
+      });
+    const at = quote("AT");
+    expect(at.lines[0]?.importTaxRatePct).toBe(20);
+    const warning = at.unknowns.find((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED");
+    expect(warning?.severity).toBe("warning");
+    expect(warning?.message).toContain("food");
+    expect(warning?.message).toContain("13%");
+    expect(warning?.message).toContain("10%");
+
+    // No warning where the destination has no reduced rate for imported goods
+    const sg = quote("SG");
+    expect(sg.totals.importTax.amount).toBeGreaterThan(0);
+    expect(sg.unknowns.some((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED")).toBe(false);
+  });
+  it("needs no EUR rate for quotes that are not EU imports", () => {
+    const res = quoteLandedCost({
+      asOf: "2026-12-05",
+      origin: { country: "US" },
+      destination: { country: "US" },
+      incoterms: "DDP",
+      buyerType: "B2C",
+      preferentialOriginProof: true,
+      currency: "MXN",
+      items: [
+        {
+          id: "shirt",
+          hs6: "610910",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 50000, currency: "MXN" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(res.currency).toBe("MXN");
+    expect(res.totals.subtotal.amount).toBe(50000);
+  });
+
+  it("needs no EUR rate for an EU B2B import, where the EUR 150 IOSS test cannot matter", () => {
+    const res = quoteLandedCost({
+      asOf: "2026-12-05",
+      origin: { country: "US" },
+      destination: { country: "DE" },
+      incoterms: "DDP",
+      buyerType: "B2B",
+      preferentialOriginProof: true,
+      currency: "MXN",
+      items: [
+        {
+          id: "shirt",
+          hs6: "610910",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 100000, currency: "MXN" },
+          taxMode: "net",
+        },
+      ],
+    });
+    // 12% MFN duty on MXN 1,000.00 = MXN 120.00
+    expect(res.totals.duty.amount).toBe(12000);
+  });
+
+  it("does not name lines in the reduced-rate warning when their VAT was waived", () => {
+    // CH waives import VAT below its minimum collection amount
+    const res = quoteLandedCost({
+      asOf: "2026-12-05",
+      origin: { country: "US" },
+      destination: { country: "CH" },
+      incoterms: "DDP",
+      buyerType: "B2C",
+      preferentialOriginProof: true,
+      currency: "CHF",
+      items: [
+        {
+          id: "cheap",
+          hs6: "610910",
+          originCountry: "US",
+          quantity: 1,
+          unitPrice: { amount: 1000, currency: "CHF" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(res.totals.importTax.amount).toBe(0);
+    expect(res.trace.some((t) => t.step === "vat_tax_amount_de_minimis")).toBe(true);
+    expect(res.unknowns.some((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED")).toBe(false);
   });
 });
