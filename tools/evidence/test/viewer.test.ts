@@ -76,10 +76,11 @@ function remaining(ref: string, deadline: number): number {
 }
 
 /**
- * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending, so no
- * step of a render can take longer than the budget.
+ * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending: the page
+ * is closed then, so no step of a render can run past the budget.
  */
 async function withinDeadline<T>(
+  page: Page,
   ref: string,
   deadline: number,
   work: () => Promise<T>,
@@ -87,12 +88,16 @@ async function withinDeadline<T>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expired = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () =>
+      () => {
+        // Closing the page makes every pending and later browser call of `work` fail at once,
+        // so nothing of the render keeps running after the deadline.
+        void page.close();
         reject(
           new Error(
             `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
           ),
-        ),
+        );
+      },
       Math.max(0, deadline - Date.now()),
     );
   });
@@ -171,7 +176,7 @@ describe("evidence viewer", () => {
       const deadline = Date.now() + RENDER_TIMEOUT_MS;
       const left = () => remaining(ref, deadline);
       try {
-        await withinDeadline(ref, deadline, async () => {
+        await withinDeadline(page, ref, deadline, async () => {
           expect(
             await openViewer(page, ref, deadline),
             await page.locator("#ev-status").textContent(),
