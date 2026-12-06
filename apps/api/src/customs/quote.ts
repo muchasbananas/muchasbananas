@@ -1307,6 +1307,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, ${vatBaseSummary}) under ${req.incoterms}.`,
         sourceUrl: destRule.sourceUrl,
         readDate: destRule.readDate,
+        ...(salesVatLines > 0 || gbReverseCharge ? { verification: "unverified" as const } : {}),
       });
     }
   }

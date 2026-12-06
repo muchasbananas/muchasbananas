@@ -595,6 +595,14 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     // Malformed or trailing-garbage Romanian pinpoints must fail closed (null), not fall back to the paragraph.
     expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i", books)).toBe(null);
     expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g) subpoint 99", books)).toBe(null);
+    // Amendment-note pinpoints must match only the amendment note, and operative pinpoints must reject it.
+    const amendNote1 =
+      "(la 01-08-2025, Alineatul (1) , Articolul 291 , Capitolul VIII , Titlul VII";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", amendNote1)).toBe(
+      true,
+    );
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", amendNote1)).toBe(false);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

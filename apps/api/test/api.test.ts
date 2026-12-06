@@ -431,6 +431,40 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     const reliefStep = classifiedLow.trace.find((t) => t.step === "duty_de_minimis");
     expect(reliefStep).toBeDefined();
     expect(reliefStep?.verification).toBe("unverified");
+
+    // IOSS sales-VAT shipment to Romania must not link the import-VAT base claim (RO.vat.base)
+    // and must keep destination_tax_summary marked unverified.
+    const iossRes = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        euIossImport: true,
+        currency: "EUR",
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+          },
+        ],
+      }),
+    });
+    const iossBody = (await iossRes.json()) as {
+      totals: { importTax: { amount: number }; salesVat: { amount: number } };
+      trace: { step?: string; verification?: string; claims?: { id: string }[] }[];
+    };
+    expect(iossBody.totals.importTax.amount).toBe(0);
+    expect(iossBody.totals.salesVat.amount).toBeGreaterThan(0);
+    const iossSummary = iossBody.trace.find((t) => t.step === "destination_tax_summary");
+    expect(iossSummary?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate"]);
+    expect(iossSummary?.verification).toBe("unverified");
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

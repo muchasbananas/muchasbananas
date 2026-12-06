@@ -271,8 +271,8 @@
       ]
     },
     "RO.vat.base": {
-      "label": "The import VAT base is the customs value plus taxes, duties, levies and other charges due outside Romania and by reason of the import (except the VAT itself), plus incidental expenses up to the first place of destination in Romania or a further EU destination known when the chargeable event occurs; certain price reductions, damages, late-payment interest and returnable packaging are excluded.",
-      "display": "The customs value of the goods, determined under customs law, plus any taxes, duties, levies, commissions and other charges due outside Romania and those due by reason of the import into Romania, except the VAT to be levied; plus, to the extent not already included, incidental expenses such as commission, packing, transport and insurance up to the first place of destination in Romania, and those resulting from transport to another place of destination in the EU if that place is known when the chargeable event occurs. The first place of destination is the destination on the transport document or other import document or, failing that, the first place of unloading in Romania. Not included: price reductions granted by suppliers directly to customers when the tax becomes chargeable; court-awarded damages, penalties and other amounts claimed for non-performance of contractual obligations, where charged on top of the negotiated price; interest charged after the date of supply for late payment; packaging exchanged between suppliers and customers without invoicing.",
+      "label": "The import VAT base is the customs value plus, to the extent not already included, taxes, duties, levies and other charges due outside Romania and by reason of the import (except the VAT itself), and incidental expenses up to the first place of destination in Romania or a further EU destination known when the chargeable event occurs; certain price reductions, damages, late-payment interest and returnable packaging are excluded.",
+      "display": "The customs value of the goods, determined under customs law, plus, to the extent not already included: any taxes, duties, levies, commissions and other charges due outside Romania and those due by reason of the import into Romania, except the VAT to be levied; and incidental expenses such as commission, packing, transport and insurance up to the first place of destination in Romania, and those resulting from transport to another place of destination in the EU if that place is known when the chargeable event occurs. The first place of destination is the destination on the transport document or other import document or, failing that, the first place of unloading in Romania. Not included: price reductions granted by suppliers directly to customers when the tax becomes chargeable; court-awarded damages, penalties and other amounts claimed for non-performance of contractual obligations, where charged on top of the negotiated price; interest charged after the date of supply for late payment; packaging exchanged between suppliers and customers without invoicing.",
       "kind": "fact",
       "binds": [
         {
@@ -285,6 +285,7 @@
         ["orice taxe, impozite, comisioane și alte taxe datorate în afara României"],
         ["datorate ca urmare a importului bunurilor în România"],
         ["cu excepția taxei pe valoarea adăugată care urmează a fi percepută"],
+        ["in so far as they are not already included"],
         ["taxes, duties, levies and other charges due outside the Member State of importation"],
         ["those due by reason of importation, excluding the VAT to be levied"],
         [

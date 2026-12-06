@@ -477,9 +477,12 @@ function roSpanBlockEnd(html: string, openStart: number): number {
   return -1;
 }
 
-function roStripNotaSpans(html: string): string[] | null {
+function roStripClassSpans(html: string, cls: string): string[] | null {
   const out: string[] = [];
-  const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_NTA\b[^"']*["'][^>]*>/gi;
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
   let pos = 0;
   for (let m = re.exec(html); m; m = re.exec(html)) {
     if (m.index < pos) continue;
@@ -491,6 +494,31 @@ function roStripNotaSpans(html: string): string[] | null {
   }
   if (pos < html.length) out.push(html.slice(pos));
   return out;
+}
+
+/**
+ * Splits a `legislatie.just.ro` fragment into either its `(la ...)` amendment-note `<span class="S_PAR">`
+ * blocks (`wantAmendmentNotes = true`) or the operative text outside those amendment notes (`false`).
+ */
+function roPartitionAmendmentNotes(html: string, wantAmendmentNotes: boolean): string[] | null {
+  const notes: string[] = [];
+  const body: string[] = [];
+  const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_PAR\b[^"']*["'][^>]*>/gi;
+  let pos = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    const end = roSpanBlockEnd(html, m.index);
+    if (end < 0) return null;
+    const block = html.slice(m.index, end);
+    if (htmlToVisibleText(block).startsWith("(la ")) {
+      if (m.index > pos) body.push(html.slice(pos, m.index));
+      notes.push(block);
+      pos = end;
+      re.lastIndex = end;
+    }
+  }
+  if (pos < html.length) body.push(html.slice(pos));
+  return wantAmendmentNotes ? notes : body;
 }
 
 function roFindStructuralBlocks(
@@ -531,6 +559,7 @@ function roLegislationSpans(
   artNum: string,
   paraNum: string,
   letter?: string,
+  amendmentNote = false,
 ): Span[] | null {
   if (html === undefined || !/\bclass\s*=\s*["'][^"']*\bS_ART\b/.test(html)) return null;
   const arts = roFindStructuralBlocks(html, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
@@ -548,8 +577,18 @@ function roLegislationSpans(
       ? alns.flatMap((aln) => roFindStructuralBlocks(aln, "S_LIT", "S_LIT_TTL", `${letter})`))
       : alns;
     for (const target of targets) {
-      const parts = roStripNotaSpans(target);
-      if (!parts) return null;
+      const withoutNota = roStripClassSpans(target, "S_NTA");
+      if (!withoutNota) return null;
+      const scoped =
+        amendmentNote && !letter
+          ? withoutNota.flatMap((p) => roStripClassSpans(p, "S_LIT") ?? [])
+          : withoutNota;
+      const parts: string[] = [];
+      for (const chunk of scoped) {
+        const partitioned = roPartitionAmendmentNotes(chunk, amendmentNote);
+        if (!partitioned) return null;
+        parts.push(...partitioned);
+      }
       let from = artAt;
       for (const part of parts) {
         const pt = htmlToVisibleText(part);
@@ -638,10 +677,12 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
   }
   if (/^art\b.*\balin\b/.test(pinpoint)) {
     const ro =
-      /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(?:, amendment note)?$/.exec(
+      /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(, amendment note)?$/.exec(
         pinpoint,
       );
-    return ro?.[1] && ro[2] ? roLegislationSpans(text, html, ro[1], ro[2], ro[3]) : null;
+    return ro?.[1] && ro[2]
+      ? roLegislationSpans(text, html, ro[1], ro[2], ro[3], Boolean(ro[4]))
+      : null;
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {
