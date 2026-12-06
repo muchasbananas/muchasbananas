@@ -139,8 +139,7 @@ export function evaluateShipmentRequirements(
       code: "COMMERCIAL_INVOICE",
       name: "Commercial Invoice",
       required: true,
-      reason: `Required for cross-border export from ${req.origin.country} to ${destRule.iso2}.`,
-      sourceUrl: destRule.sourceUrl,
+      reason: `Operational customs documentation requirement (unverified): cross-border shipments from ${req.origin.country} to ${destRule.iso2} normally require a commercial invoice; confirm destination and carrier rules.`,
     });
 
     const simplifiedEntry = activeThreshold(destRule.deMinimis.simplifiedEntry, effectiveAt);

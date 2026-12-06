@@ -792,8 +792,8 @@
       ]
     },
     "RO.lv.flatDuty.name": {
-      "label": "A temporary flat customs duty applies to goods sold in distance sales in consignments with an intrinsic value up to EUR 150.",
-      "display": "Temporary flat customs duty on distance sales in consignments with an intrinsic value up to €150",
+      "label": "A temporary flat customs duty applies to consignments with an intrinsic value up to EUR 150 where the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or the goods are in a qualifying postal consignment sold in distance sales of imported goods.",
+      "display": "Temporary flat customs duty on consignments with an intrinsic value up to €150 that are either VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC (IOSS) or in a postal consignment sold in distance sales",
       "kind": "fact",
       "binds": [
         {
@@ -801,7 +801,12 @@
           "equals": 15000
         }
       ],
-      "mustQuote": [["EUR 150"], ["sold in distance sales of imported goods"]],
+      "mustQuote": [
+        ["EUR 150"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"]
+      ],
       "evidence": [
         {
           "sourceId": "eu-reg-2026-382",
@@ -825,8 +830,8 @@
       ]
     },
     "RO.lv.flatDuty.status": {
-      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028. Where the import is not VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those in customs union agreements, are excluded. An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
-      "display": "€3 per item, 1 July 2026 – 1 July 2028. Where the import is not exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those provided for in customs union agreements, are excluded. An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028 where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to EUR 150, excluding imports VAT-exempt under Article 143(1)(ca) and goods benefiting from preferential measures, including customs union agreements). An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028, where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to €150, excluding Article 143(1)(ca) VAT-exempt imports and goods benefiting from preferential measures, including those in customs union agreements). An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
       "kind": "fact",
       "binds": [
         {
@@ -842,6 +847,8 @@
         ["EUR 3 per item"],
         ["From 1 July 2026 until 1 July 2028"],
         ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"],
         ["goods which benefit from preferential measures"],
         ["customs union agreements"],
         ["sharing the same tariff classification, description"],

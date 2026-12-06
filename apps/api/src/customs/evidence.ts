@@ -477,57 +477,151 @@ function roSpanBlockEnd(html: string, openStart: number): number {
   return -1;
 }
 
-function roStripClassSpans(html: string, cls: string): string[] | null {
-  const out: string[] = [];
+/**
+ * Maps each visible text token of `html` to its exact `[htmlStart, htmlEnd, visStart, visEnd]`
+ * coordinates in `htmlToVisibleText(html)`, using the same tokenizer and hidden-element rules.
+ * Cached for the last HTML string so repeated pinpoint lookups on a large statute stay O(log N).
+ */
+type VisibleChunk = readonly [htmlStart: number, htmlEnd: number, visStart: number, visEnd: number];
+let lastVisibleChunkCache: { html: string; chunks: VisibleChunk[] } | null = null;
+
+function htmlVisibleChunks(html: string): VisibleChunk[] {
+  if (lastVisibleChunkCache?.html === html) return lastVisibleChunkCache.chunks;
+  const chunks: VisibleChunk[] = [];
+  const stack: { tag: string; hidden: boolean }[] = [];
+  const hiddenDepth = () => stack.some((s) => s.hidden);
+  let outLen = 0;
+  let inSpace = false;
+  let started = false;
+  const re =
+    /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<\/?([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)/g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    const [whole, , tagName, attrs, text] = m;
+    if (text !== undefined) {
+      if (!hiddenDepth()) {
+        const decoded = decodeEntities(text);
+        let chunkStart = -1;
+        let chunkEnd = -1;
+        for (const tok of decoded.match(/\S+|\s+/g) ?? []) {
+          if (/^\s+$/.test(tok)) {
+            if (started) inSpace = true;
+          } else {
+            if (inSpace) {
+              outLen += 1;
+              inSpace = false;
+            }
+            if (chunkStart < 0) chunkStart = outLen;
+            started = true;
+            outLen += tok.length;
+            chunkEnd = outLen;
+          }
+        }
+        if (chunkStart >= 0 && chunkEnd > chunkStart) {
+          chunks.push([m.index, m.index + whole.length, chunkStart, chunkEnd]);
+        }
+      }
+      continue;
+    }
+    if (started) inSpace = true;
+    if (!tagName) continue;
+    const tag = tagName.toLowerCase();
+    if (whole.startsWith("</")) {
+      const idx = stack.map((s) => s.tag).lastIndexOf(tag);
+      if (idx >= 0) stack.length = idx;
+      continue;
+    }
+    if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
+    const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
+  }
+  lastVisibleChunkCache = { html, chunks };
+  return chunks;
+}
+
+/** Converts an HTML offset span (at tag boundaries) to its exact visible-text span, or null if empty. */
+function htmlSpanToVisibleSpan(chunks: VisibleChunk[], [hs, he]: Span): Span | null {
+  let lo = 0;
+  let hi = chunks.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((chunks[mid]?.[0] ?? 0) < hs) lo = mid + 1;
+    else hi = mid;
+  }
+  let visStart = -1;
+  let visEnd = -1;
+  for (let i = lo; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (!c || c[0] >= he) break;
+    if (c[1] > he) continue;
+    if (visStart < 0) visStart = c[2];
+    visEnd = c[3];
+  }
+  return visStart >= 0 && visEnd > visStart ? [visStart, visEnd] : null;
+}
+
+function roStripClassSpans(html: string, [start, end]: Span, cls: string): Span[] | null {
+  const out: Span[] = [];
   const re = new RegExp(
     `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`,
     "gi",
   );
-  let pos = 0;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
     if (m.index < pos) continue;
-    if (m.index > pos) out.push(html.slice(pos, m.index));
-    const end = roSpanBlockEnd(html, m.index);
-    if (end < 0) return null;
-    pos = end;
-    re.lastIndex = end;
+    if (m.index > pos) out.push([pos, m.index]);
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    pos = blockEnd;
+    re.lastIndex = blockEnd;
   }
-  if (pos < html.length) out.push(html.slice(pos));
+  if (pos < end) out.push([pos, end]);
   return out;
 }
 
 /**
- * Splits a `legislatie.just.ro` fragment into either its `(la ...)` amendment-note `<span class="S_PAR">`
- * blocks (`wantAmendmentNotes = true`) or the operative text outside those amendment notes (`false`).
+ * Splits a `legislatie.just.ro` HTML span into either its `(la ...)` amendment-note `<span class="S_PAR">`
+ * spans (`wantAmendmentNotes = true`) or the operative spans outside those amendment notes (`false`).
  */
-function roPartitionAmendmentNotes(html: string, wantAmendmentNotes: boolean): string[] | null {
-  const notes: string[] = [];
-  const body: string[] = [];
+function roPartitionAmendmentNotes(
+  html: string,
+  [start, end]: Span,
+  wantAmendmentNotes: boolean,
+): Span[] | null {
+  const notes: Span[] = [];
+  const body: Span[] = [];
   const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_PAR\b[^"']*["'][^>]*>/gi;
-  let pos = 0;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
     if (m.index < pos) continue;
-    const end = roSpanBlockEnd(html, m.index);
-    if (end < 0) return null;
-    const block = html.slice(m.index, end);
-    if (htmlToVisibleText(block).startsWith("(la ")) {
-      if (m.index > pos) body.push(html.slice(pos, m.index));
-      notes.push(block);
-      pos = end;
-      re.lastIndex = end;
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    if (htmlToVisibleText(html.slice(m.index, blockEnd)).startsWith("(la ")) {
+      if (m.index > pos) body.push([pos, m.index]);
+      notes.push([m.index, blockEnd]);
+      pos = blockEnd;
+      re.lastIndex = blockEnd;
     }
   }
-  if (pos < html.length) body.push(html.slice(pos));
+  if (pos < end) body.push([pos, end]);
   return wantAmendmentNotes ? notes : body;
 }
 
 function roFindStructuralBlocks(
   html: string,
+  [start, end]: Span,
   blockClass: string,
   titleClass: string,
   wantTitle: string,
-): string[] {
-  const res: string[] = [];
+): Span[] {
+  const res: Span[] = [];
   const re = new RegExp(
     `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b(?:${blockClass}|S_NTA)\\b[^"']*["'][^>]*>`,
     "gi",
@@ -536,25 +630,24 @@ function roFindStructuralBlocks(
     `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${titleClass}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>`,
     "i",
   );
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const end = roSpanBlockEnd(html, m.index);
-    if (end < 0) continue;
+  re.lastIndex = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) continue;
     if (/\bclass\s*=\s*["'][^"']*\bS_NTA\b/.test(m[0])) {
-      re.lastIndex = end;
+      re.lastIndex = blockEnd;
       continue;
     }
-    const block = html.slice(m.index, end);
-    const ttl = ttlRe.exec(block);
+    const ttl = ttlRe.exec(html.slice(m.index, blockEnd));
     if (ttl?.[1] !== undefined && htmlToVisibleText(ttl[1]) === wantTitle) {
-      res.push(block);
+      res.push([m.index, blockEnd]);
     }
-    re.lastIndex = end;
+    re.lastIndex = blockEnd;
   }
   return res;
 }
 
 function roLegislationSpans(
-  text: string,
   html: string | undefined,
   artNum: string,
   paraNum: string,
@@ -562,41 +655,34 @@ function roLegislationSpans(
   amendmentNote = false,
 ): Span[] | null {
   if (html === undefined || !/\bclass\s*=\s*["'][^"']*\bS_ART\b/.test(html)) return null;
-  const arts = roFindStructuralBlocks(html, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
+  const full: Span = [0, html.length];
+  const arts = roFindStructuralBlocks(html, full, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
+  const chunks = htmlVisibleChunks(html);
   const spans: Span[] = [];
-  let artSearchFrom = 0;
-  for (const artHtml of arts) {
-    const artText = htmlToVisibleText(artHtml);
-    if (!artText) continue;
-    const artAt = text.indexOf(artText, artSearchFrom);
-    if (artAt < 0) continue;
-    const artEnd = artAt + artText.length;
-    artSearchFrom = artEnd;
-    const alns = roFindStructuralBlocks(artHtml, "S_ALN", "S_ALN_TTL", `(${paraNum})`);
+  for (const artSpan of arts) {
+    const alns = roFindStructuralBlocks(html, artSpan, "S_ALN", "S_ALN_TTL", `(${paraNum})`);
     const targets = letter
-      ? alns.flatMap((aln) => roFindStructuralBlocks(aln, "S_LIT", "S_LIT_TTL", `${letter})`))
+      ? alns.flatMap((aln) => roFindStructuralBlocks(html, aln, "S_LIT", "S_LIT_TTL", `${letter})`))
       : alns;
     for (const target of targets) {
-      const withoutNota = roStripClassSpans(target, "S_NTA");
+      const withoutNota = roStripClassSpans(html, target, "S_NTA");
       if (!withoutNota) return null;
-      const scoped =
-        amendmentNote && !letter
-          ? withoutNota.flatMap((p) => roStripClassSpans(p, "S_LIT") ?? [])
-          : withoutNota;
-      const parts: string[] = [];
-      for (const chunk of scoped) {
-        const partitioned = roPartitionAmendmentNotes(chunk, amendmentNote);
-        if (!partitioned) return null;
-        parts.push(...partitioned);
+      const scoped: Span[] = [];
+      if (amendmentNote && !letter) {
+        for (const p of withoutNota) {
+          const stripped = roStripClassSpans(html, p, "S_LIT");
+          if (!stripped) return null;
+          scoped.push(...stripped);
+        }
+      } else {
+        scoped.push(...withoutNota);
       }
-      let from = artAt;
-      for (const part of parts) {
-        const pt = htmlToVisibleText(part);
-        if (!pt) continue;
-        const at = text.indexOf(pt, from);
-        if (at >= 0 && at + pt.length <= artEnd) {
-          spans.push([at, at + pt.length]);
-          from = at + pt.length;
+      for (const chunk of scoped) {
+        const partitioned = roPartitionAmendmentNotes(html, chunk, amendmentNote);
+        if (!partitioned) return null;
+        for (const htmlPart of partitioned) {
+          const vis = htmlSpanToVisibleSpan(chunks, htmlPart);
+          if (vis) spans.push(vis);
         }
       }
     }
@@ -680,9 +766,7 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
       /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(, amendment note)?$/.exec(
         pinpoint,
       );
-    return ro?.[1] && ro[2]
-      ? roLegislationSpans(text, html, ro[1], ro[2], ro[3], Boolean(ro[4]))
-      : null;
+    return ro?.[1] && ro[2] ? roLegislationSpans(html, ro[1], ro[2], ro[3], Boolean(ro[4])) : null;
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {

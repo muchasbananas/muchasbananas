@@ -25,6 +25,7 @@ import {
   evidenceKey,
   htmlToVisibleText,
   normalizeText,
+  pinpointSpans,
   quoteInPinpoint,
   resolvePath,
   STATUS_COLUMNS,
@@ -603,6 +604,21 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       true,
     );
     expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", amendNote1)).toBe(false);
+    // Duplicate text inside an earlier S_NTA note must never shift resolved offsets into S_NTA.
+    const dupHtml =
+      '<span class="S_NTA"><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span></span>' +
+      '<span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span>';
+    const dupText = htmlToVisibleText(dupHtml);
+    const firstNote = dupText.indexOf("(la amendment text)");
+    const secondNote = dupText.indexOf("(la amendment text)", firstNote + 1);
+    expect(secondNote).toBeGreaterThan(firstNote);
+    expect(pinpointSpans(dupText, "art 291 alin (1), amendment note", dupHtml)).toEqual([
+      [secondNote, secondNote + "(la amendment text)".length],
+    ]);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {
