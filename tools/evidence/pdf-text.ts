@@ -347,14 +347,36 @@ export async function pdfQuoteRects(
     const qNorm = normalizeText(quote);
     let qStart = -1;
     if (pinpoint) {
-      const prefix = `[[PAGE ${pageNum}]] `;
-      const tagged = `${prefix}${pageNorm}`;
+      const pageParts: string[] = [];
+      let pagePrefixLen = 0;
+      for (let p = 1; p <= doc.numPages; p++) {
+        const pNorm =
+          p === pageNum
+            ? pageNorm
+            : normalizeText(
+                groupLines((await (await doc.getPage(p)).getTextContent()).items)
+                  .flatMap((l) => l.items)
+                  .map((it) => it.str)
+                  .join(" "),
+              );
+        const marker = `[[PAGE ${p}]] `;
+        if (p === pageNum) {
+          pagePrefixLen =
+            (pageParts.length > 0 ? pageParts.join(" ").length + 1 : 0) + marker.length;
+        }
+        pageParts.push(`${marker}${pNorm}`);
+      }
+      const tagged = pageParts.join(" ");
       const allowedSpans = pinpointSpans(tagged, pinpoint);
       if (!allowedSpans || allowedSpans.length === 0) return null;
+      const pageEndOffset = pagePrefixLen + pageNorm.length;
       for (const [s, e] of allowedSpans) {
-        const at = tagged.slice(s, e).indexOf(qNorm);
+        const cs = Math.max(s, pagePrefixLen);
+        const ce = Math.min(e, pageEndOffset);
+        if (cs >= ce) continue;
+        const at = tagged.slice(cs, ce).indexOf(qNorm);
         if (at >= 0) {
-          qStart = s + at - prefix.length;
+          qStart = cs + at - pagePrefixLen;
           break;
         }
       }

@@ -729,12 +729,33 @@
       "snapshotSha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "sha256": "8e8aa0ea15ef4f8032bb885a3de4442ccb58464e5a4e16aae5eb6937cdd6b839"
     },
+    "ro-hg-602-2025--0c7bee418b673b": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0c7bee418b673b-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "ca5b4dd06e24ff945f45d329ee17f8b599732b9c2844a37c44933893203daea1"
+    },
     "ro-hg-602-2025--0ce78e1ff26f8b": {
       "path": "apps/web/public/evidence/ro-hg-602-2025/0ce78e1ff26f8b-76c5c67832ac.png",
       "sourceId": "ro-hg-602-2025",
       "capturedAt": "2026-12-06",
       "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
       "sha256": "1b23c56e6880fdc1498d24b4d58b7b3544b9fc334354ec5c82ba144bad780084"
+    },
+    "ro-hg-602-2025--0eeb6c3809e035": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0eeb6c3809e035-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "6921ca90d2bd8a183e0752fb7ab2e149ada942ac4c281041c83e60ff292690fe"
+    },
+    "ro-hg-602-2025--12e5ca08ee04d9": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/12e5ca08ee04d9-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "995355394d16567805b0bda1ec3501cfd8746ac8d771326f4cfbb18d775e48eb"
     }
   }
 }

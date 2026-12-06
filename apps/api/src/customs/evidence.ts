@@ -857,20 +857,31 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
   }
   const roHgPoint = /^art I pct (\d+) \(p (\d+)\)$/.exec(pinpoint);
   if (roHgPoint?.[1] && roHgPoint[2]) {
+    const artIMatch = /(?:^| )Art\. I\b/.exec(text);
+    if (!artIMatch) return null;
+    const artIStart = artIMatch.index;
+    const artIIRel = text.slice(artIStart).search(/ Art\. II\b/);
+    const artIEnd = artIIRel < 0 ? text.length : artIStart + artIIRel;
+    const artISlice = text.slice(artIStart, artIEnd);
+    const n = Number(roHgPoint[1]);
+    const itemHeadingRe = new RegExp(`(?:^| )${n}\\. (?:La |După |Punctul |Anexa )`);
+    const itemMatch = itemHeadingRe.exec(artISlice);
+    if (!itemMatch) return null;
+    const itemStart = artIStart + itemMatch.index;
+    const rest = artISlice.slice(itemMatch.index + itemMatch[0].length);
+    const nextRel = rest.search(new RegExp(` ${n + 1}\\. (?:La |După |Punctul |Anexa )`));
+    const itemEnd = nextRel < 0 ? artIEnd : itemStart + itemMatch[0].length + nextRel;
+
     const marker = `[[PAGE ${roHgPoint[2]}]]`;
     const pageStart = text.indexOf(marker);
     if (pageStart < 0) return null;
     const afterMarker = pageStart + marker.length;
     const nextPage = text.indexOf("[[PAGE ", afterMarker);
     const pageEnd = nextPage < 0 ? text.length : nextPage;
-    const pageSlice = text.slice(afterMarker, pageEnd);
-    const n = Number(roHgPoint[1]);
-    const startMatch = new RegExp(`(?:^| )${n}\\. `).exec(pageSlice);
-    if (!startMatch) return null;
-    const start = afterMarker + startMatch.index;
-    const rest = pageSlice.slice(startMatch.index + startMatch[0].length);
-    const endRel = rest.search(new RegExp(` (?:${n + 1}\\. |Art\\. II )`));
-    return [[start, endRel < 0 ? pageEnd : start + startMatch[0].length + endRel]];
+
+    const start = Math.max(itemStart, afterMarker);
+    const end = Math.min(itemEnd, pageEnd);
+    return start < end ? [[start, end]] : null;
   }
   const pdfSections = /^ss (\d+)[–-](\d+) \(p (\d+)\)$/.exec(pinpoint);
   if (pdfSections?.[1] && pdfSections[2] && pdfSections[3]) {

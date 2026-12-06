@@ -138,8 +138,9 @@ export function evaluateShipmentRequirements(
     requiredDocuments.push({
       code: "COMMERCIAL_INVOICE",
       name: "Commercial Invoice",
-      required: false,
-      reason: `Operational customs documentation hint (unverified): cross-border shipments from ${req.origin.country} to ${destRule.iso2} normally require a commercial invoice; confirm destination and carrier rules.`,
+      required: true,
+      reason: `Operational customs documentation requirement (unverified): cross-border shipments from ${req.origin.country} to ${destRule.iso2} normally require a commercial invoice; confirm destination and carrier rules.`,
+      verification: "unverified",
     });
 
     const simplifiedEntry = activeThreshold(destRule.deMinimis.simplifiedEntry, effectiveAt);
@@ -157,6 +158,7 @@ export function evaluateShipmentRequirements(
           required: false,
           reason:
             "Operational postal hint (unverified): postal carriers often require CN23 for parcels within low-value thresholds; check carrier rules and whether H7/postal conditions or prohibitions apply.",
+          verification: "unverified",
         });
       }
     }

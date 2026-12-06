@@ -634,6 +634,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(quoteInPinpoint(hg, "art I pct 6 (p 3)", pct7Quote)).toBe(false);
     expect(quoteInPinpoint(hg, "art I pct 8 (p 3)", pct7Quote)).toBe(false);
     expect(quoteInPinpoint(hg, "art I pct 7 (p 2)", pct7Quote)).toBe(null);
+    expect(quoteInPinpoint(hg, "art I pct 10 (p 4)", "şi/sau secundară de irigaţii")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 5)", "cod ISBN")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 4)", "cod ISBN")).toBe(null);
+    // An item number appearing only under Art. II must never match "art I pct N (p P)".
+    const wrongArticlePdf =
+      "[[PAGE 1]] Art. I - 1. La punctul 1 text [[PAGE 3]] Art. II - 7. La punctul 37 wrong article quote";
+    expect(quoteInPinpoint(wrongArticlePdf, "art I pct 7 (p 3)", "wrong article quote")).toBe(null);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

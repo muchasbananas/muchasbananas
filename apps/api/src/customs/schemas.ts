@@ -581,6 +581,7 @@ export const RequiredDocumentSchema = z.object({
   reason: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  verification: z.literal("unverified").optional(),
 });
 export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
 
