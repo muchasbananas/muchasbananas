@@ -157,8 +157,7 @@ export function evaluateShipmentRequirements(
           name: "CN23 Customs Declaration",
           required: false,
           reason:
-            "Required when shipping via postal channels for parcels within simplified entry limits.",
-          sourceUrl: destRule.sourceUrl,
+            "Operational postal hint (unverified): postal carriers often require CN23 for parcels within low-value thresholds; check carrier rules and whether H7/postal conditions or prohibitions apply.",
         });
       }
     }

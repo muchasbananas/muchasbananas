@@ -7,7 +7,6 @@ import {
   getActiveUsCh99Rules,
   getCountryRule,
   getTariffEntry,
-  isEffectiveAt,
   loadDefaultRulePack,
   type RulePack,
 } from "./rulepack.js";
@@ -687,11 +686,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       if (basisConverted <= dutyThreshold.amount) {
         parcelDutyDeMinimis = true;
         appliedReliefs.push(dutyThreshold);
+        const dutyConditional =
+          Boolean(dutyThreshold.requiresPersonalUse) ||
+          (Boolean(dutyThreshold.excludedHsPrefixes) && unclassifiedForRelief.size > 0);
         trace.push({
           step: "duty_de_minimis",
-          description: `Parcel value is within ${destRule.iso2} duty de minimis (${dutyThreshold.basis}).${dutyThreshold.requiresPersonalUse ? " Conditional on customs accepting the consignment as a personal import for own use in a reasonable quantity." : ""}`,
+          description: `Parcel value is within ${destRule.iso2} duty de minimis (${dutyThreshold.basis}).${dutyThreshold.requiresPersonalUse ? " Conditional on customs accepting the consignment as a personal import for own use in a reasonable quantity." : ""}${dutyThreshold.excludedHsPrefixes && unclassifiedForRelief.size > 0 ? " Conditional on unclassified lines not containing excluded goods." : ""}`,
           sourceUrl: destRule.sourceUrl,
           readDate: destRule.readDate,
+          ...(dutyConditional ? { verification: "unverified" as const } : {}),
         });
       }
     }
@@ -1145,12 +1148,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.salesVat.amount > 0),
   );
   if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
+    const historicalReducedScope = effectiveAt < destRule.readDate;
     unknowns.push({
       code: "REDUCED_VAT_RATE_NOT_EVALUATED",
       field: "items",
       severity: "warning",
       verification: "unverified",
-      message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
+      message: historicalReducedScope
+        ? `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). Historical reduced-rate scopes in force on ${effectiveAt} are not modelled (this ruleset snapshot is from ${destRule.readDate}); check official ${destRule.iso2} reduced rates in force on ${effectiveAt}.`
+        : `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
     });
   }
 

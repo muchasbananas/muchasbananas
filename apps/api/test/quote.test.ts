@@ -995,4 +995,56 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.totals.importTax.amount).toBe(0);
     expect(res.unknowns.some((u) => u.code === "HISTORICAL_RULES_NOT_MODELLED")).toBe(true);
   });
+
+  it("excludes perfumes (HS 3303) from historical Romania EUR 150 duty relief and omits bee-feed from 2025-08-01 reduced-rate warning", () => {
+    // Regulation (EC) No 1186/2009 art 24 excludes perfumes and toilet waters from the EUR 150 duty relief.
+    const perfume = quoteLandedCost({
+      asOf: "2025-07-31",
+      origin: { country: "CH" },
+      destination: { country: "RO" },
+      incoterms: "DDP",
+      buyerType: "B2C",
+      preferentialOriginProof: false,
+      currency: "EUR",
+      items: [
+        {
+          id: "perfume1",
+          hs6: "330300",
+          originCountry: "CH",
+          quantity: 1,
+          unitPrice: { amount: 5000, currency: "EUR" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(perfume.trace.some((t) => t.step === "duty_de_minimis")).toBe(false);
+    expect(perfume.unknowns.some((u) => u.code === "DE_MINIMIS_EXCLUDED_GOODS")).toBe(true);
+
+    // On 2025-08-01 (when 21% took effect, before Law 199/2026 added bee feed on 2026-10-18),
+    // the reduced-rate warning must not quote later-added bee-feed scope text.
+    const aug2025 = quoteLandedCost({
+      asOf: "2025-08-01",
+      origin: { country: "CH" },
+      destination: { country: "RO" },
+      incoterms: "DDP",
+      buyerType: "B2C",
+      preferentialOriginProof: true,
+      currency: "EUR",
+      items: [
+        {
+          id: "item1",
+          hs6: "900410",
+          originCountry: "CH",
+          quantity: 1,
+          unitPrice: { amount: 20000, currency: "EUR" },
+          taxMode: "net",
+        },
+      ],
+    });
+    expect(aug2025.totals.importTax.amount).toBe(4200);
+    const reducedWarn = aug2025.unknowns.find((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED");
+    expect(reducedWarn).toBeDefined();
+    expect(reducedWarn?.message).not.toContain("bees");
+    expect(reducedWarn?.message).toContain("Historical reduced-rate scopes");
+  });
 });

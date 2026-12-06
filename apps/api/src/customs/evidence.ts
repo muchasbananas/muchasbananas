@@ -453,19 +453,117 @@ const ANY_ARTICLE_HEADING = new RegExp(
 );
 
 /**
- * Romanian consolidated text (legislatie.just.ro): articles open with "+ Articolul N", paragraphs
- * with "(N) " and letters with "a) ". A paragraph heading is followed by a capital, and a letter
- * heading is not preceded by "lit.", "litera" (or by "și" or a comma in a list of letters), so
- * cross-references ("alin. (1) ,", "lit. f) ,", "lit. i) și j)") and amendment notes ("Litera d)
- * din Alineatul (1) ,") do not open or close a span.
+ * Romanian consolidated text (legislatie.just.ro): articles live in `<span class="S_ART">`,
+ * paragraphs in `<span class="S_ALN">`, letters in `<span class="S_LIT">`, and editorial notes
+ * reproducing other laws in `<span class="S_NTA">`. Resolving against the HTML structure ensures
+ * paragraphs and letters reproduced inside an editorial `Notă` never match the enclosing article.
  */
-const RO_ANY_HEADING = / \+ (?:Articolul|Capitolul|Titlul|Sec[tţț]iunea|Anexa)\b/;
-const RO_CAPITAL = "(?=[A-ZĂÂÎȘŞȚŢ])";
-const RO_NOT_A_REFERENCE = "(?<!lit\\.)(?<![Ll]itera)(?<![Ll]iterele)(?<!și)(?<!,)";
-const roParagraph = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) ${RO_CAPITAL}`, "g");
-const RO_ANY_PARAGRAPH = new RegExp(` \\(\\d+(?:\\^\\d+)?\\) ${RO_CAPITAL}`);
-const roLetter = (l: string) => new RegExp(`${RO_NOT_A_REFERENCE} ${escapeRe(l)}\\) (?=\\S)`, "g");
-const RO_ANY_LETTER = new RegExp(`${RO_NOT_A_REFERENCE} [a-z](?:\\^\\d+)?\\) (?=\\S)`);
+function roSpanBlockEnd(html: string, openStart: number): number {
+  const re = /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<(\/?)span\b/gi;
+  re.lastIndex = openStart;
+  let depth = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m[2] === undefined) continue;
+    if (m[2] === "/") {
+      depth--;
+      if (depth === 0) {
+        const gt = html.indexOf(">", m.index);
+        return gt < 0 ? -1 : gt + 1;
+      }
+    } else {
+      depth++;
+    }
+  }
+  return -1;
+}
+
+function roStripNotaSpans(html: string): string[] | null {
+  const out: string[] = [];
+  const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_NTA\b[^"']*["'][^>]*>/gi;
+  let pos = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    if (m.index > pos) out.push(html.slice(pos, m.index));
+    const end = roSpanBlockEnd(html, m.index);
+    if (end < 0) return null;
+    pos = end;
+    re.lastIndex = end;
+  }
+  if (pos < html.length) out.push(html.slice(pos));
+  return out;
+}
+
+function roFindStructuralBlocks(
+  html: string,
+  blockClass: string,
+  titleClass: string,
+  wantTitle: string,
+): string[] {
+  const res: string[] = [];
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b(?:${blockClass}|S_NTA)\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
+  const ttlRe = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${titleClass}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>`,
+    "i",
+  );
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    const end = roSpanBlockEnd(html, m.index);
+    if (end < 0) continue;
+    if (/\bclass\s*=\s*["'][^"']*\bS_NTA\b/.test(m[0])) {
+      re.lastIndex = end;
+      continue;
+    }
+    const block = html.slice(m.index, end);
+    const ttl = ttlRe.exec(block);
+    if (ttl?.[1] !== undefined && htmlToVisibleText(ttl[1]) === wantTitle) {
+      res.push(block);
+    }
+    re.lastIndex = end;
+  }
+  return res;
+}
+
+function roLegislationSpans(
+  text: string,
+  html: string | undefined,
+  artNum: string,
+  paraNum: string,
+  letter?: string,
+): Span[] | null {
+  if (html === undefined || !/\bclass\s*=\s*["'][^"']*\bS_ART\b/.test(html)) return null;
+  const arts = roFindStructuralBlocks(html, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
+  const spans: Span[] = [];
+  let artSearchFrom = 0;
+  for (const artHtml of arts) {
+    const artText = htmlToVisibleText(artHtml);
+    if (!artText) continue;
+    const artAt = text.indexOf(artText, artSearchFrom);
+    if (artAt < 0) continue;
+    const artEnd = artAt + artText.length;
+    artSearchFrom = artEnd;
+    const alns = roFindStructuralBlocks(artHtml, "S_ALN", "S_ALN_TTL", `(${paraNum})`);
+    const targets = letter
+      ? alns.flatMap((aln) => roFindStructuralBlocks(aln, "S_LIT", "S_LIT_TTL", `${letter})`))
+      : alns;
+    for (const target of targets) {
+      const parts = roStripNotaSpans(target);
+      if (!parts) return null;
+      let from = artAt;
+      for (const part of parts) {
+        const pt = htmlToVisibleText(part);
+        if (!pt) continue;
+        const at = text.indexOf(pt, from);
+        if (at >= 0 && at + pt.length <= artEnd) {
+          spans.push([at, at + pt.length]);
+          from = at + pt.length;
+        }
+      }
+    }
+  }
+  return spans;
+}
 
 /** Austrian "(1a)" paragraph and "3." item headings. */
 const paragraphHeading = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) `, "g");
@@ -488,8 +586,10 @@ const nextItemHeading = (n: string) => {
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - Romanian statutes (legislatie.just.ro), cited in the Romanian form without full stops:
  *   `art N alin (P)` and `art N alin (P) lit L)`, where N, P and L may carry an index
- *   (`art 315^3 alin (4)`, `art 293 alin (1) lit d^1)`). Text after the pinpoint (", amendment
- *   note") is ignored; editorial notes on a paragraph lie inside its span.
+ *   (`art 315^3 alin (4)`, `art 293 alin (1) lit d^1)`). Needs the page's HTML: resolved strictly
+ *   within the `S_ART` → `S_ALN` → `S_LIT` structure, with editorial `Notă` (`S_NTA`) blocks
+ *   excluded so reproduced statutes inside notes never match. Text after the pinpoint
+ *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
  * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
@@ -540,18 +640,7 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
     pinpoint,
   );
   if (ro?.[1] && ro[2]) {
-    const articles = headingSpans(
-      text,
-      [0, text.length],
-      new RegExp(`\\+ Articolul ${escapeRe(ro[1])} (?=\\S)`, "g"),
-      RO_ANY_HEADING,
-    );
-    const paragraphs = articles.flatMap((a) =>
-      headingSpans(text, a, roParagraph(ro[2] as string), RO_ANY_PARAGRAPH),
-    );
-    const letter = ro[3];
-    if (!letter) return paragraphs;
-    return paragraphs.flatMap((p) => headingSpans(text, p, roLetter(letter), RO_ANY_LETTER));
+    return roLegislationSpans(text, html, ro[1], ro[2], ro[3]);
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {

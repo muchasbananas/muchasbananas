@@ -567,20 +567,31 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("locates Romanian quotes in the article, paragraph and letter their pinpoint names", () => {
     const cf = visibleSnapshot("ro-codul-fiscal");
     const standard = "nivelul acesteia este 21%.";
-    expect(quoteInPinpoint(cf, "art 291 alin (1)", standard)).toBe(true);
-    expect(quoteInPinpoint(cf, "art 291 alin (2)", standard)).toBe(false);
-    expect(quoteInPinpoint(cf, "art 292 alin (1)", standard)).toBe(false);
+    // Without the legislatie.just.ro HTML structure, Romanian pinpoints fail closed.
+    expect(quoteInPinpoint(cf, "art 291 alin (1)", standard)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", standard)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 292 alin (1)", standard)).toBe(false);
     const books = "g) livrarea de manuale școlare, cărți, ziare și reviste";
-    expect(quoteInPinpoint(cf, "art 291 alin (2) lit g)", books)).toBe(true);
-    expect(quoteInPinpoint(cf, "art 291 alin (2) lit i)", books)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g)", books)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i)", books)).toBe(false);
     const special = "este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)";
-    expect(quoteInPinpoint(cf, "art 315^3 alin (4)", special)).toBe(true);
-    expect(quoteInPinpoint(cf, "art 315^3 alin (1)", special)).toBe(false);
-    expect(quoteInPinpoint(cf, "art 315^2 alin (4)", special)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (4)", special)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (1)", special)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^2 alin (4)", special)).toBe(false);
     // A cross-reference ("conform alin. (1) ,") inside paragraph (2) does not end it.
     const base =
       "nu au fost cuprinse în baza de impozitare stabilită conform alin. (1) , precum și cele";
-    expect(quoteInPinpoint(cf, "art 289 alin (2)", base)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 289 alin (2)", base)).toBe(true);
+    // Editorial Notă (S_NTA) blocks reproducing another law (Law 161/2026 housing 9% VAT) must not match art 291.
+    const housingNote2 =
+      "Pentru a beneficia de cota redusă de 9%, pe lângă condițiile prevăzute la alin. (1)";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", housingNote2)).toBe(false);
+    const housingNote1 =
+      "În perioada cuprinsă între data intrării în vigoare a prezentei legi și data de 30 septembrie 2026 inclusiv";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", housingNote1)).toBe(false);
+    const housingLetterA = "locuința are o suprafață utilă de maximum 120 mp";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit a)", housingLetterA)).toBe(false);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

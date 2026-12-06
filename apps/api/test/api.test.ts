@@ -181,7 +181,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     });
     const rb = (await req.json()) as {
       blockers: Linked[];
-      requiredDocuments: { sourceUrl?: string }[];
+      requiredDocuments: { code: string; required: boolean; sourceUrl?: string }[];
     };
     const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
     expect(invalid?.sourceUrl).toBe(`${page}#claim-AT.buyer.vat.format`);
@@ -189,7 +189,11 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       expect.objectContaining({ id: "AT.buyer.vat.format", kind: "policy" }),
     ]);
     expect(invalid?.citation).toBeUndefined();
-    for (const d of rb.requiredDocuments) expect(d.sourceUrl).toBe(page);
+    const invoice = rb.requiredDocuments.find((d) => d.code === "COMMERCIAL_INVOICE");
+    expect(invoice?.sourceUrl).toBe(page);
+    const cn23 = rb.requiredDocuments.find((d) => d.code === "CN23");
+    expect(cn23?.required).toBe(false);
+    expect(cn23?.sourceUrl).toBeUndefined();
 
     const quote = await app.request("/v1/customs/quote", {
       method: "POST",
@@ -352,14 +356,51 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       }),
     });
     const rb = (await req.json()) as {
+      requiredDocuments: { code: string; reason: string; sourceUrl?: string }[];
       blockers: { code: string; message: string; claims?: { id: string; kind: string }[] }[];
     };
+    // CN23 postal hint must not cite the verified Romania country page as proof of a CN23 mandate.
+    const cn23 = rb.requiredDocuments.find((d) => d.code === "CN23");
+    expect(cn23).toBeDefined();
+    expect(cn23?.sourceUrl).toBeUndefined();
+    expect(cn23?.reason).toContain("unverified");
     const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
     expect(invalid?.message).toContain("Muchas Bananas policy, not a legal format of Romania");
     expect(invalid?.message).not.toContain("required format");
     expect(invalid?.claims).toEqual([
       expect.objectContaining({ id: "RO.buyer.vat.format", kind: "policy" }),
     ]);
+
+    // Historical perfume shipment (HS 330300) to Romania on 2025-07-31 must not receive verified duty_de_minimis.
+    const perfumeRes = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2025-07-31",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        preferentialOriginProof: false,
+        currency: "EUR",
+        items: [
+          {
+            id: "p1",
+            hs6: "330300",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+            taxMode: "net",
+          },
+        ],
+      }),
+    });
+    const perfumeBody = (await perfumeRes.json()) as {
+      trace: { step: string }[];
+      unknowns: { code: string }[];
+    };
+    expect(perfumeBody.trace.some((t) => t.step === "duty_de_minimis")).toBe(false);
+    expect(perfumeBody.unknowns.some((u) => u.code === "DE_MINIMIS_EXCLUDED_GOODS")).toBe(true);
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

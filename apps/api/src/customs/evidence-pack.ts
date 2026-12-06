@@ -221,6 +221,7 @@ const evidencedPages = new Map(
 type Linkable = {
   step?: string;
   code?: string;
+  description?: string;
   sourceUrl?: string;
   citation?: string;
   verification?: "unverified";
@@ -242,10 +243,12 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
   if (!first) return item;
   const linked: T & { claims?: ClaimLink[] } = { ...item, sourceUrl: first.url, claims };
   if (claims.every((c) => c.kind === "policy")) delete linked.citation;
-  // Every legal statement it relies on now has claim-level evidence.
+  // Every legal statement it relies on now has claim-level evidence, unless the engine marked
+  // the step conditional on an unverified request input (e.g. omitted HS code or personal use).
   if (
     claims.every((c) => c.kind === "fact") &&
-    unclaimedOutputPaths(iso2, item.step ?? item.code ?? "").length === 0
+    unclaimedOutputPaths(iso2, item.step ?? item.code ?? "").length === 0 &&
+    !item.description?.includes("Conditional ")
   ) {
     delete linked.verification;
   }
