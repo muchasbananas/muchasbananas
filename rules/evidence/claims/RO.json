@@ -1,0 +1,1283 @@
+{
+  "country": "RO",
+  "cards": [
+    {
+      "title": "Standard VAT rate",
+      "claim": "RO.vat.standard.rate"
+    },
+    {
+      "title": "Import VAT base",
+      "claim": "RO.vat.base"
+    },
+    {
+      "title": "Customs territory",
+      "claim": "RO.customs.territory"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "VAT rates on imported goods",
+      "columns": ["Rate", "Category", "Goods covered", "Applies to imports"],
+      "rows": [
+        [
+          "RO.vat.standard.rate",
+          "RO.vat.standard.category",
+          "RO.vat.standard.scope",
+          "RO.vat.standard.import"
+        ],
+        ["RO.vat.r11.rate", "RO.vat.r11.category", "RO.vat.r11.scope", "RO.vat.r11.import"]
+      ],
+      "notes": ["RO.vat.engineLimitation", "RO.vat.engineBase", "RO.vat.tableScope"]
+    },
+    {
+      "id": "low-value",
+      "title": "Low-value consignments: duty relief, flat duty, VAT relief, simplified entry and fees",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["RO.lv.dutyRelief.name", "RO.lv.dutyRelief.status"],
+        ["RO.lv.flatDuty.name", "RO.lv.flatDuty.status"],
+        ["RO.lv.vatRelief.name", "RO.lv.vatRelief.status"],
+        ["RO.lv.h7.name", "RO.lv.h7.status"],
+        ["RO.lv.fee.name", "RO.lv.fee.status"]
+      ],
+      "notes": []
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        [
+          "RO.buyer.vat.field",
+          "RO.buyer.vat.appliesTo",
+          "RO.buyer.vat.required",
+          "RO.buyer.vat.format"
+        ]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "RO.customs.territory": {
+      "label": "Romania is part of the EU customs territory, where import duty is based on the Common Customs Tariff.",
+      "display": "EU customs territory — Common Customs Tariff",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": "EU"
+        }
+      ],
+      "mustQuote": [
+        ["The customs territory of the Union shall comprise the following territories"],
+        ["the territory of Romania"],
+        ["Common Customs Tariff"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "The customs territory of the Union shall comprise the following territories",
+          "emphasis": [
+            "The customs territory of the Union shall comprise the following territories"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "the territory of Romania,",
+          "emphasis": ["the territory of Romania"]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 56(1)",
+          "quote": "1. Import and export duty due shall be based on the Common Customs Tariff.",
+          "emphasis": ["based on the Common Customs Tariff"]
+        }
+      ]
+    },
+    "RO.vat.standard.rate": {
+      "label": "Romania's standard VAT rate is 21%, in the wording in force from 1 August 2025.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 21
+        },
+        {
+          "path": "country.standardRateEffectiveFrom",
+          "equals": "2025-08-01"
+        }
+      ],
+      "mustQuote": [["21%"], ["01-08-2025"]],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1)",
+          "quote": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "emphasis": ["21%"],
+          "translation": "The standard rate applies to the taxable amount for taxable transactions that are not exempt from tax or not subject to the reduced rate, and its level is 21%."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1), amendment note",
+          "quote": "(la 01-08-2025, Alineatul (1) , Articolul 291 , Capitolul VIII , Titlul VII a fost modificat de Punctul 42. , Articolul II din LEGEA nr. 141 din 25 iulie 2025, publicată în MONITORUL OFICIAL nr. 699 din 25 iulie 2025 )",
+          "emphasis": ["la 01-08-2025", "LEGEA nr. 141 din 25 iulie 2025"],
+          "translation": "(on 01-08-2025, paragraph (1), Article 291, Chapter VIII, Title VII was amended by point 42, Article II of LAW No 141 of 25 July 2025, published in OFFICIAL GAZETTE No 699 of 25 July 2025)"
+        }
+      ]
+    },
+    "RO.vat.standard.category": {
+      "label": "21% is the rate for taxable transactions that are not exempt and not subject to the reduced rate.",
+      "display": "Standard",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.category",
+          "equals": "standard"
+        }
+      ],
+      "mustQuote": [["Cota standard"]],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1)",
+          "quote": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "emphasis": [
+            "Cota standard",
+            "care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse"
+          ],
+          "translation": "The standard rate applies to the taxable amount for taxable transactions that are not exempt from tax or not subject to the reduced rate, and its level is 21%."
+        }
+      ]
+    },
+    "RO.vat.standard.scope": {
+      "label": "Taxable imports pay 21% unless the reduced rate below applies, and imports under the special mechanism for import VAT always pay 21%; exempt imports pay no import VAT.",
+      "display": "Taxable imports of goods not covered by the reduced rate below, and all imports declared under the special mechanism for declaring and paying import VAT (consignments with an intrinsic value up to €150, other than products subject to excise duty, where the special scheme for distance sales of goods imported from third territories or third countries is not used). Exempt imports pay no import VAT; exemptions include imports of goods whose supply in Romania is exempt in every case, and goods whose VAT is declared under that special scheme for distance sales, if the VAT identification number allocated for the scheme to the supplier, or to the intermediary acting on its behalf, is provided to the competent customs office no later than when the import declaration is presented.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["operațiune impozabilă și importul de bunuri efectuat în România"],
+        ["nu sunt supuse cotei reduse"],
+        ["este aplicabilă cota standard de TVA"],
+        ["mecanismul special pentru declararea și plata TVA la import"],
+        ["valoare intrinsecă de maximum 150 euro"],
+        ["cu excepția produselor care fac obiectul accizelor"],
+        ["nu se utilizează regimul special prevăzut la art. 315^2"],
+        ["vânzarea la distanță de bunuri importate din teritorii terțe sau țări terțe"],
+        ["Sunt scutite de taxă"],
+        ["a căror livrare în România este în orice situație scutită de taxă"],
+        ["TVA trebuie declarată în cadrul regimului special prevăzut de art. 315^2"],
+        ["al furnizorului sau al intermediarului care acționează în numele său"],
+        ["cel târziu în momentul prezentării declarației de import"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 268 alin (2)",
+          "quote": "(2) Este, de asemenea, operațiune impozabilă și importul de bunuri efectuat în România de orice persoană, dacă locul importului este în România, potrivit art. 277",
+          "emphasis": ["operațiune impozabilă și importul de bunuri efectuat în România"],
+          "translation": "(2) The import of goods into Romania by any person is also a taxable transaction, where the place of import is in Romania under art 277"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1)",
+          "quote": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "emphasis": [
+            "Cota standard",
+            "care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse"
+          ],
+          "translation": "The standard rate applies to the taxable amount for taxable transactions that are not exempt from tax or not subject to the reduced rate, and its level is 21%."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^3 alin (4)",
+          "quote": "(4) Prin excepție de la art. 291 alin. (2) și (3) , pentru importurile de bunuri realizate în cadrul mecanismului special pentru declararea și plata TVA la import, este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)",
+          "emphasis": [
+            "Prin excepție de la art. 291 alin. (2)",
+            "mecanismului special pentru declararea și plata TVA la import",
+            "este aplicabilă cota standard de TVA"
+          ],
+          "translation": "(4) By way of derogation from art 291(2) and (3), the standard VAT rate laid down in art 291(1) applies to imports of goods made under the special mechanism for declaring and paying import VAT"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^3 alin (1)",
+          "quote": "(1) În situația în care pentru importul bunurilor, cu excepția produselor care fac obiectul accizelor, în loturi cu o valoare intrinsecă de maximum 150 euro, nu se utilizează regimul special prevăzut la art. 315^2 , persoana care prezintă bunurile în vamă în numele persoanei căreia îi sunt destinate acestea pe teritoriul României poate să utilizeze mecanismul special pentru declararea și plata TVA la import, pe baza autorizației emise de autoritatea vamală competentă și sub rezerva constituirii unei garanții, în cazul acelor bunuri pentru care expedierea sau transportul se încheie în România.",
+          "emphasis": [
+            "cu excepția produselor care fac obiectul accizelor",
+            "valoare intrinsecă de maximum 150 euro",
+            "nu se utilizează regimul special prevăzut la art. 315^2",
+            "mecanismul special pentru declararea și plata TVA la import"
+          ],
+          "translation": "(1) Where, for the import of goods, other than products subject to excise duty, in consignments with an intrinsic value not exceeding 150 euro, the special scheme of art 315^2 is not used, the person presenting the goods to customs on behalf of the person for whom they are destined in Romania may use the special mechanism for declaring and paying import VAT, on the basis of an authorisation issued by the competent customs authority and subject to a guarantee, for goods whose dispatch or transport ends in Romania."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^2 alin (1)",
+          "quote": "(1) În sensul prezentului articol vânzarea la distanță de bunuri importate din teritorii terțe sau țări terțe acoperă numai bunurile, cu excepția produselor care fac obiectul accizelor, în loturi cu o valoare intrinsecă de maximum 150 euro.",
+          "emphasis": [
+            "vânzarea la distanță de bunuri importate din teritorii terțe sau țări terțe",
+            "valoare intrinsecă de maximum 150 euro"
+          ],
+          "translation": "(1) For the purposes of this article, distance sales of goods imported from third territories or third countries cover only goods, other than products subject to excise duty, in consignments with an intrinsic value not exceeding 150 euro."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 293 alin (1)",
+          "quote": "(1) Sunt scutite de taxă: a) importul și achiziția intracomunitară de bunuri a căror livrare în România este în orice situație scutită de taxă în interiorul țării;",
+          "emphasis": [
+            "Sunt scutite de taxă",
+            "importul",
+            "a căror livrare în România este în orice situație scutită de taxă"
+          ],
+          "translation": "(1) The following are exempt from tax: (a) the import and the intra-Community acquisition of goods whose supply in Romania is exempt from tax within the country in every case;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 293 alin (1) lit d^1)",
+          "quote": "d^1) importul de bunuri, atunci când TVA trebuie declarată în cadrul regimului special prevăzut de art. 315^2 și atunci când, cel târziu în momentul prezentării declarației de import, codul individual de înregistrare în scopuri de TVA, pentru aplicarea regimului special, al furnizorului sau al intermediarului care acționează în numele său, alocat în temeiul art. 315^2 alin. (11) sau (13) , a fost furnizat biroului vamal competent din statul membru de import;",
+          "emphasis": [
+            "TVA trebuie declarată în cadrul regimului special prevăzut de art. 315^2",
+            "cel târziu în momentul prezentării declarației de import",
+            "al furnizorului sau al intermediarului care acționează în numele său",
+            "a fost furnizat biroului vamal competent"
+          ],
+          "translation": "(d^1) the import of goods where the VAT is to be declared under the special scheme of art 315^2 and where, no later than when the import declaration is presented, the individual VAT identification number for the application of the special scheme of the supplier, or of the intermediary acting on its behalf, allocated under art 315^2(11) or (13), has been provided to the competent customs office of the Member State of import;"
+        }
+      ]
+    },
+    "RO.vat.standard.import": {
+      "label": "Romania's 21% standard VAT rate applies to taxable imports of goods into Romania (the rate for importing goods is the rate for supplying the same goods in Romania).",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["operațiune impozabilă și importul de bunuri efectuat în România"],
+        ["Cota standard se aplică asupra bazei de impozitare"],
+        ["21%"],
+        [
+          "Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 268 alin (2)",
+          "quote": "(2) Este, de asemenea, operațiune impozabilă și importul de bunuri efectuat în România de orice persoană, dacă locul importului este în România, potrivit art. 277",
+          "emphasis": ["operațiune impozabilă și importul de bunuri efectuat în România"],
+          "translation": "(2) The import of goods into Romania by any person is also a taxable transaction, where the place of import is in Romania under art 277"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1)",
+          "quote": "(1) Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "emphasis": ["Cota standard se aplică asupra bazei de impozitare", "21%"],
+          "translation": "(1) The standard rate applies to the taxable amount for taxable transactions that are not exempt from tax or subject to the reduced rate, and its level is 21%."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (7)",
+          "quote": "(7) Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun.",
+          "emphasis": [
+            "Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun"
+          ],
+          "translation": "(7) The rate applicable to the import of goods is the rate applicable on the territory of Romania to the supply of the same goods."
+        }
+      ]
+    },
+    "RO.vat.base": {
+      "label": "The import VAT base is the customs value plus, to the extent not already included, taxes, duties, levies and other charges due outside Romania and by reason of the import (except the VAT itself), and incidental expenses up to the first place of destination in Romania or a further EU destination known when the chargeable event occurs; certain price reductions, damages, late-payment interest and returnable packaging are excluded.",
+      "display": "The customs value of the goods, determined under customs law, plus, to the extent not already included: any taxes, duties, levies, commissions and other charges due outside Romania and those due by reason of the import into Romania, except the VAT to be levied; and incidental expenses such as commission, packing, transport and insurance up to the first place of destination in Romania, and those resulting from transport to another place of destination in the EU if that place is known when the chargeable event occurs. The first place of destination is the destination on the transport document or other import document or, failing that, the first place of unloading in Romania. Not included: price reductions granted by suppliers directly to customers when the tax becomes chargeable; court-awarded damages, penalties and other amounts claimed for non-performance of contractual obligations, where charged on top of the negotiated price; interest charged after the date of supply for late payment; packaging exchanged between suppliers and customers without invoicing.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "mustQuote": [
+        ["valoarea în vamă a bunurilor"],
+        ["orice taxe, impozite, comisioane și alte taxe datorate în afara României"],
+        ["datorate ca urmare a importului bunurilor în România"],
+        ["cu excepția taxei pe valoarea adăugată care urmează a fi percepută"],
+        ["in so far as they are not already included"],
+        ["taxes, duties, levies and other charges due outside the Member State of importation"],
+        ["those due by reason of importation, excluding the VAT to be levied"],
+        [
+          "cheltuielile accesorii, precum comisioanele, cheltuieli de ambalare, transport și asigurare"
+        ],
+        ["până la primul loc de destinație a bunurilor în România"],
+        ["în măsura în care aceste cheltuieli nu au fost cuprinse"],
+        ["alt loc de destinație din Uniunea Europeană"],
+        ["cunoscut la momentul la care intervine faptul generator"],
+        ["destinația indicată în documentul de transport"],
+        ["primul loc de descărcare a bunurilor în România"],
+        ["nu cuprinde elementele prevăzute la art. 286 alin. (4) lit. a)-d)"],
+        ["reduceri de preț, acordate de furnizori direct clienților la data exigibilității taxei"],
+        ["daune-interese, stabilite prin hotărâre judecătorească"],
+        ["penalizările"],
+        ["peste prețurile și/sau tarifele negociate"],
+        ["dobânzile, percepute după data livrării sau prestării, pentru plăți cu întârziere"],
+        [
+          "ambalajelor care circulă între furnizorii de marfă și clienți, prin schimb, fără facturare"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 289 alin (1)",
+          "quote": "(1) Baza de impozitare pentru importul de bunuri este valoarea în vamă a bunurilor, stabilită conform legislației vamale în vigoare, la care se adaugă orice taxe, impozite, comisioane și alte taxe datorate în afara României, precum și cele datorate ca urmare a importului bunurilor în România, cu excepția taxei pe valoarea adăugată care urmează a fi percepută.",
+          "emphasis": [
+            "valoarea în vamă a bunurilor",
+            "orice taxe, impozite, comisioane și alte taxe datorate în afara României",
+            "datorate ca urmare a importului bunurilor în România",
+            "cu excepția taxei pe valoarea adăugată care urmează a fi percepută"
+          ],
+          "translation": "(1) The taxable amount for the import of goods is the customs value of the goods, determined under the customs legislation in force, plus any taxes, duties, commissions and other charges due outside Romania and those due by reason of the import of the goods into Romania, except the value added tax to be levied."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 289 alin (2)",
+          "quote": "(2) Baza de impozitare cuprinde cheltuielile accesorii, precum comisioanele, cheltuieli de ambalare, transport și asigurare, care intervin până la primul loc de destinație a bunurilor în România, în măsura în care aceste cheltuieli nu au fost cuprinse în baza de impozitare stabilită conform alin. (1) , precum și cele care decurg din transportul către alt loc de destinație din Uniunea Europeană, în cazul în care locul respectiv este cunoscut la momentul la care intervine faptul generator. Primul loc de destinație a bunurilor îl reprezintă destinația indicată în documentul de transport sau în orice alt document în baza căruia bunurile sunt importate în România ori, în absența unei astfel de mențiuni, primul loc de descărcare a bunurilor în România.",
+          "emphasis": [
+            "cheltuielile accesorii, precum comisioanele, cheltuieli de ambalare, transport și asigurare",
+            "până la primul loc de destinație a bunurilor în România",
+            "în măsura în care aceste cheltuieli nu au fost cuprinse",
+            "alt loc de destinație din Uniunea Europeană",
+            "cunoscut la momentul la care intervine faptul generator",
+            "destinația indicată în documentul de transport",
+            "primul loc de descărcare a bunurilor în România"
+          ],
+          "translation": "(2) The taxable amount includes incidental expenses, such as commission, packing, transport and insurance costs, incurred up to the first place of destination of the goods in Romania, to the extent that they were not included in the taxable amount determined under para (1), and those resulting from transport to another place of destination in the European Union, where that place is known when the chargeable event occurs. The first place of destination of the goods is the destination shown on the transport document or any other document under which the goods are imported into Romania or, in the absence of such an indication, the first place of unloading of the goods in Romania."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 289 alin (3)",
+          "quote": "(3) Baza de impozitare nu cuprinde elementele prevăzute la art. 286 alin. (4) lit. a)-d)",
+          "emphasis": ["nu cuprinde elementele prevăzute la art. 286 alin. (4) lit. a)-d)"],
+          "translation": "(3) The taxable amount does not include the items listed in art 286(4)(a) to (d)"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 286 alin (4) lit a)",
+          "quote": "a) rabaturile, remizele, risturnele, sconturile și alte reduceri de preț, acordate de furnizori direct clienților la data exigibilității taxei;",
+          "emphasis": [
+            "reduceri de preț, acordate de furnizori direct clienților la data exigibilității taxei"
+          ],
+          "translation": "(a) rebates, discounts, refunds, cash discounts and other price reductions granted by suppliers directly to customers when the tax becomes chargeable;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 286 alin (4) lit b)",
+          "quote": "b) sumele reprezentând daune-interese, stabilite prin hotărâre judecătorească definitivă/definitivă și irevocabilă, după caz, penalizările și orice alte sume solicitate pentru neîndeplinirea totală sau parțială a obligațiilor contractuale, dacă sunt percepute peste prețurile și/sau tarifele negociate;",
+          "emphasis": [
+            "daune-interese, stabilite prin hotărâre judecătorească",
+            "penalizările",
+            "peste prețurile și/sau tarifele negociate"
+          ],
+          "translation": "(b) amounts of damages set by a final (or final and irrevocable) court judgment, as the case may be, penalties and any other amounts claimed for total or partial non-performance of contractual obligations, where charged on top of the negotiated prices and/or tariffs;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 286 alin (4) lit c)",
+          "quote": "c) dobânzile, percepute după data livrării sau prestării, pentru plăți cu întârziere;",
+          "emphasis": [
+            "dobânzile, percepute după data livrării sau prestării, pentru plăți cu întârziere"
+          ],
+          "translation": "(c) interest charged after the date of supply for late payment;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 286 alin (4) lit d)",
+          "quote": "d) valoarea ambalajelor care circulă între furnizorii de marfă și clienți, prin schimb, fără facturare;",
+          "emphasis": [
+            "ambalajelor care circulă între furnizorii de marfă și clienți, prin schimb, fără facturare"
+          ],
+          "translation": "(d) the value of packaging that circulates between suppliers of goods and customers by exchange, without invoicing;"
+        },
+        {
+          "sourceId": "eu-dir-2006-112",
+          "pinpoint": "art 86(1)",
+          "quote": "1. The taxable amount shall include the following factors, in so far as they are not already included: (a) taxes, duties, levies and other charges due outside the Member State of importation, and those due by reason of importation, excluding the VAT to be levied;",
+          "emphasis": [
+            "taxes, duties, levies and other charges due outside the Member State of importation",
+            "those due by reason of importation, excluding the VAT to be levied"
+          ]
+        }
+      ]
+    },
+    "RO.vat.r11.rate": {
+      "label": "A reduced VAT rate of 11% applies to the goods listed, in the wording in force from 1 August 2025.",
+      "display": "11%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=11].ratePct",
+          "equals": 11
+        }
+      ],
+      "mustQuote": [["11%"], ["01-08-2025"]],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2)",
+          "quote": "Cota redusă de 11% se aplică asupra bazei de impozitare pentru următoarele prestări de servicii și/sau livrări de bunuri:",
+          "emphasis": ["Cota redusă de 11%"],
+          "translation": "The reduced rate of 11% applies to the taxable amount for the following supplies of services and/or goods:"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2), amendment note",
+          "quote": "(la 01-08-2025, Alineatul (2) , Articolul 291 , Capitolul VIII , Titlul VII a fost modificat de Punctul 42. , Articolul II din LEGEA nr. 141 din 25 iulie 2025, publicată în MONITORUL OFICIAL nr. 699 din 25 iulie 2025 )",
+          "emphasis": ["la 01-08-2025", "LEGEA nr. 141 din 25 iulie 2025"],
+          "translation": "(on 01-08-2025, paragraph (2), Article 291, Chapter VIII, Title VII was amended by point 42, Article II of LAW No 141 of 25 July 2025, published in OFFICIAL GAZETTE No 699 of 25 July 2025)"
+        }
+      ]
+    },
+    "RO.vat.r11.category": {
+      "label": "The 11% rate is a reduced rate.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=11].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [["Cota redusă"]],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2)",
+          "quote": "Cota redusă de 11% se aplică asupra bazei de impozitare pentru următoarele prestări de servicii și/sau livrări de bunuri:",
+          "emphasis": ["Cota redusă"],
+          "translation": "The reduced rate of 11% applies to the taxable amount for the following supplies of services and/or goods:"
+        }
+      ]
+    },
+    "RO.vat.r11.scope": {
+      "label": "The 11% rate covers the goods listed in art 291(2) of the Fiscal Code, subject to the implementing rules' conditions (point 37(5)–(9) proof rule, point 37(13) irrigation infrastructure, and point 38 ISBN/ISMN/ISSN and advertising definitions), and except imports under the special mechanism for import VAT, which pay the standard rate.",
+      "display": "Medicines for human use; food, including beverages, for human and animal consumption, and live animals and birds of domestic species (CN codes set by the implementing rules; for goods covered by point 37(5) of the implementing rules, the standard rate applies if the importer cannot provide the prescribed proof under point 37(6)–(8), even if a later supply of the same goods qualifies for 11%), except alcoholic beverages, non-alcoholic beverages of CN code 2202, foods with added sugar whose total sugar content is at least 10 g/100 g of product (other than milk powder for newborns, infants and young children) and food supplements; water for irrigation in agriculture transported through primary and/or secondary irrigation infrastructure (including suppliers feeding irrigation systems from the Danube, inland rivers, springs, reservoirs or other water sources); fertilisers and pesticides of the kind normally used in agricultural production, and seeds and other agricultural products for sowing or planting, as listed by joint order of the ministers of finance and of agriculture (for chemical fertilisers and chemical pesticides, until 31 December 2031); school textbooks and books bearing an ISBN (including printed music scores bearing an ISMN) and newspapers and magazines bearing an ISSN, on physical media or electronically, except those wholly or predominantly of video or music audio content and those wholly or mainly (more than half of content) devoted to advertising; until 31 December 2029, supplies to individuals, or to legal persons and other entities, of firewood (CN 4401 11 00 and 4401 12 00) and of wood pellets, briquettes and similar agglomerated forms (CN 4401 31 00 and 4401 32 00); also until 31 December 2029, supplies to individuals, or to legal persons and other entities, as final users on the buyer's own declaration, of non-agglomerated sawdust and wood waste (CN 4401 41 00 and 4401 49 00) for use as heating fuel; protein cakes, sugar-based syrups and mixtures with a total sugar content above 10 g/100 g, intended for bees. Imports declared under the special mechanism for declaring and paying import VAT (consignments up to €150) pay the standard rate instead.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=11].scope",
+          "equals": "Medicines for human use; food, including beverages, for human and animal consumption, and live animals and birds of domestic species (CN codes set by the implementing rules; for goods covered by point 37(5) of the implementing rules, the standard rate applies if the importer cannot provide the prescribed proof under point 37(6)–(8), even if a later supply of the same goods qualifies for 11%), except alcoholic beverages, non-alcoholic beverages of CN code 2202, foods with added sugar whose total sugar content is at least 10 g/100 g of product (other than milk powder for newborns, infants and young children) and food supplements; water for irrigation in agriculture transported through primary and/or secondary irrigation infrastructure (including suppliers feeding irrigation systems from the Danube, inland rivers, springs, reservoirs or other water sources); fertilisers and pesticides of the kind normally used in agricultural production, and seeds and other agricultural products for sowing or planting, as listed by joint order of the ministers of finance and of agriculture (for chemical fertilisers and chemical pesticides, until 31 December 2031); school textbooks and books bearing an ISBN (including printed music scores bearing an ISMN) and newspapers and magazines bearing an ISSN, on physical media or electronically, except those wholly or predominantly of video or music audio content and those wholly or mainly (more than half of content) devoted to advertising; until 31 December 2029, supplies to individuals, or to legal persons and other entities, of firewood (CN 4401 11 00 and 4401 12 00) and of wood pellets, briquettes and similar agglomerated forms (CN 4401 31 00 and 4401 32 00); also until 31 December 2029, supplies to individuals, or to legal persons and other entities, as final users on the buyer's own declaration, of non-agglomerated sawdust and wood waste (CN 4401 41 00 and 4401 49 00) for use as heating fuel; protein cakes, sugar-based syrups and mixtures with a total sugar content above 10 g/100 g, intended for bees. Imports declared under the special mechanism for declaring and paying import VAT (consignments up to €150) pay the standard rate instead."
+        }
+      ],
+      "mustQuote": [
+        ["medicamente de uz uman"],
+        ["alimente, inclusiv băuturi, destinate consumului uman și animal"],
+        ["animale și păsări vii din specii domestice"],
+        ["coduri NC se stabilesc prin normele metodologice"],
+        ["băuturilor alcoolice"],
+        ["codul NC 2202"],
+        ["minimum 10 g/100 g produs"],
+        ["laptele praf pentru nou-născuți, sugari și copii de vârstă mică"],
+        ["suplimentelor alimentare"],
+        ["apei pentru irigații în agricultură"],
+        ["îngrășăminte și pesticide de tipul celor utilizate în mod normal în producția agricolă"],
+        ["semințe și alte produse agricole destinate însămânțării sau plantării"],
+        [
+          "prevăzute prin ordin comun al ministrului finanțelor și al ministrului agriculturii și dezvoltării rurale"
+        ],
+        ["îngrășăminte chimice și de pesticide chimice"],
+        ["lit. f) se aplică până la data de 31 decembrie 2031 inclusiv"],
+        ["manuale școlare, cărți, ziare și reviste, pe suport fizic și/sau pe cale electronică"],
+        ["în totalitate sau în mod predominant, un conținut video sau un conținut muzical audio"],
+        ["destinate exclusiv sau în principal publicității"],
+        ["către persoanele fizice de lemn de foc"],
+        ["4401 11 00 și 4401 12 00"],
+        ["pelete din lemn, brichete din lemn"],
+        ["4401 31 00 și 4401 32 00"],
+        ["combustibil de încălzire"],
+        ["neaglomerate"],
+        ["4401 41 00 și 4401 49 00"],
+        [
+          "în calitate de utilizatori finali, pe baza unei declarații pe propria răspundere a beneficiarului"
+        ],
+        ["către persoane juridice sau alte entități"],
+        ["de lemn de foc"],
+        ["lit. i) și j) se aplică până la data de 31 decembrie 2029 inclusiv"],
+        ["turte proteice, siropuri pe bază de zahăr sau amestecuri"],
+        ["mai mare de 10 g/100 g"],
+        ["destinate consumului albinelor"],
+        ["este aplicabilă cota standard de TVA"],
+        ["valoare intrinsecă de maximum 150 euro"],
+        ["11%"],
+        ["bunurile prevăzute la alin. (5)"],
+        [
+          "nu poate face dovada aplicării cotei reduse de TVA de 11% în condiţiile prevăzute la alin. (6)-(8)"
+        ],
+        [
+          "se aplică cota standard de TVA, chiar dacă pentru o livrare ulterioară se aplică cota redusă de 11%"
+        ],
+        ["apă de irigaţii care este transportată prin infrastructura principală"],
+        ["şi/sau secundară de irigaţii"],
+        ["cod ISBN"],
+        ["cod ISMN"],
+        ["cod ISSN"],
+        [
+          "mai mult de jumătate din conţinutul cărţii, ziarului sau revistei este destinat publicităţii"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2)",
+          "quote": "Cota redusă de 11% se aplică asupra bazei de impozitare pentru următoarele prestări de servicii și/sau livrări de bunuri:",
+          "emphasis": ["Cota redusă de 11%"],
+          "translation": "The reduced rate of 11% applies to the taxable amount for the following supplies of services and/or goods:"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit a)",
+          "quote": "a) livrarea de medicamente de uz uman;",
+          "emphasis": ["medicamente de uz uman"],
+          "translation": "(a) the supply of medicinal products for human use;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit b)",
+          "quote": "b) livrarea următoarelor bunuri: alimente, inclusiv băuturi, destinate consumului uman și animal, animale și păsări vii din specii domestice, ale căror coduri NC se stabilesc prin normele metodologice, cu excepția: 1. băuturilor alcoolice; 2. băuturilor nealcoolice care se încadrează la codul NC 2202; 3. alimentelor cu zahăr adăugat, al căror conținut total de zahăr este de minimum 10 g/100 g produs, altele decât laptele praf pentru nou-născuți, sugari și copii de vârstă mică; 4. suplimentelor alimentare definite de Legea nr. 56/2021 privind suplimentele alimentare, cu modificările și completările ulterioare;",
+          "emphasis": [
+            "alimente, inclusiv băuturi, destinate consumului uman și animal",
+            "animale și păsări vii din specii domestice",
+            "coduri NC se stabilesc prin normele metodologice",
+            "băuturilor alcoolice",
+            "codul NC 2202",
+            "minimum 10 g/100 g produs",
+            "laptele praf pentru nou-născuți, sugari și copii de vârstă mică",
+            "suplimentelor alimentare"
+          ],
+          "translation": "(b) the supply of the following goods: food, including beverages, intended for human and animal consumption, live animals and birds of domestic species, whose CN codes are set by the methodological norms, except: 1. alcoholic beverages; ... 2. non-alcoholic beverages falling under CN code 2202; ... 3. foods with added sugar whose total sugar content is at least 10 g/100 g of product, other than milk powder for newborns, infants and young children; ... 4. food supplements as defined by Law No 56/2021 on food supplements, as amended;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit d)",
+          "quote": "d) livrarea apei pentru irigații în agricultură;",
+          "emphasis": ["apei pentru irigații în agricultură"],
+          "translation": "(d) the supply of water for irrigation in agriculture;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit e)",
+          "quote": "e) livrarea de îngrășăminte și pesticide de tipul celor utilizate în mod normal în producția agricolă, altele decât cele prevăzute la lit. f) , semințe și alte produse agricole destinate însămânțării sau plantării, precum și prestările de servicii de tipul celor utilizate în mod normal în producția agricolă, prevăzute prin ordin comun al ministrului finanțelor și al ministrului agriculturii și dezvoltării rurale;",
+          "emphasis": [
+            "îngrășăminte și pesticide de tipul celor utilizate în mod normal în producția agricolă",
+            "semințe și alte produse agricole destinate însămânțării sau plantării",
+            "prevăzute prin ordin comun al ministrului finanțelor și al ministrului agriculturii și dezvoltării rurale"
+          ],
+          "translation": "(e) the supply of fertilisers and pesticides of the kind normally used in agricultural production, other than those in (f), of seeds and other agricultural products intended for sowing or planting, and the supply of services of the kind normally used in agricultural production, as set out by joint order of the minister of finance and the minister of agriculture and rural development;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit f)",
+          "quote": "f) livrarea de îngrășăminte chimice și de pesticide chimice de tipul celor utilizate în mod normal în producția agricolă, prevăzute prin ordin comun al ministrului finanțelor și al ministrului agriculturii și dezvoltării rurale;",
+          "emphasis": ["îngrășăminte chimice și de pesticide chimice"],
+          "translation": "(f) the supply of chemical fertilisers and chemical pesticides of the kind normally used in agricultural production, as set out by joint order of the minister of finance and the minister of agriculture and rural development;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (3^3)",
+          "quote": "(3^3) Prevederile alin. (2) lit. f) se aplică până la data de 31 decembrie 2031 inclusiv.",
+          "emphasis": ["lit. f) se aplică până la data de 31 decembrie 2031 inclusiv"],
+          "translation": "(3^3) Paragraph (2)(f) applies until 31 December 2031 inclusive."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit g)",
+          "quote": "g) livrarea de manuale școlare, cărți, ziare și reviste, pe suport fizic și/sau pe cale electronică, cu excepția celor care au, în totalitate sau în mod predominant, un conținut video sau un conținut muzical audio și a celor destinate exclusiv sau în principal publicității;",
+          "emphasis": [
+            "manuale școlare, cărți, ziare și reviste, pe suport fizic și/sau pe cale electronică",
+            "în totalitate sau în mod predominant, un conținut video sau un conținut muzical audio",
+            "destinate exclusiv sau în principal publicității"
+          ],
+          "translation": "(g) the supply of school textbooks, books, newspapers and magazines, on physical media and/or by electronic means, except those that wholly or predominantly consist of video content or audible music content and those devoted wholly or mainly to advertising;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit i)",
+          "quote": "i) livrarea către persoanele fizice de lemn de foc, sub formă de trunchiuri, butuci, vreascuri, ramuri sau sub forme similare, care se încadrează la codurile NC 4401 11 00 și 4401 12 00, și de rumeguș, deșeuri și resturi de lemn aglomerate sub formă de pelete din lemn, brichete din lemn sau sub forme similare, care se încadrează la codurile NC 4401 31 00 și 4401 32 00; livrarea pentru utilizarea drept combustibil de încălzire a rumegușului, deșeurilor și resturilor de lemn neaglomerate, care se încadrează la codurile NC 4401 41 00 și 4401 49 00, realizată către persoanele fizice în calitate de utilizatori finali, pe baza unei declarații pe propria răspundere a beneficiarului;",
+          "emphasis": [
+            "către persoanele fizice de lemn de foc",
+            "4401 11 00 și 4401 12 00",
+            "pelete din lemn, brichete din lemn",
+            "4401 31 00 și 4401 32 00",
+            "combustibil de încălzire",
+            "neaglomerate",
+            "4401 41 00 și 4401 49 00",
+            "în calitate de utilizatori finali, pe baza unei declarații pe propria răspundere a beneficiarului"
+          ],
+          "translation": "(i) the supply to natural persons of firewood, in the form of logs, billets, twigs, branches or similar forms, falling under CN codes 4401 11 00 and 4401 12 00, and of sawdust and wood waste and scrap agglomerated in the form of wood pellets, wood briquettes or similar forms, falling under CN codes 4401 31 00 and 4401 32 00; the supply, for use as heating fuel, of non-agglomerated sawdust and wood waste and scrap falling under CN codes 4401 41 00 and 4401 49 00, made to natural persons as final users, on the basis of the buyer's own declaration;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit j)",
+          "quote": "j) livrarea către persoane juridice sau alte entități, indiferent de forma juridică de organizare a acestora, inclusiv școli, spitale, dispensare medicale și unități de asistență socială, de lemn de foc, sub formă de trunchiuri, butuci, vreascuri, ramuri sau sub forme similare, care se încadrează la codurile NC 4401 11 00 și 4401 12 00, și de rumeguș, deșeuri și resturi de lemn, aglomerate sub formă de pelete din lemn, brichete din lemn sau sub forme similare, care se încadrează la codurile NC 4401 31 00 și 4401 32 00; livrarea pentru utilizarea drept combustibil de încălzire a rumegușului, deșeurilor și resturilor de lemn neaglomerate, care se încadrează la codurile NC 4401 41 00 și 4401 49 00, realizată către persoane juridice sau alte entități, indiferent de forma juridică de organizare a acestora, inclusiv școli, spitale, dispensare medicale și unități de asistență socială, în calitate de utilizatori finali, pe baza unei declarații pe propria răspundere a beneficiarului;",
+          "emphasis": ["către persoane juridice sau alte entități", "de lemn de foc"],
+          "translation": "(j) the supply to legal persons or other entities, whatever their legal form, including schools, hospitals, medical dispensaries and social care units, of firewood, in the form of logs, billets, twigs, branches or similar forms, falling under CN codes 4401 11 00 and 4401 12 00, and of sawdust and wood waste and scrap, agglomerated in the form of wood pellets, wood briquettes or similar forms, falling under CN codes 4401 31 00 and 4401 32 00; the supply, for use as heating fuel, of non-agglomerated sawdust and wood waste and scrap falling under CN codes 4401 41 00 and 4401 49 00, made to legal persons or other entities, whatever their legal form, including schools, hospitals, medical dispensaries and social care units, as final users, on the basis of the buyer's own declaration;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (3^4)",
+          "quote": "(3^4) Prevederile alin. (2) lit. i) și j) se aplică până la data de 31 decembrie 2029 inclusiv.",
+          "emphasis": ["lit. i) și j) se aplică până la data de 31 decembrie 2029 inclusiv"],
+          "translation": "(3^4) Paragraph (2)(i) and (j) apply until 31 December 2029 inclusive."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2) lit o)",
+          "quote": "o) livrarea de turte proteice, siropuri pe bază de zahăr sau amestecuri al căror conținut total de zahăr este mai mare de 10 g/100 g, destinate consumului albinelor.",
+          "emphasis": [
+            "turte proteice, siropuri pe bază de zahăr sau amestecuri",
+            "mai mare de 10 g/100 g",
+            "destinate consumului albinelor"
+          ],
+          "translation": "(o) the supply of protein cakes, sugar-based syrups or mixtures with a total sugar content above 10 g/100 g, intended for consumption by bees."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^3 alin (4)",
+          "quote": "(4) Prin excepție de la art. 291 alin. (2) și (3) , pentru importurile de bunuri realizate în cadrul mecanismului special pentru declararea și plata TVA la import, este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)",
+          "emphasis": [
+            "Prin excepție de la art. 291 alin. (2)",
+            "mecanismului special pentru declararea și plata TVA la import",
+            "este aplicabilă cota standard de TVA"
+          ],
+          "translation": "(4) By way of derogation from art 291(2) and (3), the standard VAT rate laid down in art 291(1) applies to imports of goods made under the special mechanism for declaring and paying import VAT"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^3 alin (1)",
+          "quote": "(1) În situația în care pentru importul bunurilor, cu excepția produselor care fac obiectul accizelor, în loturi cu o valoare intrinsecă de maximum 150 euro, nu se utilizează regimul special prevăzut la art. 315^2 , persoana care prezintă bunurile în vamă în numele persoanei căreia îi sunt destinate acestea pe teritoriul României poate să utilizeze mecanismul special pentru declararea și plata TVA la import, pe baza autorizației emise de autoritatea vamală competentă și sub rezerva constituirii unei garanții, în cazul acelor bunuri pentru care expedierea sau transportul se încheie în România.",
+          "emphasis": [
+            "cu excepția produselor care fac obiectul accizelor",
+            "valoare intrinsecă de maximum 150 euro",
+            "nu se utilizează regimul special prevăzut la art. 315^2",
+            "mecanismul special pentru declararea și plata TVA la import"
+          ],
+          "translation": "(1) Where, for the import of goods, other than products subject to excise duty, in consignments with an intrinsic value not exceeding 150 euro, the special scheme of art 315^2 is not used, the person presenting the goods to customs on behalf of the person for whom they are destined in Romania may use the special mechanism for declaring and paying import VAT, on the basis of an authorisation issued by the competent customs authority and subject to a guarantee, for goods whose dispatch or transport ends in Romania."
+        },
+        {
+          "sourceId": "ro-hg-602-2025",
+          "pinpoint": "art I pct 7 (p 3)",
+          "quote": "7. La punctul 37, alineatul (9) se modifică şi va avea următorul cuprins: \"(9) Dacă persoana impozabilă care importă, achiziţionează intracomunitar sau livrează în ţară bunurile prevăzute la alin. (5) nu poate face dovada aplicării cotei reduse de TVA de 11% în condiţiile prevăzute la alin. (6)-(8), se aplică cota standard de TVA, chiar dacă pentru o livrare ulterioară se aplică cota redusă de 11% pentru acelaşi bun.\"",
+          "emphasis": [
+            "bunurile prevăzute la alin. (5)",
+            "nu poate face dovada aplicării cotei reduse de TVA de 11% în condiţiile prevăzute la alin. (6)-(8)",
+            "se aplică cota standard de TVA, chiar dacă pentru o livrare ulterioară se aplică cota redusă de 11%"
+          ],
+          "translation": "7. At point 37, paragraph (9) is amended to read: \"(9) If the taxable person importing, acquiring intra-Community or supplying domestically the goods referred to in para (5) cannot provide proof of the application of the 11% reduced VAT rate under the conditions laid down in paras (6)-(8), the standard VAT rate applies, even if for a subsequent supply the 11% reduced rate applies to the same goods.\""
+        },
+        {
+          "sourceId": "ro-hg-602-2025",
+          "pinpoint": "art I pct 10 (p 3)",
+          "quote": "10. La punctul 37, alineatele (13)-(16) se modifică şi vor avea următorul cuprins: \"(13) În aplicarea art. 291 alin. (2) lit. d) din Codul fiscal, se aplică cota redusă de TVA de 11% de orice persoană care livrează apă de irigaţii care este transportată prin infrastructura principală",
+          "emphasis": ["apă de irigaţii care este transportată prin infrastructura principală"],
+          "translation": "10. At point 37, paragraphs (13)-(16) are amended to read: \"(13) In applying art 291(2)(d) of the Fiscal Code, the 11% reduced VAT rate is applied by any person supplying irrigation water that is transported through primary"
+        },
+        {
+          "sourceId": "ro-hg-602-2025",
+          "pinpoint": "art I pct 10 (p 4)",
+          "quote": "şi/sau secundară de irigaţii. În categoria persoanelor care livrează apă destinată irigaţiilor se cuprind inclusiv furnizorii de apă din Dunăre, din râuri interioare, izvoare, lacuri de acumulare sau alte surse de apă, care alimentează sistemele de irigaţii.",
+          "emphasis": [
+            "şi/sau secundară de irigaţii",
+            "furnizorii de apă din Dunăre, din râuri interioare, izvoare, lacuri de acumulare sau alte surse de apă, care alimentează sistemele de irigaţii"
+          ],
+          "translation": "and/or secondary irrigation infrastructure. Persons supplying water for irrigation also include suppliers of water from the Danube, inland rivers, springs, reservoirs or other water sources feeding irrigation systems."
+        },
+        {
+          "sourceId": "ro-hg-602-2025",
+          "pinpoint": "art I pct 14 (p 5)",
+          "quote": "14. Punctul 38 se modifică şi va avea următorul cuprins: \"38. În sensul art. 291 alin. (2) lit. g) din Codul fiscal, cărţile şi manualele şcolare sunt tipăriturile care au cod ISBN, inclusiv partiturile muzicale imprimate care au cod ISMN, indiferent de suportul pe care sunt livrate. Ziarele şi revistele sunt orice tipărituri care au cod ISSN, indiferent de suportul pe care sunt livrate. Nu se aplică cota redusă a taxei pe valoarea adăugată pentru livrarea de cărţi, ziare şi reviste care sunt destinate în principal sau exclusiv publicităţii. Prin sintagma «în principal» se înţelege că mai mult de jumătate din conţinutul cărţii, ziarului sau revistei este destinat publicităţii.\"",
+          "emphasis": [
+            "cod ISBN",
+            "cod ISMN",
+            "cod ISSN",
+            "mai mult de jumătate din conţinutul cărţii, ziarului sau revistei este destinat publicităţii"
+          ],
+          "translation": "14. Point 38 is amended to read: \"38. For the purposes of art 291(2)(g) of the Fiscal Code, books and school textbooks are publications bearing an ISBN code, including printed music scores bearing an ISMN code, regardless of the medium on which they are supplied. Newspapers and magazines are any publications bearing an ISSN code, regardless of the medium on which they are supplied. The reduced VAT rate does not apply to the supply of books, newspapers and magazines devoted mainly or exclusively to advertising. The phrase 'mainly' means that more than half of the content of the book, newspaper or magazine is devoted to advertising.\""
+        }
+      ]
+    },
+    "RO.vat.r11.import": {
+      "label": "The 11% rate applies to imports of the goods listed, because the rate for an import is the rate for a supply of the same goods in Romania; imports under the special mechanism for import VAT are the exception and pay the standard rate.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=11].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["Cota aplicabilă pentru importul de bunuri"],
+        ["pentru livrarea aceluiași bun"],
+        ["11%"],
+        ["este aplicabilă cota standard de TVA"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (7)",
+          "quote": "(7) Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun.",
+          "emphasis": [
+            "Cota aplicabilă pentru importul de bunuri",
+            "pentru livrarea aceluiași bun"
+          ],
+          "translation": "(7) The rate applicable to the import of goods is the rate applicable in Romania to the supply of the same goods."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (2)",
+          "quote": "Cota redusă de 11% se aplică asupra bazei de impozitare pentru următoarele prestări de servicii și/sau livrări de bunuri:",
+          "emphasis": ["Cota redusă de 11%"],
+          "translation": "The reduced rate of 11% applies to the taxable amount for the following supplies of services and/or goods:"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 315^3 alin (4)",
+          "quote": "(4) Prin excepție de la art. 291 alin. (2) și (3) , pentru importurile de bunuri realizate în cadrul mecanismului special pentru declararea și plata TVA la import, este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)",
+          "emphasis": [
+            "Prin excepție de la art. 291 alin. (2)",
+            "mecanismului special pentru declararea și plata TVA la import",
+            "este aplicabilă cota standard de TVA"
+          ],
+          "translation": "(4) By way of derogation from art 291(2) and (3), the standard VAT rate laid down in art 291(1) applies to imports of goods made under the special mechanism for declaring and paying import VAT"
+        }
+      ]
+    },
+    "RO.vat.tableScope": {
+      "label": "This table lists only rates that can apply to imported goods.",
+      "display": "Rates that apply only to services or domestic supplies are not listed.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page: it covers imports of goods."
+    },
+    "RO.vat.engineLimitation": {
+      "label": "The Muchas Bananas quote API defaults to Romania's 21% standard rate for supported quotes from 1 August 2025 and does not yet apply the 11% reduced rate or import VAT exemptions.",
+      "display": "Product limitation: for supported quotes from 1 August 2025, our quote API (/v1/customs/quote) defaults to the 21% standard rate unless a product vertical sets another rate (for IOSS shipments it estimates 21% VAT on the sale instead of import VAT; for dates before 1 August 2025 it flags the historical standard rate as unsupported and leaves import VAT at zero). It does not yet map goods to the 11% rate above or apply import VAT exemptions, so its VAT estimate for those goods is too high.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "RO.vat.engineBase": {
+      "label": "Our quote API computes Romanian import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "RO.lv.dutyRelief.name": {
+      "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",
+      "display": "Customs duty relief for consignments of negligible value (intrinsic value up to €150) dispatched direct from a third country, except alcoholic products, perfumes and toilet waters, and tobacco",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["dispatched direct from a third country"],
+        ["admitted free of import duties"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(1)",
+          "quote": "1. Subject to Article 24, any consignments made up of goods of negligible value dispatched direct from a third country to a consignee in the Community shall be admitted free of import duties.",
+          "emphasis": [
+            "Subject to Article 24",
+            "dispatched direct from a third country",
+            "admitted free of import duties"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(2)",
+          "quote": "2. For the purposes of paragraph 1, ‘goods of negligible value’ means goods the intrinsic value of which does not exceed a total of EUR 150 per consignment.",
+          "emphasis": ["intrinsic value", "EUR 150"]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 24",
+          "quote": "Article 24 The relief shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "shall not apply",
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        }
+      ]
+    },
+    "RO.lv.dutyRelief.status": {
+      "label": "The EUR 150 customs duty relief was deleted with effect from 1 July 2026.",
+      "display": "Abolished from 1 July 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.effectiveTo",
+          "equals": "2026-06-30"
+        }
+      ],
+      "mustQuote": [
+        ["is deleted"],
+        ["1 July 2026"],
+        ["instead of the relief eliminated pursuant to Article 1"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 1",
+          "quote": "Article 1 Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted.",
+          "emphasis": ["is deleted"]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 4",
+          "quote": "It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "RO.lv.flatDuty.name": {
+      "label": "A temporary flat customs duty applies to consignments with an intrinsic value up to EUR 150 where the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or the goods are in a qualifying postal consignment sold in distance sales of imported goods.",
+      "display": "Temporary flat customs duty on consignments with an intrinsic value up to €150 that are either VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC (IOSS) or in a postal consignment sold in distance sales",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.maxIntrinsicValue.amount",
+          "equals": 15000
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "goods which benefit from preferential measures"
+          ]
+        }
+      ]
+    },
+    "RO.lv.flatDuty.status": {
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028 where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to EUR 150, excluding imports VAT-exempt under Article 143(1)(ca) and goods benefiting from preferential measures, including customs union agreements). An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028, where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to €150, excluding Article 143(1)(ca) VAT-exempt imports and goods benefiting from preferential measures, including those in customs union agreements). An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.perItemDuty.amount",
+          "equals": 300
+        },
+        {
+          "path": "tariffs.EU.lowValuePolicy.effectiveFrom",
+          "equals": "2026-07-01"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 3 per item"],
+        ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"],
+        ["goods which benefit from preferential measures"],
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
+          "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
+        }
+      ]
+    },
+    "RO.lv.h7.name": {
+      "label": "A simplified customs declaration (H7 dataset) is available for some low-value consignments.",
+      "display": "Simplified customs declaration (H7 dataset)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["column H7"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        }
+      ]
+    },
+    "RO.lv.h7.status": {
+      "label": "From 1 July 2026, the H7 declaration may be used for goods in consignments with an intrinsic value up to EUR 150 sold in distance sales, if the goods are not subject to prohibitions and restrictions.",
+      "display": "Consignments with an intrinsic value up to €150 sold in distance sales, if not subject to prohibitions and restrictions (from 1 July 2026)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.simplifiedEntry.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.simplifiedEntry.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [["EUR 150"], ["not subject to prohibitions and restrictions"], ["1 July 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 2(2)",
+          "quote": "2. It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "RO.lv.fee.name": {
+      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales. Absence claim: neither the fee provision nor the definition of distance sales sets a value limit, and both already apply under the entry-into-force article.",
+      "display": "Union handling fee on goods sold in distance sales (no value limit)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Union handling fee of a fixed amount per item"],
+        ["sold in distance sales"],
+        ["‘distance sales’ means distance sales of goods imported from third countries"],
+        ["Article 5, points (15)"],
+        ["Article 20(2) shall apply from 10 days after the entry into force of the delegated act"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 20(2)",
+          "quote": "2. By way of derogation from paragraph 1, customs authorities shall collect a Union handling fee of a fixed amount per item for the services to be rendered for handling a request for placing goods under the release for free circulation procedure where those goods are sold in distance sales.",
+          "emphasis": ["Union handling fee of a fixed amount per item", "sold in distance sales"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 5(15)",
+          "quote": "(15) ‘distance sales’ means distance sales of goods imported from third countries or third territories as defined in Article 14(4), point (2), of Directive 2006/112/EC;",
+          "emphasis": [
+            "‘distance sales’ means distance sales of goods imported from third countries"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(3)",
+          "quote": "3. By way of derogation from paragraph 2 of this Article, the following provisions shall apply from the day of entry into force of this Regulation: (a) Article 5, points (15), (16), (44) and (78);",
+          "emphasis": ["Article 5, points (15)"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(4)",
+          "quote": "4. By way of derogation from paragraph 2 of this Article, Article 20(2) shall apply from 10 days after the entry into force of the delegated act adopted pursuant to Article 20(10).",
+          "emphasis": [
+            "Article 20(2) shall apply from 10 days after the entry into force of the delegated act"
+          ]
+        }
+      ]
+    },
+    "RO.lv.fee.status": {
+      "label": "The Union handling fee is EUR 2 per item from 1 November 2026.",
+      "display": "€2 per item from 1 November 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.handlingFeePolicy.perItemFee.amount",
+          "equals": 200
+        },
+        {
+          "path": "tariffs.EU.handlingFeePolicy.effectiveFrom",
+          "equals": "2026-11-01"
+        }
+      ],
+      "mustQuote": [["EUR 2 per item"], ["1 November 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 1",
+          "quote": "The amount of the Union handling fee laid down in Article 20(2) of Regulation (EU) 2026/2108 shall be EUR 2 per item.",
+          "emphasis": ["EUR 2 per item"]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 2",
+          "quote": "It shall apply from 1 November 2026.",
+          "emphasis": ["1 November 2026"]
+        }
+      ]
+    },
+    "RO.lv.vatRelief.name": {
+      "label": "EU law exempted from import VAT goods of a total value up to EUR 10 and let Member States extend the exemption up to EUR 22, except alcoholic products, perfumes and toilet waters, and tobacco; that Title of the Directive was deleted with effect from 1 July 2021.",
+      "display": "EU import VAT exemption for goods of a total value up to €10, or up to €22 where a Member State chose (except alcoholic products, perfumes and toilet waters, and tobacco)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["not exceeding EUR 10 shall be exempt"],
+        ["Member States may grant exemption"],
+        ["not exceeding EUR 22"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"],
+        ["With effect from 1 July 2021"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 23",
+          "quote": "Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
+          "emphasis": [
+            "not exceeding EUR 10 shall be exempt",
+            "Member States may grant exemption",
+            "not exceeding EUR 22"
+          ]
+        },
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 24",
+          "quote": "Article 24 Exemption shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        },
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        }
+      ]
+    },
+    "RO.lv.vatRelief.status": {
+      "label": "There is no low-value import VAT exemption in Romania: the EU provision for it was deleted with effect from 1 July 2021, and Romania exempts final imports by reference to the EU directives as amended. Other import VAT exemptions still apply.",
+      "display": "None. Title IV of Directive 2009/132/EC, which provided for it, was deleted with effect from 1 July 2021. Romania exempts final imports of goods that meet the conditions of Directives 2006/79/EC (small consignments of a non-commercial character), 2007/74/EC and 2009/132/EC, as amended, in the wording in force since 1 July 2021. Other exemptions still apply (see the standard-rate row above).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief",
+          "equals": null
+        }
+      ],
+      "mustQuote": [
+        ["1 July 2021"],
+        ["is deleted"],
+        ["importul definitiv de bunuri"],
+        ["Directiva 2006/79/CE"],
+        ["loturile de mici bunuri cu caracter necomercial"],
+        ["Directiva 2007/74/CE"],
+        ["Directiva 2009/132/CE"],
+        ["cu modificările și completările ulterioare"],
+        ["Sunt scutite de taxă"],
+        ["la 01-07-2021, Litera d) din Alineatul (1) , Articolul 293"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 293 alin (1) lit d)",
+          "quote": "d) importul definitiv de bunuri care îndeplinesc condițiile pentru scutire prevăzute de Directiva 2006/79/CE a Consiliului din 5 octombrie 2006 privind scutirea de la impozit pentru loturile de mici bunuri cu caracter necomercial din țările terțe, publicată în Jurnalul Oficial al Uniunii Europene, seria L, nr. 286 din 17 octombrie 2006, Directiva 2007/74/CE a Consiliului din 20 decembrie 2007 privind scutirea de taxă pe valoarea adăugată și de accize pentru bunurile importate de către persoanele care călătoresc din țări terțe, publicată în Jurnalul Oficial al Uniunii Europene, seria L, nr. 346 din 29 decembrie 2007 și Directiva 2009/132/CE a Consiliului din 19 octombrie 2009 de stabilire a domeniului de aplicare a articolului 143 literele (b) și (c) din Directiva 2006/112/CE în ceea ce privește scutirea de la taxa pe valoarea adăugată a anumitor importuri finale de bunuri, publicată în Jurnalul Oficial al Uniunii Europene, seria L, nr. 292 din 10 noiembrie 2009, cu modificările și completările ulterioare;",
+          "emphasis": [
+            "importul definitiv de bunuri",
+            "Directiva 2006/79/CE",
+            "loturile de mici bunuri cu caracter necomercial",
+            "Directiva 2007/74/CE",
+            "Directiva 2009/132/CE",
+            "cu modificările și completările ulterioare"
+          ],
+          "translation": "(d) the final import of goods that meet the conditions for exemption laid down in Council Directive 2006/79/EC of 5 October 2006 on the exemption from taxes of imports of small consignments of goods of a non-commercial character from third countries, published in the Official Journal of the European Union, L series, No 286 of 17 October 2006, Council Directive 2007/74/EC of 20 December 2007 on the exemption from value added tax and excise duty of goods imported by persons travelling from third countries, published in the Official Journal of the European Union, L series, No 346 of 29 December 2007, and Council Directive 2009/132/EC of 19 October 2009 determining the scope of Article 143(b) and (c) of Directive 2006/112/EC as regards exemption from value added tax on the final importation of certain goods, published in the Official Journal of the European Union, L series, No 292 of 10 November 2009, as amended;"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 293 alin (1) lit d), amendment note",
+          "quote": "(la 01-07-2021, Litera d) din Alineatul (1) , Articolul 293 , Capitolul IX , Titlul VII a fost modificată de Punctul 12, Articolul I din ORDONANȚA DE URGENȚĂ nr. 59 din 24 iunie 2021, publicată în MONITORUL OFICIAL nr. 630 din 28 iunie 2021 )",
+          "emphasis": ["la 01-07-2021", "a fost modificată"],
+          "translation": "(on 01-07-2021, point (d) of paragraph (1), Article 293, Chapter IX, Title VII was amended by point 12, Article I of EMERGENCY ORDINANCE No 59 of 24 June 2021, published in OFFICIAL GAZETTE No 630 of 28 June 2021)"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 293 alin (1)",
+          "quote": "(1) Sunt scutite de taxă: a) importul și achiziția intracomunitară de bunuri a căror livrare în România este în orice situație scutită de taxă în interiorul țării;",
+          "emphasis": [
+            "Sunt scutite de taxă",
+            "importul",
+            "a căror livrare în România este în orice situație scutită de taxă"
+          ],
+          "translation": "(1) The following are exempt from tax: (a) the import and the intra-Community acquisition of goods whose supply in Romania is exempt from tax within the country in every case;"
+        }
+      ]
+    },
+    "RO.buyer.vat.field": {
+      "label": "We ask B2B buyers for their EU VAT identification number.",
+      "display": "EU VAT ID (vat_number)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].label",
+          "equals": "EU VAT ID"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "RO.buyer.vat.appliesTo": {
+      "label": "We ask for the EU VAT ID from business buyers only.",
+      "display": "B2B",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].appliesTo",
+          "equals": "B2B"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "RO.buyer.vat.required": {
+      "label": "The EU VAT ID is optional at our checkout.",
+      "display": "Optional",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].required",
+          "equals": false
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "RO.buyer.vat.format": {
+      "label": "Our checkout and API accept the EU VAT ID only in the format \"RO\" followed by 2 to 10 digits.",
+      "display": "\"RO\" followed by 2 to 10 digits (pattern ^RO\\d{2,10}$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].pattern",
+          "equals": "^RO\\d{2,10}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "overlayValue": null,
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts."
+    }
+  ]
+}

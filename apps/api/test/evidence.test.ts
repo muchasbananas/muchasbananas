@@ -7,6 +7,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { pdfQuoteRects, pdfText } from "../../../tools/evidence/pdf-text.js";
+import { claimMarkProblems, expectedFootnotes } from "../../web/scripts/check-claim-marks.js";
 import {
   archivePath,
   type CapturesManifest,
@@ -30,10 +32,12 @@ import {
   htmlHeadings,
   htmlToVisibleText,
   normalizeText,
+  pinpointSpans,
   quoteInPinpoint,
   resolvePath,
   STATUS_COLUMNS,
   servedEvidence,
+  snapshotPath,
   sourceIndex,
   statusProblems,
   viewerPath,
@@ -44,6 +48,7 @@ import {
   countryPageUrl,
   GUIDE_EVIDENCE,
   guideClaimLinks,
+  linkOutputToClaims,
 } from "../src/customs/evidence-pack.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
@@ -89,14 +94,22 @@ const archive: Archive = { manifest: captures, srcs: sources, readFile: readRepo
  * enough to serve, and decompressing to exactly the bytes its SHA-256 names. Returns the page's
  * visible text, or the problems.
  */
+const PDF_TEXT = new Map<string, string>();
+for (const [id, snap] of Object.entries(captures.snapshots)) {
+  if (sources[id]?.format !== "pdf" || !existsSync(resolve(ROOT, snap.path))) continue;
+  const bytes = gunzipSync(readRepoFile(snap.path));
+  PDF_TEXT.set(createHash("sha256").update(bytes).digest("hex"), await pdfText(bytes));
+}
+
 function readSnapshot(
   sourceId: string,
-  { manifest, readFile }: Archive = archive,
-): { text: string; headings: string[] } | { problems: string[] } {
+  { manifest, srcs, readFile }: Archive = archive,
+): { text: string; html?: string } | { problems: string[] } {
   const snap = manifest.snapshots[sourceId];
   if (!snap) return { problems: [`${sourceId}: no archived snapshot`] };
+  const source = srcs[sourceId];
   const problems: string[] = [];
-  const named = `rules/evidence/snapshots/${sourceId}-${snap.sha256.slice(0, 16)}.html.gz`;
+  const named = snapshotPath({ id: sourceId, format: source?.format ?? "html" }, snap.sha256);
   if (snap.path !== named) problems.push(`${sourceId}: snapshot path must be ${named}`);
   let gz: Buffer;
   try {
@@ -115,21 +128,29 @@ function readSnapshot(
   if (sha !== snap.sha256)
     problems.push(`${sourceId}: snapshot SHA-256 is ${sha}, not ${snap.sha256}`);
   if (problems.length > 0) return { problems };
+  if (source?.format === "pdf") {
+    const text = PDF_TEXT.get(sha);
+    return text === undefined ? { problems: [`${sourceId}: PDF text not extracted`] } : { text };
+  }
   const html = bytes.toString("utf8");
-  return { text: htmlToVisibleText(html), headings: htmlHeadings(html) };
+  return { text: htmlToVisibleText(html), html };
 }
 
-const snapshotText = new Map<string, string>();
-const snapshotHeadings = new Map<string, string[]>();
-function visibleSnapshot(sourceId: string): string {
-  const cached = snapshotText.get(sourceId);
+const snapshotCache = new Map<string, { text: string; html?: string }>();
+function archived(sourceId: string): { text: string; html?: string } {
+  const cached = snapshotCache.get(sourceId);
   if (cached !== undefined) return cached;
   const read = readSnapshot(sourceId);
   if ("problems" in read) throw new Error(read.problems.join("; "));
-  snapshotText.set(sourceId, read.text);
-  snapshotHeadings.set(sourceId, read.headings);
-  return read.text;
+  snapshotCache.set(sourceId, read);
+  return read;
 }
+const visibleSnapshot = (sourceId: string) => archived(sourceId).text;
+/** Whether `quote` lies in the section `pinpoint` names in the archived copy of `sourceId`. */
+const inPinpoint = (sourceId: string, pinpoint: string, quote: string) => {
+  const { text, html } = archived(sourceId);
+  return quoteInPinpoint(text, pinpoint, quote, html);
+};
 
 /**
  * Everything one quote needs to be published: a known official source; an intact archived
@@ -152,16 +173,10 @@ function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
   for (const e of ref.emphasis) {
     if (!q.includes(normalizeText(e))) problems.push(`${where}: emphasis "${e}" not in quote`);
   }
-  const read =
-    a === archive
-      ? {
-          text: visibleSnapshot(ref.sourceId),
-          headings: snapshotHeadings.get(ref.sourceId) ?? [],
-        }
-      : readSnapshot(ref.sourceId, a);
+  const read = a === archive ? archived(ref.sourceId) : readSnapshot(ref.sourceId, a);
   if ("problems" in read) return [...problems, ...read.problems];
   if (!read.text.includes(q)) problems.push(`${where}: quote not verbatim in archived source`);
-  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.headings) !== true) {
+  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.html) !== true) {
     problems.push(
       `${where}: quote not inside the section its pinpoint names (or pinpoint form not supported)`,
     );
@@ -205,7 +220,10 @@ function servingProblems(ref: EvidenceRef, a: Archive): string[] {
   if (!entry || entry.quote !== ref.quote || entry.pinpoint !== ref.pinpoint) {
     problems.push(`${where}: quote not in the served source index`);
   }
-  if (index.snapshot.href !== archivePath(snap.sha256) || index.snapshot.sha256 !== snap.sha256) {
+  if (
+    index.snapshot.href !== archivePath(snap.sha256, served.source.format) ||
+    index.snapshot.sha256 !== snap.sha256
+  ) {
     problems.push(`${where}: served index points at another snapshot`);
   }
   return problems;
@@ -231,16 +249,6 @@ function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
     problems.push(`${where}: screenshot of an older snapshot`);
   return problems;
 }
-/** quoteInPinpoint against a source's archived snapshot, with its heading outline. */
-const inPinpoint = (sourceId: string, pinpoint: string, quote: string) => {
-  visibleSnapshot(sourceId);
-  return quoteInPinpoint(
-    visibleSnapshot(sourceId),
-    pinpoint,
-    quote,
-    snapshotHeadings.get(sourceId) ?? [],
-  );
-};
 
 /** "4.9" also as "4,9"; whole-number match only (no 150 inside 1500). */
 function numberAppearsIn(n: number, haystack: string): boolean {
@@ -277,6 +285,35 @@ const GERMAN_MONTHS = [
   "Oktober",
   "November",
   "Dezember",
+];
+const HEBREW_MONTHS = [
+  "ינואר",
+  "פברואר",
+  "מרץ|מרס",
+  "אפריל",
+  "מאי",
+  "יוני",
+  "יולי",
+  "אוגוסט",
+  "ספטמבר",
+  "אוקטובר",
+  "נובמבר",
+  "דצמבר",
+];
+
+const ROMANIAN_MONTHS = [
+  "ianuarie",
+  "februarie",
+  "martie",
+  "aprilie",
+  "mai",
+  "iunie",
+  "iulie",
+  "august",
+  "septembrie",
+  "octombrie",
+  "noiembrie",
+  "decembrie",
 ];
 
 /** Month abbreviations as the Federal Register and eCFR source notes print them. */
@@ -346,7 +383,9 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
   const name = MONTHS[m] ?? "\u0000";
   const abbr = `${MONTH_ABBREVIATIONS[m] ?? "\u0000"}\\.?`;
   const german = `(?:${GERMAN_MONTHS[m] ?? "\u0000"})`;
-  const month = `(?:${name}|${abbr}|${german})`;
+  const hebrew = `ב?(?:${HEBREW_MONTHS[m] ?? "\u0000"})`;
+  const romanian = `(?:${ROMANIAN_MONTHS[m] ?? "\u0000"})`;
+  const month = `(?:${name}|${abbr}|${german}|${hebrew}|${romanian})`;
   const mo = `0?${m + 1}`;
   const mm = String(m + 1).padStart(2, "0");
   if (d === null) {
@@ -363,6 +402,7 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
     `(?<![\\d.])${dd}\\.${mm}\\.${y}\\b`,
     `(?<![\\d.])0?${d}\\.${mo}\\.${y}\\b`,
     `\\b${y}-${mm}-${dd}\\b`,
+    `(?<!\\d)${dd}-${mm}-${y}\\b`,
     `(?<![\\d/])${mo}/0?${d}/${y}\\b`,
   ];
 }
@@ -370,15 +410,25 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
 /** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
 const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
+const CURRENCY_CODES = [...Intl.supportedValuesOf("currency"), "NIS"].filter(
+  (c) => c !== "EUR" && c !== "USD",
+);
+const CURRENCY_AMOUNT = new RegExp(
+  `\\b(${CURRENCY_CODES.join("|")}) ?(\\d+(?:[.,]\\d+)?)|(\\d+(?:[.,]\\d+)?) ?(${CURRENCY_CODES.join("|")})\\b`,
+  "g",
+);
+
 /**
  * Every value a reader sees in a claim (its label and its displayed text) must appear in the
  * claim's quotes with its unit:
- * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count)
+ * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count);
+ *   "USD 75" needs "USD 75", "$75", "75$" or "75 דולר"; any other ISO currency code (and NIS)
+ *   needs that code next to the number ("NIS 75" is not proven by "75$")
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
  * - dates, in any form ("1 July 2026", "July 1, 2026", "2026-07-01", "07/01/2026", "1. Juli 2026",
  *   and without a year, "July 1"): the same day in any form ("July 1, 2026", "Jul. 1, 2026",
- *   "01.07.2026", "1. Juli 2026", ...); a month and year ("July 2026") needs that month and year
- *   (dateForms)
+ *   "01.07.2026", "1. Juli 2026", "1 iulie 2026", "01-07-2026", Hebrew month, ...); a month and
+ *   year ("July 2026") needs that month and year (dateForms)
  * Any other number (an article, annex or CN code) must appear in the quotes as a whole number.
  */
 function unquotedNumbers(shown: string, quotes: string): string[] {
@@ -399,6 +449,21 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     const n = num(a ?? b ?? "");
     return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b)`]);
   });
+  const usd =
+    /(?:USD|\$) ?(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?)|(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?) ?(?:USD\b|\$)/g;
+  rest = rest.replace(usd, (whole, a?: string, b?: string) => {
+    const n = num(a ?? b ?? "");
+    return check(whole, [`(?:USD|\\$) ?${n}`, `${n} ?(?:USD\\b|\\$|דולר)`]);
+  });
+  // Any other currency, by ISO code (and NIS for the shekel): its code must be quoted with it.
+  rest = rest.replace(
+    CURRENCY_AMOUNT,
+    (whole, code1?: string, a?: string, b?: string, code2?: string) => {
+      const n = num(a ?? b ?? "");
+      const code = code1 ?? code2 ?? "";
+      return check(whole, [`${code} ?${n}`, `${n} ?${code}\\b`]);
+    },
+  );
   rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
     check(whole, [`${num(n)} ?%`, `${num(n)} (?:per cent|Prozent)`]),
   );
@@ -511,7 +576,7 @@ function expectProven(id: string, claim: Claim, page: string) {
 
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
   it("has at least one fully evidenced country", () => {
-    expect(countries.map((c) => c.country)).toContain("AT");
+    expect(countries.map((c) => c.country)).toEqual(expect.arrayContaining(["AT", "IL"]));
   });
 
   it("serves every evidenced country from the API", () => {
@@ -536,12 +601,28 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
       "1 July 2027",
     ]);
+    expect(unquotedNumbers("until 31 December 2029", "până la data de 31 decembrie 2029")).toEqual(
+      [],
+    );
+    expect(unquotedNumbers("from 1 August 2025", "(la 01-08-2025, Alineatul (1)")).toEqual([]);
+    expect(unquotedNumbers("from 1 August 2025", "(la 01-09-2025, Alineatul (1)")).toEqual([
+      "1 August 2025",
+    ]);
+    expect(unquotedNumbers("21%", "iar nivelul acesteia este 19%.")).toEqual(["21%"]);
+    expect(unquotedNumbers("up to €150", "valoare intrinsecă de maximum 150 euro")).toEqual([]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
+    expect(unquotedNumbers("up to USD 75", "שערכם הכולל עד 75$ - פטור")).toEqual([]);
+    expect(unquotedNumbers("up to USD 500", 'אינו עולה על 500 דולר ארה"ב')).toEqual([]);
+    expect(unquotedNumbers("up to USD 150", "בהפרש של עד 150 שעות")).toEqual(["USD 150"]);
+    expect(unquotedNumbers("up to USD 75", "אינו עולה על 750 דולר")).toEqual(["USD 75"]);
+    expect(unquotedNumbers("above NIS 75", "שערכם הכולל עד 75$ - פטור")).toEqual(["NIS 75"]);
+    expect(unquotedNumbers("above GBP 135", "not exceeding GBP 135")).toEqual([]);
+    expect(unquotedNumbers("above 135 GBP", "not exceeding £135")).toEqual(["135 GBP"]);
     expect(unquotedNumbers("$1,000,000 or less", "$1,000,000 or less in gross receipts")).toEqual(
       [],
     );
-    expect(unquotedNumbers("$1,000,000 or less", "$1,500,000 or less")).toEqual(["1,000,000"]);
+    expect(unquotedNumbers("$1,000,000 or less", "$1,500,000 or less")).toEqual(["$1,000,000"]);
   });
 
   it("requires every displayed date, in any form, to be the same day in a quote", () => {
@@ -608,6 +689,217 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const maintained = "the customs duty relief for goods below EUR 150 was maintained";
     expect(quoteInPinpoint(reg382, "recital 2", maintained)).toBe(true);
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
+  });
+
+  it("resolves gov.il and Israeli tariff pinpoints to the section they name, and rejects wrong ones", () => {
+    const sec = "עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים";
+    const info = "il-ita-personal-import-info";
+    expect(inPinpoint(info, 'section "כללי" (General)', sec)).toBe(true);
+    // A sentence from another section of the same page.
+    expect(inPinpoint(info, 'section "כללי" (General)', "יבוא רכב הינו תהליך מורכב")).toBe(false);
+    expect(inPinpoint(info, 'section "כללי" (General)', "טובין שערכם אינו עולה על 200$")).toBe(
+      false,
+    );
+    expect(inPinpoint(info, 'section "יבוא רכב" (Vehicle import)', sec)).toBe(false);
+    expect(inPinpoint(info, 'section "No such section"', sec)).toBe(null);
+    expect(inPinpoint(info, 'section "General"', sec)).toBe(null);
+    expect(inPinpoint(info, "ch 1", sec)).toBe(null);
+    // Without the HTML the section cannot be located.
+    expect(quoteInPinpoint(visibleSnapshot(info), 'section "כללי" (General)', sec)).toBe(null);
+
+    const ch4 = "il-ita-guide-ch4";
+    const q75 = "משלוח המכיל חפצים שערכם הכולל עד 75$ - פטור לחלוטין מתשלום מסי יבוא.";
+    expect(inPinpoint(ch4, "ch 4", q75)).toBe(true);
+    expect(inPinpoint(ch4, "ch 5", q75)).toBe(null);
+    expect(inPinpoint(ch4, "ch 99", q75)).toBe(null);
+    // A chapter-menu entry and the page header are not chapter text.
+    expect(inPinpoint(ch4, "ch 4", "יבוא משלוח שערכו מעל $1,000")).toBe(false);
+    expect(inPinpoint(ch4, "ch 4", "מדריך זה מרכז את כל המידע")).toBe(false);
+
+    const vh = "il-ita-vat-history";
+    expect(inPinpoint(vh, "list of rate changes", '1.1.25 עלה המע"מ ל-18%')).toBe(true);
+    expect(inPinpoint(vh, "list of rate changes", 'בדף זה מרוכזים שינויי שיעור המע"מ')).toBe(false);
+
+    const t02 = "il-tariff-9802000000";
+    const q02 = 'ובלבד שמחיר העסקה שלהם אינו עולה על 75 דולר ארה"ב';
+    expect(inPinpoint(t02, "First Addition, item 98.02 (discount code 9802000000)", q02)).toBe(
+      true,
+    );
+    // Item number and code disagree.
+    expect(inPinpoint(t02, "First Addition, item 98.99 (discount code 9802000000)", q02)).toBe(
+      null,
+    );
+    expect(
+      inPinpoint(t02, "First Addition, item 98.02 (discount code 9802000000) whole page", q02),
+    ).toBe(null);
+    // The item text is not its parent group's.
+    expect(inPinpoint(t02, "First Addition, item 90.00 (discount code 9000000000)", q02)).toBe(
+      false,
+    );
+    const leaf = "il-tariff-9803300000";
+    const q03 = 'אינו עולה על 500 דולר ארה"ב';
+    const rate = "כללי פטור כל אחד 11/11/2019 31/12/2069";
+    expect(inPinpoint(leaf, "First Addition, item 98.03 (discount code 9803000000)", q03)).toBe(
+      true,
+    );
+    expect(inPinpoint(leaf, "First Addition, item 98.03, discount code 9803300000", q03)).toBe(
+      false,
+    );
+    expect(
+      inPinpoint(leaf, "First Addition, item 98.03, discount code 9803300000, customs rate", rate),
+    ).toBe(true);
+    // The rates table belongs to the page's own item only.
+    expect(
+      inPinpoint(leaf, "First Addition, item 98.03, discount code 9803000000, customs rate", rate),
+    ).toBe(null);
+    expect(
+      inPinpoint(
+        "il-tariff-9803101000",
+        "First Addition, item 98.03, discount code 9803102000, customs rate",
+        rate,
+      ),
+    ).toBe(null);
+    // The purchase-tax table is not the customs rate.
+    expect(
+      inPinpoint(
+        leaf,
+        "First Addition, item 98.03, discount code 9803300000, customs rate",
+        'מס קניה שיעור מס יחידת מידה תמ"א',
+      ),
+    ).toBe(false);
+  });
+
+  it("locates Romanian quotes in the article, paragraph and letter their pinpoint names", () => {
+    const cf = visibleSnapshot("ro-codul-fiscal");
+    const standard = "nivelul acesteia este 21%.";
+    // Without the legislatie.just.ro HTML structure, Romanian pinpoints fail closed.
+    expect(quoteInPinpoint(cf, "art 291 alin (1)", standard)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", standard)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 292 alin (1)", standard)).toBe(false);
+    const books = "g) livrarea de manuale școlare, cărți, ziare și reviste";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g)", books)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i)", books)).toBe(false);
+    const special = "este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)";
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (4)", special)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (1)", special)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^2 alin (4)", special)).toBe(false);
+    // A cross-reference ("conform alin. (1) ,") inside paragraph (2) does not end it.
+    const base =
+      "nu au fost cuprinse în baza de impozitare stabilită conform alin. (1) , precum și cele";
+    expect(inPinpoint("ro-codul-fiscal", "art 289 alin (2)", base)).toBe(true);
+    // Editorial Notă (S_NTA) blocks reproducing another law (Law 161/2026 housing 9% VAT) must not match art 291.
+    const housingNote2 =
+      "Pentru a beneficia de cota redusă de 9%, pe lângă condițiile prevăzute la alin. (1)";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", housingNote2)).toBe(false);
+    const housingNote1 =
+      "În perioada cuprinsă între data intrării în vigoare a prezentei legi și data de 30 septembrie 2026 inclusiv";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", housingNote1)).toBe(false);
+    const housingLetterA = "locuința are o suprafață utilă de maximum 120 mp";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit a)", housingLetterA)).toBe(false);
+    // Malformed or trailing-garbage Romanian pinpoints must fail closed (null), not fall back to the paragraph.
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i", books)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g) subpoint 99", books)).toBe(null);
+    // Amendment-note pinpoints must match only the amendment note, and operative pinpoints must reject it.
+    const amendNote1 =
+      "(la 01-08-2025, Alineatul (1) , Articolul 291 , Capitolul VIII , Titlul VII";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", amendNote1)).toBe(
+      true,
+    );
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", amendNote1)).toBe(false);
+    // Duplicate text inside an earlier S_NTA note must never shift resolved offsets into S_NTA.
+    const dupHtml =
+      '<span class="S_NTA"><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span></span>' +
+      '<span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span>';
+    const dupText = htmlToVisibleText(dupHtml);
+    const firstNote = dupText.indexOf("(la amendment text)");
+    const secondNote = dupText.indexOf("(la amendment text)", firstNote + 1);
+    expect(secondNote).toBeGreaterThan(firstNote);
+    expect(pinpointSpans(dupText, "art 291 alin (1), amendment note", dupHtml)).toEqual([
+      [secondNote, secondNote + "(la amendment text)".length],
+    ]);
+    // Soft hyphens (&#173;) before an article must not drift HTML-to-visible-text offsets.
+    const shyHtml =
+      '<p>soft&#173;hyphen&nbsp;prefix</p><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative&#173;text</span></span>';
+    const shyText = htmlToVisibleText(shyHtml);
+    const shySpans = pinpointSpans(shyText, "art 291 alin (1)", shyHtml);
+    expect(shySpans).toHaveLength(1);
+    expect(shySpans?.map(([s, e]) => shyText.slice(s, e))).toEqual(["(1) Operativetext"]);
+    // Romanian Government Decision PDF pinpoints ("art I pct N (p P)") must stay inside item N on page P.
+    const hg = visibleSnapshot("ro-hg-602-2025");
+    const pct7Quote = "nu poate face dovada aplicării cotei reduse de TVA de 11%";
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 3)", pct7Quote)).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 6 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 8 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 2)", pct7Quote)).toBe(null);
+    expect(quoteInPinpoint(hg, "art I pct 10 (p 4)", "şi/sau secundară de irigaţii")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 5)", "cod ISBN")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 4)", "cod ISBN")).toBe(null);
+    // An item number appearing only under Art. II must never match "art I pct N (p P)".
+    const wrongArticlePdf =
+      "[[PAGE 1]] Art. I - 1. La punctul 1 text [[PAGE 3]] Art. II - 7. La punctul 37 wrong article quote";
+    expect(quoteInPinpoint(wrongArticlePdf, "art I pct 7 (p 3)", "wrong article quote")).toBe(null);
+    // Extraction variants (e.g. "Art.II") still bound Art. I, and a missing Art. II fails closed.
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "Art.II -"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "MISSING"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
+  });
+
+  it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {
+    const doc = countries.find((c) => c.country === "RO");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const ro = overlay.countries.RO;
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const shownProblems = (id: string, from: string, to: string) => {
+      const claim = doc.claims[id] as Claim;
+      expect(claim.display, id).toContain(from);
+      const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+      return unquotedNumbers(`${claim.label} ${claim.display.replace(from, to)}`, quotes);
+    };
+    expect(shownProblems("RO.vat.standard.rate", "21%", "19%")).toEqual(["19%"]);
+    expect(shownProblems("RO.vat.r11.rate", "11%", "9%")).toEqual(["9%"]);
+    expect(shownProblems("RO.vat.r11.rate", "11%", "5%")).toEqual(["5%"]);
+    expect(shownProblems("RO.vat.r11.scope", "31 December 2029", "31 December 2030")).toEqual([
+      "31 December 2030",
+    ]);
+    // Reverting the data to the old rates breaks every claim bound to them.
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    expect(brokenClaims(ro)).toEqual([]);
+    expect(brokenClaims({ ...ro, standardRatePct: 19 })).toEqual(["RO.vat.standard.rate"]);
+    const oldReduced = [9, 5].map((ratePct) => ({ ...ro.reducedRates[0], ratePct }));
+    expect(brokenClaims({ ...ro, reducedRates: oldReduced })).toEqual([
+      "RO.vat.r11.rate",
+      "RO.vat.r11.category",
+      "RO.vat.r11.scope",
+      "RO.vat.r11.import",
+    ]);
   });
 
   it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
@@ -738,7 +1030,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
     for (const [id, snap] of Object.entries(captures.snapshots)) {
       expect(snap.path, `${id}: snapshot path must name its hash`).toBe(
-        `rules/evidence/snapshots/${id}-${snap.sha256.slice(0, 16)}.html.gz`,
+        snapshotPath({ id, format: sources[id]?.format ?? "html" }, snap.sha256),
       );
     }
   });
@@ -753,11 +1045,87 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       expect(taxPaths, `${doc.country}: tax step`).toEqual(
         expect.arrayContaining(["country.standardRatePct", "country.valuationBase"]),
       );
-      expect(tax.every((c) => c.kind === "fact")).toBe(true);
       for (const c of tax) {
         expect(c.url).toBe(`${countryPageUrl(doc.country)}#claim-${encodeURIComponent(c.id)}`);
       }
+      // The step is verified only if a fact claim proves every value it states.
+      const step = linkOutputToClaims({
+        step: "destination_tax_summary",
+        sourceUrl: countryPageUrl(doc.country),
+        verification: "unverified" as const,
+      });
+      expect(step.verification, doc.country).toBe(
+        tax.every((c) => c.kind === "fact") ? undefined : "unverified",
+      );
     }
+  });
+
+  it("keeps an output unverified when a value it relies on has no fact claim", () => {
+    const at = countryPageUrl("AT");
+    const step = {
+      step: "destination_tax_summary",
+      sourceUrl: at,
+      verification: "unverified" as const,
+    };
+    expect(linkOutputToClaims(step).verification).toBeUndefined();
+    const doc = COUNTRY_EVIDENCE.AT;
+    if (!doc) throw new Error("AT evidence missing");
+    const base = Object.entries(doc.claims).find(([, c]) =>
+      c.binds.some((b) => b.path === "country.valuationBase"),
+    );
+    expect(base).toBeDefined();
+    const [id, claim] = base ?? ["", doc.claims[""]];
+    if (!claim) return;
+    // Unbinding the base (or proving it only by policy) must not leave the step verified.
+    for (const changed of [
+      { ...claim, binds: [] },
+      { ...claim, kind: "policy" as const, evidence: [], policyNote: "x" },
+    ]) {
+      COUNTRY_EVIDENCE.AT = { ...doc, claims: { ...doc.claims, [id]: changed } };
+      try {
+        expect(linkOutputToClaims(step).verification, JSON.stringify(changed.binds)).toBe(
+          "unverified",
+        );
+      } finally {
+        COUNTRY_EVIDENCE.AT = doc;
+      }
+    }
+  });
+
+  it("keeps the rule data null where a page omits a value as null", () => {
+    for (const doc of countries) {
+      for (const o of doc.omitted) {
+        if (o.overlayValue !== null) continue;
+        expect(
+          resolvePath({ country: overlay.countries[doc.country] }, o.path),
+          `${doc.country} ${o.path}`,
+        ).toBeNull();
+      }
+    }
+  });
+
+  it("names the omitted value as null in the data when its reason says so", () => {
+    for (const doc of countries) {
+      for (const o of doc.omitted) {
+        if (/overlay value is null/.test(o.reason)) {
+          expect(o.overlayValue, `${doc.country} ${o.path}: set overlayValue: null`).toBeNull();
+        }
+      }
+    }
+  });
+
+  it("serves the same source index whatever order the country pages are read in", () => {
+    const shared = (docs: CountryEvidence[]) =>
+      Object.fromEntries(
+        Object.entries(servedEvidence(docs, sources, captures)).map(([id, e]) => [
+          id,
+          JSON.stringify(sourceIndex(e)),
+        ]),
+      );
+    const forward = shared(countries);
+    const reversed = shared([...countries].reverse());
+    expect(Object.keys(reversed)).toEqual(Object.keys(forward));
+    for (const id of Object.keys(forward)) expect(reversed[id], id).toBe(forward[id]);
   });
 
   it("cites only official government or legal sources", () => {
@@ -767,7 +1135,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
   });
 
-  it("archives every source byte-for-byte, proves its version in force, and is not dated in the future", () => {
+  it("archives every source as fetched (HTTP response bytes, or the DOM a browser rendered), proves its version in force, and is not dated in the future", () => {
     for (const [id, snap] of Object.entries(captures.snapshots)) {
       const source = sources[id];
       expect(source, `snapshot for unknown source ${id}`).toBeDefined();
@@ -842,16 +1210,42 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       });
 
       it("fails the build for reviewers' display mutations", () => {
-        if (doc.country !== "AT") return;
-        const mutations: [string, string, string][] = [
-          ["AT.vat.r4_9.import", "Yes", "No"],
-          ["AT.buyer.vat.appliesTo", "B2B", "B2C"],
-          ["AT.buyer.vat.required", "Optional", "Required by law"],
-          ["AT.vat.standard.category", "Standard", "Reduced"],
-          ["AT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
-          ["AT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
-          ["AT.vat.r13.category", "4.9% and 10%", "4.9% and 13%"],
-        ];
+        const byCountry: Record<string, [string, string, string][]> = {
+          AT: [
+            ["AT.vat.r4_9.import", "Yes", "No"],
+            ["AT.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["AT.buyer.vat.required", "Optional", "Required by law"],
+            ["AT.vat.standard.category", "Standard", "Reduced"],
+            ["AT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["AT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+            ["AT.vat.r13.category", "4.9% and 10%", "4.9% and 13%"],
+          ],
+          IL: [
+            ["IL.vat.standard.import", "Yes", "No"],
+            ["IL.buyer.id.appliesTo", "All buyers", "B2B"],
+            ["IL.buyer.id.required", "Required", "Optional"],
+            // The figures the audit found wrong or disputed: the old USD 75 duty relief, and the
+            // USD 150 and USD 130 orders the Knesset rejected.
+            ["IL.lv.dutyRelief.status", "up to USD 500", "up to USD 75"],
+            ["IL.lv.allTaxes.status", "USD 75", "USD 150"],
+            ["IL.lv.allTaxes.status", "USD 75", "USD 130"],
+            ["IL.lv.split.status", "72 hours", "96 hours"],
+          ],
+          RO: [
+            ["RO.vat.r11.import", "Yes", "No"],
+            ["RO.vat.r11.category", "Reduced", "Standard"],
+            ["RO.vat.standard.category", "Standard", "Reduced"],
+            ["RO.vat.standard.import", "Yes", "No"],
+            ["RO.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["RO.buyer.vat.required", "Optional", "Required by law"],
+            ["RO.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["RO.lv.vatRelief.status", "None.", "Up to €22."],
+            ["RO.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+          ],
+        };
+        const mutations = byCountry[doc.country];
+        expect(mutations, `${doc.country}: no display mutations defined`).toBeDefined();
+        if (!mutations) return;
         for (const [id, from, to] of mutations) {
           const claim = doc.claims[id];
           expect(claim?.display, id).toContain(from);
@@ -902,18 +1296,19 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(quoteInPinpoint("no page markers", "48135", "no page")).toBe(null);
 
     const web = "Menu Registration Register here. United States Agent Name an agent. Labeling";
-    const headings = ["Registration", "United States Agent", "Labeling"];
-    expect(quoteInPinpoint(web, "section ‘United States Agent’", "Name an agent.", headings)).toBe(
+    const webHtml =
+      "<h2>Registration</h2><p>Register here.</p><h2>United States Agent</h2><p>Name an agent.</p><h2>Labeling</h2>";
+    expect(quoteInPinpoint(web, "section ‘United States Agent’", "Name an agent.", webHtml)).toBe(
       true,
     );
-    expect(quoteInPinpoint(web, "section ‘Registration’", "Name an agent.", headings)).toBe(false);
+    expect(quoteInPinpoint(web, "section ‘Registration’", "Name an agent.", webHtml)).toBe(false);
     expect(quoteInPinpoint(web, "section ‘Registration’", "Register here.")).toBe(null);
     // A table of contents repeats the headings first; the section is the one in the body.
     const withToc = `Contents Registration United States Agent ${web}`;
     expect(
-      quoteInPinpoint(withToc, "section ‘United States Agent’", "Name an agent.", headings),
+      quoteInPinpoint(withToc, "section ‘United States Agent’", "Name an agent.", webHtml),
     ).toBe(true);
-    expect(quoteInPinpoint(withToc, "section ‘Registration’", "Name an agent.", headings)).toBe(
+    expect(quoteInPinpoint(withToc, "section ‘Registration’", "Name an agent.", webHtml)).toBe(
       false,
     );
     expect(
@@ -1049,4 +1444,746 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       }
     });
   }
+
+  it("requires screenshots for PDF sources and enforces PDF page boundaries", async () => {
+    const order = sources["il-vat-order-2024"];
+    expect(order?.format).toBe("pdf");
+    expect(() => EvidenceSourceSchema.parse({ ...order, screenshot: false })).toThrow(/screenshot/);
+    const ilDoc = countries.find((c) => c.country === "IL");
+    const ref = ilDoc?.claims["IL.vat.standard.rate"]?.evidence[0];
+    expect(ref?.sourceId).toBe("il-vat-order-2024");
+    if (ref) {
+      expect(inPinpoint(ref.sourceId, ref.pinpoint, ref.quote)).toBe(true);
+      expect(inPinpoint(ref.sourceId, "ss 1–2 (p 99)", ref.quote)).toBeNull();
+      // Moving the operative order off page 2 onto page 1 must fail `ss 1–2 (p 2)`.
+      const movedOffPage2 = `[[PAGE 1]] ${ref.quote} [[PAGE 2]] 1 . תוכן אחר 2 . סוף`;
+      expect(quoteInPinpoint(movedOffPage2, ref.pinpoint, ref.quote)).toBe(false);
+      expect(
+        quoteInPinpoint(`[[PAGE 1]] ${ref.quote} [[PAGE 2]] הקדמה`, ref.pinpoint, ref.quote),
+      ).toBeNull();
+      // Sub-item emphasis bounds: emphasizing `" 18% "` must align with actual PDF glyph widths
+      // with zero overlap between adjacent rects, and never color the adjacent Hebrew word `יבוא`.
+      const snap = captures.snapshots[ref.sourceId];
+      expect(snap).toBeDefined();
+      if (snap) {
+        const pdfBytes = gunzipSync(readFileSync(resolve(ROOT, snap.path)));
+        const firstEm = ref.emphasis[0] ?? "";
+        const located = await pdfQuoteRects(pdfBytes, 2, ref.quote, [firstEm], 2, ref.pinpoint);
+        expect(located).not.toBeNull();
+        const emRects = (located?.rects ?? []).filter((r) => r.emphasis);
+        const emLine = (located?.rects ?? [])
+          .filter((r) => Math.abs(r.top - (emRects[0]?.top ?? 0)) < 5)
+          .sort((a, b) => a.left - b.left);
+        // Every consecutive rect on the line must be non-overlapping (right_i <= left_{i+1}).
+        for (let i = 0; i < emLine.length - 1; i++) {
+          const cur = emLine[i];
+          const next = emLine[i + 1];
+          if (cur && next) {
+            expect(cur.left + cur.width).toBeLessThanOrEqual(next.left + 0.01);
+          }
+        }
+        const emLeft = Math.min(...emRects.map((r) => r.left));
+        const emRight = Math.max(...emRects.map((r) => r.left + r.width));
+        // Measured PDF bounds at scale 2 for `."18%"` (`506.60..556.22`, width `49.62`),
+        // immediately followed to the right by non-emphasized `יבוא` starting at `556.22`.
+        expect(emLeft).toBeCloseTo(506.6, 1);
+        expect(emRight).toBeCloseTo(556.22, 1);
+        const nonEmRight = emLine.find((r) => !r.emphasis);
+        expect(nonEmRight?.left).toBeCloseTo(556.22, 1);
+        expect(nonEmRight?.width).toBeCloseTo(50.38, 1);
+      }
+      // Proportional-font + TJ kerning placement checks: in Helvetica at x=20, 20pt (`W`=944, `i`=222),
+      // emphasizing `iiii` starts at x=38.88 (plain Tj) and x=40.88 (with -100 TJ = +2px after `W`),
+      // with width 17.76 in both cases.
+      const buildHelvPdf = (stream: string) => {
+        const objs = [
+          "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+          "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+          "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R /F2 6 0 R >> >> /Contents 5 0 R >> endobj\n",
+          "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+          `5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n`,
+          "6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n",
+        ];
+        let pdfOut = "%PDF-1.4\n";
+        const offsets: number[] = [0];
+        for (const o of objs) {
+          offsets.push(pdfOut.length);
+          pdfOut += o;
+        }
+        const xref = pdfOut.length;
+        pdfOut += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offsets.length; i++) {
+          pdfOut += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+        }
+        pdfOut += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+        return new TextEncoder().encode(pdfOut);
+      };
+      const plainGlyphs = await pdfQuoteRects(
+        buildHelvPdf("BT /F1 20 Tf 20 100 Td (Wiiii) Tj ET"),
+        1,
+        "Wiiii",
+        ["iiii"],
+        1,
+      );
+      const emPlain = plainGlyphs?.rects.find((r) => r.emphasis);
+      expect(emPlain?.left).toBeCloseTo(38.88, 1);
+      expect(emPlain?.width).toBeCloseTo(17.76, 1);
+      const tjGlyphs = await pdfQuoteRects(
+        buildHelvPdf("BT /F1 20 Tf 20 100 Td [(W) -100 (iiii)] TJ ET"),
+        1,
+        "Wiiii",
+        ["iiii"],
+        1,
+      );
+      const emTj = tjGlyphs?.rects.find((r) => r.emphasis);
+      expect(emTj?.left).toBeCloseTo(40.88, 1);
+      expect(emTj?.width).toBeCloseTo(17.76, 1);
+      // Repeated text in the same font with different spacing: selecting the second occurrence must
+      // use the second occurrence's TJ geometry (left=40.88, width=17.76), not the first's.
+      const repeatedGlyphs = await pdfQuoteRects(
+        buildHelvPdf(
+          "BT /F1 20 Tf 20 140 Td (Wiiii) Tj 0 -40 Td [(W) -100 (iiii)] TJ 0 -25 Td (second) Tj ET",
+        ),
+        1,
+        "Wiiii second",
+        ["iiii"],
+        1,
+      );
+      const emRepeated = repeatedGlyphs?.rects.find((r) => r.emphasis);
+      expect(emRepeated?.left).toBeCloseTo(40.88, 1);
+      expect(emRepeated?.width).toBeCloseTo(17.76, 1);
+      // Graphics-state q/Q font restore: temporary Courier inside q...Q must restore Helvetica
+      // after Q so the subsequent TJ run is tagged with Helvetica and keeps exact TJ bounds.
+      const qRestoreGlyphs = await pdfQuoteRects(
+        buildHelvPdf(
+          "BT /F1 20 Tf 20 160 Td (Wiiii) Tj ET q BT /F2 20 Tf 20 130 Td (courier) Tj ET Q BT 20 100 Td [(W) -100 (iiii)] TJ 0 -25 Td (after) Tj ET",
+        ),
+        1,
+        "Wiiii after",
+        ["iiii"],
+        1,
+      );
+      const emQRestore = qRestoreGlyphs?.rects.find((r) => r.emphasis);
+      expect(emQRestore?.left).toBeCloseTo(40.88, 1);
+      expect(emQRestore?.width).toBeCloseTo(17.76, 1);
+      // Pinpoint-scoped PDF highlight: when `Wiiii` appears in section 1 and section 2 on the same
+      // page, citing `ss 2–3 (p 1)` must highlight section 2 (y=80 -> top=100), not section 1.
+      const pinpointScoped = await pdfQuoteRects(
+        buildHelvPdf(
+          "BT /F1 20 Tf 20 160 Td (1 . other Wiiii) Tj 0 -40 Td (2 . other) Tj 0 -40 Td (Wiiii) Tj ET",
+        ),
+        1,
+        "Wiiii",
+        ["iiii"],
+        1,
+        "ss 2–3 (p 1)",
+      );
+      const emScoped = pinpointScoped?.rects.find((r) => r.emphasis);
+      expect(emScoped?.top).toBeCloseTo(100, 1);
+      expect(emScoped?.left).toBeCloseTo(38.88, 1);
+      expect(emScoped?.width).toBeCloseTo(17.76, 1);
+    }
+    const vatBaseRef = ilDoc?.claims["IL.vat.base"]?.evidence[0];
+    expect(vatBaseRef?.sourceId).toBe("il-vat-law-1975");
+    if (vatBaseRef) {
+      expect(inPinpoint(vatBaseRef.sourceId, vatBaseRef.pinpoint, vatBaseRef.quote)).toBe(true);
+      const movedOffPage5 = `[[PAGE 5]] 11 . ( א ) תוכן אחר 11 א . [[PAGE 6]] ${vatBaseRef.quote}`;
+      expect(quoteInPinpoint(movedOffPage5, vatBaseRef.pinpoint, vatBaseRef.quote)).toBe(false);
+    }
+  });
+
+  it("check-claim-marks rejects uncited values, drifted claim text, swapped footnotes or ref ids, data-href/data-id, and broken links", () => {
+    const ilDoc = COUNTRY_EVIDENCE.IL;
+    expect(ilDoc).toBeDefined();
+    if (!ilDoc) return;
+    const longD = (iso: string) =>
+      new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+    const renderPage = (iso2: string) => {
+      const doc = COUNTRY_EVIDENCE[iso2];
+      if (!doc) throw new Error(`missing ${iso2}`);
+      const { footnotes: expList, claimNotes: expNotes } = expectedFootnotes(iso2);
+      const supFor = (id: string) => {
+        const cl = doc.claims[id];
+        if (cl?.kind === "policy") {
+          return `<sup data-marks-for="${id}" data-marks-kind="policy"><a href="#policy">[P]</a></sup>`;
+        }
+        const links = (expNotes.get(id) ?? [])
+          .map((n) => `<a href="#ref-${n}">[${n}]</a>`)
+          .join("");
+        return `<sup data-marks-for="${id}" data-marks-kind="fact">${links}</sup>`;
+      };
+      const tableIds = new Set(doc.tables.flatMap((t) => t.rows.flat()));
+      const noteIds = new Set(doc.tables.flatMap((t) => t.notes));
+      const cards = doc.cards
+        .map((c) => {
+          const cl = doc.claims[c.claim];
+          const idAttr =
+            tableIds.has(c.claim) || noteIds.has(c.claim) ? "" : ` id="claim-${c.claim}"`;
+          return `<div${idAttr}><p data-claim="${c.claim}">${cl?.display ?? ""}${supFor(c.claim)}</p></div>`;
+        })
+        .join("");
+      const tables = doc.tables
+        .map((t) => {
+          const rows = t.rows
+            .map(
+              (r) =>
+                `<tr>${r
+                  .map((id) => {
+                    const cl = doc.claims[id];
+                    return `<td id="claim-${id}" data-claim="${id}">${cl?.display ?? ""}${supFor(id)}</td>`;
+                  })
+                  .join("")}</tr>`,
+            )
+            .join("");
+          const notes = t.notes
+            .map((id) => {
+              const cl = doc.claims[id];
+              const idAttr = tableIds.has(id) ? "" : ` id="claim-${id}"`;
+              return `<p${idAttr} data-claim="${id}">${cl?.display ?? ""}${supFor(id)}</p>`;
+            })
+            .join("");
+          return `<table><tbody>${rows}</tbody></table>${notes}`;
+        })
+        .join("");
+      const refItems = expList
+        .map(({ num, ref, claimLabels }) => {
+          const src = sources[ref.sourceId];
+          const snap = captures.snapshots[ref.sourceId];
+          if (!src || !snap) throw new Error(`missing source/snap ${ref.sourceId}`);
+          const primaryHref =
+            src.format === "pdf"
+              ? (captures.images[evidenceKey(ref)]?.path.replace(/^apps\/web\/public/, "") ?? "")
+              : viewerPath(ref);
+          const primaryLabel =
+            src.format === "pdf"
+              ? "View the highlighted excerpt from the archived PDF"
+              : "View the quote highlighted in the archived copy";
+          const corrigendaHtml = src.correctedBy
+            .map((corr) => {
+              const cs = sources[corr.sourceId];
+              const csnap = captures.snapshots[corr.sourceId];
+              if (!cs || !csnap) throw new Error(`missing corr ${corr.sourceId}`);
+              return `<div><p>Corrected by ${cs.oscola}, ${corr.pinpoint} &lt;<a href="${cs.url}">${cs.url}</a>&gt; accessed ${longD(csnap.fetchedAt)}:</p><blockquote>&ldquo;${corr.quote}&rdquo; (emphasis added)</blockquote><a href="${viewerPath(corr)}">View the correction highlighted in the archived copy (SHA-256 ${csnap.sha256.slice(0, 16)}…)</a></div>`;
+            })
+            .join("");
+          const transHtml = ref.translation
+            ? `<p>&ldquo;${ref.translation}&rdquo; (author's translation)</p>`
+            : "";
+          const supportsHtml = claimLabels
+            .map((l) => `<li><span>${l}</span> Suggest a correction</li>`)
+            .join("");
+          return `<li id="ref-${num}"><p>[${num}] ${src.oscola}, ${ref.pinpoint} &lt;<a href="${src.url}">${src.url}</a>&gt; accessed ${longD(snap.fetchedAt)}.</p><p>Version: ${src.versionInForce}.</p>${corrigendaHtml}<blockquote>&ldquo;${ref.quote}&rdquo; (emphasis added)</blockquote>${transHtml}<p><a href="${primaryHref}">${primaryLabel}</a><span>fetched ${longD(snap.fetchedAt)}, SHA-256 <a href="${archivePath(snap.sha256, src.format)}">${snap.sha256.slice(0, 16)}…</a></span></p><div><p>Supports:</p><ul>${supportsHtml}</ul></div></li>`;
+        })
+        .join("");
+      const policyItems = Object.values(doc.claims)
+        .filter((c) => c.kind === "policy")
+        .map((c) => `<li><span>${c.label} — ${c.policyNote ?? ""}</span> Suggest a correction</li>`)
+        .join("");
+      const omittedHtml =
+        doc.omitted.length > 0
+          ? `<div><p>Not shown on this page</p><ul>${doc.omitted.map((o) => `<li>${o.label}</li>`).join("")}</ul></div>`
+          : "";
+      const titleName = iso2 === "AT" ? "Austria" : "Israel";
+      return `<main><header><h1>${titleName}</h1></header>${cards}${tables}<section id="references"><ol>${refItems}</ol><div id="policy"><p>[P] Muchas Bananas policy, not law</p><ul>${policyItems}</ul></div>${omittedHtml}</section></main>`;
+    };
+    const valid = renderPage("IL");
+    const validAt = renderPage("AT");
+    expect(claimMarkProblems(valid, "IL")).toEqual([]);
+    expect(claimMarkProblems(validAt, "AT")).toEqual([]);
+
+    // Mutation 1: cited value drifted from claim.display (18% -> 12%).
+    const withDriftedClaim = valid.replace(
+      'data-claim="IL.vat.standard.rate">18%',
+      'data-claim="IL.vat.standard.rate">12%',
+    );
+    expect(claimMarkProblems(withDriftedClaim, "IL").join("\n")).toMatch(
+      /does not match claim\.display/,
+    );
+
+    // Mutation 2: uncited duty rate added (including `12 %` and HTML entity `12&nbsp;%`).
+    const withUncitedTd = valid.replace("</tbody>", "<tr><td>12%</td></tr></tbody>");
+    expect(claimMarkProblems(withUncitedTd, "IL").join("\n")).toMatch(/without data-claim|uncited/);
+    const withNbspRate = valid.replace(
+      '<section id="references">',
+      '<p>Duty rate: 12&nbsp;%</p><section id="references">',
+    );
+    expect(claimMarkProblems(withNbspRate, "IL").join("\n")).toMatch(/uncited value "12 %"/);
+
+    // Mutation 3: swapped VAT-rate footnote to an unrelated reference on the same page.
+    const withSwappedRef = valid.replace(
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a><a href="#ref-2">[2]</a>',
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-3">[3]</a>',
+    );
+    expect(claimMarkProblems(withSwappedRef, "IL").join("\n")).toMatch(
+      /footnote targets \[ref-3\] do not match expected/,
+    );
+
+    // Mutation 4: swapped id="ref-1" and id="ref-2" in #references so links resolve to wrong evidence.
+    const withSwappedIds = valid
+      .replace('id="ref-1"', 'id="ref-TMP"')
+      .replace('id="ref-2"', 'id="ref-1"')
+      .replace('id="ref-TMP"', 'id="ref-2"');
+    expect(claimMarkProblems(withSwappedIds, "IL").join("\n")).toMatch(
+      /does not contain expected pinpoint/,
+    );
+
+    // Mutation 5: inline href replaced with data-href so link is not clickable.
+    const withDataHref = valid.replace('href="#ref-1"', 'data-href="#ref-1"');
+    expect(claimMarkProblems(withDataHref, "IL").join("\n")).toMatch(
+      /do not match expected|without a footnote/,
+    );
+
+    // Mutation 6: broken footnote target (#ref-999) as a standalone superscript.
+    const withStandaloneRef = valid.replace(
+      '<section id="references">',
+      '<sup><a href="#ref-999">[999]</a></sup><section id="references">',
+    );
+    expect(claimMarkProblems(withStandaloneRef, "IL").join("\n")).toMatch(
+      /#ref-999 has no matching reference/,
+    );
+
+    // Mutation 7: note anchor changed from `id=` to `data-id=`.
+    const withDataIdAnchor = valid.replace(
+      'id="claim-IL.lv.engineLimitation"',
+      'data-id="claim-IL.lv.engineLimitation"',
+    );
+    expect(claimMarkProblems(withDataIdAnchor, "IL").join("\n")).toMatch(
+      /expected 1 #claim-IL\.lv\.engineLimitation anchor, found 0/,
+    );
+
+    // Mutation 8: footnote <a> replaced with non-anchor <span href="#ref-1">.
+    const withNonAnchorRef = valid.replace(
+      '<a href="#ref-1">[1]</a>',
+      '<span href="#ref-1">[1]</span>',
+    );
+    expect(claimMarkProblems(withNonAnchorRef, "IL").join("\n")).toMatch(/non-<a> element <span>/);
+
+    // Mutation 9: uncited legal prose with no numbers added outside data-claim (body, header, #references).
+    const withUncitedProse = valid.replace(
+      '<section id="references">',
+      '<p>Electronic cigarettes are exempt from VAT.</p><section id="references">',
+    );
+    expect(claimMarkProblems(withUncitedProse, "IL").join("\n")).toMatch(
+      /uncited prose outside data-claim/,
+    );
+    const withUncitedDiv = valid.replace(
+      '<section id="references">',
+      '<div>Electronic cigarettes are exempt from VAT.</div><section id="references">',
+    );
+    expect(claimMarkProblems(withUncitedDiv, "IL").join("\n")).toMatch(
+      /uncited text outside data-claim/,
+    );
+    const withUncitedInHeader = valid.replace(
+      "</header>",
+      "<p>Electronic cigarettes are exempt from VAT.</p></header>",
+    );
+    expect(claimMarkProblems(withUncitedInHeader, "IL").join("\n")).toMatch(
+      /uncited prose in country header/,
+    );
+    const withUncitedInRefs = valid.replace(
+      '<section id="references">',
+      '<section id="references"><p>Electronic cigarettes are exempt from VAT.</p>',
+    );
+    expect(claimMarkProblems(withUncitedInRefs, "IL").join("\n")).toMatch(
+      /uncited prose in #references/,
+    );
+    const withUncitedInRefLi = valid.replace(
+      '<li id="ref-1">',
+      '<li id="ref-1"><p>Electronic cigarettes are exempt from VAT.</p>',
+    );
+    expect(claimMarkProblems(withUncitedInRefLi, "IL").join("\n")).toMatch(
+      /uncited prose in #ref-1/,
+    );
+
+    // Mutation 10: duplicate href attribute where the browser uses the broken first href.
+    const withDuplicateHref = valid.replace(
+      '<a href="#ref-1">',
+      '<a href="#broken" href="#ref-1">',
+    );
+    expect(claimMarkProblems(withDuplicateHref, "IL").join("\n")).toMatch(
+      /invalid href "#broken"|do not match expected/,
+    );
+
+    // Mutation 11: uncited text directly inside #ref-1, in a div there, appended to blockquote, or in <pre>.
+    const withTextInRef = valid.replace(
+      '<li id="ref-1">',
+      '<li id="ref-1">Electronic cigarettes are exempt from VAT. ',
+    );
+    expect(claimMarkProblems(withTextInRef, "IL").join("\n")).toMatch(/uncited text in #ref-1/);
+    const withDivInRef = valid.replace(
+      '<li id="ref-1">',
+      '<li id="ref-1"><div>Electronic cigarettes are exempt from VAT.</div>',
+    );
+    expect(claimMarkProblems(withDivInRef, "IL").join("\n")).toMatch(/uncited div in #ref-1/);
+    const withAppendedQuote = valid.replace(
+      "</blockquote>",
+      " Electronic cigarettes are exempt from VAT.</blockquote>",
+    );
+    expect(claimMarkProblems(withAppendedQuote, "IL").join("\n")).toMatch(
+      /blockquote does not match expected verbatim quote/,
+    );
+    const withUncitedPre = valid.replace(
+      '<section id="references">',
+      '<pre>Electronic cigarettes are exempt from VAT.</pre><section id="references">',
+    );
+    expect(claimMarkProblems(withUncitedPre, "IL").join("\n")).toMatch(/uncited prose in <pre>/);
+
+    // Mutation 12: uncited prose in citation paragraph, word-boundary typo, swapped citation href,
+    // deleted citation/link paragraphs, bare text in Supports/#policy lists, and spoofed AT corrigendum.
+    const { footnotes: expectedList } = expectedFootnotes("IL");
+    const ref1 = expectedList[0];
+    const src1 = ref1 ? sources[ref1.ref.sourceId] : undefined;
+    const snap1 = ref1 ? captures.snapshots[ref1.ref.sourceId] : undefined;
+    if (ref1 && src1 && snap1) {
+      const accDate = longD(snap1.fetchedAt);
+      const withExtraInCite = valid.replace(
+        `accessed ${accDate}.</p>`,
+        `Electronic cigarettes are exempt from VAT. accessed ${accDate}.</p>`,
+      );
+      expect(claimMarkProblems(withExtraInCite, "IL").join("\n")).toMatch(
+        /uncited prose in #ref-1/,
+      );
+      const withSplitWord = valid.replace(`accessed ${accDate}.</p>`, `acces sed ${accDate}.</p>`);
+      expect(claimMarkProblems(withSplitWord, "IL").join("\n")).toMatch(/uncited prose in #ref-1/);
+      const withBadCiteHref = valid.replace(
+        `href="${src1.url}"`,
+        'href="https://example.invalid/spoof"',
+      );
+      expect(claimMarkProblems(withBadCiteHref, "IL").join("\n")).toMatch(
+        /uncited prose in #ref-1/,
+      );
+      const withMissingCite = valid.replace(
+        /<li id="ref-1"><p>\[1\][\s\S]*?<\/p>/,
+        '<li id="ref-1">',
+      );
+      expect(claimMarkProblems(withMissingCite, "IL").join("\n")).toMatch(
+        /missing complete citation paragraph/,
+      );
+      const withBarePinpoint = valid.replace(
+        /<li id="ref-1"><p>\[1\][\s\S]*?<\/p>/,
+        `<li id="ref-1">${ref1.ref.pinpoint}`,
+      );
+      expect(claimMarkProblems(withBarePinpoint, "IL").join("\n")).toMatch(
+        /uncited text in #ref-1|missing complete citation paragraph/,
+      );
+      const withMissingLinkLine = valid.replace(
+        /<p><a href="[^"]+">View the highlighted excerpt from the archived PDF<\/a>[\s\S]*?<\/p>/,
+        "",
+      );
+      expect(claimMarkProblems(withMissingLinkLine, "IL").join("\n")).toMatch(
+        /missing viewer\/archive link paragraph/,
+      );
+      const withExtraInSupports = valid.replace(
+        "</span> Suggest a correction</li>",
+        "</span> Electronic cigarettes are exempt from VAT.</li>",
+      );
+      expect(claimMarkProblems(withExtraInSupports, "IL").join("\n")).toMatch(
+        /uncited item in #ref-1 Supports/,
+      );
+      const withBareTextInSupportsUl = valid.replace(
+        "<p>Supports:</p><ul>",
+        "<p>Supports:</p><ul>Electronic cigarettes are exempt from VAT.",
+      );
+      expect(claimMarkProblems(withBareTextInSupportsUl, "IL").join("\n")).toMatch(
+        /uncited text in #ref-1 Supports list/,
+      );
+      const withBareTextInPolicyUl = valid.replace(
+        '<div id="policy"><p>[P] Muchas Bananas policy, not law</p><ul>',
+        '<div id="policy"><p>[P] Muchas Bananas policy, not law</p><ul>Electronic cigarettes are exempt from VAT.',
+      );
+      expect(claimMarkProblems(withBareTextInPolicyUl, "IL").join("\n")).toMatch(
+        /uncited text in #policy list/,
+      );
+    }
+    const withBadCorr = validAt.replace(
+      "Corrected by ",
+      "Corrected by Electronic cigarettes are exempt from VAT. ",
+    );
+    expect(claimMarkProblems(withBadCorr, "AT").join("\n")).toMatch(
+      /uncited div in #ref-\d+|missing expected corrigendum/,
+    );
+    const corrUrl = sources["eu-reg-del-2026-1022-corr"]?.url;
+    if (corrUrl) {
+      const withSpoofedCorrHref = validAt.replace(
+        `href="${corrUrl}"`,
+        'href="https://example.invalid/corr"',
+      );
+      expect(claimMarkProblems(withSpoofedCorrHref, "AT").join("\n")).toMatch(
+        /uncited div in #ref-\d+|missing expected corrigendum/,
+      );
+    }
+
+    // Mutation 13: moving #references outside <main>, removing <main>, duplicate non-<li> id="ref-1"
+    // or id="policy", uncited prose after </main>, and word-boundary splits (space, <br>, block)
+    // vs accepted inline phrasing splits (<mark>, <ins>).
+    const withRefsOutsideMain = valid.replace(
+      /(<section id="references">[\s\S]*<\/section>)<\/main>/,
+      "</main>$1",
+    );
+    expect(claimMarkProblems(withRefsOutsideMain, "IL").join("\n")).toMatch(
+      /missing #references section inside main content/,
+    );
+    const withoutMain = valid.replace("<main>", "").replace("</main>", "");
+    expect(claimMarkProblems(withoutMain, "IL").join("\n")).toMatch(
+      /expected exactly 1 <main> element, found 0/,
+    );
+    const withShadowRefId = `<div id="ref-1"></div>${valid}`;
+    expect(claimMarkProblems(withShadowRefId, "IL").join("\n")).toMatch(
+      /expected 1 element with id="ref-1", found 2/,
+    );
+    const withShadowPolicyId = `<div id="policy"></div>${valid}`;
+    expect(claimMarkProblems(withShadowPolicyId, "IL").join("\n")).toMatch(
+      /expected at most 1 element with id="policy", found 2/,
+    );
+    const withProseAfterMain = `${valid}<p>Import VAT is 12%.</p>`;
+    expect(claimMarkProblems(withProseAfterMain, "IL").join("\n")).toMatch(
+      /unexpected element <p> outside <main>/,
+    );
+    const withInputAfterMain = `${valid}<input type="button" value="Import VAT is 12%.">`;
+    expect(claimMarkProblems(withInputAfterMain, "IL").join("\n")).toMatch(
+      /unexpected element <input> outside <main>/,
+    );
+    const withExtraFooter = `${valid}<footer><p>Docs</p></footer><footer><p>Docs</p></footer>`;
+    expect(claimMarkProblems(withExtraFooter, "IL").join("\n")).toMatch(
+      /unexpected extra or misplaced site <footer>/,
+    );
+    const withSplitWordInQuote = valid.replace("בינואר 2025", "בינו אר 2025");
+    const splitProblems = claimMarkProblems(withSplitWordInQuote, "IL").join("\n");
+    expect(splitProblems).toMatch(/does not contain expected quote/);
+    expect(splitProblems).toMatch(/blockquote does not match expected verbatim quote/);
+    const withBrInQuote = valid.replace("בינואר 2025", "בינו<br>אר 2025");
+    expect(claimMarkProblems(withBrInQuote, "IL").join("\n")).toMatch(
+      /blockquote does not match expected verbatim quote/,
+    );
+    const withBlockInQuote = valid.replace("בינואר 2025", "בינו<div>אר</div> 2025");
+    expect(claimMarkProblems(withBlockInQuote, "IL").join("\n")).toMatch(
+      /blockquote does not match expected verbatim quote/,
+    );
+    // Inline phrasing markup (<mark>, <ins>) inside a word must still pass.
+    expect(
+      claimMarkProblems(valid.replace("בינואר 2025", "בינו<mark>אר</mark> 2025"), "IL"),
+    ).toEqual([]);
+    expect(claimMarkProblems(valid.replace("בינואר 2025", "בינו<ins>אר</ins> 2025"), "IL")).toEqual(
+      [],
+    );
+    const withSplitWordInCorr = validAt.replace(
+      /(Corrected by[\s\S]*?<blockquote>[\s\S]*?)April/,
+      "$1Apr il",
+    );
+    expect(claimMarkProblems(withSplitWordInCorr, "AT").join("\n")).toMatch(
+      /uncited div in #ref-\d+|missing expected corrigendum/,
+    );
+
+    // Mutation 14: unlisted/form elements inside country header <p>, body heading, <pre>, body
+    // outside data-claim (<meter>), data-claim, and #references; plus uncited text or wrong
+    // reference label inside footnote marks.
+    const withInputInHeaderP = valid.replace(
+      "</header>",
+      '<p>Israel<input type="button" value="Import VAT is 12%."></p></header>',
+    );
+    expect(claimMarkProblems(withInputInHeaderP, "IL").join("\n")).toMatch(
+      /unexpected element <input> in country header/,
+    );
+    const withInputInHeading = valid.replace(
+      '<section id="references">',
+      '<h2>Query via API<input type="button" value="Import VAT is 12%."></h2><section id="references">',
+    );
+    expect(claimMarkProblems(withInputInHeading, "IL").join("\n")).toMatch(
+      /unexpected element <input> in country body/,
+    );
+    const withInputInPre = valid.replace(
+      '<section id="references">',
+      '<pre><code>curl https://api.muchasbananas.com/v1/customs/countries/IL</code><input type="button" value="Import VAT is 12%."></pre><section id="references">',
+    );
+    expect(claimMarkProblems(withInputInPre, "IL").join("\n")).toMatch(
+      /unexpected element <input> in <pre>/,
+    );
+    const withMeterInBody = valid.replace(
+      '<section id="references">',
+      '<meter value="0.5"></meter><section id="references">',
+    );
+    expect(claimMarkProblems(withMeterInBody, "IL").join("\n")).toMatch(
+      /unexpected element <meter> outside data-claim/,
+    );
+    const withInputInClaim = valid.replace(
+      'data-claim="IL.vat.standard.rate">18%',
+      'data-claim="IL.vat.standard.rate">18%<input type="button" value="12%">',
+    );
+    expect(claimMarkProblems(withInputInClaim, "IL").join("\n")).toMatch(
+      /unexpected element <input> in claim IL\.vat\.standard\.rate/,
+    );
+    const withInputInRefs = valid.replace(
+      '<li id="ref-1">',
+      '<li id="ref-1"><input type="button" value="12%">',
+    );
+    expect(claimMarkProblems(withInputInRefs, "IL").join("\n")).toMatch(
+      /unexpected element <input> in #references/,
+    );
+    const withProseInSup = valid.replace(
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a>',
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact">Import VAT is 12%. <a href="#ref-1">[1]</a>',
+    );
+    expect(claimMarkProblems(withProseInSup, "IL").join("\n")).toMatch(
+      /unexpected text "Import VAT is 12%\." inside footnote mark/,
+    );
+    const withWrongSupLabel = valid.replace(
+      '<a href="#ref-1">[1]</a>',
+      '<a href="#ref-1">[99]</a>',
+    );
+    expect(claimMarkProblems(withWrongSupLabel, "IL").join("\n")).toMatch(
+      /footnote link #ref-1 has label "\[99\]", expected "\[1\]"/,
+    );
+    const withMeterClaimHost = valid.replace(
+      '<p data-claim="IL.vat.standard.rate">',
+      '<meter data-claim="IL.vat.standard.rate">',
+    );
+    expect(claimMarkProblems(withMeterClaimHost, "IL").join("\n")).toMatch(
+      /unexpected element <meter> hosting data-claim/,
+    );
+    const withInlineStyle = valid.replace(
+      '<section id="references">',
+      "<style>a[href='#ref-1']{font-size:0}</style><section id=\"references\">",
+    );
+    expect(claimMarkProblems(withInlineStyle, "IL").join("\n")).toMatch(
+      /unexpected <style> element on evidenced page/,
+    );
+    const withSwappedCards = valid.replace(
+      /(<div[^>]*><p data-claim="IL\.vat\.standard\.rate">[\s\S]*?<\/p><\/div>)(<div[^>]*><p data-claim="IL\.vat\.base">[\s\S]*?<\/p><\/div>)/,
+      "$2$1",
+    );
+    expect(withSwappedCards).not.toBe(valid);
+    expect(claimMarkProblems(withSwappedCards, "IL").join("\n")).toMatch(
+      /footnote #ref-3 first appears out of order \(expected #ref-1\)/,
+    );
+    const withExtraNonAnchorInSup = valid.replace(
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a>',
+      'data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><span>extra</span><a href="#ref-1">[1]</a>',
+    );
+    expect(claimMarkProblems(withExtraNonAnchorInSup, "IL").join("\n")).toMatch(
+      /unexpected element <span> inside footnote mark/,
+    );
+    const withNestedInAnchor = valid.replace(
+      '<a href="#ref-1">[1]</a>',
+      '<a href="#ref-1">[1]<span></span></a>',
+    );
+    expect(claimMarkProblems(withNestedInAnchor, "IL").join("\n")).toMatch(
+      /unexpected element <span> inside footnote link/,
+    );
+    const withDuplicateSup = valid.replace(
+      '<sup data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></sup>',
+      '<sup data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></sup><sup data-marks-for="IL.vat.standard.rate" data-marks-kind="fact"><a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></sup>',
+    );
+    expect(claimMarkProblems(withDuplicateSup, "IL").join("\n")).toMatch(
+      /expected 1 footnote mark, found 2/,
+    );
+    const withRepeatedLinkInSup = valid.replace(
+      '<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a>',
+      '<a href="#ref-1">[1]</a><a href="#ref-1">[1]</a><a href="#ref-2">[2]</a>',
+    );
+    expect(claimMarkProblems(withRepeatedLinkInSup, "IL").join("\n")).toMatch(
+      /footnote targets \[ref-1, ref-1, ref-2\] do not match expected/,
+    );
+
+    // Mutation 15: <style>/<script> inside <head><template>, hidden/style attributes hiding
+    // citations, and stray #ref-N links outside validated claim marks.
+    const withTemplateStyleInHead = `<!doctype html><html><head><template><style>a{display:none}</style></template></head><body>${valid}</body></html>`;
+    expect(claimMarkProblems(withTemplateStyleInHead, "IL").join("\n")).toMatch(
+      /unexpected <style> element on evidenced page/,
+    );
+    const withHiddenRef = valid.replace('<li id="ref-1">', '<li id="ref-1" hidden>');
+    expect(claimMarkProblems(withHiddenRef, "IL").join("\n")).toMatch(
+      /forbidden attribute "hidden" on <li>/,
+    );
+    const withDisplayNoneMark = valid.replace(
+      '<a href="#ref-1">[1]</a>',
+      '<a href="#ref-1" style="display:none">[1]</a>',
+    );
+    expect(claimMarkProblems(withDisplayNoneMark, "IL").join("\n")).toMatch(
+      /forbidden attribute "style" on <a>/,
+    );
+    const withHeaderRefLink = valid.replace(
+      "<h1>Israel</h1>",
+      '<h1>Israel</h1><a href="#ref-3">Israel</a>',
+    );
+    expect(claimMarkProblems(withHeaderRefLink, "IL").join("\n")).toMatch(
+      /#ref-3 link outside a validated claim mark/,
+    );
+
+    // Mutation 16: CSS hiding/unreadable classes (full 12x5 matrix across <html>/<body>/<main>/
+    // #ref-1/mark links, plus text-[1px] and same-color bg/text), onclick navigation interception,
+    // <base href> redirecting #ref-N links, and browser-equivalent stray URLs.
+    const hidingClasses = [
+      "hidden",
+      "hidden!",
+      "[&]:hidden",
+      "opacity-[0]",
+      "sr-only",
+      "invisible",
+      "collapse",
+      "opacity-0",
+      "text-transparent",
+      "scale-0",
+      "w-0",
+      "text-[0px]",
+    ];
+    for (const cls of hidingClasses) {
+      const targets: [string, string][] = [
+        ["html", `<!doctype html><html class="${cls}"><head></head><body>${valid}</body></html>`],
+        ["body", `<!doctype html><html><head></head><body class="${cls}">${valid}</body></html>`],
+        ["main", valid.replace("<main>", `<main class="${cls}">`)],
+        ["ref", valid.replace('<li id="ref-1">', `<li id="ref-1" class="${cls}">`)],
+        [
+          "mark",
+          valid.replace('<a href="#ref-1">[1]</a>', `<a href="#ref-1" class="${cls}">[1]</a>`),
+        ],
+      ];
+      for (const [where, mutated] of targets) {
+        expect(claimMarkProblems(mutated, "IL").join("\n"), `${where} ${cls}`).toMatch(
+          /disallowed class/,
+        );
+      }
+    }
+    const withTinyRef = valid.replace('<li id="ref-1">', '<li id="ref-1" class="text-[1px]">');
+    expect(claimMarkProblems(withTinyRef, "IL").join("\n")).toMatch(
+      /disallowed class "text-\[1px\]"/,
+    );
+    const withSameColorRef = valid.replace(
+      '<li id="ref-1">',
+      '<li id="ref-1" class="bg-amber-900 text-amber-900">',
+    );
+    expect(claimMarkProblems(withSameColorRef, "IL").join("\n")).toMatch(/disallowed class/);
+    const withOnclickMark = valid.replace(
+      '<a href="#ref-1">[1]</a>',
+      '<a href="#ref-1" onclick="return false">[1]</a>',
+    );
+    expect(claimMarkProblems(withOnclickMark, "IL").join("\n")).toMatch(
+      /forbidden attribute "onclick" on <a>/,
+    );
+    const withBaseHref = `<!doctype html><html><head><base href="/customs/countries/at/"></head><body>${valid}</body></html>`;
+    expect(claimMarkProblems(withBaseHref, "IL").join("\n")).toMatch(
+      /unexpected <base> element on evidenced page/,
+    );
+    const withArbitraryCss = `<!doctype html><html><head><link rel="stylesheet" href="/review-placeholder.css"></head><body>${valid}</body></html>`;
+    expect(claimMarkProblems(withArbitraryCss, "IL").join("\n")).toMatch(
+      /unexpected stylesheet link "\/review-placeholder\.css"/,
+    );
+    const withTwoCss = `<!doctype html><html><head><link rel="stylesheet" href="/_astro/a.css"><link rel="stylesheet" href="/_astro/b.css"></head><body>${valid}</body></html>`;
+    expect(claimMarkProblems(withTwoCss, "IL").join("\n")).toMatch(
+      /expected at most 1 stylesheet link, found 2/,
+    );
+    for (const strayHref of [" #ref-3", "#%72ef-3", "./#ref-3", "#%70olicy"]) {
+      const mutated = valid.replace(
+        "<h1>Israel</h1>",
+        `<h1>Israel</h1><a href="${strayHref}">Israel</a>`,
+      );
+      expect(claimMarkProblems(mutated, "IL").join("\n"), strayHref).toMatch(
+        /#(?:ref-3|policy) link outside a validated claim mark/,
+      );
+    }
+  }, 30_000);
 });

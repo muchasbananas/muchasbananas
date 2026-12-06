@@ -315,7 +315,10 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
       ],
     });
     expect(ilToDe.carrierHints.some((h) => h.value === "Y864")).toBe(true);
-    expect(ilToDe.requiredDocuments.some((d) => d.code === "EUR1_MOVEMENT_CERTIFICATE")).toBe(true);
+    const eur1 = ilToDe.requiredDocuments.find((d) => d.code === "EUR1_MOVEMENT_CERTIFICATE");
+    expect(eur1).toBeDefined();
+    expect(eur1?.sourceUrl).toBeUndefined();
+    expect(eur1?.verification).toBe("unverified");
   });
 
   it("does not fall through to an invoice declaration when the origin-statement limit is unknown (AT)", () => {

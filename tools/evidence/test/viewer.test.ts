@@ -1,7 +1,8 @@
 /**
  * The evidence viewer (/evidence/view/) in a real browser, against the built site:
- * - every footnote of every evidenced page (country pages and guides) opens the viewer, which
- *   highlights exactly the quote in the archived copy and scrolls to it;
+ * - every quote any built page links opens the viewer, which highlights exactly the quote in
+ *   the archived copy, in text a reader sees, and scrolls to it, quickly enough under CPU
+ *   throttling; a right-to-left quote is shown right to left;
  * - nothing in an archived copy runs, even when it is shown without being cleaned first;
  * - a snapshot that does not match its hash is refused.
  *
@@ -12,13 +13,23 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { normalizeText, type SourceIndex } from "../../../apps/api/src/customs/evidence.ts";
+import {
+  CapturesManifestSchema,
+  evidenceKey,
+  normalizeText,
+  quoteInPinpoint,
+  type SourceIndex,
+} from "../../../apps/api/src/customs/evidence.ts";
+import { COUNTRY_EVIDENCE } from "../../../apps/api/src/customs/evidence-pack.ts";
+import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
+import { pdfQuoteRects, pdfText } from "../pdf-text.ts";
 
-const ROOT = resolve(import.meta.dirname, "../../..");
-const DIST = resolve(ROOT, "apps/web/dist");
+const CAPTURES = CapturesManifestSchema.parse(capturesJson);
+
+const DIST = resolve(import.meta.dirname, "../../../apps/web/dist");
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -34,9 +45,6 @@ let base: string;
 let browser: Browser;
 
 beforeAll(async () => {
-  if (!existsSync(join(DIST, "evidence/view/index.html"))) {
-    throw new Error("No built site: run bun run --cwd apps/web build first");
-  }
   // Serves dist like Workers static assets: /a/ is /a/index.html.
   server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
@@ -59,77 +67,189 @@ afterAll(async () => {
   await new Promise((done) => server?.close(done));
 });
 
-/** Opens the viewer and waits until it has rendered or refused. */
-async function openViewer(page: Page, ref: string) {
-  await page.goto(`${base}/evidence/view/?ref=${ref}`);
-  await page.waitForSelector("#ev-status[data-state]");
+/**
+ * CPU slowdown applied to every viewer page, so a page that is fast on a laptop but slow on a CI
+ * runner fails here too. markQuote() was once quadratic: 50 s per quote on the largest archive
+ * at this rate, against well under a second now.
+ */
+const CPU_THROTTLE = 4;
+/** Longest a quote may take to render at CPU_THROTTLE, on the largest archive. */
+const RENDER_TIMEOUT_MS = 20_000;
+
+/** Milliseconds left before `deadline`; throws once it has passed, so no step gets extra time. */
+function remaining(ref: string, deadline: number): number {
+  const ms = deadline - Date.now();
+  if (ms <= 0) {
+    throw new Error(
+      `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+    );
+  }
+  return ms;
+}
+
+/**
+ * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending: the page
+ * is closed then, so no step of a render can run past the budget.
+ */
+async function withinDeadline<T>(
+  page: Page,
+  ref: string,
+  deadline: number,
+  work: () => Promise<T>,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => {
+        // Closing the page makes every pending and later browser call of `work` fail at once,
+        // so nothing of the render keeps running after the deadline.
+        void page.close();
+        reject(
+          new Error(
+            `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+          ),
+        );
+      },
+      Math.max(0, deadline - Date.now()),
+    );
+  });
+  try {
+    return await Promise.race([work(), expired]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Opens the viewer in `page` and waits until it has rendered or refused. Navigation and the wait
+ * share one budget that ends at `deadline`.
+ */
+async function openViewer(page: Page, ref: string, deadline = Date.now() + RENDER_TIMEOUT_MS) {
+  try {
+    await page.goto(`${base}/evidence/view/?ref=${ref}`, { timeout: remaining(ref, deadline) });
+    await page.waitForSelector("#ev-status[data-state]", { timeout: remaining(ref, deadline) });
+  } catch {
+    throw new Error(
+      `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+    );
+  }
   return page.locator("#ev-status").getAttribute("data-state");
 }
 
-const jsonNames = (rel: string) =>
-  readdirSync(resolve(ROOT, rel))
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => f.slice(0, -".json".length));
+async function throttledPage(): Promise<Page> {
+  const page = await browser.newPage();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
+  return page;
+}
 
-/** The built page of every file in rules/evidence/claims and rules/evidence/guides. */
-const EVIDENCED_PAGES = [
-  ...jsonNames("rules/evidence/claims").map((c) => `customs/countries/${c.toLowerCase()}`),
-  ...jsonNames("rules/evidence/guides").map((slug) => `customs/compliance/${slug}`),
-];
+function htmlFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? htmlFiles(join(dir, e.name))
+      : e.name.endsWith(".html")
+        ? [join(dir, e.name)]
+        : [],
+  );
+}
 
-const pageRefs = (page: string) => {
-  const html = readFileSync(join(DIST, page, "index.html"), "utf8");
-  const links = html.matchAll(/\/evidence\/view\/\?ref=([a-z0-9-]+--[0-9a-f]{14})/g);
-  return [...new Set([...links].map((m) => m[1] ?? ""))];
-};
+if (!existsSync(join(DIST, "evidence/view/index.html"))) {
+  throw new Error("No built site: run bun run --cwd apps/web build first");
+}
+const readIndex = (sourceId: string) =>
+  JSON.parse(readFileSync(join(DIST, `evidence/sources/${sourceId}.json`), "utf8")) as SourceIndex;
+/** Every quote a built page links to the viewer, from any page. */
+const linkedRefs = [
+  ...new Set(
+    htmlFiles(DIST).flatMap((f) =>
+      [...readFileSync(f, "utf8").matchAll(/\/evidence\/view\/\?ref=([^"&<\s]+)/g)].map(
+        (m) => m[1] ?? "",
+      ),
+    ),
+  ),
+].sort();
+/** Every HTML quote the site serves for the DOM viewer, from the source indexes. */
+const servedRefs = readdirSync(join(DIST, "evidence/sources"))
+  .flatMap((f) => {
+    const idx = readIndex(f.replace(/\.json$/, ""));
+    return idx.format === "pdf" ? [] : Object.keys(idx.refs);
+  })
+  .sort();
+/** Every PDF quote served by the site (rendered as a highlighted PDF page excerpt PNG). */
+const pdfRefs = readdirSync(join(DIST, "evidence/sources"))
+  .flatMap((f) => {
+    const idx = readIndex(f.replace(/\.json$/, ""));
+    return idx.format === "pdf"
+      ? Object.entries(idx.refs).map(([ref, data]) => ({ ref, idx, data }))
+      : [];
+  })
+  .sort((a, b) => a.ref.localeCompare(b.ref));
+const citingCountriesForRef = (refKey: string): string[] =>
+  Object.values(COUNTRY_EVIDENCE)
+    .filter((doc) =>
+      Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey)),
+    )
+    .map((doc) => doc.country);
 
 describe("evidence viewer", () => {
-  it("lists the Austria page and the FDA eyewear guide among the evidenced pages", () => {
-    expect(EVIDENCED_PAGES).toContain("customs/countries/at");
-    expect(EVIDENCED_PAGES).toContain("customs/compliance/us-fda-eyewear");
+  it("links every served quote from a page, and serves every linked quote", () => {
+    expect(linkedRefs.length).toBeGreaterThan(0);
+    expect(linkedRefs).toEqual(servedRefs);
   });
 
-  it.each(EVIDENCED_PAGES)(
-    "highlights every footnote's quote on %s in its archived copy",
-    async (path) => {
-      const refs = pageRefs(path);
-      expect(refs.length, path).toBeGreaterThan(50);
-      const page = await browser.newPage();
-      for (const ref of refs) {
-        const sourceId = ref.split("--")[0];
-        const index = JSON.parse(
-          readFileSync(join(DIST, `evidence/sources/${sourceId}.json`), "utf8"),
-        ) as SourceIndex;
-        const quote = index.refs[ref]?.quote ?? "";
-        expect(
-          await openViewer(page, ref),
-          `${ref}: ${await page.locator("#ev-status").textContent()}`,
-        ).toBe("ready");
-        await expect
-          .poll(() => page.locator("#ev-frame").getAttribute("src"))
-          .toMatch(/^blob:.*#mb-quote$/);
-        const frame = page.frameLocator("#ev-frame");
-        const marks = frame.locator("mark[data-evidence]");
-        await marks.first().waitFor({ state: "attached" });
-        // The marked text, with a space where marks are split by an element boundary (as in the
-        // visible text the build matches) and none where they split one text node.
-        const marked = await marks.evaluateAll((ms) =>
-          ms
-            .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
-            .join(""),
-        );
-        expect(normalizeText(marked), ref).toBe(normalizeText(quote));
-        expect(await frame.locator("#mb-quote").count(), ref).toBe(1);
-        await expect
-          .poll(() => frame.locator("#mb-quote").isVisible(), { timeout: 5_000 })
-          .toBe(true);
-        // Scrolled to the quote: its first mark is inside the frame's viewport.
-        const box = await frame.locator("#mb-quote").boundingBox();
-        const frameBox = await page.locator("#ev-frame").boundingBox();
-        expect(
-          box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height,
-          ref,
-        ).toBe(true);
+  describe.each(linkedRefs)("%s", (ref) => {
+    it("highlights the quote in its archived copy and scrolls to it", async () => {
+      const sourceId = /^([a-z0-9-]+)--[0-9a-f]{14}$/.exec(ref)?.[1] ?? "";
+      const index = readIndex(sourceId);
+      const quote = index.refs[ref]?.quote ?? "";
+      const page = await throttledPage();
+      const deadline = Date.now() + RENDER_TIMEOUT_MS;
+      const left = () => remaining(ref, deadline);
+      try {
+        await withinDeadline(page, ref, deadline, async () => {
+          expect(
+            await openViewer(page, ref, deadline),
+            await page.locator("#ev-status").textContent(),
+          ).toBe("ready");
+          // Every browser call below is bounded by what is left of the deadline, and none starts
+          // once it has passed.
+          let src: string | null = null;
+          while (!/^blob:.*#mb-quote$/.test(src ?? "")) {
+            src = await page.locator("#ev-frame").getAttribute("src", { timeout: left() });
+            if (!/^blob:.*#mb-quote$/.test(src ?? ""))
+              await page.waitForTimeout(Math.min(100, left()));
+          }
+          const frame = page.frameLocator("#ev-frame");
+          const marks = frame.locator("mark[data-evidence]");
+          await marks.first().waitFor({ state: "attached", timeout: left() });
+          // The marked text, with a space where marks are split by an element boundary (as in the
+          // visible text the build matches) and none where they split one text node.
+          const marked = await marks.evaluateAll((ms) =>
+            ms
+              .map((m, i) => (i > 0 && m.previousSibling === ms[i - 1] ? "" : " ") + m.textContent)
+              .join(""),
+          );
+          expect(normalizeText(marked)).toBe(normalizeText(quote));
+          // Every mark is rendered text, not a copy hidden in a display:none tooltip.
+          expect(
+            await marks.evaluateAll((ms) => ms.every((m) => m.getClientRects().length > 0)),
+            `${ref}: highlight in hidden text`,
+          ).toBe(true);
+          expect(await frame.locator("#mb-quote").count()).toBe(1);
+          // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
+          // the deadline; left() throws once it has passed, so a late result never counts.
+          const quoteMark = frame.locator("#mb-quote");
+          for (;;) {
+            const box = (await quoteMark.isVisible({ timeout: left() }))
+              ? await quoteMark.boundingBox({ timeout: left() })
+              : null;
+            const frameBox = await page.locator("#ev-frame").boundingBox({ timeout: left() });
+            left();
+            if (box && frameBox && box.y >= frameBox.y && box.y < frameBox.y + frameBox.height)
+              break;
+            await page.waitForTimeout(Math.min(100, left()));
+          }
+        });
 
         const header = (await page.locator("#ev-header").textContent()) ?? "";
         expect(header).toContain("Archived copy, not the live page");
@@ -137,12 +257,16 @@ describe("evidence viewer", () => {
         expect(header).toContain("SHA-256 checked in your browser");
         expect(header).toContain(index.versionInForce);
         expect(header).toContain(index.refs[ref]?.pinpoint ?? "\u0000");
+        const quoted = page.locator("#ev-quote > span[lang]");
+        expect(await quoted.getAttribute("lang"), ref).toBe(index.language);
+        expect(await quoted.getAttribute("dir"), ref).toBe(index.language === "he" ? "rtl" : "ltr");
         const live = await page.locator("#ev-live").getAttribute("href");
-        expect(live?.startsWith(`${index.url}#:~:text=`), ref).toBe(true);
+        expect(live?.startsWith(`${index.url}#:~:text=`)).toBe(true);
+      } finally {
+        await page.close();
       }
-      await page.close();
-    },
-  );
+    });
+  });
 
   describe("with a crafted archived copy", () => {
     const sourceId = "test-hostile";
@@ -159,6 +283,12 @@ describe("evidence viewer", () => {
       <svg><script>parent.postMessage("ran: svg script", "*")</script></svg>
       <iframe srcdoc="<script>top.postMessage('ran: srcdoc', '*')</script>"></iframe>
       <a id="js" href="javascript:parent.postMessage('ran: javascript link', '*')">link</a>
+      <svg><a id="svglink" xlink:href="https://example.org/"><text>svg link</text></a></svg>
+      <svg><a id="smillink"><set attributeName="href" to="https://example.org/set"/><animate attributeName="href" values="https://example.org/animate"/><text>smil link</text></a></svg>
+      <div id="shadowhost"><template shadowrootmode="open"><a id="shadowlink" href="https://example.org/shadow">shadow link</a></template></div>
+      <svg><symbol id="sym"><rect width="4" height="4"/></symbol><use id="localuse" href="#sym"/></svg>
+      <form id="fact" action="https://example.org/submit"><button id="fbtn" formaction="https://example.org/">send</button></form>
+      <a id="pinged" ping="https://example.org/ping">pinged</a>
       <script>document.body.setAttribute("data-pwned", "1")</script>
       </body></html>`;
     const bytes = Buffer.from(hostile, "utf8");
@@ -221,6 +351,34 @@ describe("evidence viewer", () => {
       expect(await page.title()).not.toBe("pwned");
       expect(await frame.locator("body[data-pwned]").count()).toBe(0);
       expect(await frame.locator("a#js").getAttribute("href")).toBeNull();
+      // Nothing left that navigates, submits or pings. Attributes are read by name and by
+      // namespace, because a CSS selector cannot see the namespaced SVG xlink:href.
+      expect(
+        await frame.locator("*").evaluateAll((els) =>
+          els.flatMap((e) =>
+            [...e.attributes]
+              .filter((a) => /^(href|action|formaction|ping)$/i.test(a.localName))
+              .filter((a) => !(e.localName === "use" && a.value.startsWith("#")))
+              .map((a) => `${e.localName} ${a.name}=${a.value}`),
+          ),
+        ),
+      ).toEqual([]);
+      expect(await frame.locator("#svglink, #smillink, #fact, #fbtn, #pinged").count()).toBe(5);
+      // SVG animation that could set a link target, and declarative shadow roots, are gone.
+      expect(await frame.locator("set, animate, template").count()).toBe(0);
+      expect(
+        await frame
+          .locator("#shadowhost")
+          .evaluate((e) => e.shadowRoot?.querySelector("a")?.getAttribute("href") ?? null),
+      ).toBeNull();
+      // An in-document SVG reference cannot navigate and is kept so diagrams still render.
+      expect(await frame.locator("#localuse").getAttribute("href")).toBe("#sym");
+      const csp = await frame
+        .locator('meta[http-equiv="Content-Security-Policy"]')
+        .getAttribute("content");
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toContain("form-action 'none'");
+      expect(csp).toContain("base-uri 'none'");
       const sandbox = await page.locator("#ev-frame").getAttribute("sandbox");
       expect(sandbox).toBe("");
       await page.close();
@@ -258,6 +416,69 @@ describe("evidence viewer", () => {
       );
       expect(await page.locator("#ev-frame").getAttribute("src")).toBeNull();
       await page.close();
+    });
+  });
+
+  describe.each(pdfRefs)("archived PDF excerpt > $ref", ({ ref, idx, data }) => {
+    it("serves the verified PDF archive, locates the quote on the cited page, and renders the highlighted PNG", async () => {
+      const archiveRes = await fetch(`${base}${idx.snapshot.href}`);
+      expect(archiveRes.status).toBe(200);
+      const pdfBytes = gunzipSync(Buffer.from(await archiveRes.arrayBuffer()));
+      const sha256 = createHash("sha256").update(pdfBytes).digest("hex");
+      expect(sha256).toBe(idx.snapshot.sha256);
+
+      const text = await pdfText(pdfBytes);
+      expect(quoteInPinpoint(text, data.pinpoint, data.quote)).toBe(true);
+      const pageNum = Number(/\(\s*p\s+(\d+)\s*\)/.exec(data.pinpoint)?.[1] ?? "1");
+      const located = await pdfQuoteRects(
+        pdfBytes,
+        pageNum,
+        data.quote,
+        data.emphasis,
+        2,
+        data.pinpoint,
+      );
+      expect(located?.rects.length ?? 0).toBeGreaterThan(0);
+      // Emphasis highlights must stay proportional to the emphasized sub-range, not cover whole
+      // unemphasized words (e.g. a trailing quote mark must not emphasize an entire preceding word).
+      const emRects = located?.rects.filter((r) => r.emphasis) ?? [];
+      expect(emRects.length).toBeGreaterThan(0);
+
+      const image = CAPTURES.images[ref];
+      expect(image, `missing highlighted PNG manifest entry for ${ref}`).toBeDefined();
+      if (!image) return;
+      const publicPath = image.path.replace(/^apps\/web\/public/, "");
+      const citingCountries = citingCountriesForRef(ref);
+      expect(citingCountries.length).toBeGreaterThan(0);
+      for (const iso2 of citingCountries) {
+        const pageHtml = readFileSync(
+          join(DIST, `customs/countries/${iso2.toLowerCase()}/index.html`),
+          "utf8",
+        );
+        expect(pageHtml, `${iso2} page must link ${publicPath}`).toContain(`href="${publicPath}"`);
+      }
+
+      const imgRes = await fetch(`${base}${publicPath}`);
+      expect(imgRes.status).toBe(200);
+      const pngBytes = Buffer.from(await imgRes.arrayBuffer());
+      expect(createHash("sha256").update(pngBytes).digest("hex")).toBe(image.sha256);
+
+      const page = await browser.newPage();
+      try {
+        await page.setContent(`<img id="shot" src="${base}${publicPath}">`, {
+          waitUntil: "networkidle",
+        });
+        const dims = await page.locator("#shot").evaluate((el: HTMLImageElement) => ({
+          complete: el.complete,
+          w: el.naturalWidth,
+          h: el.naturalHeight,
+        }));
+        expect(dims.complete).toBe(true);
+        expect(dims.w).toBeGreaterThan(100);
+        expect(dims.h).toBeGreaterThan(50);
+      } finally {
+        await page.close();
+      }
     });
   });
 });

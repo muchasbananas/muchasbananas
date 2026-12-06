@@ -1,6 +1,6 @@
 {
   "name": "muchasbananas",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.7",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -11,9 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "check:evidence": "vitest run apps/api/test/evidence.test.ts apps/api/test/grounding.test.ts",
+    "check:evidence": "vitest run apps/api/test/evidence.test.ts apps/api/test/grounding.test.ts apps/api/test/review-findings.test.ts",
     "test:viewer": "vitest run --config tools/evidence/vitest.config.ts",
-    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p tools/ingest/tsconfig.json",
+    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p tools/ingest/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
+    "check:versions": "bun scripts/check-versions.ts",
     "ingest": "bun run tools/ingest/src/ingest.ts",
     "ingest:dry-run": "bun run tools/ingest/src/ingest.ts --dry-run",
     "ingest:health": "bun run tools/ingest/src/health.ts",
@@ -25,6 +26,7 @@
     "@biomejs/biome": "^2.0.0",
     "@types/node": "^22.0.0",
     "@vitest/coverage-v8": "^3.1.0",
+    "parse5": "^8.1.1",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0",
     "wrangler": "4.171.0"

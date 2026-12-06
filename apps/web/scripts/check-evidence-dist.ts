@@ -69,14 +69,31 @@ for (const [id, entry] of Object.entries(served)) {
     }
     indexes.set(id, built);
   }
-  const href = archivePath(entry.snapshot.sha256);
+  const href = archivePath(entry.snapshot.sha256, entry.source.format);
   const gz = read(href);
   if (!gz) continue;
   archiveBytes += gz.length;
   if (!gz.equals(readFileSync(resolve(ROOT, entry.snapshot.path)))) {
     problems.push(`${href} is not the committed ${entry.snapshot.path}`);
   }
-  const sha = createHash("sha256").update(gunzipSync(gz)).digest("hex");
+  if (entry.source.screenshot) {
+    for (const key of Object.keys(entry.refs)) {
+      const img = captures.images[key];
+      if (!img) {
+        problems.push(`${key}: source requires screenshot but captures.images has none`);
+      } else {
+        read(img.path.replace(/^apps\/web\/public/, ""));
+      }
+    }
+  }
+  let page: Buffer;
+  try {
+    page = gunzipSync(gz);
+  } catch (err) {
+    problems.push(`${href} is not a valid gzip: ${err instanceof Error ? err.message : err}`);
+    continue;
+  }
+  const sha = createHash("sha256").update(page).digest("hex");
   if (sha !== entry.snapshot.sha256) problems.push(`${href} decompresses to SHA-256 ${sha}`);
 }
 

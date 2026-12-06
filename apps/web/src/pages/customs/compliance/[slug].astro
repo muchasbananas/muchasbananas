@@ -105,7 +105,7 @@ const marks = (id: string) => notes?.claimNotes.get(id) ?? [];
             "claim" in block ? (
               <p id={`claim-${block.claim}`} class="text-sm leading-relaxed scroll-mt-20">
                 {claimOf(block.claim).display}
-                <ClaimMarks nums={marks(block.claim)} policy={claimOf(block.claim).kind === "policy"} />
+                <ClaimMarks claimId={block.claim} kind={claimOf(block.claim).kind} notes={marks(block.claim)} />
               </p>
             ) : "table" in block ? (
               <div class="space-y-2" id={block.table.id}>
@@ -121,7 +121,7 @@ const marks = (id: string) => notes?.claimNotes.get(id) ?? [];
                           {row.map((id, i) => (
                             <td id={`claim-${id}`} class={`px-4 py-3 scroll-mt-20 ${i === 0 ? "font-medium" : "text-muted-foreground"}`}>
                               {claimOf(id).display}
-                              <ClaimMarks nums={marks(id)} policy={claimOf(id).kind === "policy"} />
+                              <ClaimMarks claimId={id} kind={claimOf(id).kind} notes={marks(id)} />
                             </td>
                           ))}
                         </tr>

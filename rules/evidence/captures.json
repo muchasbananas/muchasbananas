@@ -66,6 +66,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32020D1109"
     },
+    "eu-dir-2006-112": {
+      "path": "rules/evidence/snapshots/eu-dir-2006-112-4b983c5db25339a6.html.gz",
+      "sha256": "4b983c5db25339a6a9809c864a0414c2bcd85d54f6e05a38a7103f9eb2c158c7",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414"
+    },
     "eu-dir-2009-132": {
       "path": "rules/evidence/snapshots/eu-dir-2009-132-d0cd9715d592591d.html.gz",
       "sha256": "d0cd9715d592591d3d368655b4f90f5a89b5e6d205912d523596a4d1f4a974c6",
@@ -113,6 +119,102 @@
       "sha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152"
+    },
+    "il-ita-guide-ch3": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch3-17d343d91fbf2761.html.gz",
+      "sha256": "17d343d91fbf276142e0c0e1f4347f8dc5c8e87f5526450756540797b0f563fe",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=3"
+    },
+    "il-ita-guide-ch4": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch4-247100a3ceaf7fba.html.gz",
+      "sha256": "247100a3ceaf7fba8c9dc529d6d97f4dffe9276a23bc8e46ccc3b5cfeb251b92",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=4"
+    },
+    "il-ita-guide-ch5": {
+      "path": "rules/evidence/snapshots/il-ita-guide-ch5-3f85d1aee4a121f5.html.gz",
+      "sha256": "3f85d1aee4a121f53b0b9138675f5f3f483079680a3014001d31c2f4dc400337",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/guide-to-importing-personally-via-parcels-or-shipping-companies?chapterIndex=5"
+    },
+    "il-ita-personal-import-info": {
+      "path": "rules/evidence/snapshots/il-ita-personal-import-info-0fa953f16d2e124d.html.gz",
+      "sha256": "0fa953f16d2e124d73c955330793a4dad8d6691dead9551a5686bbdb577ea043",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/customs-personal-import-general-info"
+    },
+    "il-ita-vat-history": {
+      "path": "rules/evidence/snapshots/il-ita-vat-history-fc49746dba0f7c9f.html.gz",
+      "sha256": "fc49746dba0f7c9fe31655aac8a270c76c095b68adcc13cdd0453622649cd583",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.il/he/pages/vat-history"
+    },
+    "il-tariff-9802000000": {
+      "path": "rules/evidence/snapshots/il-tariff-9802000000-5f68cb7a1b361c5a.html.gz",
+      "sha256": "5f68cb7a1b361c5a10ab838733b0521518faefa21ce8c6f38edbe10c925745e1",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30051&isDiscountCode=True"
+    },
+    "il-tariff-9803101000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803101000-f893720c0b5e7ce5.html.gz",
+      "sha256": "f893720c0b5e7ce541eda29aef7919e4398110dcf6a20505a7d86d52dc18e70c",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30056&isDiscountCode=True"
+    },
+    "il-tariff-9803102000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803102000-bb2cf82418316df7.html.gz",
+      "sha256": "bb2cf82418316df7aa6be673efbeb9c24977dac3bb609bc263a20c7ebcabe5fc",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30057&isDiscountCode=True"
+    },
+    "il-tariff-9803109000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803109000-96e47b27edaf5de2.html.gz",
+      "sha256": "96e47b27edaf5de2455edbb675939f10b1561fe7c75a4f811f6f1043f2dbab44",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30058&isDiscountCode=True"
+    },
+    "il-tariff-9803201000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803201000-d90c70403975df67.html.gz",
+      "sha256": "d90c70403975df67f9d7405aa36343b3770b19c38d75761e2b9f309c6ebc664f",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30059&isDiscountCode=True"
+    },
+    "il-tariff-9803209000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803209000-9622611747b31ea8.html.gz",
+      "sha256": "9622611747b31ea8c7d3c0269b3afceeb2d0bb11e906991fd977f2b1f4c59074",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30060&isDiscountCode=True"
+    },
+    "il-tariff-9803300000": {
+      "path": "rules/evidence/snapshots/il-tariff-9803300000-09bc2c5bc35c8557.html.gz",
+      "sha256": "09bc2c5bc35c855784d15d0995d8c3b01b28bdf7478728476795660b923359c1",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://shaarolami-query.customs.mof.gov.il/CustomspilotWeb/he/CustomsBook/Import/ImportCustomsItemDetails?customsItemId=30055&isDiscountCode=True"
+    },
+    "il-vat-law-1975": {
+      "path": "rules/evidence/snapshots/il-vat-law-1975-18e1d21d2093d67f.pdf.gz",
+      "sha256": "18e1d21d2093d67f42b9dfb67657c3363e02a0dc0eb61e2643088a72ec6485ba",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://www.btl.gov.il/Laws1/00_0022_000000.pdf"
+    },
+    "il-vat-order-2024": {
+      "path": "rules/evidence/snapshots/il-vat-order-2024-4dd764c71d37ae6a.pdf.gz",
+      "sha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
+    },
+    "ro-codul-fiscal": {
+      "path": "rules/evidence/snapshots/ro-codul-fiscal-581c18482a3f9f17.html.gz",
+      "sha256": "581c18482a3f9f17f6db4d83f5df299bd766ca06701f35c3f098c07526fbb9f6",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://legislatie.just.ro/Public/DetaliiDocument/171282"
+    },
+    "ro-hg-602-2025": {
+      "path": "rules/evidence/snapshots/ro-hg-602-2025-76c5c67832ac5bc1.pdf.gz",
+      "sha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://static.anaf.ro/static/10/Anaf/legislatie/HG_602_2025.pdf"
     },
     "us-cfr19-10-151": {
       "path": "rules/evidence/snapshots/us-cfr19-10-151-00cd124576861afc.html.gz",
@@ -858,6 +960,48 @@
       "capturedAt": "2026-12-05",
       "snapshotSha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "sha256": "d8e7b5e7b5e3ed735eff4871eab6ad48ca28c73634cbe79c6941d1f2da84dc1a"
+    },
+    "il-vat-law-1975--10b418024ce401": {
+      "path": "apps/web/public/evidence/il-vat-law-1975/10b418024ce401-18e1d21d2093.png",
+      "sourceId": "il-vat-law-1975",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "18e1d21d2093d67f42b9dfb67657c3363e02a0dc0eb61e2643088a72ec6485ba",
+      "sha256": "b3c2936b358d313cd13202b6afbb1f44b13d4b76cd45a60cbfba59a2ead3c59c"
+    },
+    "il-vat-order-2024--089b9b66c18a82": {
+      "path": "apps/web/public/evidence/il-vat-order-2024/089b9b66c18a82-4dd764c71d37.png",
+      "sourceId": "il-vat-order-2024",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
+      "sha256": "8e8aa0ea15ef4f8032bb885a3de4442ccb58464e5a4e16aae5eb6937cdd6b839"
+    },
+    "ro-hg-602-2025--0c7bee418b673b": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0c7bee418b673b-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "ca5b4dd06e24ff945f45d329ee17f8b599732b9c2844a37c44933893203daea1"
+    },
+    "ro-hg-602-2025--0ce78e1ff26f8b": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0ce78e1ff26f8b-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "1b23c56e6880fdc1498d24b4d58b7b3544b9fc334354ec5c82ba144bad780084"
+    },
+    "ro-hg-602-2025--0eeb6c3809e035": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0eeb6c3809e035-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "6921ca90d2bd8a183e0752fb7ab2e149ada942ac4c281041c83e60ff292690fe"
+    },
+    "ro-hg-602-2025--12e5ca08ee04d9": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/12e5ca08ee04d9-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "995355394d16567805b0bda1ec3501cfd8746ac8d771326f4cfbb18d775e48eb"
     }
   }
 }
