@@ -180,6 +180,8 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".cbp.gov",
   ".fda.gov",
   ".ecfr.gov",
+  ".govinfo.gov",
+  ".federalregister.gov",
   ".customs.go.jp",
   ".nta.go.jp",
   ".cbsa-asfc.gc.ca",
@@ -348,6 +350,14 @@ export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 
 export const VerificationSchema = z.enum(["unverified"]);
 
+/** A claim on an evidenced page (country page or guide) that an output relies on. */
+export const ClaimLinkSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["fact", "policy"]),
+  url: z.string().url(),
+});
+export type ClaimLink = z.infer<typeof ClaimLinkSchema>;
+
 export const TraceStepSchema = z.object({
   step: z.string().min(1),
   lineId: z.string().optional(),
@@ -363,10 +373,8 @@ export const TraceStepSchema = z.object({
    * (AGENTS.md, "Transitional rule: pages not yet migrated").
    */
   verification: VerificationSchema.optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -571,6 +579,10 @@ export const CarrierHintSchema = z.object({
   value: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  /** Present when no evidenced claim proves this output. */
+  verification: VerificationSchema.optional(),
 });
 export type CarrierHint = z.infer<typeof CarrierHintSchema>;
 
@@ -581,7 +593,8 @@ export const RequiredDocumentSchema = z.object({
   reason: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
-  verification: z.literal("unverified").optional(),
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
 
@@ -592,10 +605,9 @@ export const BlockerSchema = z.object({
   remediation: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 

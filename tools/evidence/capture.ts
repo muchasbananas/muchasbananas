@@ -1,10 +1,12 @@
 /**
- * Captures evidence for a country page: fetches every cited source once, archives the exact bytes
- * with their SHA-256, and proves that every quote is in the archived copy: in the build's visible
- * text, in the section its pinpoint names, and in the DOM the evidence viewer (/evidence/view/)
- * highlights it in. Readers see the quote highlighted in that archived copy, rendered on demand.
+ * Captures evidence for a page (a country page or a compliance guide): fetches every cited source
+ * once, archives the exact bytes with their SHA-256, and proves that every quote is in the archived
+ * copy: in the build's visible text, in the section its pinpoint names, and in the DOM the evidence
+ * viewer (/evidence/view/) highlights it in. Readers see the quote highlighted in that archived
+ * copy, rendered on demand.
  *
- *   bun tools/evidence/capture.ts AT                  capture all evidence for AT
+ *   bun tools/evidence/capture.ts AT                  capture all evidence for the AT page
+ *   bun tools/evidence/capture.ts us-fda-eyewear      capture all evidence for a guide
  *   bun tools/evidence/capture.ts AT --screenshots    also store a PNG of every highlighted quote
  *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's visible text (to pick quotes)
  *
@@ -17,8 +19,8 @@
  * exits non-zero and leaves the snapshots, images and rules/evidence/captures.json untouched.
  * Publishing writes content-addressed files, switches the manifest by rename, and deletes old
  * files last, so an interruption never leaves the manifest pointing at a missing or changed file.
- * A source shared by several countries is recaptured for all of them, so no image is ever paired
- * with a snapshot it was not rendered from.
+ * A source shared by several pages is recaptured for all of them, so no image is ever paired with
+ * a snapshot it was not rendered from.
  */
 import { createHash } from "node:crypto";
 import {
@@ -38,13 +40,14 @@ import { chromium, type Page } from "playwright";
 import {
   type CapturesManifest,
   CapturesManifestSchema,
-  type CountryEvidence,
+  type Claim,
   CountryEvidenceSchema,
-  countryRefs,
+  claimRefs,
   type EvidenceRef,
   type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  GuideEvidenceSchema,
   HIDDEN_CLASSES,
   HIDDEN_STYLE,
   htmlToVisibleText,
@@ -202,11 +205,13 @@ async function fetchSource(page: Page, id: string) {
     throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
   }
   const body = await res.body();
+  const html = body.toString("utf8");
   return {
     source,
     body,
     contentType: res.headers()["content-type"] ?? "text/html; charset=utf-8",
-    visible: htmlToVisibleText(body.toString("utf8")),
+    visible: htmlToVisibleText(html),
+    headings: htmlHeadings(html),
     finalUrl: res.url(),
   };
 }
@@ -311,11 +316,30 @@ async function dump(id: string) {
   await browser.close();
 }
 
-const CLAIMS_DIR = resolve(ROOT, "rules/evidence/claims");
-const loadCountries = (): CountryEvidence[] =>
-  readdirSync(CLAIMS_DIR)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(CLAIMS_DIR, f), "utf8"))));
+/** A page with claim-level evidence: a country (its ISO2) or a guide (its slug). */
+interface EvidencedPage {
+  id: string;
+  claims: Record<string, Claim>;
+}
+
+const readDir = (rel: string) => {
+  const dir = resolve(ROOT, rel);
+  return existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown)
+    : [];
+};
+const loadPages = (): EvidencedPage[] => [
+  ...readDir("rules/evidence/claims").map((json) => {
+    const doc = CountryEvidenceSchema.parse(json);
+    return { id: doc.country, claims: doc.claims };
+  }),
+  ...readDir("rules/evidence/guides").map((json) => {
+    const doc = GuideEvidenceSchema.parse(json);
+    return { id: doc.slug, claims: doc.claims };
+  }),
+];
 
 /** Content-addressed: the snapshot hash is in the name, so a new capture never overwrites a
  * file the current manifest points to (except a re-render of the same snapshot, written by
@@ -333,28 +357,30 @@ function publishFile(from: string, to: string) {
   renameSync(tmp, to);
 }
 
-async function capture(country: string, allScreenshots: boolean, onlySource?: string) {
-  const docs = loadCountries();
-  const doc = docs.find((d) => d.country === country);
-  if (!doc) throw new Error(`No rules/evidence/claims/${country}.json`);
+async function capture(pageId: string, allScreenshots: boolean, onlySource?: string) {
+  const docs = loadPages();
+  const doc = docs.find((d) => d.id === pageId);
+  if (!doc) {
+    throw new Error(`No rules/evidence/claims/${pageId}.json or guide with slug ${pageId}`);
+  }
   const manifest: CapturesManifest = CapturesManifestSchema.parse(
     existsSync(CAPTURES_PATH)
       ? JSON.parse(readFileSync(CAPTURES_PATH, "utf8"))
       : { snapshots: {}, images: {} },
   );
 
-  // Every source this country cites (or just `onlySource`), with the refs of every country that cites it.
+  // Every source this page cites (or just `onlySource`), with the refs of every page that cites it.
   const touched = new Set(
-    countryRefs(doc, sources)
+    claimRefs(doc.claims, sources)
       .map((ref) => ref.sourceId)
       .filter((id) => !onlySource || id === onlySource),
   );
   if (onlySource && !touched.has(onlySource)) {
-    throw new Error(`${country} does not cite source ${onlySource}`);
+    throw new Error(`${pageId} does not cite source ${onlySource}`);
   }
   const refsBySource = new Map<string, Map<string, EvidenceRef>>();
   for (const d of docs) {
-    for (const ref of countryRefs(d, sources)) {
+    for (const ref of claimRefs(d.claims, sources)) {
       if (!touched.has(ref.sourceId)) continue;
       const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
       bucket.set(evidenceKey(ref), ref);
@@ -531,23 +557,26 @@ async function capture(country: string, allScreenshots: boolean, onlySource?: st
 }
 
 const args = process.argv.slice(2);
-const country = args.find((a) => /^[A-Z]{2}$/.test(a));
 const sourceIdx = args.indexOf("--source");
 const onlySource = sourceIdx >= 0 ? args[sourceIdx + 1] : undefined;
+const page = args.find(
+  (a, idx) =>
+    (sourceIdx < 0 || idx !== sourceIdx + 1) && /^(?:[A-Z]{2}|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(a),
+);
 const unknown = args.filter(
   (a, idx) =>
-    a !== country &&
+    a !== page &&
     a !== "--screenshots" &&
     a !== "--source" &&
     (sourceIdx < 0 || idx !== sourceIdx + 1),
 );
 if (args[0] === "--dump" && args[1]) {
   await dump(args[1]);
-} else if (country && unknown.length === 0 && (sourceIdx < 0 || Boolean(onlySource))) {
-  await capture(country, args.includes("--screenshots"), onlySource);
+} else if (page && unknown.length === 0 && (sourceIdx < 0 || Boolean(onlySource))) {
+  await capture(page, args.includes("--screenshots"), onlySource);
 } else {
   console.error(
-    "Usage: bun tools/evidence/capture.ts <ISO2> [--screenshots] [--source <sourceId>] | --dump <sourceId>",
+    "Usage: bun tools/evidence/capture.ts <ISO2 | guide slug> [--screenshots] [--source <sourceId>] | --dump <sourceId>",
   );
   process.exit(2);
 }

@@ -12,7 +12,7 @@ describe("bitemporal RulePack loader & fixtures", () => {
   const pack = loadDefaultRulePack();
 
   it("loads manifest, Top-7 tariff jurisdictions, and 38 countries", () => {
-    expect(pack.manifest.rulesetVersion).toBe("2026.12.05.2");
+    expect(pack.manifest.rulesetVersion).toBe("2026.12.05.3");
     expect(pack.manifest.jurisdictions).toEqual(["EU", "GB", "US", "JP", "CA", "SG", "CH"]);
     expect(Object.keys(pack.vatAndDeMinimis.countries)).toHaveLength(38);
     expect(getCountryRule(pack, "DE")?.standardRatePct).toBe(19);

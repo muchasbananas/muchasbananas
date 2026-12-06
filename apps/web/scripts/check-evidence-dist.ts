@@ -20,6 +20,7 @@ import {
   CapturesManifestSchema,
   CountryEvidenceSchema,
   EvidenceSourceSchema,
+  GuideEvidenceSchema,
   type SourceIndex,
   servedEvidence,
   sourceIndex,
@@ -39,7 +40,11 @@ const claimsDir = resolve(ROOT, "rules/evidence/claims");
 const countries = readdirSync(claimsDir)
   .filter((f) => f.endsWith(".json"))
   .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(claimsDir, f), "utf8"))));
-const served = servedEvidence(countries, sources, captures);
+const guidesDir = resolve(ROOT, "rules/evidence/guides");
+const guides = readdirSync(guidesDir)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => GuideEvidenceSchema.parse(JSON.parse(readFileSync(join(guidesDir, f), "utf8"))));
+const served = servedEvidence([...countries, ...guides], sources, captures);
 
 const problems: string[] = [];
 const distFile = (urlPath: string) => join(DIST, decodeURIComponent(urlPath));

@@ -8,6 +8,9 @@ import capturesJson from "../../../../rules/evidence/captures.json" with { type:
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
 import ilClaims from "../../../../rules/evidence/claims/IL.json" with { type: "json" };
 import roClaims from "../../../../rules/evidence/claims/RO.json" with { type: "json" };
+import usFdaEyewearGuide from "../../../../rules/evidence/guides/us-fda-eyewear.json" with {
+  type: "json",
+};
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
 import overlayJson from "../../../../rules/overlays/vat-and-deminimis.json" with { type: "json" };
 import {
@@ -19,9 +22,12 @@ import {
   type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  type GuideEvidence,
+  GuideEvidenceSchema,
   resolvePath,
   viewerPath,
 } from "./evidence.js";
+import type { ClaimLink } from "./schemas.js";
 
 const SITE = "https://muchasbananas.com";
 
@@ -58,6 +64,32 @@ function quoteLinks(
 
 export function countryPageUrl(iso2: string): string {
   return `${SITE}/customs/countries/${iso2.toLowerCase()}`;
+}
+
+/** Every file in rules/evidence/guides must be listed here (checked in test/evidence.test.ts). */
+export const GUIDE_EVIDENCE: Record<string, GuideEvidence> = Object.fromEntries(
+  [usFdaEyewearGuide].map((json) => {
+    const doc = GuideEvidenceSchema.parse(json);
+    return [doc.slug, doc];
+  }),
+);
+
+export function guidePageUrl(slug: string): string {
+  return `${SITE}/customs/compliance/${slug}`;
+}
+
+/**
+ * Links to claims of an evidenced guide. Throws on an unknown guide or claim, so an engine output
+ * can never point at proof that does not exist.
+ */
+export function guideClaimLinks(slug: string, ids: readonly string[]): ClaimLink[] {
+  const doc = GUIDE_EVIDENCE[slug];
+  if (!doc) throw new Error(`No evidenced guide ${slug}`);
+  return ids.map((id) => {
+    const claim = doc.claims[id];
+    if (!claim) throw new Error(`Guide ${slug} has no claim ${id}`);
+    return { id, kind: claim.kind, url: `${guidePageUrl(slug)}#claim-${encodeURIComponent(id)}` };
+  });
 }
 
 /** The country's claims with their full citations, or null if it has no claim-level evidence. */
@@ -159,11 +191,7 @@ export function claimKindForPath(iso2: string, path: string): "fact" | "policy" 
   return Object.values(doc?.claims ?? {}).find((c) => c.binds.some((b) => b.path === path))?.kind;
 }
 
-export interface ClaimLink {
-  id: string;
-  kind: "fact" | "policy";
-  url: string;
-}
+export type { ClaimLink };
 
 /** The data paths one engine output relies on, or null if the output is not mapped. */
 function outputPaths(stepOrCode: string, description?: string): string[] | null {
