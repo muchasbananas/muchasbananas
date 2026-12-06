@@ -151,6 +151,17 @@
       "versionInForce": "Text as published in OJ L, 2026/2152, 22.10.2026",
       "versionQuote": "2026/2152 22.10.2026"
     },
+    "eu-dir-2006-112": {
+      "id": "eu-dir-2006-112",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Directive 2006/112/EC of 28 November 2006 on the common system of value added tax [2006] OJ L347/1, as last amended by Council Directive (EU) 2025/516 of 11 March 2025 [2025] OJ L 2025/516 (consolidated 14 April 2025)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2006/112/2025-04-14",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414",
+      "language": "en",
+      "versionInForce": "Consolidated text in force from 14 April 2025, as last amended by Council Directive (EU) 2025/516 of 11 March 2025 (CELEX 02006L0112-20250414)",
+      "versionQuote": "02006L0112 — EN — 14.04.2025"
+    },
     "eu-dir-2009-132": {
       "id": "eu-dir-2009-132",
       "jurisdiction": "EU",
@@ -379,6 +390,30 @@
       "fetchedVia": "browser",
       "versionInForce": "Page as updated on 11 November 2019 (page date: תאריך עדכון 11.11.2019)",
       "versionQuote": "תאריך עדכון: 11.11.2019"
+    },
+    "ro-codul-fiscal": {
+      "id": "ro-codul-fiscal",
+      "jurisdiction": "RO",
+      "authority": "Romania — Ministerul Justiției, Portal Legislativ (legislatie.just.ro)",
+      "oscola": "Legea nr. 227/2015 privind Codul fiscal (Romania), Monitorul Oficial al României, Partea I, nr. 688 din 10 septembrie 2015, as amended by Legea nr. 204/2026",
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+      "captureUrl": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+      "language": "ro",
+      "versionInForce": "Consolidated form of 25 October 2026, the latest on the portal when fetched (last amended by Legea nr. 204/2026). Art 291(1) and (2) are in the wording of Legea nr. 141/2025, in force from 1 August 2025, with art 291(2)(o) added by Legea nr. 199/2026 from 18 October 2026",
+      "versionQuote": "la 25-10-2026, Articolul 342 , Sectiunea a 2-a , Capitolul I , Titlul VIII a fost completat de Articolul II din LEGEA nr. 204 din 22 octombrie 2026"
+    },
+    "ro-hg-602-2025": {
+      "id": "ro-hg-602-2025",
+      "jurisdiction": "RO",
+      "authority": "Guvernul României — Agenția Națională de Administrare Fiscală (ANAF)",
+      "oscola": "Hotărârea Guvernului nr 602/2025 din 31 iulie 2025 pentru modificarea și completarea titlului VII din Normele metodologice de aplicare a Legii nr 227/2015 privind Codul fiscal, aprobate prin HG nr 1/2016 (Romania), Monitorul Oficial nr 715 din 31 iulie 2025",
+      "url": "https://static.anaf.ro/static/10/Anaf/legislatie/HG_602_2025.pdf",
+      "captureUrl": "https://static.anaf.ro/static/10/Anaf/legislatie/HG_602_2025.pdf",
+      "format": "pdf",
+      "screenshot": true,
+      "language": "ro",
+      "versionInForce": "Published in Monitorul Oficial nr 715 of 31 July 2025, in force from 1 August 2025 (art II)",
+      "versionQuote": "HOTĂRÂRE Nr. 602 din 31 iulie 2025"
     }
   }
 }

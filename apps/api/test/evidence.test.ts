@@ -25,6 +25,7 @@ import {
   evidenceKey,
   htmlToVisibleText,
   normalizeText,
+  pinpointSpans,
   quoteInPinpoint,
   resolvePath,
   STATUS_COLUMNS,
@@ -272,6 +273,21 @@ const HEBREW_MONTHS = [
   "דצמבר",
 ];
 
+const ROMANIAN_MONTHS = [
+  "ianuarie",
+  "februarie",
+  "martie",
+  "aprilie",
+  "mai",
+  "iunie",
+  "iulie",
+  "august",
+  "septembrie",
+  "octombrie",
+  "noiembrie",
+  "decembrie",
+];
+
 /** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
 const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
@@ -290,7 +306,8 @@ const CURRENCY_AMOUNT = new RegExp(
  *   "USD 75" needs "USD 75", "$75", "75$" or "75 דולר"; any other ISO currency code (and NIS)
  *   needs that code next to the number ("NIS 75" is not proven by "75$")
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
- * - dates: "1 July 2026" needs "1 July 2026", "01.07.2026" or "1. Juli 2026"
+ * - dates: "1 July 2026" needs "1 July 2026", "01.07.2026", "1. Juli 2026", "1 iulie 2026" or
+ *   "01-07-2026" (the date form of the amendment notes on legislatie.just.ro)
  * Any other number (an article, annex or CN code) must appear in the quotes as a whole number.
  */
 function unquotedNumbers(shown: string, quotes: string): string[] {
@@ -310,6 +327,8 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
       `(?<!\\d)${d}\\. (?:${GERMAN_MONTHS[m]}) ${y}`,
       `(?<!\\d)${d} ב?(?:${HEBREW_MONTHS[m]}) ${y}`,
       `(?<!\\d)${dd}\\.${mm}\\.${y}`,
+      `(?<!\\d)${d} ${ROMANIAN_MONTHS[m]} ${y}`,
+      `(?<!\\d)${dd}-${mm}-${y}`,
     ]);
   });
   const amount = /(?:€|EUR) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:€|EUR\b|[Ee]uros?\b)/g;
@@ -414,6 +433,15 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
       "1 July 2027",
     ]);
+    expect(unquotedNumbers("until 31 December 2029", "până la data de 31 decembrie 2029")).toEqual(
+      [],
+    );
+    expect(unquotedNumbers("from 1 August 2025", "(la 01-08-2025, Alineatul (1)")).toEqual([]);
+    expect(unquotedNumbers("from 1 August 2025", "(la 01-09-2025, Alineatul (1)")).toEqual([
+      "1 August 2025",
+    ]);
+    expect(unquotedNumbers("21%", "iar nivelul acesteia este 19%.")).toEqual(["21%"]);
+    expect(unquotedNumbers("up to €150", "valoare intrinsecă de maximum 150 euro")).toEqual([]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
     expect(unquotedNumbers("up to USD 75", "שערכם הכולל עד 75$ - פטור")).toEqual([]);
@@ -535,6 +563,139 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         'מס קניה שיעור מס יחידת מידה תמ"א',
       ),
     ).toBe(false);
+  });
+
+  it("locates Romanian quotes in the article, paragraph and letter their pinpoint names", () => {
+    const cf = visibleSnapshot("ro-codul-fiscal");
+    const standard = "nivelul acesteia este 21%.";
+    // Without the legislatie.just.ro HTML structure, Romanian pinpoints fail closed.
+    expect(quoteInPinpoint(cf, "art 291 alin (1)", standard)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", standard)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 292 alin (1)", standard)).toBe(false);
+    const books = "g) livrarea de manuale școlare, cărți, ziare și reviste";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g)", books)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i)", books)).toBe(false);
+    const special = "este aplicabilă cota standard de TVA prevăzută la art. 291 alin. (1)";
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (4)", special)).toBe(true);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^3 alin (1)", special)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 315^2 alin (4)", special)).toBe(false);
+    // A cross-reference ("conform alin. (1) ,") inside paragraph (2) does not end it.
+    const base =
+      "nu au fost cuprinse în baza de impozitare stabilită conform alin. (1) , precum și cele";
+    expect(inPinpoint("ro-codul-fiscal", "art 289 alin (2)", base)).toBe(true);
+    // Editorial Notă (S_NTA) blocks reproducing another law (Law 161/2026 housing 9% VAT) must not match art 291.
+    const housingNote2 =
+      "Pentru a beneficia de cota redusă de 9%, pe lângă condițiile prevăzute la alin. (1)";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2)", housingNote2)).toBe(false);
+    const housingNote1 =
+      "În perioada cuprinsă între data intrării în vigoare a prezentei legi și data de 30 septembrie 2026 inclusiv";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", housingNote1)).toBe(false);
+    const housingLetterA = "locuința are o suprafață utilă de maximum 120 mp";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit a)", housingLetterA)).toBe(false);
+    // Malformed or trailing-garbage Romanian pinpoints must fail closed (null), not fall back to the paragraph.
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i", books)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g) subpoint 99", books)).toBe(null);
+    // Amendment-note pinpoints must match only the amendment note, and operative pinpoints must reject it.
+    const amendNote1 =
+      "(la 01-08-2025, Alineatul (1) , Articolul 291 , Capitolul VIII , Titlul VII";
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", standard)).toBe(false);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1), amendment note", amendNote1)).toBe(
+      true,
+    );
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", amendNote1)).toBe(false);
+    // Duplicate text inside an earlier S_NTA note must never shift resolved offsets into S_NTA.
+    const dupHtml =
+      '<span class="S_NTA"><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span></span>' +
+      '<span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative text' +
+      '<span class="S_PAR">(la amendment text)</span></span></span>';
+    const dupText = htmlToVisibleText(dupHtml);
+    const firstNote = dupText.indexOf("(la amendment text)");
+    const secondNote = dupText.indexOf("(la amendment text)", firstNote + 1);
+    expect(secondNote).toBeGreaterThan(firstNote);
+    expect(pinpointSpans(dupText, "art 291 alin (1), amendment note", dupHtml)).toEqual([
+      [secondNote, secondNote + "(la amendment text)".length],
+    ]);
+    // Soft hyphens (&#173;) before an article must not drift HTML-to-visible-text offsets.
+    const shyHtml =
+      '<p>soft&#173;hyphen&nbsp;prefix</p><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative&#173;text</span></span>';
+    const shyText = htmlToVisibleText(shyHtml);
+    const shySpans = pinpointSpans(shyText, "art 291 alin (1)", shyHtml);
+    expect(shySpans).toHaveLength(1);
+    expect(shySpans?.map(([s, e]) => shyText.slice(s, e))).toEqual(["(1) Operativetext"]);
+    // Romanian Government Decision PDF pinpoints ("art I pct N (p P)") must stay inside item N on page P.
+    const hg = visibleSnapshot("ro-hg-602-2025");
+    const pct7Quote = "nu poate face dovada aplicării cotei reduse de TVA de 11%";
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 3)", pct7Quote)).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 6 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 8 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 2)", pct7Quote)).toBe(null);
+    expect(quoteInPinpoint(hg, "art I pct 10 (p 4)", "şi/sau secundară de irigaţii")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 5)", "cod ISBN")).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 14 (p 4)", "cod ISBN")).toBe(null);
+    // An item number appearing only under Art. II must never match "art I pct N (p P)".
+    const wrongArticlePdf =
+      "[[PAGE 1]] Art. I - 1. La punctul 1 text [[PAGE 3]] Art. II - 7. La punctul 37 wrong article quote";
+    expect(quoteInPinpoint(wrongArticlePdf, "art I pct 7 (p 3)", "wrong article quote")).toBe(null);
+    // Extraction variants (e.g. "Art.II") still bound Art. I, and a missing Art. II fails closed.
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "Art.II -"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "MISSING"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
+  });
+
+  it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {
+    const doc = countries.find((c) => c.country === "RO");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const ro = overlay.countries.RO;
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const shownProblems = (id: string, from: string, to: string) => {
+      const claim = doc.claims[id] as Claim;
+      expect(claim.display, id).toContain(from);
+      const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+      return unquotedNumbers(`${claim.label} ${claim.display.replace(from, to)}`, quotes);
+    };
+    expect(shownProblems("RO.vat.standard.rate", "21%", "19%")).toEqual(["19%"]);
+    expect(shownProblems("RO.vat.r11.rate", "11%", "9%")).toEqual(["9%"]);
+    expect(shownProblems("RO.vat.r11.rate", "11%", "5%")).toEqual(["5%"]);
+    expect(shownProblems("RO.vat.r11.scope", "31 December 2029", "31 December 2030")).toEqual([
+      "31 December 2030",
+    ]);
+    // Reverting the data to the old rates breaks every claim bound to them.
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    expect(brokenClaims(ro)).toEqual([]);
+    expect(brokenClaims({ ...ro, standardRatePct: 19 })).toEqual(["RO.vat.standard.rate"]);
+    const oldReduced = [9, 5].map((ratePct) => ({ ...ro.reducedRates[0], ratePct }));
+    expect(brokenClaims({ ...ro, reducedRates: oldReduced })).toEqual([
+      "RO.vat.r11.rate",
+      "RO.vat.r11.category",
+      "RO.vat.r11.scope",
+      "RO.vat.r11.import",
+    ]);
   });
 
   it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
@@ -746,6 +907,20 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
   });
 
+  it("serves the same source index whatever order the country pages are read in", () => {
+    const shared = (docs: CountryEvidence[]) =>
+      Object.fromEntries(
+        Object.entries(servedEvidence(docs, sources, captures)).map(([id, e]) => [
+          id,
+          JSON.stringify(sourceIndex(e)),
+        ]),
+      );
+    const forward = shared(countries);
+    const reversed = shared([...countries].reverse());
+    expect(Object.keys(reversed)).toEqual(Object.keys(forward));
+    for (const id of Object.keys(forward)) expect(reversed[id], id).toBe(forward[id]);
+  });
+
   it("cites only official government or legal sources", () => {
     for (const s of Object.values(sources)) {
       expect(isOfficialGovUrl(s.url), `${s.id} url ${s.url}`).toBe(true);
@@ -848,6 +1023,17 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["IL.lv.allTaxes.status", "USD 75", "USD 150"],
             ["IL.lv.allTaxes.status", "USD 75", "USD 130"],
             ["IL.lv.split.status", "72 hours", "96 hours"],
+          ],
+          RO: [
+            ["RO.vat.r11.import", "Yes", "No"],
+            ["RO.vat.r11.category", "Reduced", "Standard"],
+            ["RO.vat.standard.category", "Standard", "Reduced"],
+            ["RO.vat.standard.import", "Yes", "No"],
+            ["RO.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["RO.buyer.vat.required", "Optional", "Required by law"],
+            ["RO.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["RO.lv.vatRelief.status", "None.", "Up to €22."],
+            ["RO.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
         };
         const mutations = byCountry[doc.country];

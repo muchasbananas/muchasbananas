@@ -30,7 +30,7 @@ export const EvidenceSourceSchema = z
     url: z.string().url(),
     /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
     captureUrl: z.string().url(),
-    language: z.enum(["en", "de", "he"]),
+    language: z.enum(["en", "de", "he", "ro"]),
     /**
      * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
      * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
@@ -181,8 +181,15 @@ export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
  */
 export const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none\b/i;
 
+const NORMALIZE_SPACE_RE = /[\u00a0\u2007\u202f]/g;
+const SOFT_HYPHEN_RE = /\u00ad/g;
+
+function normalizeChars(s: string): string {
+  return s.replace(NORMALIZE_SPACE_RE, " ").replace(SOFT_HYPHEN_RE, "");
+}
+
 export function normalizeText(s: string): string {
-  return s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
+  return normalizeChars(s).replace(/\s+/g, " ").trim();
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -452,6 +459,244 @@ const ANY_ARTICLE_HEADING = new RegExp(
   `${NOT_A_REFERENCE}(?:\\bArticle \\d+[a-z]?(?= [A-Z0-9])|\\bDone at |\\bANNEX )`,
 );
 
+/**
+ * Romanian consolidated text (legislatie.just.ro): articles live in `<span class="S_ART">`,
+ * paragraphs in `<span class="S_ALN">`, letters in `<span class="S_LIT">`, and editorial notes
+ * reproducing other laws in `<span class="S_NTA">`. Resolving against the HTML structure ensures
+ * paragraphs and letters reproduced inside an editorial `Notă` never match the enclosing article.
+ */
+function roSpanBlockEnd(html: string, openStart: number): number {
+  const re = /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<(\/?)span\b/gi;
+  re.lastIndex = openStart;
+  let depth = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m[2] === undefined) continue;
+    if (m[2] === "/") {
+      depth--;
+      if (depth === 0) {
+        const gt = html.indexOf(">", m.index);
+        return gt < 0 ? -1 : gt + 1;
+      }
+    } else {
+      depth++;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Maps each visible text token of `html` to its exact `[htmlStart, htmlEnd, visStart, visEnd]`
+ * coordinates in `htmlToVisibleText(html)`, using the same tokenizer and hidden-element rules.
+ * Cached for the last HTML string so repeated pinpoint lookups on a large statute stay O(log N).
+ */
+type VisibleChunk = readonly [htmlStart: number, htmlEnd: number, visStart: number, visEnd: number];
+let lastVisibleChunkCache: { html: string; chunks: VisibleChunk[] } | null = null;
+
+function htmlVisibleChunks(html: string): VisibleChunk[] {
+  if (lastVisibleChunkCache?.html === html) return lastVisibleChunkCache.chunks;
+  const chunks: VisibleChunk[] = [];
+  const stack: { tag: string; hidden: boolean }[] = [];
+  const hiddenDepth = () => stack.some((s) => s.hidden);
+  let outLen = 0;
+  let inSpace = false;
+  let started = false;
+  const re =
+    /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<\/?([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)/g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    const [whole, , tagName, attrs, text] = m;
+    if (text !== undefined) {
+      if (!hiddenDepth()) {
+        const decoded = normalizeChars(decodeEntities(text));
+        let chunkStart = -1;
+        let chunkEnd = -1;
+        for (const tok of decoded.match(/\S+|\s+/g) ?? []) {
+          if (/^\s+$/.test(tok)) {
+            if (started) inSpace = true;
+          } else {
+            if (inSpace) {
+              outLen += 1;
+              inSpace = false;
+            }
+            if (chunkStart < 0) chunkStart = outLen;
+            started = true;
+            outLen += tok.length;
+            chunkEnd = outLen;
+          }
+        }
+        if (chunkStart >= 0 && chunkEnd > chunkStart) {
+          chunks.push([m.index, m.index + whole.length, chunkStart, chunkEnd]);
+        }
+      }
+      continue;
+    }
+    if (started) inSpace = true;
+    if (!tagName) continue;
+    const tag = tagName.toLowerCase();
+    if (whole.startsWith("</")) {
+      const idx = stack.map((s) => s.tag).lastIndexOf(tag);
+      if (idx >= 0) stack.length = idx;
+      continue;
+    }
+    if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
+    const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
+  }
+  lastVisibleChunkCache = { html, chunks };
+  return chunks;
+}
+
+/** Converts an HTML offset span (at tag boundaries) to its exact visible-text span, or null if empty. */
+function htmlSpanToVisibleSpan(chunks: VisibleChunk[], [hs, he]: Span): Span | null {
+  let lo = 0;
+  let hi = chunks.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((chunks[mid]?.[0] ?? 0) < hs) lo = mid + 1;
+    else hi = mid;
+  }
+  let visStart = -1;
+  let visEnd = -1;
+  for (let i = lo; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (!c || c[0] >= he) break;
+    if (c[1] > he) continue;
+    if (visStart < 0) visStart = c[2];
+    visEnd = c[3];
+  }
+  return visStart >= 0 && visEnd > visStart ? [visStart, visEnd] : null;
+}
+
+function roStripClassSpans(html: string, [start, end]: Span, cls: string): Span[] | null {
+  const out: Span[] = [];
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    if (m.index > pos) out.push([pos, m.index]);
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    pos = blockEnd;
+    re.lastIndex = blockEnd;
+  }
+  if (pos < end) out.push([pos, end]);
+  return out;
+}
+
+/**
+ * Splits a `legislatie.just.ro` HTML span into either its `(la ...)` amendment-note `<span class="S_PAR">`
+ * spans (`wantAmendmentNotes = true`) or the operative spans outside those amendment notes (`false`).
+ */
+function roPartitionAmendmentNotes(
+  html: string,
+  [start, end]: Span,
+  wantAmendmentNotes: boolean,
+): Span[] | null {
+  const notes: Span[] = [];
+  const body: Span[] = [];
+  const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_PAR\b[^"']*["'][^>]*>/gi;
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    if (htmlToVisibleText(html.slice(m.index, blockEnd)).startsWith("(la ")) {
+      if (m.index > pos) body.push([pos, m.index]);
+      notes.push([m.index, blockEnd]);
+      pos = blockEnd;
+      re.lastIndex = blockEnd;
+    }
+  }
+  if (pos < end) body.push([pos, end]);
+  return wantAmendmentNotes ? notes : body;
+}
+
+function roFindStructuralBlocks(
+  html: string,
+  [start, end]: Span,
+  blockClass: string,
+  titleClass: string,
+  wantTitle: string,
+): Span[] {
+  const res: Span[] = [];
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b(?:${blockClass}|S_NTA)\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
+  const ttlRe = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${titleClass}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>`,
+    "i",
+  );
+  re.lastIndex = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) continue;
+    if (/\bclass\s*=\s*["'][^"']*\bS_NTA\b/.test(m[0])) {
+      re.lastIndex = blockEnd;
+      continue;
+    }
+    const ttl = ttlRe.exec(html.slice(m.index, blockEnd));
+    if (ttl?.[1] !== undefined && htmlToVisibleText(ttl[1]) === wantTitle) {
+      res.push([m.index, blockEnd]);
+    }
+    re.lastIndex = blockEnd;
+  }
+  return res;
+}
+
+function roLegislationSpans(
+  html: string | undefined,
+  artNum: string,
+  paraNum: string,
+  letter?: string,
+  amendmentNote = false,
+): Span[] | null {
+  if (html === undefined || !/\bclass\s*=\s*["'][^"']*\bS_ART\b/.test(html)) return null;
+  const full: Span = [0, html.length];
+  const arts = roFindStructuralBlocks(html, full, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
+  const chunks = htmlVisibleChunks(html);
+  const spans: Span[] = [];
+  for (const artSpan of arts) {
+    const alns = roFindStructuralBlocks(html, artSpan, "S_ALN", "S_ALN_TTL", `(${paraNum})`);
+    const targets = letter
+      ? alns.flatMap((aln) => roFindStructuralBlocks(html, aln, "S_LIT", "S_LIT_TTL", `${letter})`))
+      : alns;
+    for (const target of targets) {
+      const withoutNota = roStripClassSpans(html, target, "S_NTA");
+      if (!withoutNota) return null;
+      const scoped: Span[] = [];
+      if (amendmentNote && !letter) {
+        for (const p of withoutNota) {
+          const stripped = roStripClassSpans(html, p, "S_LIT");
+          if (!stripped) return null;
+          scoped.push(...stripped);
+        }
+      } else {
+        scoped.push(...withoutNota);
+      }
+      for (const chunk of scoped) {
+        const partitioned = roPartitionAmendmentNotes(html, chunk, amendmentNote);
+        if (!partitioned) return null;
+        for (const htmlPart of partitioned) {
+          const vis = htmlSpanToVisibleSpan(chunks, htmlPart);
+          if (vis) spans.push(vis);
+        }
+      }
+    }
+  }
+  return spans;
+}
+
 /** Austrian "(1a)" paragraph and "3." item headings. */
 const paragraphHeading = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) `, "g");
 const ANY_PARAGRAPH_HEADING = / \(\d+[a-z]?\) /;
@@ -471,6 +716,12 @@ const nextItemHeading = (n: string) => {
  * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
  *   (the whole annex body, since such a quote includes the annex heading).
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
+ * - Romanian statutes (legislatie.just.ro), cited in the Romanian form without full stops:
+ *   `art N alin (P)` and `art N alin (P) lit L)`, where N, P and L may carry an index
+ *   (`art 315^3 alin (4)`, `art 293 alin (1) lit d^1)`). Needs the page's HTML: resolved strictly
+ *   within the `S_ART` → `S_ALN` → `S_LIT` structure, with editorial `Notă` (`S_NTA`) blocks
+ *   excluded so reproduced statutes inside notes never match. Text after the pinpoint
+ *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
  * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
@@ -516,6 +767,13 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
       new RegExp(` \\(${n}\\) `, "g"),
       new RegExp(` \\(${Number(n) + 1}\\) `),
     );
+  }
+  if (/^art\b.*\balin\b/.test(pinpoint)) {
+    const ro =
+      /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(, amendment note)?$/.exec(
+        pinpoint,
+      );
+    return ro?.[1] && ro[2] ? roLegislationSpans(html, ro[1], ro[2], ro[3], Boolean(ro[4])) : null;
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {
@@ -596,6 +854,35 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
     const last = changes[changes.length - 1];
     if (!first || !last) return null;
     return [[page[0] + first.index, page[0] + last.index + last[0].length]];
+  }
+  const roHgPoint = /^art I pct (\d+) \(p (\d+)\)$/.exec(pinpoint);
+  if (roHgPoint?.[1] && roHgPoint[2]) {
+    const artIMatch = /(?:^| )Art\.\s*I(?=\s|-)/.exec(text);
+    if (!artIMatch) return null;
+    const artIStart = artIMatch.index;
+    const artIIRel = text.slice(artIStart).search(/ Art\.\s*II\b/);
+    if (artIIRel < 0) return null;
+    const artIEnd = artIStart + artIIRel;
+    const artISlice = text.slice(artIStart, artIEnd);
+    const n = Number(roHgPoint[1]);
+    const itemHeadingRe = new RegExp(`(?:^| )${n}\\. (?:La |După |Punctul |Anexa )`);
+    const itemMatch = itemHeadingRe.exec(artISlice);
+    if (!itemMatch) return null;
+    const itemStart = artIStart + itemMatch.index;
+    const rest = artISlice.slice(itemMatch.index + itemMatch[0].length);
+    const nextRel = rest.search(new RegExp(` ${n + 1}\\. (?:La |După |Punctul |Anexa )`));
+    const itemEnd = nextRel < 0 ? artIEnd : itemStart + itemMatch[0].length + nextRel;
+
+    const marker = `[[PAGE ${roHgPoint[2]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+
+    const start = Math.max(itemStart, afterMarker);
+    const end = Math.min(itemEnd, pageEnd);
+    return start < end ? [[start, end]] : null;
   }
   const pdfSections = /^ss (\d+)[–-](\d+) \(p (\d+)\)$/.exec(pinpoint);
   if (pdfSections?.[1] && pdfSections[2] && pdfSections[3]) {
@@ -876,17 +1163,21 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
     hidden: [...HIDDEN_CLASSES],
     /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
     hiddenStyle: HIDDEN_STYLE.source,
+    // Sorted by key: several countries can cite one source, and the index must not depend on the
+    // order in which their pages are read.
     refs: Object.fromEntries(
-      Object.entries(refs).map(([key, ref]) => [
-        key,
-        {
-          pinpoint: ref.pinpoint,
-          quote: ref.quote,
-          emphasis: ref.emphasis,
-          translation: ref.translation ?? null,
-          liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
-        },
-      ]),
+      Object.entries(refs)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, ref]) => [
+          key,
+          {
+            pinpoint: ref.pinpoint,
+            quote: ref.quote,
+            emphasis: ref.emphasis,
+            translation: ref.translation ?? null,
+            liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
+          },
+        ]),
     ),
   };
 }
