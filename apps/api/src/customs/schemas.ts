@@ -173,6 +173,8 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".admin.ch",
   ".europa.eu",
   ".ris.bka.gv.at",
+  ".legislatie.just.ro",
+  ".anaf.ro",
   ".gov.uk",
   ".usitc.gov",
   ".cbp.gov",
@@ -579,6 +581,7 @@ export const RequiredDocumentSchema = z.object({
   reason: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  verification: z.literal("unverified").optional(),
 });
 export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
 

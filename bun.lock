@@ -16,7 +16,7 @@
     },
     "apps/api": {
       "name": "@muchasbananas/api",
-      "version": "1.0.0-rc.5",
+      "version": "1.0.0-rc.6",
       "dependencies": {
         "hono": "^4.7.0",
         "zod": "^4.0.0",
@@ -27,7 +27,7 @@
     },
     "apps/web": {
       "name": "@muchasbananas/web",
-      "version": "1.0.0-rc.5",
+      "version": "1.0.0-rc.6",
       "dependencies": {
         "@astrojs/react": "^4.2.0",
         "@tailwindcss/vite": "^4.1.0",
