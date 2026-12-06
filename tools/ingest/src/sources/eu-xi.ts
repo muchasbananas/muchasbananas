@@ -235,5 +235,8 @@ export async function ingestEuXi(ctx: IngestContext): Promise<SourceIngestResult
     sourceUrl: EU_XI_BASE_URL,
     data,
     warnings,
+    // XI is an HMRC replica of EU TARIC: under AGENTS.md it may only cross-check EU data,
+    // never be cited or overwrite rules/tariffs/eu.json.
+    crossCheckOnly: true,
   };
 }

@@ -12,7 +12,7 @@ import {
 } from "../types.js";
 import { parseUkTradeTariffCommodity, type UkTradeTariffJsonApiResponse } from "./eu-xi.js";
 
-const UK_GT_BASE_URL = "https://www.trade-tariff.service.gov.uk/api/v2";
+const UK_GT_BASE_URL = "https://www.trade-tariff.service.gov.uk/uk/api/v2";
 
 export async function ingestUkGt(
   ctx: IngestContext,

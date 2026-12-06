@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Manifest } from "../../../apps/api/src/customs/schemas.js";
 import { diffJson, formatDiffSummary } from "../src/diff.js";
@@ -144,5 +147,133 @@ describe("diff utility, staleness watchdog, and --dry-run orchestrator", () => {
     expect(report.hasErrors).toBe(false);
     expect(report.results).toHaveLength(2);
     expect(report.results.every((r) => r.ok)).toBe(true);
+  });
+
+  it("never overwrites rules/tariffs/eu.json from replica eu-xi and preserves evidence-backed GB entries", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "mb-ingest-test-"));
+    try {
+      mkdirSync(join(tmp, "rules/tariffs"), { recursive: true });
+      mkdirSync(join(tmp, "rules/evidence/tariffs"), { recursive: true });
+
+      const existingEu = {
+        jurisdiction: "EU",
+        sourceUrl: "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp",
+        readDate: "2026-12-05",
+        effectiveFrom: "2026-01-01",
+        effectiveTo: null,
+        defaultCurrency: "EUR",
+        entries: {
+          "900410": {
+            hs6: "900410",
+            description: "Verified EU sunglasses",
+            mfnRatePct: 2.9,
+            ftaRates: {},
+            sourceUrl: "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp",
+            readDate: "2026-12-05",
+            effectiveFrom: "2026-01-01",
+            effectiveTo: null,
+          },
+        },
+      };
+      const existingGb = {
+        jurisdiction: "GB",
+        sourceUrl: "https://www.trade-tariff.service.gov.uk/uk/api/v2",
+        readDate: "2026-12-05",
+        effectiveFrom: "2026-01-01",
+        effectiveTo: null,
+        defaultCurrency: "GBP",
+        entries: {
+          "900410": {
+            hs6: "900410",
+            description: "Verified UK sunglasses",
+            mfnRatePct: 2.0,
+            ftaRates: {},
+            sourceUrl: "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004109100",
+            readDate: "2026-12-05",
+            effectiveFrom: "2021-01-01",
+            effectiveTo: null,
+          },
+          "610910": {
+            hs6: "610910",
+            description: "Unverified T-shirt",
+            mfnRatePct: 12.0,
+            ftaRates: {},
+            sourceUrl: "https://www.trade-tariff.service.gov.uk/uk/api/commodities/6109100010",
+            readDate: "2026-12-05",
+            effectiveFrom: "2026-01-01",
+            effectiveTo: null,
+          },
+        },
+      };
+
+      writeFileSync(join(tmp, "rules/tariffs/eu.json"), `${JSON.stringify(existingEu, null, 2)}\n`);
+      writeFileSync(join(tmp, "rules/tariffs/gb.json"), `${JSON.stringify(existingGb, null, 2)}\n`);
+      writeFileSync(
+        join(tmp, "rules/evidence/tariffs/GB.json"),
+        JSON.stringify({ jurisdiction: "GB", covers: ["900410"] }),
+      );
+
+      const mockFetch: FetchFn = async (input) => {
+        const url = String(input);
+        const is900410 = url.includes("9004109100");
+        const rate = is900410 ? "9.90 %" : "10.00 %";
+        return new Response(
+          JSON.stringify({
+            data: {
+              id: is900410 ? "9004109100" : "6109100010",
+              type: "commodity",
+              attributes: {
+                goods_nomenclature_item_id: is900410 ? "9004109100" : "6109100010",
+                description: is900410 ? "Live feed sunglasses" : "Live feed T-shirt",
+              },
+            },
+            included: [
+              {
+                id: "m_mfn",
+                type: "measure",
+                relationships: {
+                  measure_type: { data: { id: "103", type: "measure_type" } },
+                  duty_expression: { data: { id: "d_mfn", type: "duty_expression" } },
+                  geographical_area: { data: { id: "1011", type: "geographical_area" } },
+                },
+              },
+              { id: "d_mfn", type: "duty_expression", attributes: { formatted_base: rate } },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      };
+
+      const report = await runIngest({
+        dryRun: false,
+        repoRoot: tmp,
+        sources: ["eu-xi", "uk-gt"],
+        hsCodes: ["900410", "610910"],
+        nowIso: "2026-12-06T12:00:00Z",
+        fetchFn: mockFetch,
+      });
+
+      expect(report.hasErrors).toBe(false);
+      // eu-xi is cross-check only: eu.json must be completely untouched.
+      const euAfter = JSON.parse(readFileSync(join(tmp, "rules/tariffs/eu.json"), "utf8"));
+      expect(euAfter).toEqual(existingEu);
+      expect(
+        report.results
+          .find((r) => r.sourceId === "eu-xi")
+          ?.warnings.some((w) => w.includes("Cross-check only")),
+      ).toBe(true);
+
+      // uk-gt preserves evidence-backed 900410 verbatim, while updating unverified 610910.
+      const gbAfter = JSON.parse(readFileSync(join(tmp, "rules/tariffs/gb.json"), "utf8"));
+      expect(gbAfter.entries["900410"]).toEqual(existingGb.entries["900410"]);
+      expect(gbAfter.entries["610910"].mfnRatePct).toBe(10);
+      expect(
+        report.results
+          .find((r) => r.sourceId === "uk-gt")
+          ?.warnings.some((w) => w.includes("Preserved evidence-backed GB HS6 900410")),
+      ).toBe(true);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

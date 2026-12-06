@@ -66,7 +66,7 @@ export interface ComplianceGuide {
   category: string;
   /**
    * "unverified" until every statement on the guide carries claim-level evidence
-   * (AGENTS.md, "Transitional rule: pages not yet migrated").
+   * (AGENTS.md, "Verified and unverified pages").
    */
   evidenceStatus: "unverified";
   summary: string;
