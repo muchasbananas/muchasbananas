@@ -482,6 +482,47 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     const iossSummary = iossBody.trace.find((t) => t.step === "destination_tax_summary");
     expect(iossSummary?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate"]);
     expect(iossSummary?.verification).toBe("unverified");
+
+    // Gross-priced intra-EU shipment (DE -> RO) treats local VAT as already included:
+    // zero import VAT, zero sales VAT, no import-base wording or RO.vat.base/engineBase links.
+    const intraEuRes = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "DE" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "EUR",
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "DE",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+            taxMode: "gross",
+          },
+        ],
+      }),
+    });
+    const intraEuBody = (await intraEuRes.json()) as {
+      totals: { importTax: { amount: number }; salesVat: { amount: number } };
+      trace: {
+        step?: string;
+        description?: string;
+        verification?: string;
+        claims?: { id: string }[];
+      }[];
+    };
+    expect(intraEuBody.totals.importTax.amount).toBe(0);
+    expect(intraEuBody.totals.salesVat.amount).toBe(0);
+    const intraEuSummary = intraEuBody.trace.find((t) => t.step === "destination_tax_summary");
+    expect(intraEuSummary?.description).toContain("no import VAT");
+    expect(intraEuSummary?.description).not.toContain("cif_plus_duty");
+    expect(intraEuSummary?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate"]);
+    expect(intraEuSummary?.verification).toBe("unverified");
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

@@ -264,7 +264,9 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
   const hasUnverifiedTreatment =
     item.description?.includes("Conditional ") ||
     item.description?.includes("VAT on the sale") ||
-    item.description?.includes("reverse-charged");
+    item.description?.includes("reverse-charged") ||
+    item.description?.includes("no import VAT") ||
+    item.description?.includes("domestic/intra-EU");
   if (
     claims.every((c) => c.kind === "fact") &&
     unclaimedOutputPaths(iso2, key, item.description).length === 0 &&
