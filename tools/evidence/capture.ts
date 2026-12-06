@@ -57,7 +57,7 @@ import {
   TariffEvidenceSchema,
 } from "../../apps/api/src/customs/evidence.ts";
 import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
-import { type PdfHighlightRect, pdfQuoteRects, pdfText } from "./pdf-text.ts";
+import { type PdfHighlightRect, pdfQuotePage, pdfQuoteRects, pdfText } from "./pdf-text.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
 const SOURCES_PATH = resolve(ROOT, "rules/evidence/sources.json");
@@ -233,11 +233,20 @@ async function renderHighlightedPdfPage(
   body: Buffer,
   ref: EvidenceRef,
   sha256: string,
+  visible: string,
 ): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  const pageMatch = /\(p (\d+)\)/.exec(ref.pinpoint);
-  const pageNum = pageMatch?.[1] ? Number(pageMatch[1]) : 1;
+  const pageNum = pdfQuotePage(visible, ref.pinpoint, ref.quote);
+  if (!pageNum) return null;
   const scale = 2;
-  const located = await pdfQuoteRects(body, pageNum, ref.quote, ref.emphasis, scale, ref.pinpoint);
+  const located = await pdfQuoteRects(
+    body,
+    pageNum,
+    ref.quote,
+    ref.emphasis,
+    scale,
+    ref.pinpoint,
+    visible,
+  );
   if (!located) return null;
 
   const pdfJs = readFileSync(join(PDFJS_BUILD, "pdf.min.mjs"));
@@ -477,7 +486,7 @@ async function capture(pageId: string, allScreenshots: boolean, onlySource?: str
           // Fresh DOM for every quote so earlier highlights never leak into a capture.
           let clip: { x: number; y: number; width: number; height: number } | null;
           if (source.format === "pdf") {
-            clip = await renderHighlightedPdfPage(page, source, body, ref, sha256);
+            clip = await renderHighlightedPdfPage(page, source, body, ref, sha256, visible);
             if (!clip) {
               failures.push(`${key}: could not locate quote bounding boxes on PDF page`);
               continue;
