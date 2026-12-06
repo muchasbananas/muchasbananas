@@ -636,11 +636,12 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
       new RegExp(` \\(${Number(n) + 1}\\) `),
     );
   }
-  const ro = /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?/.exec(
-    pinpoint,
-  );
-  if (ro?.[1] && ro[2]) {
-    return roLegislationSpans(text, html, ro[1], ro[2], ro[3]);
+  if (/^art\b.*\balin\b/.test(pinpoint)) {
+    const ro =
+      /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(?:, amendment note)?$/.exec(
+        pinpoint,
+      );
+    return ro?.[1] && ro[2] ? roLegislationSpans(text, html, ro[1], ro[2], ro[3]) : null;
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {

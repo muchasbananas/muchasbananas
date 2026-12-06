@@ -271,15 +271,22 @@
       ]
     },
     "RO.vat.base": {
-      "label": "The import VAT base is the customs value plus charges due outside Romania and by reason of the import (except the VAT itself), plus incidental expenses up to the first place of destination in Romania or a further EU destination known when the chargeable event occurs; certain price reductions, damages, late-payment interest and returnable packaging are excluded.",
-      "display": "The customs value of the goods, determined under customs law, plus any taxes, duties, commissions and other charges due outside Romania and those due by reason of the import into Romania, except the VAT to be levied; plus, to the extent not already included, incidental expenses such as commission, packing, transport and insurance up to the first place of destination in Romania, and those resulting from transport to another place of destination in the EU if that place is known when the chargeable event occurs. The first place of destination is the destination on the transport document or other import document or, failing that, the first place of unloading in Romania. Not included: price reductions granted by suppliers directly to customers when the tax becomes chargeable; court-awarded damages, penalties and other amounts claimed for non-performance of contractual obligations, where charged on top of the negotiated price; interest charged after the date of supply for late payment; packaging exchanged between suppliers and customers without invoicing.",
+      "label": "The import VAT base is the customs value plus taxes, duties, levies and other charges due outside Romania and by reason of the import (except the VAT itself), plus incidental expenses up to the first place of destination in Romania or a further EU destination known when the chargeable event occurs; certain price reductions, damages, late-payment interest and returnable packaging are excluded.",
+      "display": "The customs value of the goods, determined under customs law, plus any taxes, duties, levies, commissions and other charges due outside Romania and those due by reason of the import into Romania, except the VAT to be levied; plus, to the extent not already included, incidental expenses such as commission, packing, transport and insurance up to the first place of destination in Romania, and those resulting from transport to another place of destination in the EU if that place is known when the chargeable event occurs. The first place of destination is the destination on the transport document or other import document or, failing that, the first place of unloading in Romania. Not included: price reductions granted by suppliers directly to customers when the tax becomes chargeable; court-awarded damages, penalties and other amounts claimed for non-performance of contractual obligations, where charged on top of the negotiated price; interest charged after the date of supply for late payment; packaging exchanged between suppliers and customers without invoicing.",
       "kind": "fact",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
       "mustQuote": [
         ["valoarea în vamă a bunurilor"],
         ["orice taxe, impozite, comisioane și alte taxe datorate în afara României"],
         ["datorate ca urmare a importului bunurilor în România"],
         ["cu excepția taxei pe valoarea adăugată care urmează a fi percepută"],
+        ["taxes, duties, levies and other charges due outside the Member State of importation"],
+        ["those due by reason of importation, excluding the VAT to be levied"],
         [
           "cheltuielile accesorii, precum comisioanele, cheltuieli de ambalare, transport și asigurare"
         ],
@@ -371,6 +378,15 @@
             "ambalajelor care circulă între furnizorii de marfă și clienți, prin schimb, fără facturare"
           ],
           "translation": "(d) the value of packaging that circulates between suppliers of goods and customers by exchange, without invoicing;"
+        },
+        {
+          "sourceId": "eu-dir-2006-112",
+          "pinpoint": "art 86(1)",
+          "quote": "1. The taxable amount shall include the following factors, in so far as they are not already included: (a) taxes, duties, levies and other charges due outside the Member State of importation, and those due by reason of importation, excluding the VAT to be levied;",
+          "emphasis": [
+            "taxes, duties, levies and other charges due outside the Member State of importation",
+            "those due by reason of importation, excluding the VAT to be levied"
+          ]
         }
       ]
     },
@@ -676,16 +692,11 @@
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
     },
     "RO.vat.engineBase": {
-      "label": "Our quote API adds any customs duty to the base it charges Romanian import VAT on.",
-      "display": "Our quote API charges import VAT on the customs value of the goods plus shipping, insurance and any customs duty. Article 289(1) of the Fiscal Code, cited above, adds the charges \"due by reason of the import\" to the base but does not name customs duty, so treating customs duty as one of them is our reading. When the EU tariff sets a duty on a line, this raises the VAT we estimate.",
+      "label": "Our quote API computes Romanian import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
       "kind": "policy",
-      "binds": [
-        {
-          "path": "country.valuationBase",
-          "equals": "cif_plus_duty"
-        }
-      ],
-      "policyNote": "Assumption of the Muchas Bananas calculation engine, not a statement of law."
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
     },
     "RO.lv.dutyRelief.name": {
       "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",

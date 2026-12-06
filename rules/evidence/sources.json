@@ -151,6 +151,17 @@
       "versionInForce": "Text as published in OJ L, 2026/2152, 22.10.2026",
       "versionQuote": "2026/2152 22.10.2026"
     },
+    "eu-dir-2006-112": {
+      "id": "eu-dir-2006-112",
+      "jurisdiction": "EU",
+      "authority": "Publications Office of the European Union (EUR-Lex)",
+      "oscola": "Council Directive 2006/112/EC of 28 November 2006 on the common system of value added tax [2006] OJ L347/1 (consolidated 14 April 2025)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2006/112/2025-04-14",
+      "captureUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414",
+      "language": "en",
+      "versionInForce": "Consolidated text in force from 14 April 2025 (CELEX 02006L0112-20250414)",
+      "versionQuote": "02006L0112 — EN — 14.04.2025"
+    },
     "eu-dir-2009-132": {
       "id": "eu-dir-2009-132",
       "jurisdiction": "EU",

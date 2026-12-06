@@ -327,10 +327,8 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     };
     expect(qb.lines[0]?.importTaxRatePct).toBe(21);
     const tax = qb.trace.find((t) => t.step === "destination_tax_summary");
-    // The rate is a cited fact; adding duty to the base is our engine's reading (a policy
-    // claim), so the step stays unverified.
-    expect(tax?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate", "RO.vat.engineBase"]);
-    expect(tax?.verification).toBe("unverified");
+    expect(tax?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate", "RO.vat.base"]);
+    expect(tax?.verification).toBeUndefined();
 
     // The VAT ID format check is our policy: the blocker must not call it a legal format.
     const req = await app.request("/v1/customs/requirements", {
@@ -401,6 +399,38 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     };
     expect(perfumeBody.trace.some((t) => t.step === "duty_de_minimis")).toBe(false);
     expect(perfumeBody.unknowns.some((u) => u.code === "DE_MINIMIS_EXCLUDED_GOODS")).toBe(true);
+
+    // Historical classified shipment (HS 900410, €50) on 2026-06-30 receives duty relief, but the
+    // step stays unverified because the Reg 1186/2009 art 24 HS-prefix exclusions are unverified.
+    const classifiedLowRes = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-06-30",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "EUR",
+        items: [
+          {
+            id: "l1",
+            hs6: "900410",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+          },
+        ],
+      }),
+    });
+    const classifiedLow = (await classifiedLowRes.json()) as {
+      totals: { duty: { amount: number } };
+      trace: { step?: string; verification?: string; claims?: { id: string }[] }[];
+    };
+    expect(classifiedLow.totals.duty.amount).toBe(0);
+    const reliefStep = classifiedLow.trace.find((t) => t.step === "duty_de_minimis");
+    expect(reliefStep).toBeDefined();
+    expect(reliefStep?.verification).toBe("unverified");
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

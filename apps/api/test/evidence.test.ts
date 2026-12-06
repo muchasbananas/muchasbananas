@@ -592,6 +592,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(inPinpoint("ro-codul-fiscal", "art 291 alin (1)", housingNote1)).toBe(false);
     const housingLetterA = "locuința are o suprafață utilă de maximum 120 mp";
     expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit a)", housingLetterA)).toBe(false);
+    // Malformed or trailing-garbage Romanian pinpoints must fail closed (null), not fall back to the paragraph.
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit i", books)).toBe(null);
+    expect(inPinpoint("ro-codul-fiscal", "art 291 alin (2) lit g) subpoint 99", books)).toBe(null);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

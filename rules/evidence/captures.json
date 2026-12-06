@@ -66,6 +66,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32020D1109"
     },
+    "eu-dir-2006-112": {
+      "path": "rules/evidence/snapshots/eu-dir-2006-112-4b983c5db25339a6.html.gz",
+      "sha256": "4b983c5db25339a6a9809c864a0414c2bcd85d54f6e05a38a7103f9eb2c158c7",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414"
+    },
     "eu-dir-2009-132": {
       "path": "rules/evidence/snapshots/eu-dir-2009-132-d0cd9715d592591d.html.gz",
       "sha256": "d0cd9715d592591d3d368655b4f90f5a89b5e6d205912d523596a4d1f4a974c6",

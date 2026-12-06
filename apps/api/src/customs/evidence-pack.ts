@@ -127,6 +127,7 @@ const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
       "country.deMinimis.vatRelief.amount",
       "country.deMinimis.vatRelief.appliesToBuyerTypes",
       "country.deMinimis.vatRelief.requiresPersonalUse",
+      "country.deMinimis.vatRelief.excludedHsPrefixes",
     ],
   ],
   [
@@ -136,6 +137,7 @@ const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
       "country.deMinimis.dutyRelief.effectiveTo",
       "country.deMinimis.dutyRelief.appliesToBuyerTypes",
       "country.deMinimis.dutyRelief.requiresPersonalUse",
+      "country.deMinimis.dutyRelief.excludedHsPrefixes",
     ],
   ],
   [
