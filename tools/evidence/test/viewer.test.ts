@@ -23,9 +23,13 @@ import {
   quoteInPinpoint,
   type SourceIndex,
 } from "../../../apps/api/src/customs/evidence.ts";
-import { COUNTRY_EVIDENCE } from "../../../apps/api/src/customs/evidence-pack.ts";
+import {
+  COUNTRY_EVIDENCE,
+  GUIDE_EVIDENCE,
+  TARIFF_EVIDENCE,
+} from "../../../apps/api/src/customs/evidence-pack.ts";
 import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
-import { pdfQuoteRects, pdfText } from "../pdf-text.ts";
+import { pdfQuotePage, pdfQuoteRects, pdfText } from "../pdf-text.ts";
 
 const CAPTURES = CapturesManifestSchema.parse(capturesJson);
 
@@ -57,6 +61,7 @@ beforeAll(async () => {
     res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
     res.end(readFileSync(file));
   });
+  server.keepAliveTimeout = 0;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   browser = await chromium.launch();
@@ -184,12 +189,32 @@ const pdfRefs = readdirSync(join(DIST, "evidence/sources"))
       : [];
   })
   .sort((a, b) => a.ref.localeCompare(b.ref));
-const citingCountriesForRef = (refKey: string): string[] =>
-  Object.values(COUNTRY_EVIDENCE)
-    .filter((doc) =>
-      Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey)),
-    )
-    .map((doc) => doc.country);
+const citingPagesForRef = (refKey: string): string[] => {
+  const pages = new Set<string>();
+  for (const doc of Object.values(COUNTRY_EVIDENCE)) {
+    if (Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey))) {
+      pages.add(`customs/countries/${doc.country.toLowerCase()}/index.html`);
+    }
+  }
+  for (const doc of Object.values(TARIFF_EVIDENCE)) {
+    const jur = doc.jurisdiction.toLowerCase();
+    for (const hs6 of doc.covers) {
+      const prefix = `tariff.entries.${hs6}.`;
+      const citedOnPage = Object.values(doc.claims).some(
+        (c) =>
+          c.binds.some((b) => b.path.startsWith(prefix) || b.path.startsWith("ch99.")) &&
+          c.evidence.some((e) => evidenceKey(e) === refKey),
+      );
+      if (citedOnPage) pages.add(`customs/tariffs/${jur}/${hs6}/index.html`);
+    }
+  }
+  for (const doc of Object.values(GUIDE_EVIDENCE)) {
+    if (Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey))) {
+      pages.add(`customs/guides/${doc.slug}/index.html`);
+    }
+  }
+  return [...pages].sort();
+};
 
 describe("evidence viewer", () => {
   it("links every served quote from a page, and serves every linked quote", () => {
@@ -419,24 +444,42 @@ describe("evidence viewer", () => {
     });
   });
 
+  const pdfArchiveCache = new Map<
+    string,
+    Promise<{ pdfBytes: Buffer; sha256: string; text: string }>
+  >();
+  const loadPdfArchive = (href: string) => {
+    let cached = pdfArchiveCache.get(href);
+    if (!cached) {
+      cached = (async () => {
+        const archiveRes = await fetch(`${base}${href}`, { headers: { connection: "close" } });
+        expect(archiveRes.status).toBe(200);
+        const pdfBytes = gunzipSync(Buffer.from(await archiveRes.arrayBuffer()));
+        const sha256 = createHash("sha256").update(pdfBytes).digest("hex");
+        const text = await pdfText(pdfBytes);
+        return { pdfBytes, sha256, text };
+      })();
+      pdfArchiveCache.set(href, cached);
+    }
+    return cached;
+  };
+
   describe.each(pdfRefs)("archived PDF excerpt > $ref", ({ ref, idx, data }) => {
     it("serves the verified PDF archive, locates the quote on the cited page, and renders the highlighted PNG", async () => {
-      const archiveRes = await fetch(`${base}${idx.snapshot.href}`);
-      expect(archiveRes.status).toBe(200);
-      const pdfBytes = gunzipSync(Buffer.from(await archiveRes.arrayBuffer()));
-      const sha256 = createHash("sha256").update(pdfBytes).digest("hex");
+      const { pdfBytes, sha256, text } = await loadPdfArchive(idx.snapshot.href);
       expect(sha256).toBe(idx.snapshot.sha256);
 
-      const text = await pdfText(pdfBytes);
       expect(quoteInPinpoint(text, data.pinpoint, data.quote)).toBe(true);
-      const pageNum = Number(/\(\s*p\s+(\d+)\s*\)/.exec(data.pinpoint)?.[1] ?? "1");
+      const pageNum = pdfQuotePage(text, data.pinpoint, data.quote);
+      expect(pageNum, `could not determine PDF page for ${ref} (${data.pinpoint})`).not.toBeNull();
       const located = await pdfQuoteRects(
         pdfBytes,
-        pageNum,
+        pageNum ?? 1,
         data.quote,
         data.emphasis,
         2,
         data.pinpoint,
+        text,
       );
       expect(located?.rects.length ?? 0).toBeGreaterThan(0);
       // Emphasis highlights must stay proportional to the emphasized sub-range, not cover whole
@@ -448,17 +491,14 @@ describe("evidence viewer", () => {
       expect(image, `missing highlighted PNG manifest entry for ${ref}`).toBeDefined();
       if (!image) return;
       const publicPath = image.path.replace(/^apps\/web\/public/, "");
-      const citingCountries = citingCountriesForRef(ref);
-      expect(citingCountries.length).toBeGreaterThan(0);
-      for (const iso2 of citingCountries) {
-        const pageHtml = readFileSync(
-          join(DIST, `customs/countries/${iso2.toLowerCase()}/index.html`),
-          "utf8",
-        );
-        expect(pageHtml, `${iso2} page must link ${publicPath}`).toContain(`href="${publicPath}"`);
+      const citingPages = citingPagesForRef(ref);
+      expect(citingPages.length).toBeGreaterThan(0);
+      for (const relPath of citingPages) {
+        const pageHtml = readFileSync(join(DIST, relPath), "utf8");
+        expect(pageHtml, `${relPath} must link ${publicPath}`).toContain(`href="${publicPath}"`);
       }
 
-      const imgRes = await fetch(`${base}${publicPath}`);
+      const imgRes = await fetch(`${base}${publicPath}`, { headers: { connection: "close" } });
       expect(imgRes.status).toBe(200);
       const pngBytes = Buffer.from(await imgRes.arrayBuffer());
       expect(createHash("sha256").update(pngBytes).digest("hex")).toBe(image.sha256);

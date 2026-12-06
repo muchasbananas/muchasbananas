@@ -308,6 +308,31 @@ export interface PdfHighlightRect {
 }
 
 /**
+ * Returns the 1-based PDF page number on which `quote` occurs within `pinpoint` in `text` (the
+ * output of `pdfText`). When `pinpoint` names a page explicitly (`(p N)`), returns `N`; otherwise
+ * finds the `[[PAGE N]]` marker preceding the matched quote inside `pinpointSpans(text, pinpoint)`.
+ */
+export function pdfQuotePage(text: string, pinpoint: string, quote: string): number | null {
+  const explicit = /\(\s*p\s+(\d+)\s*\)/.exec(pinpoint);
+  if (explicit?.[1]) return Number(explicit[1]);
+  const spans = pinpointSpans(text, pinpoint);
+  if (!spans || spans.length === 0) return null;
+  const qNorm = normalizeText(quote);
+  if (!qNorm) return null;
+  for (const [s, e] of spans) {
+    const at = text.slice(s, e).indexOf(qNorm);
+    if (at < 0) continue;
+    const pos = s + at;
+    let lastPage: number | null = null;
+    for (const m of text.slice(0, pos).matchAll(/\[\[PAGE (\d+)\]\]/g)) {
+      lastPage = Number(m[1]);
+    }
+    return lastPage;
+  }
+  return null;
+}
+
+/**
  * Finds the viewport pixel rectangles on `pageNum` of the archived PDF whose text layer matches
  * `quote` within `pinpoint` (when provided, using the exact same `pinpointSpans` bounds as
  * validation so repeated text outside the cited section is never highlighted), and flags
@@ -320,6 +345,7 @@ export async function pdfQuoteRects(
   emphasis: readonly string[],
   scale = 2,
   pinpoint?: string,
+  taggedText?: string,
 ): Promise<{ pageWidth: number; pageHeight: number; rects: PdfHighlightRect[] } | null> {
   const doc = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
   try {
@@ -347,26 +373,41 @@ export async function pdfQuoteRects(
     const qNorm = normalizeText(quote);
     let qStart = -1;
     if (pinpoint) {
-      const pageParts: string[] = [];
-      let pagePrefixLen = 0;
-      for (let p = 1; p <= doc.numPages; p++) {
-        const pNorm =
-          p === pageNum
-            ? pageNorm
-            : normalizeText(
-                groupLines((await (await doc.getPage(p)).getTextContent()).items)
-                  .flatMap((l) => l.items)
-                  .map((it) => it.str)
-                  .join(" "),
-              );
-        const marker = `[[PAGE ${p}]] `;
-        if (p === pageNum) {
-          pagePrefixLen =
-            (pageParts.length > 0 ? pageParts.join(" ").length + 1 : 0) + marker.length;
+      let tagged = "";
+      let pagePrefixLen = -1;
+      const pageMarker = `[[PAGE ${pageNum}]] `;
+      if (taggedText) {
+        const at = taggedText.indexOf(pageMarker);
+        if (
+          at >= 0 &&
+          taggedText.slice(at + pageMarker.length, at + pageMarker.length + pageNorm.length) ===
+            pageNorm
+        ) {
+          tagged = taggedText;
+          pagePrefixLen = at + pageMarker.length;
         }
-        pageParts.push(`${marker}${pNorm}`);
       }
-      const tagged = pageParts.join(" ");
+      if (pagePrefixLen < 0) {
+        const pageParts: string[] = [];
+        for (let p = 1; p <= doc.numPages; p++) {
+          const pNorm =
+            p === pageNum
+              ? pageNorm
+              : normalizeText(
+                  groupLines((await (await doc.getPage(p)).getTextContent()).items)
+                    .flatMap((l) => l.items)
+                    .map((it) => it.str)
+                    .join(" "),
+                );
+          const marker = `[[PAGE ${p}]] `;
+          if (p === pageNum) {
+            pagePrefixLen =
+              (pageParts.length > 0 ? pageParts.join(" ").length + 1 : 0) + marker.length;
+          }
+          pageParts.push(`${marker}${pNorm}`);
+        }
+        tagged = pageParts.join(" ");
+      }
       const allowedSpans = pinpointSpans(tagged, pinpoint);
       if (!allowedSpans || allowedSpans.length === 0) return null;
       const pageEndOffset = pagePrefixLen + pageNorm.length;
