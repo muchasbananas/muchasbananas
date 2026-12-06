@@ -29,3 +29,7 @@ A release is a git tag `vX.Y.Z` (or `vX.Y.Z-rc.N`) on the merge commit.
 ## When to bump the data version
 
 Any change to a published fact (a rate, threshold, scope, date or ID format) sets `rulesetVersion` to the date of the change. A second data release on the same day appends `.1`, `.2`, … A value change is a data release, not a software release, unless the contract changes too.
+
+## Checks
+
+`bun run check:versions` checks these rules against git. Served code changed (`apps/api/src`, `apps/web/src`, `apps/web/public`): the release must be later than at the merge base and later than main's. A file under `rules/` changed: the same for `rulesetVersion`. The three `package.json` files must carry one release. The deploy workflow runs the check against the previous main commit before it deploys. It cannot see other open PRs, so take numbers free after those too (AGENTS.md, checklist item 12).
