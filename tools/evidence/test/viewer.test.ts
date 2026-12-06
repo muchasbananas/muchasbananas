@@ -93,8 +93,9 @@ function remaining(ref: string, deadline: number): number {
 }
 
 /**
- * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending: the page
- * is closed then, so no step of a render can run past the budget.
+ * Runs `work` and fails the moment `deadline` passes, whatever browser call is pending: the
+ * page's isolated browser context is closed and awaited before rejecting, and any late resolution
+ * of `work` after the deadline is discarded, so no browser work can outlive the budget.
  */
 async function withinDeadline<T>(
   page: Page,
@@ -102,24 +103,41 @@ async function withinDeadline<T>(
   deadline: number,
   work: () => Promise<T>,
 ): Promise<T> {
+  const deadlineError = () =>
+    new Error(
+      `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
+    );
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  let closePromise: Promise<void> | null = null;
+  const settledWork = work().then(
+    (value) => ({ ok: true as const, value }),
+    (error: unknown) => ({ ok: false as const, error }),
+  );
   const expired = new Promise<never>((_, reject) => {
     timer = setTimeout(
       () => {
-        // Closing the page makes every pending and later browser call of `work` fail at once,
-        // so nothing of the render keeps running after the deadline.
-        void page.close();
-        reject(
-          new Error(
-            `${ref}: viewer did not finish within ${RENDER_TIMEOUT_MS} ms at ${CPU_THROTTLE}x CPU throttling`,
-          ),
-        );
+        timedOut = true;
+        // Disposing the isolated browser context aborts every pending and later browser call of
+        // `work`. Await both the context close and `work` settlement before rejecting so nothing
+        // keeps running after the deadline rejection.
+        closePromise = page
+          .context()
+          .close()
+          .catch(() => {});
+        void closePromise.then(() => settledWork).finally(() => reject(deadlineError()));
       },
       Math.max(0, deadline - Date.now()),
     );
   });
   try {
-    return await Promise.race([work(), expired]);
+    const result = await Promise.race([settledWork, expired]);
+    if (timedOut) {
+      await closePromise;
+      throw deadlineError();
+    }
+    if (!result.ok) throw result.error;
+    return result.value;
   } finally {
     clearTimeout(timer);
   }
@@ -142,8 +160,9 @@ async function openViewer(page: Page, ref: string, deadline = Date.now() + RENDE
 }
 
 async function throttledPage(): Promise<Page> {
-  const page = await browser.newPage();
-  const cdp = await page.context().newCDPSession(page);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
   return page;
 }
@@ -288,9 +307,39 @@ describe("evidence viewer", () => {
         const live = await page.locator("#ev-live").getAttribute("href");
         expect(live?.startsWith(`${index.url}#:~:text=`)).toBe(true);
       } finally {
-        await page.close();
+        await page
+          .context()
+          .close()
+          .catch(() => {});
       }
     });
+  });
+
+  it("aborts in-flight browser calls and closes the context before rejecting past the deadline", async () => {
+    const page = await throttledPage();
+    let resolvedAfterDeadline = false;
+    let settledBeforeReject = false;
+    try {
+      const deadline = Date.now() + 200;
+      await expect(
+        withinDeadline(page, "deadline-test", deadline, async () => {
+          try {
+            await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 10_000)));
+            resolvedAfterDeadline = true;
+          } finally {
+            settledBeforeReject = true;
+          }
+        }),
+      ).rejects.toThrow(/viewer did not finish within/);
+      expect(page.isClosed()).toBe(true);
+      expect(settledBeforeReject).toBe(true);
+      expect(resolvedAfterDeadline).toBe(false);
+    } finally {
+      await page
+        .context()
+        .close()
+        .catch(() => {});
+    }
   });
 
   describe("with a crafted archived copy", () => {
