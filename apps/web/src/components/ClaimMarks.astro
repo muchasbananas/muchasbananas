@@ -1,0 +1,25 @@
+---
+/**
+ * The marks after a displayed claim: "[P]" for Muchas Bananas policy, otherwise its footnote
+ * numbers. Every place a page shows a claim renders it, so no claim appears unmarked. The
+ * built pages are checked for this (apps/web/scripts/check-claim-marks.ts).
+ */
+interface Props {
+  claimId: string;
+  kind: "fact" | "policy";
+  notes: readonly number[];
+}
+const { claimId, kind, notes } = Astro.props;
+---
+
+{kind === "policy" ? (
+  <sup class="ml-0.5 font-mono text-[10px] font-normal" data-marks-for={claimId} data-marks-kind="policy">
+    <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
+  </sup>
+) : (
+  <sup class="ml-0.5 font-mono text-[10px] font-normal" data-marks-for={claimId} data-marks-kind="fact">
+    {notes.map((n, i) => (
+      <>{i > 0 && " "}<a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a></>
+    ))}
+  </sup>
+)}

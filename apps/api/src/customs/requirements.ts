@@ -1,4 +1,4 @@
-import { linkResponseToClaims } from "./evidence-pack.js";
+import { claimsForOutput, linkResponseToClaims } from "./evidence-pack.js";
 import { convertMoney } from "./money.js";
 import {
   activeThreshold,
@@ -82,10 +82,20 @@ export function evaluateShipmentRequirements(
         checkoutFields.push(idSpec);
 
         const provided = req.buyerIdsProvided?.[idSpec.field];
+        // Where the evidence marks the rule as our checkout policy, say so instead of
+        // attributing it to the destination's law.
+        const isPolicy = (code: string) => {
+          const claims = claimsForOutput(destRule.iso2, code);
+          return claims.length > 0 && claims.every((c) => c.kind === "policy");
+        };
+        const missingCode = `MISSING_BUYER_ID_${idSpec.field.toUpperCase()}`;
+        const invalidCode = `INVALID_BUYER_ID_${idSpec.field.toUpperCase()}`;
         if (idSpec.required && !provided) {
           blockers.push({
-            code: `MISSING_BUYER_ID_${idSpec.field.toUpperCase()}`,
-            message: `${destRule.name} requires buyer ${idSpec.label} (${idSpec.field}) for ${req.buyerType} shipments.`,
+            code: missingCode,
+            message: isPolicy(missingCode)
+              ? `Muchas Bananas checkout policy requires buyer ${idSpec.label} (${idSpec.field}) for ${req.buyerType} shipments to ${destRule.name}. This is our policy, not a legal requirement of ${destRule.name}.`
+              : `${destRule.name} requires buyer ${idSpec.label} (${idSpec.field}) for ${req.buyerType} shipments.`,
             remediation: `Collect ${idSpec.label} at checkout and pass buyerIdsProvided.${idSpec.field}.`,
             sourceUrl: destRule.sourceUrl,
           });
@@ -93,8 +103,10 @@ export function evaluateShipmentRequirements(
           const regex = new RegExp(idSpec.pattern);
           if (!regex.test(provided)) {
             blockers.push({
-              code: `INVALID_BUYER_ID_${idSpec.field.toUpperCase()}`,
-              message: `Provided ${idSpec.label} ("${provided}") does not match required format ${idSpec.pattern}.`,
+              code: invalidCode,
+              message: isPolicy(invalidCode)
+                ? `Provided ${idSpec.label} ("${provided}") does not match the format our checkout accepts (${idSpec.pattern}). This format check is Muchas Bananas policy, not a legal format of ${destRule.name}.`
+                : `Provided ${idSpec.label} ("${provided}") does not match required format ${idSpec.pattern}.`,
               remediation: `Prompt buyer to enter a valid ${idSpec.label}.`,
               sourceUrl: destRule.sourceUrl,
             });

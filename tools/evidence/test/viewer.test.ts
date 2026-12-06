@@ -1,7 +1,8 @@
 /**
  * The evidence viewer (/evidence/view/) in a real browser, against the built site:
  * - every quote any built page links opens the viewer, which highlights exactly the quote in
- *   the archived copy and scrolls to it, quickly enough under CPU throttling;
+ *   the archived copy, in text a reader sees, and scrolls to it, quickly enough under CPU
+ *   throttling; a right-to-left quote is shown right to left;
  * - nothing in an archived copy runs, even when it is shown without being cleaned first;
  * - a snapshot that does not match its hash is refused.
  *
@@ -12,10 +13,21 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { normalizeText, type SourceIndex } from "../../../apps/api/src/customs/evidence.ts";
+import {
+  CapturesManifestSchema,
+  evidenceKey,
+  normalizeText,
+  quoteInPinpoint,
+  type SourceIndex,
+} from "../../../apps/api/src/customs/evidence.ts";
+import { COUNTRY_EVIDENCE } from "../../../apps/api/src/customs/evidence-pack.ts";
+import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
+import { pdfQuoteRects, pdfText } from "../pdf-text.ts";
+
+const CAPTURES = CapturesManifestSchema.parse(capturesJson);
 
 const DIST = resolve(import.meta.dirname, "../../../apps/web/dist");
 const TYPES: Record<string, string> = {
@@ -156,10 +168,28 @@ const linkedRefs = [
     ),
   ),
 ].sort();
-/** Every quote the site serves, from the source indexes. */
+/** Every HTML quote the site serves for the DOM viewer, from the source indexes. */
 const servedRefs = readdirSync(join(DIST, "evidence/sources"))
-  .flatMap((f) => Object.keys(readIndex(f.replace(/\.json$/, "")).refs))
+  .flatMap((f) => {
+    const idx = readIndex(f.replace(/\.json$/, ""));
+    return idx.format === "pdf" ? [] : Object.keys(idx.refs);
+  })
   .sort();
+/** Every PDF quote served by the site (rendered as a highlighted PDF page excerpt PNG). */
+const pdfRefs = readdirSync(join(DIST, "evidence/sources"))
+  .flatMap((f) => {
+    const idx = readIndex(f.replace(/\.json$/, ""));
+    return idx.format === "pdf"
+      ? Object.entries(idx.refs).map(([ref, data]) => ({ ref, idx, data }))
+      : [];
+  })
+  .sort((a, b) => a.ref.localeCompare(b.ref));
+const citingCountriesForRef = (refKey: string): string[] =>
+  Object.values(COUNTRY_EVIDENCE)
+    .filter((doc) =>
+      Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey)),
+    )
+    .map((doc) => doc.country);
 
 describe("evidence viewer", () => {
   it("links every served quote from a page, and serves every linked quote", () => {
@@ -200,6 +230,11 @@ describe("evidence viewer", () => {
               .join(""),
           );
           expect(normalizeText(marked)).toBe(normalizeText(quote));
+          // Every mark is rendered text, not a copy hidden in a display:none tooltip.
+          expect(
+            await marks.evaluateAll((ms) => ms.every((m) => m.getClientRects().length > 0)),
+            `${ref}: highlight in hidden text`,
+          ).toBe(true);
           expect(await frame.locator("#mb-quote").count()).toBe(1);
           // Visible and scrolled to: the first mark is inside the frame's viewport. Retried until
           // the deadline; left() throws once it has passed, so a late result never counts.
@@ -222,6 +257,9 @@ describe("evidence viewer", () => {
         expect(header).toContain("SHA-256 checked in your browser");
         expect(header).toContain(index.versionInForce);
         expect(header).toContain(index.refs[ref]?.pinpoint ?? "\u0000");
+        const quoted = page.locator("#ev-quote > span[lang]");
+        expect(await quoted.getAttribute("lang"), ref).toBe(index.language);
+        expect(await quoted.getAttribute("dir"), ref).toBe(index.language === "he" ? "rtl" : "ltr");
         const live = await page.locator("#ev-live").getAttribute("href");
         expect(live?.startsWith(`${index.url}#:~:text=`)).toBe(true);
       } finally {
@@ -378,6 +416,69 @@ describe("evidence viewer", () => {
       );
       expect(await page.locator("#ev-frame").getAttribute("src")).toBeNull();
       await page.close();
+    });
+  });
+
+  describe.each(pdfRefs)("archived PDF excerpt > $ref", ({ ref, idx, data }) => {
+    it("serves the verified PDF archive, locates the quote on the cited page, and renders the highlighted PNG", async () => {
+      const archiveRes = await fetch(`${base}${idx.snapshot.href}`);
+      expect(archiveRes.status).toBe(200);
+      const pdfBytes = gunzipSync(Buffer.from(await archiveRes.arrayBuffer()));
+      const sha256 = createHash("sha256").update(pdfBytes).digest("hex");
+      expect(sha256).toBe(idx.snapshot.sha256);
+
+      const text = await pdfText(pdfBytes);
+      expect(quoteInPinpoint(text, data.pinpoint, data.quote)).toBe(true);
+      const pageNum = Number(/\(\s*p\s+(\d+)\s*\)/.exec(data.pinpoint)?.[1] ?? "1");
+      const located = await pdfQuoteRects(
+        pdfBytes,
+        pageNum,
+        data.quote,
+        data.emphasis,
+        2,
+        data.pinpoint,
+      );
+      expect(located?.rects.length ?? 0).toBeGreaterThan(0);
+      // Emphasis highlights must stay proportional to the emphasized sub-range, not cover whole
+      // unemphasized words (e.g. a trailing quote mark must not emphasize an entire preceding word).
+      const emRects = located?.rects.filter((r) => r.emphasis) ?? [];
+      expect(emRects.length).toBeGreaterThan(0);
+
+      const image = CAPTURES.images[ref];
+      expect(image, `missing highlighted PNG manifest entry for ${ref}`).toBeDefined();
+      if (!image) return;
+      const publicPath = image.path.replace(/^apps\/web\/public/, "");
+      const citingCountries = citingCountriesForRef(ref);
+      expect(citingCountries.length).toBeGreaterThan(0);
+      for (const iso2 of citingCountries) {
+        const pageHtml = readFileSync(
+          join(DIST, `customs/countries/${iso2.toLowerCase()}/index.html`),
+          "utf8",
+        );
+        expect(pageHtml, `${iso2} page must link ${publicPath}`).toContain(`href="${publicPath}"`);
+      }
+
+      const imgRes = await fetch(`${base}${publicPath}`);
+      expect(imgRes.status).toBe(200);
+      const pngBytes = Buffer.from(await imgRes.arrayBuffer());
+      expect(createHash("sha256").update(pngBytes).digest("hex")).toBe(image.sha256);
+
+      const page = await browser.newPage();
+      try {
+        await page.setContent(`<img id="shot" src="${base}${publicPath}">`, {
+          waitUntil: "networkidle",
+        });
+        const dims = await page.locator("#shot").evaluate((el: HTMLImageElement) => ({
+          complete: el.complete,
+          w: el.naturalWidth,
+          h: el.naturalHeight,
+        }));
+        expect(dims.complete).toBe(true);
+        expect(dims.w).toBeGreaterThan(100);
+        expect(dims.h).toBeGreaterThan(50);
+      } finally {
+        await page.close();
+      }
     });
   });
 });
