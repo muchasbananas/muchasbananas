@@ -20,6 +20,7 @@ import {
   CapturesManifestSchema,
   CountryEvidenceSchema,
   EvidenceSourceSchema,
+  GuideEvidenceSchema,
   type SourceIndex,
   servedEvidence,
   sourceIndex,
@@ -35,14 +36,18 @@ const sources = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
 );
 const captures = CapturesManifestSchema.parse(capturesJson);
-// Country pages and goods-rate pages (rules/goods-rates) both cite evidence.
+// Country pages, goods-rate pages, and compliance guides all cite evidence.
 const countries = ["rules/evidence/claims", "rules/goods-rates"].flatMap((rel) => {
   const dir = resolve(ROOT, rel);
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .map((f) => CountryEvidenceSchema.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))));
 });
-const served = servedEvidence(countries, sources, captures);
+const guidesDir = resolve(ROOT, "rules/evidence/guides");
+const guides = readdirSync(guidesDir)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => GuideEvidenceSchema.parse(JSON.parse(readFileSync(join(guidesDir, f), "utf8"))));
+const served = servedEvidence([...countries, ...guides], sources, captures);
 
 const problems: string[] = [];
 const distFile = (urlPath: string) => join(DIST, decodeURIComponent(urlPath));
@@ -67,14 +72,31 @@ for (const [id, entry] of Object.entries(served)) {
     }
     indexes.set(id, built);
   }
-  const href = archivePath(entry.snapshot.sha256);
+  const href = archivePath(entry.snapshot.sha256, entry.source.format);
   const gz = read(href);
   if (!gz) continue;
   archiveBytes += gz.length;
   if (!gz.equals(readFileSync(resolve(ROOT, entry.snapshot.path)))) {
     problems.push(`${href} is not the committed ${entry.snapshot.path}`);
   }
-  const sha = createHash("sha256").update(gunzipSync(gz)).digest("hex");
+  if (entry.source.screenshot) {
+    for (const key of Object.keys(entry.refs)) {
+      const img = captures.images[key];
+      if (!img) {
+        problems.push(`${key}: source requires screenshot but captures.images has none`);
+      } else {
+        read(img.path.replace(/^apps\/web\/public/, ""));
+      }
+    }
+  }
+  let page: Buffer;
+  try {
+    page = gunzipSync(gz);
+  } catch (err) {
+    problems.push(`${href} is not a valid gzip: ${err instanceof Error ? err.message : err}`);
+    continue;
+  }
+  const sha = createHash("sha256").update(page).digest("hex");
   if (sha !== entry.snapshot.sha256) problems.push(`${href} decompresses to SHA-256 ${sha}`);
 }
 

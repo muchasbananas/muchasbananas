@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
-import { COMPLIANCE_GUIDES, TARIFF_FILES, type TariffJurKey, VAT_COUNTRIES } from "../lib/rules";
+import { GUIDE_LISTING, TARIFF_FILES, type TariffJurKey, VAT_COUNTRIES } from "../lib/rules";
 
 export const GET: APIRoute = () => {
   const base = "https://muchasbananas.com";
@@ -8,6 +8,7 @@ export const GET: APIRoute = () => {
     `${base}/`,
     `${base}/customs`,
     `${base}/docs`,
+    `${base}/docs/warnings`,
     `${base}/pricing`,
     `${base}/shipping`,
     `${base}/llms.txt`,
@@ -27,7 +28,7 @@ export const GET: APIRoute = () => {
     }
   }
 
-  for (const guide of COMPLIANCE_GUIDES) {
+  for (const guide of GUIDE_LISTING) {
     urls.push(`${base}/customs/compliance/${guide.slug}`);
   }
 

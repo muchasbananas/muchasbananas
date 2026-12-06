@@ -1434,7 +1434,8 @@
     {
       "path": "country.originDeclarationThreshold",
       "label": "Origin declaration threshold",
-      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null.",
+      "overlayValue": null
     },
     {
       "path": "country.currency",

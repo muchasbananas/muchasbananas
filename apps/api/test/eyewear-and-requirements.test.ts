@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCustomsDocuments } from "../src/customs/documents.js";
+import { GUIDE_EVIDENCE } from "../src/customs/evidence-pack.js";
 import { quoteLandedCost } from "../src/customs/quote.js";
 import { evaluateShipmentRequirements } from "../src/customs/requirements.js";
 import { classifyEyewear, resolveFdaProductCode } from "../src/customs/verticals/eyewear.js";
@@ -74,7 +75,7 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
     expect(blocked.requiredDocuments.some((d) => d.code === "FDA_DROP_BALL_CERT")).toBe(true);
     expect(
       blocked.requiredDocuments.find((d) => d.code === "FDA_DROP_BALL_CERT")?.reason,
-    ).toContain("Individual lens testing required for glass lenses");
+    ).toContain("each finished glass lens for prescription use individually");
     expect(blocked.blockers.map((b) => b.code)).toContain(
       "US_FDA_ESTABLISHMENT_REGISTRATION_MISSING",
     );
@@ -106,6 +107,96 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
     });
 
     expect(cleared.blockers).toEqual([]);
+  });
+
+  it("links US FDA outputs to the evidenced guide's claims and labels the rest unverified", () => {
+    const usLine = (verticalAttrs: Record<string, unknown>) =>
+      evaluateShipmentRequirements({
+        asOf: "2026-12-05",
+        origin: { country: "JP" },
+        destination: { country: "US" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "USD",
+        items: [
+          {
+            id: "l1",
+            originCountry: "JP",
+            quantity: 1,
+            unitPrice: { amount: 9000, currency: "USD" },
+            taxMode: "net",
+            vertical: "eyewear",
+            verticalAttrs,
+          },
+        ],
+      });
+    const guide = GUIDE_EVIDENCE["us-fda-eyewear"];
+    const claimIds = (links?: { id: string }[]) => (links ?? []).map((c) => c.id);
+
+    // Tinted non-prescription sunglasses: HQY, 21 CFR 886.5850, proven by the guide.
+    const sun = usLine({ category: "sunglasses", lensTint: "tinted", lensMaterial: "glass" });
+    const sunCode = sun.carrierHints.find((h) => h.code === "US_FDA_PRODUCT_CODE");
+    expect(sunCode?.value).toContain("HQY");
+    expect(sunCode?.verification).toBeUndefined();
+    expect(claimIds(sunCode?.claims)).toContain("cls.sun.code");
+    expect(sunCode?.sourceUrl).toBe(
+      "https://muchasbananas.com/customs/compliance/us-fda-eyewear#claim-cls.sun.code",
+    );
+    // Non-prescription glass lenses are batch-sampled; only prescription glass is tested singly.
+    const sunCert = sun.requiredDocuments.find((d) => d.code === "FDA_DROP_BALL_CERT");
+    expect(sunCert?.reason).toContain("statistically significant sample");
+    expect(sunCert?.reason).not.toMatch(/HQ[GYZ]|HOI/);
+    expect(sunCert?.verification).toBeUndefined();
+    expect(claimIds(sunCert?.claims)).toEqual([
+      "imp.rule",
+      "imp.batch",
+      "imp.importer",
+      "ent.irc",
+      "imp.certificate",
+    ]);
+    // The guide's certificate claim is guidance ("should"); the proven reason says so.
+    expect(sunCert?.reason).toContain("FDA guidance says a certificate should accompany each lot");
+
+    // Every linked claim exists in the guide and is a fact.
+    for (const out of [...sun.carrierHints, ...sun.requiredDocuments, ...sun.blockers]) {
+      for (const c of out.claims ?? []) expect(guide?.claims[c.id]?.kind, c.id).toBe("fact");
+    }
+
+    // Unproven outputs say so.
+    expect(sun.carrierHints.find((h) => h.code === "US_FDA_INTENDED_USE")?.verification).toBe(
+      "unverified",
+    );
+    for (const code of [
+      "US_FDA_ESTABLISHMENT_REGISTRATION_MISSING",
+      "US_FDA_DROP_BALL_EVIDENCE_MISSING",
+    ]) {
+      expect(sun.blockers.find((b) => b.code === code)?.verification, code).toBe("unverified");
+    }
+
+    // Mappings the guide leaves open stay unverified.
+    for (const attrs of [
+      { category: "rx_inserts" },
+      { category: "frames_only" },
+      { category: "sunglasses", lensTint: "clear" },
+      { category: "rx_spectacles" },
+    ]) {
+      const hint = usLine(attrs).carrierHints.find((h) => h.code === "US_FDA_PRODUCT_CODE");
+      expect(hint?.verification, JSON.stringify(attrs)).toBe("unverified");
+      expect(hint?.claims, JSON.stringify(attrs)).toBeUndefined();
+    }
+    const lens = usLine({ category: "rx_lenses" });
+    expect(
+      claimIds(lens.carrierHints.find((h) => h.code === "US_FDA_PRODUCT_CODE")?.claims),
+    ).toContain("cls.rxlens.code");
+    // Reading glasses: the guide cites no classification of them, so the certificate is unverified.
+    const readers = usLine({ category: "reading_glasses" });
+    expect(
+      readers.requiredDocuments.find((d) => d.code === "FDA_DROP_BALL_CERT")?.verification,
+    ).toBe("unverified");
+    // A loose lens is not "eyeglasses or sunglasses": the guide leaves impact testing of it open.
+    expect(lens.requiredDocuments.find((d) => d.code === "FDA_DROP_BALL_CERT")?.verification).toBe(
+      "unverified",
+    );
   });
 
   it("enforces EU MDR Class I (MDCG 2025-8) blockers for Rx eyewear but not non-Rx sunglasses", () => {
@@ -224,7 +315,10 @@ describe("eyewear vertical pack, requirements, and customs documents", () => {
       ],
     });
     expect(ilToDe.carrierHints.some((h) => h.value === "Y864")).toBe(true);
-    expect(ilToDe.requiredDocuments.some((d) => d.code === "EUR1_MOVEMENT_CERTIFICATE")).toBe(true);
+    const eur1 = ilToDe.requiredDocuments.find((d) => d.code === "EUR1_MOVEMENT_CERTIFICATE");
+    expect(eur1).toBeDefined();
+    expect(eur1?.sourceUrl).toBeUndefined();
+    expect(eur1?.verification).toBe("unverified");
   });
 
   it("does not fall through to an invoice declaration when the origin-statement limit is unknown (AT)", () => {

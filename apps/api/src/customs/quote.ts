@@ -1,3 +1,4 @@
+import { COUNTRY_EVIDENCE } from "./evidence-pack.js";
 import { evaluateGoodsRate, ruleClaims } from "./goods-rates.js";
 import { convertMoney, money, percentOf, shareOut, stripIncludedVat } from "./money.js";
 import {
@@ -7,12 +8,12 @@ import {
   getActiveUsCh99Rules,
   getCountryRule,
   getTariffEntry,
-  isEffectiveAt,
   loadDefaultRulePack,
   type RulePack,
 } from "./rulepack.js";
 import {
   type CarrierBrokerageOutput,
+  type DeMinimisThreshold,
   type QuoteLineOutput,
   type QuoteRequest,
   QuoteRequestSchema,
@@ -21,6 +22,7 @@ import {
   type UnknownItem,
 } from "./schemas.js";
 import { type DestinationContext, getVerticalPack } from "./verticals/index.js";
+import { warn } from "./warnings.js";
 
 /** IOSS covers consignments of an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l). */
 const IOSS_MAX_INTRINSIC_EUR_MINOR = 15000;
@@ -92,10 +94,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (!destRule) {
     unknowns.push({
-      code: "UNKNOWN_DESTINATION_COUNTRY",
+      ...warn("UNKNOWN_DESTINATION_COUNTRY", { iso2: req.destination.country }),
       field: "destination.country",
-      message: `Destination country ${req.destination.country} is not in the loaded RulePack.`,
-      severity: "blocking",
     });
   }
 
@@ -132,11 +132,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
     if (!resolvedHs6) {
       unknowns.push({
-        code: "MISSING_HS6",
+        ...warn("MISSING_HS6", { line: item.id }),
         lineId: item.id,
         field: "hs6",
-        message: `Line ${item.id} has no HS6 code and could not be deterministically classified.`,
-        severity: "blocking",
       });
     }
 
@@ -151,26 +149,47 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     let lineVatStripped = 0;
 
     if (item.taxMode === "gross" && !isDomestic) {
+      const originRateNotYetEffective = Boolean(
+        req.origin.originVatRate === undefined &&
+          originRule?.standardRateEffectiveFrom &&
+          effectiveAt < originRule.standardRateEffectiveFrom,
+      );
       const originVatRate = req.origin.originVatRate ?? originRule?.standardRatePct;
-      if (originVatRate === undefined) {
+      if (originRateNotYetEffective && originRule) {
         unknowns.push({
-          code: "MISSING_ORIGIN_VAT_RATE",
+          ...warn("HISTORICAL_RULES_NOT_MODELLED:origin_vat", {
+            iso2: originRule.iso2,
+            taxName: originRule.taxName,
+            standardRatePct: originRule.standardRatePct,
+            effectiveFrom: originRule.standardRateEffectiveFrom ?? "",
+            effectiveAt,
+          }),
+          lineId: item.id,
+          field: "asOf",
+          verification: "unverified",
+        });
+      } else if (originVatRate === undefined) {
+        unknowns.push({
+          ...warn("MISSING_ORIGIN_VAT_RATE", { line: item.id, origin: req.origin.country }),
           lineId: item.id,
           field: "origin.originVatRate",
-          message: `Line ${item.id} is marked taxMode="gross" but origin VAT rate for ${req.origin.country} is unknown.`,
-          severity: "warning",
         });
       } else if (originVatRate > 0) {
         const stripped = stripIncludedVat(unitConverted, originVatRate);
         unitNet = stripped.net;
         lineVatStripped = stripped.vatStripped * item.quantity;
         totalOriginVatStripped += lineVatStripped;
+        const rulesetOrigin = req.origin.originVatRate === undefined ? originRule : null;
         trace.push({
           step: "origin_vat_strip",
           lineId: item.id,
-          description: `Stripped ${originVatRate}% origin VAT (${req.origin.country}) from gross unit price before export.`,
-          sourceUrl: originRule?.sourceUrl,
-          readDate: originRule?.readDate,
+          description: rulesetOrigin
+            ? `Engine assumption: assumed gross unit price included ${originVatRate}% ${req.origin.country} standard VAT and stripped it before export.`
+            : `Stripped caller-supplied ${originVatRate}% origin VAT (${req.origin.country}) from gross unit price before export.`,
+          ...(rulesetOrigin && {
+            sourceUrl: rulesetOrigin.sourceUrl,
+            readDate: rulesetOrigin.readDate,
+          }),
         });
       }
     }
@@ -180,11 +199,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
     if (!resolvedOrigin && !isDomestic) {
       unknowns.push({
-        code: "MISSING_ORIGIN_COUNTRY",
+        ...warn("MISSING_ORIGIN_COUNTRY", { line: item.id }),
         lineId: item.id,
         field: "originCountry",
-        message: `Line ${item.id} is missing country of origin (originCountry). FTA eligibility and origin-based surcharges cannot be verified.`,
-        severity: "blocking",
       });
     }
 
@@ -271,11 +288,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (req.euIossImport === true && !isEuImport) {
     unknowns.push({
-      code: "EU_IOSS_NOT_AVAILABLE",
+      ...(isDomestic
+        ? warn("EU_IOSS_NOT_AVAILABLE:domestic")
+        : warn("EU_IOSS_NOT_AVAILABLE:non_eu")),
       field: "euIossImport",
-      severity: "warning",
-      verification: "unverified",
-      message: `euIossImport is true, but IOSS applies only to goods imported into the EU from outside it (Directive 2006/112/EC, Arts. 14(4)(2) and 369l); this quote is ${isDomestic ? "domestic or intra-EU" : "to a destination outside the EU"}. The flag is ignored.`,
     });
   }
 
@@ -287,45 +303,26 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     effectiveAt === LOW_VALUE_DUTY_AMBIGUOUS_DATE &&
     withinIossLimit
   ) {
-    unknowns.push({
-      code: "EU_LOW_VALUE_END_DATE_AMBIGUOUS",
-      field: "asOf",
-      severity: "warning",
-      verification: "unverified",
-      message:
-        "Regulation (EU) 2026/382, Art. 2, applies the EUR 3 per-item duty 'until 1 July 2028'. The quote reads 30 June 2028 as the last day and applies the normal tariff on 1 July 2028; if that day is still covered, EUR 3 per item applies instead.",
-    });
+    unknowns.push({ ...warn("EU_LOW_VALUE_END_DATE_AMBIGUOUS"), field: "asOf" });
   }
 
   if (req.euIossImport === true && isEuImport) {
-    const reasons: string[] = [];
-    if (req.buyerType !== "B2C") reasons.push("IOSS covers only distance sales (buyerType B2C)");
-    else if (effectiveAt < IOSS_START_DATE)
-      reasons.push(
-        "IOSS applies from 1 July 2021 (Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1)",
-      );
-    else if (!withinIossLimit)
-      reasons.push(
-        "IOSS covers only consignments with an intrinsic value up to EUR 150 (Directive 2006/112/EC, Art. 369l)",
-      );
-    if (reasons.length > 0) {
+    if (req.buyerType !== "B2C" || effectiveAt < IOSS_START_DATE || !withinIossLimit) {
       unknowns.push({
-        code: "EU_IOSS_NOT_AVAILABLE",
+        ...(req.buyerType !== "B2C"
+          ? warn("EU_IOSS_NOT_AVAILABLE:b2b")
+          : effectiveAt < IOSS_START_DATE
+            ? warn("EU_IOSS_NOT_AVAILABLE:before_start")
+            : warn("EU_IOSS_NOT_AVAILABLE:over_limit")),
         field: "euIossImport",
-        severity: "warning",
-        verification: "unverified",
-        message: `euIossImport is true, but ${reasons.join("; ")}. The quote treats the import as non-IOSS.`,
       });
     } else {
       const excise = prepared.filter(possibleExcise);
       if (excise.length > 0) {
         unknowns.push({
-          code: "EU_IOSS_EXCISE_ASSUMED",
+          ...warn("EU_IOSS_EXCISE_ASSUMED", { lines: excise.map((l) => l.id).join(", ") }),
           lineId: excise.length === 1 ? excise[0]?.id : undefined,
           field: "items",
-          severity: "warning",
-          verification: "unverified",
-          message: `Lines ${excise.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be products subject to excise duty, which IOSS does not cover (Directive 2006/112/EC, Art. 369l). The quote treats them as non-IOSS: import VAT, and a preferential rate where one applies.`,
         });
       }
     }
@@ -335,7 +332,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   let unionHandlingFee = 0;
   const euLowValueDutyByLine = new Map<string, number>();
   const handlingFeeByLine = new Map<string, number>();
-  const iossStatusEffects: string[] = [];
+  // What depends on the IOSS status when the request does not give it: the duty of these lines,
+  // and where VAT is collected.
+  let iossStatusLines: string[] = [];
+  let iossStatusVat = false;
 
   const hasPreferentialRate = (line: PreparedLine): boolean => {
     if (!line.hs6 || !line.originCountry || !req.preferentialOriginProof) return false;
@@ -357,9 +357,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         (l) => hasPreferentialRate(l) && !possibleExcise(l),
       );
       if (preferentialLines.length > 0 && req.euIossImport === undefined) {
-        iossStatusEffects.push(
-          `Lines ${preferentialLines.map((l) => l.id).join(", ")} qualify for a preferential rate. Outside IOSS they keep that rate; under IOSS they pay EUR 3 per item (Regulation (EU) 2026/382, Art. 2).`,
-        );
+        iossStatusLines = preferentialLines.map((l) => l.id);
       }
       // IOSS lines pay EUR 3 under Art. 2(a); other lines under Art. 2(b) unless they keep a
       // preferential rate.
@@ -377,11 +375,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           .filter((g) => new Set(g.lines.map((l) => l.originCountry)).size > 1)
           .flatMap((g) => g.lines.map((l) => l.id));
         unknowns.push({
-          code: "EU_ITEM_GROUPING_ASSUMED_H1",
+          ...warn("EU_ITEM_GROUPING_ASSUMED_H1", {
+            lines: merged.join(", "),
+            fewer: withOrigin.length - withoutOrigin.length,
+          }),
           field: "items",
-          severity: "warning",
-          verification: "unverified",
-          message: `Lines ${merged.join(", ")} share HS6 code and description but differ in origin. The quote counts them as separate items, as on an H1 declaration, which has origin and is required for goods subject to prohibitions and restrictions or excise duties. Declared on H6 or H7, which have no origin data element, they would form ${withOrigin.length - withoutOrigin.length} fewer item(s) for the EUR 3 duty and the Union handling fee.`,
         });
       }
       const perItemDuty = convertMoney(
@@ -473,9 +471,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     (destRule?.standardRatePct ?? 0) > 0 &&
     prepared.some((l) => !possibleExcise(l))
   ) {
-    iossStatusEffects.push(
-      "Under IOSS the importation is exempt from VAT and VAT on the sale is collected at checkout (salesVat); otherwise import VAT is due on importation (importTax), payable on delivery under DAP.",
-    );
+    iossStatusVat = true;
   }
 
   if (iossExemptImport) {
@@ -496,13 +492,15 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     });
   }
 
-  if (iossStatusEffects.length > 0) {
+  if (iossStatusLines.length > 0 || iossStatusVat) {
+    const lines = iossStatusLines.join(", ");
     unknowns.push({
-      code: "EU_IOSS_STATUS_UNKNOWN",
+      ...(!iossStatusVat
+        ? warn("EU_IOSS_STATUS_UNKNOWN:duty", { lines })
+        : iossStatusLines.length > 0
+          ? warn("EU_IOSS_STATUS_UNKNOWN:duty_and_vat", { lines })
+          : warn("EU_IOSS_STATUS_UNKNOWN:vat")),
       field: "euIossImport",
-      severity: "warning",
-      verification: "unverified",
-      message: `${iossStatusEffects.join(" ")} Assumed non-IOSS; pass euIossImport.`,
     });
   }
 
@@ -539,34 +537,35 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   if (gbExciseLines.length > 0) {
     unknowns.push({
-      code: "GB_LOW_VALUE_EXCISE_ASSUMED",
+      ...warn("GB_LOW_VALUE_EXCISE_ASSUMED", {
+        lines: gbExciseLines.map((l) => l.id).join(", "),
+        iso2: req.destination.country,
+      }),
       lineId: gbExciseLines.length === 1 ? gbExciseLines[0]?.id : undefined,
       field: "items",
-      severity: "warning",
-      verification: "unverified",
-      message: `Lines ${gbExciseLines.map((l) => l.id).join(", ")} are in HS chapter 22 or 24 and may be goods subject to excise duty. A consignment that contains excise goods is outside the GBP 135 point-of-sale rule and the reverse charge (VATA 1994, ss 7(5B)(d)(i) and 7AA(1)(e)(i)), so the quote charges import VAT on importation for the whole consignment. If none of the goods are subject to excise duty, UK VAT is due on the sale instead and no import VAT is chargeable (s 37(A1)).`,
     });
   }
 
   if (gbLowValue && req.buyerType === "B2B" && !gbVatNumberWellFormed) {
-    const missing = gbBuyerVatNumber === undefined;
     unknowns.push({
-      code: missing ? "GB_B2B_VAT_NUMBER_NOT_PROVIDED" : "GB_B2B_VAT_NUMBER_INVALID",
+      ...(gbBuyerVatNumber === undefined
+        ? warn("GB_B2B_VAT_NUMBER_NOT_PROVIDED", { iso2: req.destination.country })
+        : warn("GB_B2B_VAT_NUMBER_INVALID", {
+            iso2: req.destination.country,
+            provided: gbBuyerVatNumber,
+            pattern: gbVatNumberPattern ?? "(no pattern loaded)",
+          })),
       field: "buyerIdsProvided.vat_number",
-      severity: "warning",
-      verification: "unverified",
-      message: `buyerType is B2B, but ${missing ? "no UK VAT registration number was provided (buyerIdsProvided.vat_number)" : `the VAT number provided ("${gbBuyerVatNumber}") does not match the GB format ${gbVatNumberPattern ?? "(no pattern loaded)"}`}. HMRC says a seller whose business customer does not give a valid UK VAT registration number treats the sale as business to consumer and accounts for the VAT, so the quote charges UK VAT on the sale. If the customer gives a valid UK VAT number, the customer accounts for the VAT by reverse charge (VATA 1994, s 7AA) and the seller charges none.`,
     });
   }
 
   if (gbSellerOwesVat && req.gbSellerVatRegistered !== true) {
-    const stated = req.gbSellerVatRegistered === false;
+    const params = { iso2: req.destination.country, guidance: HMRC_OVERSEAS_GOODS };
     unknowns.push({
-      code: "GB_SELLER_VAT_REGISTRATION_REQUIRED",
+      ...(req.gbSellerVatRegistered === false
+        ? warn("GB_SELLER_VAT_REGISTRATION_REQUIRED:not_registered", params)
+        : warn("GB_SELLER_VAT_REGISTRATION_REQUIRED:unstated", params)),
       field: "gbSellerVatRegistered",
-      severity: stated ? "blocking" : "warning",
-      verification: "unverified",
-      message: `This GB consignment has an intrinsic value of GBP 135 or less. UK VAT is due on the sale, not on import: HMRC says the seller must register for UK VAT, charge the VAT and account for it (VATA 1994, s 7(5B) and Sch 1A; ${HMRC_OVERSEAS_GOODS}). No VAT is chargeable on the importation of these goods (s 37(A1)), and HMRC guidance describes no way for a carrier to account for this VAT on the seller's behalf. ${stated ? "The request says the seller is not registered for UK VAT." : "The request does not say whether the seller is registered for UK VAT; pass gbSellerVatRegistered: true if it is."}`,
     });
   }
 
@@ -593,10 +592,84 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   // Step 4: Parcel-level duty & VAT de minimis checks (intrinsic / cif)
   let parcelDutyDeMinimis = false;
   let parcelVatDeMinimis = false;
+  // Messages that state a destination's rules are unverified unless its page has claim-level
+  // evidence for them.
+  const destVerification =
+    destRule && COUNTRY_EVIDENCE[destRule.iso2] ? {} : { verification: "unverified" as const };
+
+  // A relief's conditions besides its amount: who may claim it and which goods it excludes.
+  const excludedFromRelief = new Map<string, { reliefs: string[]; prefixes: string[] }>();
+  const unclassifiedForRelief = new Set<string>();
+  const reliefConditionsMet = (threshold: DeMinimisThreshold, name: string): boolean => {
+    if (threshold.appliesToBuyerTypes && !threshold.appliesToBuyerTypes.includes(req.buyerType)) {
+      return false;
+    }
+    const prefixes = threshold.excludedHsPrefixes ?? [];
+    let met = true;
+    for (const l of prepared) {
+      if (prefixes.length > 0 && !l.hs6) unclassifiedForRelief.add(l.id);
+      const hit = prefixes.filter((prefix) => l.hs6?.startsWith(prefix));
+      if (hit.length === 0) continue;
+      const entry = excludedFromRelief.get(l.id) ?? { reliefs: [], prefixes: [] };
+      entry.reliefs.push(name);
+      entry.prefixes.push(...hit);
+      excludedFromRelief.set(l.id, entry);
+      met = false;
+    }
+    return met;
+  };
+  const appliedReliefs: DeMinimisThreshold[] = [];
+
+  const standardRateNotYetEffective = Boolean(
+    destRule?.standardRateEffectiveFrom && effectiveAt < destRule.standardRateEffectiveFrom,
+  );
+
+  if (standardRateNotYetEffective && destRule) {
+    unknowns.push({
+      ...warn("HISTORICAL_RULES_NOT_MODELLED:dest_vat", {
+        iso2: destRule.iso2,
+        taxName: destRule.taxName,
+        standardRatePct: destRule.standardRatePct,
+        effectiveFrom: destRule.standardRateEffectiveFrom ?? "",
+        effectiveAt,
+      }),
+      field: "asOf",
+      verification: "unverified",
+    });
+  }
+
+  const isUndatedHistoricalRelief = (t: DeMinimisThreshold | null) =>
+    Boolean(destRule && t && effectiveAt < destRule.readDate && !t.effectiveFrom && !t.effectiveTo);
 
   if (!isDomestic && destRule) {
-    const dutyThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
-    if (dutyThreshold && !euLowValueActive && dutyThreshold.basis !== "tax_amount") {
+    const rawDutyThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
+    const rawVatThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
+    const dutyThresholdUndated = isUndatedHistoricalRelief(rawDutyThreshold);
+    const vatThresholdUndated = isUndatedHistoricalRelief(rawVatThreshold);
+    if (dutyThresholdUndated || vatThresholdUndated) {
+      unknowns.push({
+        ...(standardRateNotYetEffective
+          ? warn("HISTORICAL_RULES_NOT_MODELLED:de_minimis_blocking", {
+              effectiveAt,
+              iso2: destRule.iso2,
+              readDate: destRule.readDate,
+            })
+          : warn("HISTORICAL_RULES_NOT_MODELLED:de_minimis", {
+              effectiveAt,
+              iso2: destRule.iso2,
+              readDate: destRule.readDate,
+            })),
+        field: "asOf",
+        verification: "unverified",
+      });
+    }
+    const dutyThreshold = dutyThresholdUndated ? null : rawDutyThreshold;
+    if (
+      dutyThreshold &&
+      !euLowValueActive &&
+      dutyThreshold.basis !== "tax_amount" &&
+      reliefConditionsMet(dutyThreshold, "duty")
+    ) {
       const basisVal =
         dutyThreshold.basis === "cif"
           ? subtotalAfterDiscount + totalShipping
@@ -604,17 +677,26 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const basisConverted = convertMoney(basisVal, currency, dutyThreshold.currency, fxRates);
       if (basisConverted <= dutyThreshold.amount) {
         parcelDutyDeMinimis = true;
+        appliedReliefs.push(dutyThreshold);
+        const dutyConditional =
+          Boolean(dutyThreshold.requiresPersonalUse) ||
+          (Boolean(dutyThreshold.excludedHsPrefixes) && unclassifiedForRelief.size > 0);
         trace.push({
           step: "duty_de_minimis",
-          description: `Parcel value is within ${destRule.iso2} duty de minimis (${dutyThreshold.basis}).`,
+          description: `Parcel value is within ${destRule.iso2} duty de minimis (${dutyThreshold.basis}).${dutyThreshold.requiresPersonalUse ? " Conditional on customs accepting the consignment as a personal import for own use in a reasonable quantity." : ""}${dutyThreshold.excludedHsPrefixes && unclassifiedForRelief.size > 0 ? " Conditional on unclassified lines not containing excluded goods." : ""}`,
           sourceUrl: destRule.sourceUrl,
           readDate: destRule.readDate,
+          ...(dutyConditional ? { verification: "unverified" as const } : {}),
         });
       }
     }
 
-    const vatThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
-    if (vatThreshold && vatThreshold.basis !== "tax_amount") {
+    const vatThreshold = vatThresholdUndated ? null : rawVatThreshold;
+    if (
+      vatThreshold &&
+      vatThreshold.basis !== "tax_amount" &&
+      reliefConditionsMet(vatThreshold, destRule.taxName)
+    ) {
       const basisVal =
         vatThreshold.basis === "cif"
           ? subtotalAfterDiscount + totalShipping
@@ -622,13 +704,76 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       const basisConverted = convertMoney(basisVal, currency, vatThreshold.currency, fxRates);
       if (basisConverted <= vatThreshold.amount) {
         parcelVatDeMinimis = true;
+        appliedReliefs.push(vatThreshold);
         trace.push({
           step: "vat_de_minimis",
-          description: `Parcel value is within ${destRule.iso2} ${destRule.taxName} de minimis (${vatThreshold.basis}).`,
+          description: `Parcel value is within ${destRule.iso2} ${destRule.taxName} de minimis (${vatThreshold.basis}).${vatThreshold.requiresPersonalUse ? " Conditional on customs accepting the consignment as a personal import for own use in a reasonable quantity." : ""}`,
           sourceUrl: destRule.sourceUrl,
           readDate: destRule.readDate,
         });
       }
+    }
+
+    if (excludedFromRelief.size > 0) {
+      const entries = [...excludedFromRelief.values()];
+      const reliefs = [...new Set(entries.flatMap((e) => e.reliefs))].join(" and ");
+      const prefixes = [...new Set(entries.flatMap((e) => e.prefixes))].join(", ");
+      unknowns.push({
+        ...warn("DE_MINIMIS_EXCLUDED_GOODS", {
+          lines: [...excludedFromRelief.keys()].join(", "),
+          prefixes,
+          iso2: destRule.iso2,
+          reliefs,
+        }),
+        field: "items",
+        ...(destVerification.verification ? { verification: destVerification.verification } : {}),
+      });
+    }
+
+    const unclassified = [...unclassifiedForRelief].filter((id) => !excludedFromRelief.has(id));
+    if (unclassified.length > 0 && appliedReliefs.some((t) => t.excludedHsPrefixes)) {
+      unknowns.push({
+        ...warn("DE_MINIMIS_EXCLUSION_NOT_EVALUATED", {
+          lines: unclassified.join(", "),
+          iso2: destRule.iso2,
+        }),
+        field: "items",
+        ...(destVerification.verification ? { verification: destVerification.verification } : {}),
+      });
+    }
+
+    if (effectiveDiscount > 0 && appliedReliefs.some((t) => t.someDiscountsNotDeducted)) {
+      unknowns.push({
+        ...warn("DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT", {
+          iso2: destRule.iso2,
+        }),
+        field: "discount",
+        ...(destVerification.verification ? { verification: destVerification.verification } : {}),
+      });
+    }
+
+    if (appliedReliefs.some((t) => t.requiresPersonalUse)) {
+      unknowns.push({
+        ...warn("DE_MINIMIS_PERSONAL_USE_NOT_EVALUATED", {
+          iso2: destRule.iso2,
+        }),
+        field: "items",
+        ...(destVerification.verification ? { verification: destVerification.verification } : {}),
+      });
+    }
+
+    const appliedWindows = appliedReliefs.flatMap((t) =>
+      t.aggregatesShipmentsWithinHours ? [t.aggregatesShipmentsWithinHours] : [],
+    );
+    if (appliedWindows.length > 0) {
+      unknowns.push({
+        ...warn("SPLIT_CONSIGNMENT_NOT_EVALUATED", {
+          iso2: destRule.iso2,
+          hours: Math.max(...appliedWindows),
+        }),
+        field: "items",
+        ...(destVerification.verification ? { verification: destVerification.verification } : {}),
+      });
     }
   }
 
@@ -654,6 +799,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const lineOutputs: QuoteLineOutput[] = [];
   /** Lines whose rate a vertical or a goods-rate rule decided: no generic reduced-rate warning. */
   const taxRateOverridden = new Set<string>();
+  let importBaseLines = 0;
+  let domesticGrossLines = 0;
+  let vatTaxAmountWaived = false;
 
   for (let i = 0; i < prepared.length; i++) {
     const line = prepared[i];
@@ -679,12 +827,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           nationalCode = entry.nationalCode;
         } else {
           unknowns.push({
-            code: "MISSING_TARIFF_CELL",
+            ...warn("MISSING_TARIFF_CELL:eu_low_value", {
+              hs6: line.hs6,
+              jurisdiction: destRule.tariffJurisdiction,
+              date: effectiveAt,
+            }),
             lineId: line.id,
             field: "hs6",
-            message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}. The EUR 3 per-item duty was applied, but the code and any preferential rate that would replace it outside IOSS could not be checked.`,
-            severity: "warning",
-            verification: "unverified",
           });
         }
       }
@@ -704,10 +853,8 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       lineDuty = 0;
       if (destRule && !destRule.tariffJurisdiction) {
         unknowns.push({
-          code: "UNSUPPORTED_TARIFF_JURISDICTION",
+          ...warn("UNSUPPORTED_TARIFF_JURISDICTION", { iso2: destRule.iso2 }),
           lineId: line.id,
-          message: `No full tariff schedule loaded for ${destRule.iso2}; duty rate could not be calculated.`,
-          severity: "warning",
         });
       }
     } else {
@@ -717,11 +864,13 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         dutyMethod = "unknown";
         lineDuty = 0;
         unknowns.push({
-          code: "MISSING_TARIFF_CELL",
+          ...warn("MISSING_TARIFF_CELL", {
+            hs6: line.hs6,
+            jurisdiction: destRule.tariffJurisdiction,
+            date: effectiveAt,
+          }),
           lineId: line.id,
           field: "hs6",
-          message: `HS6 ${line.hs6} not found in ${destRule.tariffJurisdiction} tariff schedule effective ${effectiveAt}.`,
-          severity: "warning",
         });
       } else {
         nationalCode = tariffEntry.nationalCode;
@@ -771,11 +920,12 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         if (destRule.tariffJurisdiction === "US") {
           if (!line.originCountry) {
             unknowns.push({
-              code: "US_CH99_ORIGIN_REQUIRED",
+              ...warn("US_CH99_ORIGIN_REQUIRED", {
+                jurisdiction: destRule.tariffJurisdiction,
+                line: line.id,
+              }),
               lineId: line.id,
               field: "originCountry",
-              message: `US Chapter 99 origin surcharges cannot be evaluated for line ${line.id} without originCountry.`,
-              severity: "blocking",
             });
           } else {
             const ch99Rules = getActiveUsCh99Rules(pack, line.originCountry, line.hs6, effectiveAt);
@@ -847,7 +997,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
 
     // Import VAT / GST
-    let importTaxRatePct = destRule?.standardRatePct ?? 0;
+    let importTaxRatePct = standardRateNotYetEffective ? 0 : (destRule?.standardRatePct ?? 0);
     if (rawItem.vertical && destRule) {
       const vPack = getVerticalPack(rawItem.vertical);
       const override = vPack?.taxOverride?.(rawItem, destContext);
@@ -901,13 +1051,17 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       }
       if (goodsRate.possible.length > 0) {
         unknowns.push({
-          code: "REDUCED_VAT_RATE_CONDITIONAL",
+          ...warn("REDUCED_VAT_RATE_CONDITIONAL", {
+            line: line.id,
+            taxName: destRule.taxName,
+            standardRatePct: importTaxRatePct,
+            iso2: destRule.iso2,
+            possible: goodsRate.possible
+              .map(({ rule, unless }) => `${rule.ratePct}% on ${rule.goods} if ${unless}`)
+              .join("; "),
+          }),
           lineId: line.id,
           field: "items",
-          severity: "warning",
-          message: `Line ${line.id} was charged ${destRule.taxName} at ${importTaxRatePct}%. A lower ${destRule.iso2} rate applies only in cases the request does not establish: ${goodsRate.possible
-            .map(({ rule, unless }) => `${rule.ratePct}% on ${rule.goods} if ${unless}`)
-            .join("; ")}.`,
           claims: goodsRate.possible.flatMap(({ rule }) => ruleClaims(destRule.iso2, rule)),
         });
       }
@@ -918,6 +1072,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     if (destRule && !parcelVatDeMinimis && importTaxRatePct > 0) {
       if (isDomestic && rawItem.taxMode === "gross") {
         // Domestic gross price already includes local VAT
+        domesticGrossLines++;
         lineImportTax = 0;
       } else if (isIossLine(line)) {
         // VAT on the sale, not on the importation: the consideration charged to the customer
@@ -941,6 +1096,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           );
         }
       } else {
+        importBaseLines++;
         let taxBase: number;
         switch (destRule.valuationBase) {
           case "cif_plus_duty":
@@ -986,7 +1142,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   // Step 6: Parcel-level tax_amount de minimis (e.g., Switzerland CHF 5 minimum collection threshold)
   if (!isDomestic && destRule) {
-    const dutyTaxAmountThreshold = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
+    const rawDutyTaxAmount = activeThreshold(destRule.deMinimis.dutyRelief, effectiveAt);
+    const dutyTaxAmountThreshold = isUndatedHistoricalRelief(rawDutyTaxAmount)
+      ? null
+      : rawDutyTaxAmount;
     if (dutyTaxAmountThreshold && dutyTaxAmountThreshold.basis === "tax_amount") {
       const totalDutyMinor = lineOutputs.reduce((acc, l) => acc + l.duty.amount, 0);
       if (totalDutyMinor > 0) {
@@ -1011,7 +1170,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
       }
     }
 
-    const vatTaxAmountThreshold = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
+    const rawVatTaxAmount = activeThreshold(destRule.deMinimis.vatRelief, effectiveAt);
+    const vatTaxAmountThreshold = isUndatedHistoricalRelief(rawVatTaxAmount)
+      ? null
+      : rawVatTaxAmount;
     if (vatTaxAmountThreshold && vatTaxAmountThreshold.basis === "tax_amount") {
       const totalVatMinor = lineOutputs.reduce((acc, l) => acc + l.importTax.amount, 0);
       if (totalVatMinor > 0) {
@@ -1022,6 +1184,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           fxRates,
         );
         if (vatInThresholdCurr <= vatTaxAmountThreshold.amount) {
+          vatTaxAmountWaived = true;
           for (const l of lineOutputs) {
             l.importTax = money(0, currency);
           }
@@ -1044,12 +1207,44 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.salesVat.amount > 0),
   );
   if (destRule && standardRateLines.length > 0 && importReducedRates.length > 0) {
+    const historicalReducedScope = effectiveAt < destRule.readDate;
     unknowns.push({
-      code: "REDUCED_VAT_RATE_NOT_EVALUATED",
+      ...(historicalReducedScope
+        ? warn("REDUCED_VAT_RATE_NOT_EVALUATED:historical", {
+            lines: standardRateLines.map((l) => l.id).join(", "),
+            taxName: destRule.taxName,
+            iso2: destRule.iso2,
+            standardRatePct: destRule.standardRatePct,
+            effectiveAt,
+            readDate: destRule.readDate,
+          })
+        : warn("REDUCED_VAT_RATE_NOT_EVALUATED", {
+            lines: standardRateLines.map((l) => l.id).join(", "),
+            taxName: destRule.taxName,
+            iso2: destRule.iso2,
+            standardRatePct: destRule.standardRatePct,
+            reducedRates: importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; "),
+          })),
       field: "items",
-      severity: "warning",
       verification: "unverified",
-      message: `Lines ${standardRateLines.map((l) => l.id).join(", ")} were charged ${destRule.taxName} at the ${destRule.iso2} standard rate (${destRule.standardRatePct}%). ${destRule.iso2} also has reduced rates for imported goods that the quote does not evaluate: ${importReducedRates.map((r) => `${r.ratePct}% (${r.scope})`).join("; ")}. Check whether one applies to these goods.`,
+    });
+  }
+
+  // Import taxes the engine does not compute, unless an applied relief exempts the consignment
+  // from all of them.
+  if (
+    destRule?.otherImportTaxes &&
+    !isDomestic &&
+    !appliedReliefs.some((t) => t.coversOtherImportTaxes)
+  ) {
+    unknowns.push({
+      ...warn("OTHER_IMPORT_TAXES_NOT_EVALUATED", {
+        iso2: destRule.iso2,
+        taxes: destRule.otherImportTaxes.join(" and "),
+        taxName: destRule.taxName,
+      }),
+      field: "items",
+      ...(destVerification.verification ? { verification: destVerification.verification } : {}),
     });
   }
 
@@ -1161,22 +1356,51 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     if (brokerageContractualMinor > 0) expectedAtImport.push("brokerage_contractual");
   }
 
-  // Name the base actually used: VAT on the sale (IOSS, GB low-value) has no import valuation base.
+  // Name the base actually used: VAT on the sale (IOSS, GB low-value), VAT de minimis relief,
+  // or domestic/intra-EU gross pricing do not use the import valuation base.
   const salesVatLines = prepared.filter((l) => isIossLine(l) || gbSellerOwesVat).length;
   const vatBaseSummary = gbReverseCharge
     ? "reverse-charged by the customer under VATA 1994, s 7AA, no import VAT"
-    : salesVatLines === 0
-      ? `base: ${destRule?.valuationBase}`
-      : salesVatLines === prepared.length
-        ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
-        : `VAT on the sale for IOSS lines; import VAT base for the others: ${destRule?.valuationBase}`;
+    : vatTaxAmountWaived
+      ? "waived under VAT minimum collection threshold, no import VAT"
+      : parcelVatDeMinimis
+        ? "exempt under VAT de minimis relief, no import VAT"
+        : domesticGrossLines === prepared.length && prepared.length > 0
+          ? "domestic/intra-EU gross price assumed to include local VAT, no import VAT"
+          : salesVatLines === prepared.length && prepared.length > 0
+            ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
+            : importBaseLines === 0
+              ? "no import VAT charged"
+              : isDomestic
+                ? domesticGrossLines > 0
+                  ? `domestic/intra-EU gross lines assumed to include local VAT; engine-estimated base for net lines: ${destRule?.valuationBase}`
+                  : `domestic/intra-EU engine-estimated base: ${destRule?.valuationBase}`
+                : salesVatLines > 0
+                  ? `VAT on the sale for IOSS lines; estimated import VAT base for the others: ${destRule?.valuationBase}`
+                  : `estimated import base: ${destRule?.valuationBase}`;
   if (destRule) {
-    trace.push({
-      step: "destination_tax_summary",
-      description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, ${vatBaseSummary}) under ${req.incoterms}.`,
-      sourceUrl: destRule.sourceUrl,
-      readDate: destRule.readDate,
-    });
+    if (standardRateNotYetEffective) {
+      trace.push({
+        step: "destination_tax_summary",
+        description: `Historical ${destRule.name} (${destRule.iso2}) ${destRule.taxName} calculation for ${effectiveAt} is unsupported: the loaded ${destRule.standardRatePct}% rate took effect on ${destRule.standardRateEffectiveFrom}.`,
+        readDate: destRule.readDate,
+        verification: "unverified",
+      });
+    } else {
+      trace.push({
+        step: "destination_tax_summary",
+        description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, ${vatBaseSummary}) under ${req.incoterms}.`,
+        sourceUrl: destRule.sourceUrl,
+        readDate: destRule.readDate,
+        ...(salesVatLines > 0 ||
+        gbReverseCharge ||
+        vatTaxAmountWaived ||
+        isDomestic ||
+        importBaseLines === 0
+          ? { verification: "unverified" as const }
+          : {}),
+      });
+    }
   }
 
   return {
