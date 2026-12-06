@@ -250,7 +250,7 @@
       ]
     },
     "RO.vat.standard.import": {
-      "label": "Import VAT is charged on imports of goods into Romania.",
+      "label": "Romania's 21% standard VAT rate applies to taxable imports of goods into Romania (the rate for importing goods is the rate for supplying the same goods in Romania).",
       "display": "Yes",
       "kind": "fact",
       "binds": [
@@ -259,7 +259,14 @@
           "equals": true
         }
       ],
-      "mustQuote": [["operațiune impozabilă și importul de bunuri efectuat în România"]],
+      "mustQuote": [
+        ["operațiune impozabilă și importul de bunuri efectuat în România"],
+        ["Cota standard se aplică asupra bazei de impozitare"],
+        ["21%"],
+        [
+          "Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun"
+        ]
+      ],
       "evidence": [
         {
           "sourceId": "ro-codul-fiscal",
@@ -267,6 +274,22 @@
           "quote": "(2) Este, de asemenea, operațiune impozabilă și importul de bunuri efectuat în România de orice persoană, dacă locul importului este în România, potrivit art. 277",
           "emphasis": ["operațiune impozabilă și importul de bunuri efectuat în România"],
           "translation": "(2) The import of goods into Romania by any person is also a taxable transaction, where the place of import is in Romania under art 277"
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (1)",
+          "quote": "(1) Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "emphasis": ["Cota standard se aplică asupra bazei de impozitare", "21%"],
+          "translation": "(1) The standard rate applies to the taxable amount for taxable transactions that are not exempt from tax or subject to the reduced rate, and its level is 21%."
+        },
+        {
+          "sourceId": "ro-codul-fiscal",
+          "pinpoint": "art 291 alin (7)",
+          "quote": "(7) Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun.",
+          "emphasis": [
+            "Cota aplicabilă pentru importul de bunuri este cota aplicabilă pe teritoriul României pentru livrarea aceluiași bun"
+          ],
+          "translation": "(7) The rate applicable to the import of goods is the rate applicable on the territory of Romania to the supply of the same goods."
         }
       ]
     },

@@ -191,9 +191,12 @@ export function claimsForOutput(
   if (!doc) return [];
   const seen = new Set<string>();
   const links: ClaimLink[] = [];
+  const isDomesticSummary =
+    stepOrCode === "destination_tax_summary" && Boolean(description?.includes("domestic/intra-EU"));
   for (const path of outputPaths(stepOrCode, description) ?? []) {
     for (const [id, claim] of Object.entries(doc.claims)) {
       if (seen.has(id)) continue;
+      if (isDomesticSummary && path === "country.valuationBase" && claim.kind === "fact") continue;
       if (claim.binds.some((b) => b.path === path || b.path.startsWith(`${path}.`))) {
         seen.add(id);
         links.push({

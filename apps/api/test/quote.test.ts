@@ -970,6 +970,11 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.totals.importTax.amount).toBe(0);
     expect(res.trace.some((t) => t.step === "vat_tax_amount_de_minimis")).toBe(true);
     expect(res.unknowns.some((u) => u.code === "REDUCED_VAT_RATE_NOT_EVALUATED")).toBe(false);
+    const taxSummary = res.trace.find((t) => t.step === "destination_tax_summary");
+    expect(taxSummary?.description).toContain(
+      "waived under VAT minimum collection threshold, no import VAT",
+    );
+    expect(taxSummary?.description).not.toContain("cif_plus_duty");
   });
 
   it("flags historical Romania VAT dates before 2025-08-01 instead of applying 21%", () => {

@@ -523,6 +523,75 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(intraEuSummary?.description).not.toContain("cif_plus_duty");
     expect(intraEuSummary?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate"]);
     expect(intraEuSummary?.verification).toBe("unverified");
+
+    // Net and mixed-price intra-EU quotes (DE -> RO) must describe the engine estimate and omit
+    // the statutory import-base claim (RO.vat.base).
+    for (const [label, items] of [
+      [
+        "net",
+        [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "DE",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+            taxMode: "net",
+          },
+        ],
+      ],
+      [
+        "mixed",
+        [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "DE",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+            taxMode: "gross",
+          },
+          {
+            id: "l2",
+            hs6: "610910",
+            originCountry: "DE",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+            taxMode: "net",
+          },
+        ],
+      ],
+    ] as const) {
+      const resIntra = await app.request("/v1/customs/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          asOf: "2026-12-05",
+          origin: { country: "DE" },
+          destination: { country: "RO" },
+          incoterms: "DDP",
+          buyerType: "B2C",
+          currency: "EUR",
+          items,
+        }),
+      });
+      const bIntra = (await resIntra.json()) as {
+        trace: {
+          step?: string;
+          description?: string;
+          verification?: string;
+          claims?: { id: string }[];
+        }[];
+      };
+      const summary = bIntra.trace.find((t) => t.step === "destination_tax_summary");
+      expect(summary?.description, label).toContain("domestic/intra-EU");
+      expect(summary?.description, label).toContain("engine-estimated base");
+      expect(
+        summary?.claims?.map((c) => c.id),
+        label,
+      ).toEqual(["RO.vat.standard.rate", "RO.vat.engineBase"]);
+      expect(summary?.verification, label).toBe("unverified");
+    }
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

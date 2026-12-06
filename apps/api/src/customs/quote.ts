@@ -803,6 +803,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const taxRateOverridden = new Set<string>();
   let importBaseLines = 0;
   let domesticGrossLines = 0;
+  let vatTaxAmountWaived = false;
 
   for (let i = 0; i < prepared.length; i++) {
     const line = prepared[i];
@@ -1130,6 +1131,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           fxRates,
         );
         if (vatInThresholdCurr <= vatTaxAmountThreshold.amount) {
+          vatTaxAmountWaived = true;
           for (const l of lineOutputs) {
             l.importTax = money(0, currency);
           }
@@ -1293,19 +1295,23 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const salesVatLines = prepared.filter((l) => isIossLine(l) || gbSellerOwesVat).length;
   const vatBaseSummary = gbReverseCharge
     ? "reverse-charged by the customer under VATA 1994, s 7AA, no import VAT"
-    : parcelVatDeMinimis
-      ? "exempt under VAT de minimis relief, no import VAT"
-      : domesticGrossLines === prepared.length && prepared.length > 0
-        ? "domestic/intra-EU gross price assumed to include local VAT, no import VAT"
-        : salesVatLines === prepared.length && prepared.length > 0
-          ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
-          : importBaseLines === 0
-            ? "no import VAT charged"
-            : salesVatLines > 0
-              ? `VAT on the sale for IOSS lines; estimated import VAT base for the others: ${destRule?.valuationBase}`
-              : domesticGrossLines > 0
-                ? `domestic/intra-EU gross lines assumed to include local VAT; estimated import VAT base for net lines: ${destRule?.valuationBase}`
-                : `estimated import base: ${destRule?.valuationBase}`;
+    : vatTaxAmountWaived
+      ? "waived under VAT minimum collection threshold, no import VAT"
+      : parcelVatDeMinimis
+        ? "exempt under VAT de minimis relief, no import VAT"
+        : domesticGrossLines === prepared.length && prepared.length > 0
+          ? "domestic/intra-EU gross price assumed to include local VAT, no import VAT"
+          : salesVatLines === prepared.length && prepared.length > 0
+            ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
+            : importBaseLines === 0
+              ? "no import VAT charged"
+              : isDomestic
+                ? domesticGrossLines > 0
+                  ? `domestic/intra-EU gross lines assumed to include local VAT; engine-estimated base for net lines: ${destRule?.valuationBase}`
+                  : `domestic/intra-EU engine-estimated base: ${destRule?.valuationBase}`
+                : salesVatLines > 0
+                  ? `VAT on the sale for IOSS lines; estimated import VAT base for the others: ${destRule?.valuationBase}`
+                  : `estimated import base: ${destRule?.valuationBase}`;
   if (destRule) {
     if (standardRateNotYetEffective) {
       trace.push({
@@ -1320,7 +1326,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         description: `Evaluated ${destRule.name} (${destRule.iso2}) ${destRule.taxName} (${destRule.standardRatePct}%, ${vatBaseSummary}) under ${req.incoterms}.`,
         sourceUrl: destRule.sourceUrl,
         readDate: destRule.readDate,
-        ...(salesVatLines > 0 || gbReverseCharge || domesticGrossLines > 0 || importBaseLines === 0
+        ...(salesVatLines > 0 ||
+        gbReverseCharge ||
+        vatTaxAmountWaived ||
+        isDomestic ||
+        importBaseLines === 0
           ? { verification: "unverified" as const }
           : {}),
       });
