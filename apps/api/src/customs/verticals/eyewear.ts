@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { guideClaimLinks, guidePageUrl } from "../evidence-pack.js";
 import type { Blocker, CarrierHint, QuoteItemInput, RequiredDocument } from "../schemas.js";
 import { warn } from "../warnings.js";
 import type {
@@ -94,6 +95,68 @@ export function classifyEyewear(rawAttrs: unknown): VerticalClassification {
   }
 }
 
+const FDA_GUIDE = "us-fda-eyewear";
+
+/**
+ * Categories the guide proves are eyeglasses or sunglasses under 21 CFR 801.410(c)(1). Reading
+ * glasses are left out: the guide cites no classification of them (21 CFR 886.5840).
+ */
+const FITTED_EYEWEAR = new Set<EyewearAttrs["category"]>(["rx_spectacles", "sunglasses"]);
+
+export function isPrescriptionEyewear(attrs: EyewearAttrs): boolean {
+  return (
+    attrs.isPrescription === true ||
+    attrs.category === "rx_spectacles" ||
+    attrs.category === "rx_lenses" ||
+    attrs.category === "rx_inserts"
+  );
+}
+
+/**
+ * Guide claims that prove a category's product code, or null where the guide leaves the mapping
+ * open: frames sold alone (the frame's purpose is not in the attributes), complete prescription
+ * eyeglasses (a frame and lenses, two codes), inserts, goggles, reading glasses, and clear
+ * non-prescription lenses.
+ */
+export function productCodeClaims(attrs: EyewearAttrs, code: string): string[] | null {
+  if (attrs.category === "rx_lenses" && code === "HQG") {
+    return ["cls.rxlens.code", "cls.map.rxlenses", "cls.rxlens.class", "cls.rxlens.510k"];
+  }
+  const sunLens = attrs.lensTint === "tinted" || attrs.lensTint === "photochromic";
+  if (attrs.category === "sunglasses" && !attrs.isPrescription && sunLens && code === "HQY") {
+    return ["cls.sun.code", "cls.map.sunglasses", "cls.sun.class", "cls.sun.510k"];
+  }
+  return null;
+}
+
+/** Links an output to guide claims, or labels it unverified and keeps its legacy source. */
+function proofOf(
+  claimIds: string[] | null,
+  legacySourceUrl: string,
+): Pick<CarrierHint, "sourceUrl" | "claims" | "verification"> {
+  if (!claimIds) return { sourceUrl: legacySourceUrl, verification: "unverified" };
+  const claims = guideClaimLinks(FDA_GUIDE, claimIds);
+  return { sourceUrl: claims[0]?.url, claims };
+}
+
+/** How 21 CFR 801.410(c)(3) has the lenses tested, as far as the attributes tell. */
+function lensTesting(attrs: EyewearAttrs): { rule: string; claims: string[] } {
+  const glassRule =
+    "each finished glass lens for prescription use individually, apart from raised multifocal and certain special lenses, and laminated glass lenses by sampling";
+  const batchRule = "a statistically significant sample of lenses from each production batch";
+  if (!isPrescriptionEyewear(attrs)) return { rule: batchRule, claims: ["imp.batch"] };
+  if (attrs.lensMaterial === "glass") {
+    return { rule: glassRule, claims: ["imp.glass", "imp.special", "imp.batch"] };
+  }
+  if (attrs.lensMaterial === undefined) {
+    return {
+      rule: `for glass lenses, ${glassRule}; for other lenses, ${batchRule}`,
+      claims: ["imp.glass", "imp.special", "imp.batch"],
+    };
+  }
+  return { rule: batchRule, claims: ["imp.batch"] };
+}
+
 function isMedicalDeviceEyewear(attrs: EyewearAttrs): boolean {
   return (
     attrs.category === "rx_spectacles" ||
@@ -132,7 +195,7 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
     const destCountry = shipment.destination.country.toUpperCase();
     const isEuDest = shipment.destination.tariffJurisdiction === "EU";
 
-    // --- US FDA Class 1 Ophthalmic Device & Drop Ball Rules ---
+    // --- US FDA rules, linked to the evidenced guide where it proves them ---
     if (destCountry === "US") {
       const productCodeKey = resolveFdaProductCode(attrs);
       const fdaRecord = fdaOverlay.productCodes[productCodeKey];
@@ -143,17 +206,21 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
           label: "FDA Product Code (Class 1, 510(k)-exempt)",
           value: `${fdaRecord.productCode} (${fdaRecord.regulationNumber} — ${fdaRecord.deviceName})`,
           citation: fdaRecord.regulationNumber,
-          sourceUrl: fdaOverlay.sourceUrl,
+          ...proofOf(productCodeClaims(attrs, productCodeKey), fdaOverlay.sourceUrl),
         });
 
+        // No evidenced source states this code; kept until the guide proves or drops it.
         carrierHints.push({
           code: "US_FDA_INTENDED_USE",
           label: "FDA Intended Use Code",
           value: "081.001 (Standard Medical Device Import — Class 1 Exempt)",
           citation: fdaRecord.regulationNumber,
           sourceUrl: fdaOverlay.sourceUrl,
+          verification: "unverified",
         });
 
+        // Who must register when a seller outside the US ships to consumers is an open question
+        // in the guide, so this blocker is not proven for every seller.
         if (!shipment.merchantCompliance?.fdaEstablishmentRegistration) {
           blockers.push({
             ...warn("US_FDA_ESTABLISHMENT_REGISTRATION_MISSING", {
@@ -162,25 +229,35 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
             }),
             lineId: item.id,
             citation: "21 CFR Part 807",
-            sourceUrl: fdaOverlay.sourceUrl,
+            sourceUrl: `${guidePageUrl(FDA_GUIDE)}#registration`,
+            verification: "unverified",
           });
         }
 
         if (fdaRecord.dropBallRequired) {
-          const isGlass = attrs.lensMaterial === "glass";
-          const testingRule = isGlass
-            ? "Individual lens testing required for glass lenses (21 CFR 801.410(c)(3))."
-            : "Statistical batch testing permitted for plastic/polycarbonate/Trivex lenses (21 CFR 801.410(c)(3)).";
-
+          const testing = lensTesting(attrs);
+          const fitted = FITTED_EYEWEAR.has(attrs.category);
           requiredDocuments.push({
             code: "FDA_DROP_BALL_CERT",
-            name: "FDA Drop Ball Impact Resistance Certificate (21 CFR 801.410)",
+            name: "Impact-resistance test results for the lenses (21 CFR 801.410)",
             required: true,
-            reason: `${fdaRecord.deviceName} (${fdaRecord.productCode}) requires impact-resistance certification. ${testingRule}`,
+            reason:
+              `Eyeglasses and sunglasses must be fitted with impact-resistant lenses, and the lenses must be tested: ${testing.rule}. ` +
+              "An importer for resale counts as the lens manufacturer and must make the test results available to FDA on request. " +
+              "The ACE filer must send an Affirmation of Compliance for impact-resistant lenses. " +
+              "FDA guidance says a certificate should accompany each lot.",
             citation: fdaOverlay.dropBallRegulation.citation,
-            sourceUrl: fdaOverlay.dropBallRegulation.sourceUrl,
+            // Proven only for complete eyeglasses and sunglasses; the guide leaves loose lenses,
+            // inserts and reading glasses open.
+            ...proofOf(
+              fitted
+                ? ["imp.rule", ...testing.claims, "imp.importer", "ent.irc", "imp.certificate"]
+                : null,
+              fdaOverlay.dropBallRegulation.sourceUrl,
+            ),
           });
 
+          // Asking for lot evidence before shipping is our check, not a legal requirement.
           if (!shipment.merchantCompliance?.dropBallLotEvidenceId) {
             blockers.push({
               ...warn("US_FDA_DROP_BALL_EVIDENCE_MISSING", {
@@ -191,6 +268,7 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
               lineId: item.id,
               citation: fdaOverlay.dropBallRegulation.citation,
               sourceUrl: fdaOverlay.dropBallRegulation.sourceUrl,
+              verification: "unverified",
             });
           }
         }

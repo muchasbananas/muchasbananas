@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { archivePath, evidenceKey, type EvidenceRef, viewerPath } from "../../../../../api/src/customs/evidence";
+import ClaimMarks from "../../../components/ClaimMarks.astro";
 import SuggestCorrection from "../../../components/SuggestCorrection.astro";
 import UnverifiedLabel from "../../../components/UnverifiedLabel.astro";
 import Layout from "../../../layouts/Layout.astro";
@@ -89,8 +90,12 @@ if (evidence) {
   }
 }
 
-/** Claims shown in a table cell; their anchor (`#claim-<id>`, linked from API traces) is the cell. */
+/** Claims shown in a table cell or note; their anchor (`#claim-<id>`, linked from API traces) lives there. */
 const tableClaimIds = new Set(evidence?.tables.flatMap((t) => t.rows.flat()) ?? []);
+const noteClaimIds = new Set(evidence?.tables.flatMap((t) => t.notes) ?? []);
+
+/** Quotes keep their own reading direction inside the English page. */
+const textDirection = (language: string) => (language === "he" ? "rtl" : "ltr");
 
 /** Splits a quote into plain and emphasised runs (first occurrence of each emphasis). */
 function quoteRuns(quote: string, emphasis: readonly string[]) {
@@ -169,7 +174,7 @@ const legacyFootnotes = orderedIds
 <Layout
   title={`${country.name} (${country.iso2}) Import VAT, Duty & De Minimis Guide — Muchas Bananas`}
   description={evidence
-    ? `${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base, low-value consignment rules and checkout buyer IDs, each footnoted to a primary source.`
+    ? `${country.name} (${country.iso2}) import ${country.taxName} (${country.standardRatePct}%), valuation base, low-value consignment rules and checkout buyer IDs, each footnoted to an official source or marked as Muchas Bananas policy.`
     : `${country.name} (${country.iso2}) import ${country.taxName}, valuation base, de minimis thresholds and checkout buyer IDs. Unverified: evidence pending.`}
   activeNav="customs"
 >
@@ -183,7 +188,7 @@ const legacyFootnotes = orderedIds
           <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{country.iso2}</span>
           {evidence ? (
             <span class="rounded-full border border-emerald-600/40 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
-              Every value footnoted to a primary source
+              Every value footnoted to an official source or marked as policy
             </span>
           ) : (
             <span class="rounded-full border border-amber-600/40 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
@@ -209,15 +214,11 @@ const legacyFootnotes = orderedIds
             const claim = required(evidence.claims[id], `card claim ${id} not defined`);
             const nums = claimNotes.get(id) ?? [];
             return (
-              <div class="rounded-lg border p-4 scroll-mt-20" id={tableClaimIds.has(id) ? undefined : `claim-${id}`}>
+              <div class="rounded-lg border p-4 scroll-mt-20" id={tableClaimIds.has(id) || noteClaimIds.has(id) ? undefined : `claim-${id}`}>
                 <p class="text-xs text-muted-foreground">{title}</p>
-                <p class={`mt-1 ${claim.display.length > 60 ? "text-xs leading-relaxed" : "text-sm font-semibold"}`}>
+                <p class={`mt-1 ${claim.display.length > 60 ? "text-xs leading-relaxed" : "text-sm font-semibold"}`} data-claim={id}>
                   {claim.display}
-                  {nums.map((n) => (
-                    <sup class="ml-0.5 font-mono text-[10px] font-normal">
-                      <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                    </sup>
-                  ))}
+                  <ClaimMarks claimId={id} kind={claim.kind} notes={nums} />
                 </p>
               </div>
             );
@@ -240,22 +241,12 @@ const legacyFootnotes = orderedIds
                   {table.rows.map((row) => (
                     <tr>
                       {row.map((id, i) => {
-                        const claim = evidence.claims[id];
+                        const claim = required(evidence.claims[id], `cell ${id} not defined`);
                         const nums = claimNotes.get(id) ?? [];
                         return (
-                          <td id={`claim-${id}`} class={`px-4 py-3 scroll-mt-20 ${i === 0 ? "font-medium" : "text-muted-foreground"}`}>
-                            {claim?.display}
-                            {claim?.kind === "policy" ? (
-                              <sup class="ml-0.5 font-mono text-[10px]">
-                                <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
-                              </sup>
-                            ) : (
-                              nums.map((n) => (
-                                <sup class="ml-0.5 font-mono text-[10px]">
-                                  <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                                </sup>
-                              ))
-                            )}
+                          <td id={`claim-${id}`} data-claim={id} class={`px-4 py-3 scroll-mt-20 ${i === 0 ? "font-medium" : "text-muted-foreground"}`}>
+                            {claim.display}
+                            <ClaimMarks claimId={id} kind={claim.kind} notes={nums} />
                           </td>
                         );
                       })}
@@ -267,19 +258,13 @@ const legacyFootnotes = orderedIds
             {table.notes.map((id) => {
               const claim = required(evidence.claims[id], `note ${id} not defined`);
               return (
-                <p class="text-xs text-muted-foreground">
+                <p
+                  id={tableClaimIds.has(id) ? undefined : `claim-${id}`}
+                  class="text-xs text-muted-foreground scroll-mt-20"
+                  data-claim={id}
+                >
                   {claim.display}
-                  {claim.kind === "policy" ? (
-                    <sup class="ml-0.5 font-mono text-[10px]">
-                      <a href="#policy" class="text-muted-foreground hover:text-foreground">[P]</a>
-                    </sup>
-                  ) : (
-                    (claimNotes.get(id) ?? []).map((n) => (
-                      <sup class="ml-0.5 font-mono text-[10px]">
-                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
-                      </sup>
-                    ))
-                  )}
+                  <ClaimMarks claimId={id} kind={claim.kind} notes={claimNotes.get(id) ?? []} />
                 </p>
               );
             })}
@@ -321,10 +306,10 @@ const legacyFootnotes = orderedIds
                           &lt;<a href={cs.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{cs.url}</a>&gt;
                           {` accessed ${longDate(csnap.fetchedAt)}`}:
                         </p>
-                        <blockquote class="leading-relaxed" lang={cs.language}>
-                          &ldquo;{quoteRuns(corr.quote, corr.emphasis).map((r) =>
+                        <blockquote class="leading-relaxed">
+                          <span lang={cs.language} dir={textDirection(cs.language)}>&ldquo;{quoteRuns(corr.quote, corr.emphasis).map((r) =>
                             r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
-                          )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                          )}&rdquo;</span> <span class="text-muted-foreground">(emphasis added)</span>
                         </blockquote>
                         <a href={viewerUrl(corr)} class="underline underline-offset-2 text-muted-foreground">
                           View the correction highlighted in the archived copy (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
@@ -332,10 +317,10 @@ const legacyFootnotes = orderedIds
                       </div>
                     );
                   })}
-                  <blockquote class="border-l-2 pl-3 leading-relaxed" lang={source.language}>
-                    &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
+                  <blockquote class="border-l-2 pl-3 leading-relaxed">
+                    <span lang={source.language} dir={textDirection(source.language)}>&ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
                       r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
-                    )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                    )}&rdquo;</span> <span class="text-muted-foreground">(emphasis added)</span>
                   </blockquote>
                   {ref.translation && (
                     <p class="pl-3 italic text-muted-foreground" lang="en">
@@ -343,15 +328,21 @@ const legacyFootnotes = orderedIds
                     </p>
                   )}
                   <p class="space-x-3">
-                    <a href={viewerUrl(ref)} class="underline underline-offset-2">
-                      View the quote highlighted in the archived copy
-                    </a>
+                    {source.format === "pdf" ? (
+                      <a href={required(shot, `pdf source ${ref.sourceId} requires screenshot`)} target="_blank" rel="noreferrer" class="underline underline-offset-2">
+                        View the highlighted excerpt from the archived PDF
+                      </a>
+                    ) : (
+                      <a href={viewerUrl(ref)} class="underline underline-offset-2">
+                        View the quote highlighted in the archived copy
+                      </a>
+                    )}
                     <span class="text-[11px] text-muted-foreground">
                       fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
-                      <a href={archivePath(snap.sha256)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                      <a href={archivePath(snap.sha256, source.format)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
                     </span>
                   </p>
-                  {shot && (
+                  {shot && source.format !== "pdf" && (
                     <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
                       Screenshot of the highlighted quote
                     </a>

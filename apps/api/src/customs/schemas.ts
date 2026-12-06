@@ -173,11 +173,15 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".admin.ch",
   ".europa.eu",
   ".ris.bka.gv.at",
+  ".legislatie.just.ro",
+  ".anaf.ro",
   ".gov.uk",
   ".usitc.gov",
   ".cbp.gov",
   ".fda.gov",
   ".ecfr.gov",
+  ".govinfo.gov",
+  ".federalregister.gov",
   ".customs.go.jp",
   ".nta.go.jp",
   ".cbsa-asfc.gc.ca",
@@ -211,6 +215,39 @@ export const DeMinimisThresholdSchema = z.object({
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
+  /** Buyer types the relief is open to; absent means every buyer (e.g. own-use imports only). */
+  appliesToBuyerTypes: z.array(BuyerTypeSchema).min(1).optional(),
+  /**
+   * The law restricts the relief to personal / own-use imports in a reasonable non-commercial
+   * quantity. The API only sees `buyerType: "B2C"`, not whether customs will accept the goods and
+   * quantity as personal use, so it warns and leaves relief trace steps conditional/unverified.
+   */
+  requiresPersonalUse: z.literal(true).optional(),
+  /**
+   * HS chapters, headings or subheadings the relief does not cover. The engine applies no
+   * relief to a consignment containing such a line and returns a warning, because whether the
+   * excluded goods count towards the threshold is not modelled.
+   */
+  excludedHsPrefixes: z
+    .array(z.string().regex(/^\d{2,6}$/))
+    .min(1)
+    .optional(),
+  /**
+   * Shipments from the same supplier to the same importer this many hours apart or less are one
+   * consignment. A quote sees one shipment only, so the engine warns when it applies the relief.
+   */
+  aggregatesShipmentsWithinHours: z.number().int().positive().optional(),
+  /**
+   * The relief exempts the consignment from every import tax, including the country's
+   * `otherImportTaxes`, so the engine does not warn about those when it applies the relief.
+   */
+  coversOtherImportTaxes: z.literal(true).optional(),
+  /**
+   * Some discounts (e.g. vouchers or loyalty points) are not deducted from the value tested
+   * against the threshold. The quote cannot tell which kind a request's discount is, so it warns
+   * when it applies the relief to a discounted consignment.
+   */
+  someDiscountsNotDeducted: z.literal(true).optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
@@ -244,6 +281,8 @@ export const CountryVatRuleSchema = z.object({
   tariffJurisdiction: TariffJurisdictionSchema.nullable(),
   taxName: z.string().min(1),
   standardRatePct: z.number().min(0),
+  /** Earliest date from which `standardRatePct` is known to apply, when proven by evidence. */
+  standardRateEffectiveFrom: IsoDateSchema.optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   standardRateCitationIds: z.array(z.string().min(1)).min(1).optional(),
   reducedRates: z.array(ReducedVatEntrySchema).default([]),
@@ -254,6 +293,8 @@ export const CountryVatRuleSchema = z.object({
     vatRelief: DeMinimisThresholdSchema.nullable(),
     simplifiedEntry: DeMinimisThresholdSchema.nullable(),
   }),
+  /** Import taxes besides duty and VAT that the engine does not compute (e.g. Israeli purchase tax). */
+  otherImportTaxes: z.array(z.string().min(1)).min(1).optional(),
   originDeclarationThreshold: MoneyInputSchema.nullable(),
   checkoutBuyerIds: z.array(CheckoutBuyerIdSchema),
   sourceUrl: z.string().url(),
@@ -309,6 +350,14 @@ export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 
 export const VerificationSchema = z.enum(["unverified"]);
 
+/** A claim on an evidenced page (country page or guide) that an output relies on. */
+export const ClaimLinkSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["fact", "policy"]),
+  url: z.string().url(),
+});
+export type ClaimLink = z.infer<typeof ClaimLinkSchema>;
+
 export const TraceStepSchema = z.object({
   step: z.string().min(1),
   lineId: z.string().optional(),
@@ -324,10 +373,8 @@ export const TraceStepSchema = z.object({
    * (AGENTS.md, "Transitional rule: pages not yet migrated").
    */
   verification: VerificationSchema.optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -532,6 +579,10 @@ export const CarrierHintSchema = z.object({
   value: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  /** Present when no evidenced claim proves this output. */
+  verification: VerificationSchema.optional(),
 });
 export type CarrierHint = z.infer<typeof CarrierHintSchema>;
 
@@ -542,6 +593,8 @@ export const RequiredDocumentSchema = z.object({
   reason: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
 
@@ -552,10 +605,9 @@ export const BlockerSchema = z.object({
   remediation: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 

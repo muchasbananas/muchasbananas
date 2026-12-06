@@ -1,4 +1,4 @@
-import { linkResponseToClaims } from "./evidence-pack.js";
+import { claimsForOutput, linkResponseToClaims } from "./evidence-pack.js";
 import { convertMoney } from "./money.js";
 import {
   activeThreshold,
@@ -77,27 +77,51 @@ export function evaluateShipmentRequirements(
         checkoutFields.push(idSpec);
 
         const provided = req.buyerIdsProvided?.[idSpec.field];
+        // Where the evidence marks the rule as our checkout policy, say so instead of
+        // attributing it to the destination's law.
+        const isPolicy = (code: string) => {
+          const claims = claimsForOutput(destRule.iso2, code);
+          return claims.length > 0 && claims.every((c) => c.kind === "policy");
+        };
+        const missingCode = `MISSING_BUYER_ID_${idSpec.field.toUpperCase()}`;
+        const invalidCode = `INVALID_BUYER_ID_${idSpec.field.toUpperCase()}`;
         if (idSpec.required && !provided) {
           blockers.push({
-            ...warn("MISSING_BUYER_ID_{FIELD}", {
-              FIELD: idSpec.field.toUpperCase(),
-              country: destRule.name,
-              label: idSpec.label,
-              field: idSpec.field,
-              buyerType: req.buyerType,
-            }),
+            ...(isPolicy(missingCode)
+              ? warn("MISSING_BUYER_ID_{FIELD}:policy", {
+                  FIELD: idSpec.field.toUpperCase(),
+                  country: destRule.name,
+                  label: idSpec.label,
+                  field: idSpec.field,
+                  buyerType: req.buyerType,
+                })
+              : warn("MISSING_BUYER_ID_{FIELD}", {
+                  FIELD: idSpec.field.toUpperCase(),
+                  country: destRule.name,
+                  label: idSpec.label,
+                  field: idSpec.field,
+                  buyerType: req.buyerType,
+                })),
             sourceUrl: destRule.sourceUrl,
           });
         } else if (provided && idSpec.pattern) {
           const regex = new RegExp(idSpec.pattern);
           if (!regex.test(provided)) {
             blockers.push({
-              ...warn("INVALID_BUYER_ID_{FIELD}", {
-                FIELD: idSpec.field.toUpperCase(),
-                label: idSpec.label,
-                provided,
-                pattern: idSpec.pattern,
-              }),
+              ...(isPolicy(invalidCode)
+                ? warn("INVALID_BUYER_ID_{FIELD}:policy", {
+                    FIELD: idSpec.field.toUpperCase(),
+                    country: destRule.name,
+                    label: idSpec.label,
+                    provided,
+                    pattern: idSpec.pattern,
+                  })
+                : warn("INVALID_BUYER_ID_{FIELD}", {
+                    FIELD: idSpec.field.toUpperCase(),
+                    label: idSpec.label,
+                    provided,
+                    pattern: idSpec.pattern,
+                  })),
               sourceUrl: destRule.sourceUrl,
             });
           }
@@ -124,8 +148,8 @@ export function evaluateShipmentRequirements(
       code: "COMMERCIAL_INVOICE",
       name: "Commercial Invoice",
       required: true,
-      reason: `Required for cross-border export from ${req.origin.country} to ${destRule.iso2}.`,
-      sourceUrl: destRule.sourceUrl,
+      reason: `Operational customs documentation requirement (unverified): cross-border shipments from ${req.origin.country} to ${destRule.iso2} normally require a commercial invoice; confirm destination and carrier rules.`,
+      verification: "unverified",
     });
 
     const simplifiedEntry = activeThreshold(destRule.deMinimis.simplifiedEntry, effectiveAt);
@@ -142,8 +166,8 @@ export function evaluateShipmentRequirements(
           name: "CN23 Customs Declaration",
           required: false,
           reason:
-            "Required when shipping via postal channels for parcels within simplified entry limits.",
-          sourceUrl: destRule.sourceUrl,
+            "Operational postal hint (unverified): postal carriers often require CN23 for parcels within low-value thresholds; check carrier rules and whether H7/postal conditions or prohibitions apply.",
+          verification: "unverified",
         });
       }
     }
@@ -245,7 +269,7 @@ export function evaluateShipmentRequirements(
           name: "Proof of preferential origin (origin declaration or movement certificate, depending on the agreement and consignment value)",
           required: true,
           reason: `Required to claim preferential tariff treatment under ${programsLabel}. Which proof is valid depends on the agreement's value limit, which is not modelled for ${destRule.iso2}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       } else if (exceedsThreshold && !hasExporterAuthorization) {
         requiredDocuments.push({
@@ -253,7 +277,7 @@ export function evaluateShipmentRequirements(
           name: "EUR.1 Movement Certificate (or Approved Exporter / REX Authorization)",
           required: true,
           reason: `Consignment exceeds invoice origin declaration threshold (${threshold.amount / 100} ${threshold.currency}) under ${programsLabel}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       } else {
         requiredDocuments.push({
@@ -261,7 +285,7 @@ export function evaluateShipmentRequirements(
           name: "Invoice Origin Declaration",
           required: true,
           reason: `Required to claim preferential tariff treatment under ${programsLabel}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       }
     }
@@ -269,8 +293,8 @@ export function evaluateShipmentRequirements(
     trace.push({
       step: "requirements_evaluated",
       description: `Evaluated checkout fields, carrier hints, documents, and blockers for ${req.origin.country} -> ${destRule.iso2} (${req.incoterms}, ${req.buyerType}).`,
-      sourceUrl: destRule.sourceUrl,
       readDate: destRule.readDate,
+      verification: "unverified",
     });
   }
 

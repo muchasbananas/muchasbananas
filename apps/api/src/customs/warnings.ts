@@ -323,6 +323,19 @@ export const WARNINGS = {
     },
     since: "1.0.0-rc.1",
   },
+  "REDUCED_VAT_RATE_NOT_EVALUATED:historical": {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "The destination has reduced VAT rates for imported goods, and the quote date is earlier than the loaded ruleset snapshot.",
+    message:
+      "Lines {lines} were charged {taxName} at the {iso2} standard rate ({standardRatePct}%). Historical reduced-rate scopes in force on {effectiveAt} are not modelled (this ruleset snapshot is from {readDate}); check official {iso2} reduced rates in force on {effectiveAt}.",
+    basis: {
+      kind: "engine",
+      note: "Historical reduced-rate scopes before the ruleset readDate are not modelled.",
+    },
+    since: "1.0.0-rc.6",
+  },
   "MISSING_BUYER_ID_{FIELD}": {
     output: "blockers",
     severity: "blocking",
@@ -333,6 +346,20 @@ export const WARNINGS = {
     basis: { kind: "law", claimPaths: ["country.checkoutBuyerIds[field=*].required"] },
     since: "1.0.0-rc.1",
   },
+  "MISSING_BUYER_ID_{FIELD}:policy": {
+    output: "blockers",
+    severity: "blocking",
+    audience: "buyer",
+    when: "A buyer ID required by Muchas Bananas checkout policy (not destination law) is missing.",
+    message:
+      "Muchas Bananas checkout policy requires buyer {label} ({field}) for {buyerType} shipments to {country}. This is our policy, not a legal requirement of {country}.",
+    remediation: "Collect {label} at checkout and pass buyerIdsProvided.{field}.",
+    basis: {
+      kind: "policy",
+      note: "Collecting this buyer ID at checkout is a Muchas Bananas policy, not a legal requirement.",
+    },
+    since: "1.0.0-rc.5",
+  },
   "INVALID_BUYER_ID_{FIELD}": {
     output: "blockers",
     severity: "blocking",
@@ -342,6 +369,20 @@ export const WARNINGS = {
     remediation: "Prompt buyer to enter a valid {label}.",
     basis: { kind: "law", claimPaths: ["country.checkoutBuyerIds[field=*].pattern"] },
     since: "1.0.0-rc.1",
+  },
+  "INVALID_BUYER_ID_{FIELD}:policy": {
+    output: "blockers",
+    severity: "blocking",
+    audience: "buyer",
+    when: "A provided buyer ID does not match the format accepted by Muchas Bananas checkout policy.",
+    message:
+      'Provided {label} ("{provided}") does not match the format our checkout accepts ({pattern}). This format check is Muchas Bananas policy, not a legal format of {country}.',
+    remediation: "Prompt buyer to enter a valid {label}.",
+    basis: {
+      kind: "policy",
+      note: "The format check is a Muchas Bananas checkout policy, not a legal format.",
+    },
+    since: "1.0.0-rc.5",
   },
   DAP_BUYER_CONSENT_REQUIRED: {
     output: "blockers",
@@ -453,6 +494,145 @@ export const WARNINGS = {
     remediation: "Designate an EU Importer and pass merchantCompliance.euImporterName.",
     basis: LAW_UNEVIDENCED,
     since: "1.0.0-rc.1",
+  },
+  "HISTORICAL_RULES_NOT_MODELLED:origin_vat": {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "A cross-border gross line is dated before the loaded origin standard VAT rate took effect and no origin.originVatRate was passed.",
+    message:
+      'The {iso2} standard {taxName} rate loaded ({standardRatePct}%) took effect on {effectiveFrom}, after the quote date ({effectiveAt}). Origin VAT stripping for taxMode="gross" before {effectiveFrom} is unsupported unless origin.originVatRate is supplied explicitly; gross price was left unstripped.',
+    basis: {
+      kind: "engine",
+      note: "Historical origin standard VAT rates before standardRateEffectiveFrom are not in the ruleset.",
+    },
+    since: "1.0.0-rc.6",
+  },
+  "HISTORICAL_RULES_NOT_MODELLED:dest_vat": {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "The quote date is earlier than the loaded destination standard VAT rate's effectiveFrom date.",
+    message:
+      "The {iso2} standard {taxName} rate loaded ({standardRatePct}%) took effect on {effectiveFrom}, after the quote date ({effectiveAt}). Historical {iso2} {taxName} calculation before {effectiveFrom} is unsupported in this ruleset; {taxName} was left at 0 and the landed total is incomplete.",
+    basis: {
+      kind: "engine",
+      note: "Historical destination standard VAT rates before standardRateEffectiveFrom are not in the ruleset.",
+    },
+    since: "1.0.0-rc.6",
+  },
+  "HISTORICAL_RULES_NOT_MODELLED:de_minimis": {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "The quote date is earlier than the destination ruleset readDate and de minimis thresholds lack effective dates.",
+    message:
+      "The quote date ({effectiveAt}) is earlier than the {iso2} rules loaded ({readDate}), and historical {iso2} de minimis thresholds are not dated in this ruleset. Undated de minimis reliefs were not applied; verify the rules in force on {effectiveAt}.",
+    basis: {
+      kind: "engine",
+      note: "Undated de minimis reliefs are not back-projected before readDate.",
+    },
+    since: "1.0.0-rc.6",
+  },
+  "HISTORICAL_RULES_NOT_MODELLED:de_minimis_blocking": {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "Same as HISTORICAL_RULES_NOT_MODELLED:de_minimis when the destination standard rate is also not yet effective.",
+    message:
+      "The quote date ({effectiveAt}) is earlier than the {iso2} rules loaded ({readDate}), and historical {iso2} de minimis thresholds are not dated in this ruleset. Undated de minimis reliefs were not applied; verify the rules in force on {effectiveAt}.",
+    basis: {
+      kind: "engine",
+      note: "Undated de minimis reliefs are not back-projected before readDate.",
+    },
+    since: "1.0.0-rc.6",
+  },
+  DE_MINIMIS_EXCLUDED_GOODS: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A line has an HS code under a prefix excluded from the destination's low-value relief.",
+    message:
+      "Lines {lines} have HS codes under {prefixes}, which may hold goods the {iso2} {reliefs} low-value relief excludes. No {reliefs} relief was applied to this consignment; check the goods and whether the rest of the consignment still qualifies.",
+    basis: {
+      kind: "law",
+      claimPaths: ["country.deMinimis.vatRelief.excludedHsPrefixes.0"],
+    },
+    since: "1.0.0-rc.5",
+  },
+  DE_MINIMIS_EXCLUSION_NOT_EVALUATED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A low-value relief with HS exclusions was applied, but one or more lines had no HS code.",
+    message:
+      "Lines {lines} have no HS code, so the quote could not check them against the goods the {iso2} low-value relief excludes. The relief was applied; it does not apply if these lines hold excluded goods.",
+    basis: {
+      kind: "engine",
+      note: "Lines without an HS code cannot be checked against excluded HS prefixes.",
+    },
+    since: "1.0.0-rc.5",
+  },
+  DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A discount was deducted before testing a destination low-value relief that does not deduct all discount types.",
+    message:
+      "The quote deducted the discount before testing the {iso2} low-value relief. {iso2} does not deduct some discounts (for example vouchers, loyalty points or compensation for an earlier order) from the value it tests; if this discount is one of them, the value before the discount counts and the relief applied here may not apply.",
+    basis: {
+      kind: "law",
+      claimPaths: [
+        "country.deMinimis.dutyRelief.someDiscountsNotDeducted",
+        "country.deMinimis.vatRelief.someDiscountsNotDeducted",
+      ],
+    },
+    since: "1.0.0-rc.5",
+  },
+  DE_MINIMIS_PERSONAL_USE_NOT_EVALUATED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A destination low-value relief limited to personal imports for own use was applied using buyerType B2C as a stand-in.",
+    message:
+      "{iso2} low-value relief applies only to personal imports for own use in a reasonable quantity, not commercial imports. The quote used buyerType B2C as a stand-in and did not verify personal-use eligibility or quantity; if customs treats the consignment as commercial (for example because of high item quantities), the relief applied here does not apply.",
+    basis: {
+      kind: "law",
+      claimPaths: [
+        "country.deMinimis.dutyRelief.requiresPersonalUse",
+        "country.deMinimis.vatRelief.requiresPersonalUse",
+      ],
+    },
+    since: "1.0.0-rc.5",
+  },
+  SPLIT_CONSIGNMENT_NOT_EVALUATED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A destination low-value relief aggregates shipments sent within a time window, and the quote sees only this shipment.",
+    message:
+      "{iso2} treats packages sent by the same supplier to the same importer up to {hours} hours apart as one consignment and taxes their combined value. The quote sees this shipment only: if other packages to this buyer were or will be sent within that window, the relief applied here may not apply.",
+    basis: {
+      kind: "law",
+      claimPaths: [
+        "country.deMinimis.dutyRelief.aggregatesShipmentsWithinHours",
+        "country.deMinimis.vatRelief.aggregatesShipmentsWithinHours",
+      ],
+    },
+    since: "1.0.0-rc.5",
+  },
+  OTHER_IMPORT_TAXES_NOT_EVALUATED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "The destination may levy additional import taxes (such as purchase tax or excise) that the quote does not compute.",
+    message:
+      "{iso2} may also levy {taxes} on these goods. The quote does not compute it, and where those taxes enter the {taxName} base, omitting them can also understate {taxName} as well as total landed cost.",
+    basis: {
+      kind: "law",
+      claimPaths: ["country.otherImportTaxes.0"],
+    },
+    since: "1.0.0-rc.5",
   },
 } as const satisfies Record<string, WarningDef>;
 

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { llmsWarningLines } from "../../../api/src/customs/warning-docs";
-import { COMPLIANCE_GUIDES, RULES_MANIFEST, UNVERIFIED_LABEL, VAT_COUNTRIES } from "../lib/rules";
+import { GUIDE_LISTING, RULES_MANIFEST, UNVERIFIED_LABEL, VAT_COUNTRIES } from "../lib/rules";
 
 export const GET: APIRoute = () => {
   const lines = [
@@ -23,9 +23,9 @@ export const GET: APIRoute = () => {
     "- GET  https://api.muchasbananas.com/v1/customs/coverage — RulePack version, coverage counts, verticals, and feed health",
     "",
     "## Compliance Guides",
-    ...COMPLIANCE_GUIDES.map(
+    ...GUIDE_LISTING.map(
       (g) =>
-        `- https://muchasbananas.com/customs/compliance/${g.slug} — ${g.title}${g.evidenceStatus === "unverified" ? ` (${UNVERIFIED_LABEL})` : ""}`,
+        `- https://muchasbananas.com/customs/compliance/${g.slug} — ${g.title}${g.verified ? "" : ` (${UNVERIFIED_LABEL})`}`,
     ),
     "",
     ...llmsWarningLines(),
