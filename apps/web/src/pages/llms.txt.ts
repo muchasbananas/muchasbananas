@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { llmsWarningLines } from "../../../api/src/customs/warning-docs";
 import { GUIDE_LISTING, RULES_MANIFEST, UNVERIFIED_LABEL, VAT_COUNTRIES } from "../lib/rules";
 
 export const GET: APIRoute = () => {
@@ -26,6 +27,8 @@ export const GET: APIRoute = () => {
       (g) =>
         `- https://muchasbananas.com/customs/compliance/${g.slug} — ${g.title}${g.verified ? "" : ` (${UNVERIFIED_LABEL})`}`,
     ),
+    "",
+    ...llmsWarningLines(),
     "",
     `## Supported Countries (${Object.keys(VAT_COUNTRIES).length})`,
     Object.keys(VAT_COUNTRIES).sort().join(", "),

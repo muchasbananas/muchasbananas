@@ -1,4 +1,5 @@
 import { loadDefaultRulePack } from "./customs/rulepack.js";
+import { openApiWarningSchemas, WARNINGS_PAGE_URL } from "./customs/warning-docs.js";
 import { APP_VERSION } from "./version.js";
 
 export function buildOpenApiSpec() {
@@ -69,7 +70,20 @@ export function buildOpenApiSpec() {
             "200": {
               description:
                 "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. collection.assumptions lists facts the collection split depends on that the request does not establish.",
-              content: { "application/json": { schema: { type: "object" } } },
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      unknowns: {
+                        type: "array",
+                        description: `Every code, its severity and who must act: ${WARNINGS_PAGE_URL}`,
+                        items: { $ref: "#/components/schemas/UnknownItem" },
+                      },
+                    },
+                  },
+                },
+              },
             },
             "400": {
               description:
@@ -94,7 +108,27 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            "200": { description: "Shipment requirements and compliance blockers" },
+            "200": {
+              description: "Shipment requirements and compliance blockers",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      blockers: {
+                        type: "array",
+                        description: `Every code and who must act: ${WARNINGS_PAGE_URL}`,
+                        items: { $ref: "#/components/schemas/Blocker" },
+                      },
+                      unknowns: {
+                        type: "array",
+                        items: { $ref: "#/components/schemas/UnknownItem" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
             "400": { description: "Validation error" },
           },
         },
@@ -162,6 +196,7 @@ export function buildOpenApiSpec() {
     },
     components: {
       schemas: {
+        ...openApiWarningSchemas(),
         Money: {
           type: "object",
           required: ["amount", "currency"],

@@ -1,0 +1,69 @@
+---
+// Generated from the warning registry (apps/api/src/customs/warnings.ts): every code the API can
+// return in unknowns[] or blockers[], who must act on it, and what it rests on.
+import { basisLabel, warningCatalog } from "../../../../api/src/customs/warning-docs";
+import UnverifiedLabel from "../../components/UnverifiedLabel.astro";
+import Layout from "../../layouts/Layout.astro";
+
+const catalog = warningCatalog();
+const kindLabel = { law: "Law", policy: "Our policy", engine: "Engine limit" } as const;
+---
+
+<Layout
+  title="Warnings and blockers — Muchas Bananas"
+  description="Every warning, unknown and blocker the Muchas Bananas API returns: severity, who must act, when it fires and what it rests on."
+  activeNav="docs"
+>
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+    <div class="space-y-3">
+      <h1 class="text-3xl font-semibold tracking-tight">Warnings and blockers</h1>
+      <p class="text-sm text-muted-foreground leading-relaxed">
+        Every code the API can return in <code class="font-mono text-xs">unknowns[]</code> (quote and
+        requirements) or <code class="font-mono text-xs">blockers[]</code> (requirements). The list is
+        generated from the engine's warning registry, the same source as the OpenAPI
+        <code class="font-mono text-xs">UnknownCode</code> and <code class="font-mono text-xs">BlockerCode</code>
+        schemas. Words in braces, such as <code class="font-mono text-xs">{"{line}"}</code>, are filled from the
+        request or the rule data.
+      </p>
+      <p class="text-sm text-muted-foreground leading-relaxed">
+        <strong class="font-medium text-foreground">Audience</strong> says who must act: the merchant, the
+        buyer, the carrier, or us (a gap in our data or engine). <strong class="font-medium text-foreground">Basis</strong>
+        says whether the message states law, our own policy, or a limit of the engine.
+      </p>
+    </div>
+
+    <div class="space-y-6">
+      {catalog.map((doc) => (
+        <section id={doc.code} class="rounded-lg border p-5 space-y-4">
+          <h2 class="font-mono text-sm font-semibold break-all">
+            <a href={`#${doc.code}`}>{doc.code}</a>
+          </h2>
+          {doc.variants.map((v) => (
+            <div class="space-y-2 border-t pt-3 first-of-type:border-t-0 first-of-type:pt-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-full border px-2 py-0.5 font-mono">{v.output}[]</span>
+                <span class="rounded-full border px-2 py-0.5">{v.severity}</span>
+                <span class="rounded-full border px-2 py-0.5">for the {v.audience}</span>
+                <span class="rounded-full border px-2 py-0.5">{kindLabel[v.basis.kind]}</span>
+                {v.basis.kind === "law" && v.basis.claimPaths.length === 0 && <UnverifiedLabel />}
+                <span class="text-muted-foreground">since {v.since}</span>
+              </div>
+              <p class="text-sm">{v.when}</p>
+              <p class="text-xs text-muted-foreground leading-relaxed">
+                <span class="font-medium text-foreground">Message:</span> {v.message}
+              </p>
+              {v.remediation && (
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                  <span class="font-medium text-foreground">Remediation:</span> {v.remediation}
+                </p>
+              )}
+              <p class="text-xs text-muted-foreground leading-relaxed">
+                <span class="font-medium text-foreground">Basis:</span> {basisLabel(v)}
+              </p>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>

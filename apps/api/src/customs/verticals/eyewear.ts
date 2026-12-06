@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { guideClaimLinks, guidePageUrl } from "../evidence-pack.js";
 import type { Blocker, CarrierHint, QuoteItemInput, RequiredDocument } from "../schemas.js";
+import { warn } from "../warnings.js";
 import type {
   DestinationContext,
   ReducedVatRule,
@@ -185,13 +186,7 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
 
     const parsed = EyewearAttrsSchema.safeParse(item.verticalAttrs);
     if (!parsed.success) {
-      blockers.push({
-        code: "EYEWEAR_INVALID_ATTRS",
-        lineId: item.id,
-        message: "Eyewear vertical attributes are missing or invalid.",
-        remediation:
-          "Provide verticalAttrs.category (sunglasses, rx_spectacles, rx_lenses, rx_inserts, goggle_set, frames_only, or reading_glasses).",
-      });
+      blockers.push({ ...warn("EYEWEAR_INVALID_ATTRS"), lineId: item.id });
       return { carrierHints, requiredDocuments, blockers };
     }
 
@@ -228,11 +223,11 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
         // in the guide, so this blocker is not proven for every seller.
         if (!shipment.merchantCompliance?.fdaEstablishmentRegistration) {
           blockers.push({
-            code: "US_FDA_ESTABLISHMENT_REGISTRATION_MISSING",
+            ...warn("US_FDA_ESTABLISHMENT_REGISTRATION_MISSING", {
+              iso2: destCountry,
+              productCode: fdaRecord.productCode,
+            }),
             lineId: item.id,
-            message: `US-bound eyewear (${fdaRecord.productCode}) requires an active FDA Establishment Registration / Device Listing number. Unverified: the guide's registration section lists what the sources leave open for a seller outside the United States.`,
-            remediation:
-              "Register the foreign manufacturer/initial importer with FDA DRLM and pass merchantCompliance.fdaEstablishmentRegistration.",
             citation: "21 CFR Part 807",
             sourceUrl: `${guidePageUrl(FDA_GUIDE)}#registration`,
             verification: "unverified",
@@ -265,11 +260,12 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
           // Asking for lot evidence before shipping is our check, not a legal requirement.
           if (!shipment.merchantCompliance?.dropBallLotEvidenceId) {
             blockers.push({
-              code: "US_FDA_DROP_BALL_EVIDENCE_MISSING",
+              ...warn("US_FDA_DROP_BALL_EVIDENCE_MISSING", {
+                iso2: destCountry,
+                line: item.id,
+                productCode: fdaRecord.productCode,
+              }),
               lineId: item.id,
-              message: `Missing Drop Ball impact-resistance lot evidence for US-bound eyewear line ${item.id} (${fdaRecord.productCode}).`,
-              remediation:
-                "Attach a Drop Ball test certificate / lot evidence ID via merchantCompliance.dropBallLotEvidenceId before shipping to the US.",
               citation: fdaOverlay.dropBallRegulation.citation,
               sourceUrl: fdaOverlay.dropBallRegulation.sourceUrl,
               verification: "unverified",
@@ -301,11 +297,8 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
 
       if (!shipment.merchantCompliance?.euDeclarationOfConformityId) {
         blockers.push({
-          code: "EU_MDR_DOC_MISSING",
+          ...warn("EU_MDR_DOC_MISSING", { line: item.id }),
           lineId: item.id,
-          message: `EU-bound Rx eyewear line ${item.id} requires a Class I EU Declaration of Conformity (MDCG 2025-8).`,
-          remediation:
-            "Provide merchantCompliance.euDeclarationOfConformityId confirming CE Class I conformity.",
           citation: EU_MDR_CITATION,
           sourceUrl: EU_MDR_SOURCE_URL,
         });
@@ -313,11 +306,8 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
 
       if (!shipment.merchantCompliance?.euAuthorisedRep) {
         blockers.push({
-          code: "EU_MDR_AUTHORISED_REP_MISSING",
+          ...warn("EU_MDR_AUTHORISED_REP_MISSING"),
           lineId: item.id,
-          message: `Non-EU manufacturer shipping Class I Rx eyewear to the EU requires an EU Authorised Representative (MDR Art. 11).`,
-          remediation:
-            "Appoint an EU Authorised Representative (EC REP) and pass merchantCompliance.euAuthorisedRep.",
           citation: "EU MDR Art. 11",
           sourceUrl: EU_MDR_SOURCE_URL,
         });
@@ -325,10 +315,8 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
 
       if (!shipment.merchantCompliance?.euImporterName) {
         blockers.push({
-          code: "EU_MDR_IMPORTER_MISSING",
+          ...warn("EU_MDR_IMPORTER_MISSING"),
           lineId: item.id,
-          message: `EU-bound Class I Rx eyewear requires a designated EU Importer on packaging/documentation (MDR Art. 13).`,
-          remediation: "Designate an EU Importer and pass merchantCompliance.euImporterName.",
           citation: "EU MDR Art. 13",
           sourceUrl: EU_MDR_SOURCE_URL,
         });
