@@ -80,6 +80,59 @@ function readJsonIfExists(absPath: string): unknown | null {
   return JSON.parse(readFileSync(absPath, "utf8")) as unknown;
 }
 
+/**
+ * Protects tariff entries that already have claim-level evidence (`rules/evidence/tariffs/<JUR>.json`):
+ * weekly ingest must never overwrite or drop a verified entry with unverified feed data. Instead,
+ * the existing verified entry is kept verbatim and any detected drift is reported as a warning so a
+ * human can review and re-capture evidence.
+ */
+function preserveVerifiedTariffEntries(
+  repoRoot: string,
+  targetPath: string,
+  existing: unknown,
+  nextData: unknown,
+  warnings: string[],
+): unknown {
+  const match = /^rules\/tariffs\/([a-z]{2})\.json$/.exec(targetPath);
+  if (
+    !match?.[1] ||
+    !existing ||
+    typeof existing !== "object" ||
+    !nextData ||
+    typeof nextData !== "object"
+  ) {
+    return nextData;
+  }
+  const jur = match[1].toUpperCase();
+  const evidencePath = resolve(repoRoot, `rules/evidence/tariffs/${jur}.json`);
+  const evidenceRaw = readJsonIfExists(evidencePath) as { covers?: unknown } | null;
+  const covers = Array.isArray(evidenceRaw?.covers)
+    ? evidenceRaw.covers.filter((c): c is string => typeof c === "string")
+    : [];
+  if (covers.length === 0) return nextData;
+
+  const existingEntries = (existing as { entries?: Record<string, unknown> }).entries ?? {};
+  const nextObj = nextData as { entries?: Record<string, unknown> };
+  const mergedEntries: Record<string, unknown> = { ...(nextObj.entries ?? {}) };
+
+  for (const hs6 of covers) {
+    if (!(hs6 in existingEntries)) continue;
+    const prevEntry = existingEntries[hs6];
+    const nextEntry = mergedEntries[hs6];
+    const entryDiffs = nextEntry
+      ? diffJson(prevEntry, nextEntry)
+      : [{ path: "$", kind: "removed" as const }];
+    if (entryDiffs.length > 0) {
+      warnings.push(
+        `Preserved evidence-backed ${jur} HS6 ${hs6} (${entryDiffs.length} live-feed diff(s)); update via evidence capture`,
+      );
+    }
+    mergedEntries[hs6] = prevEntry;
+  }
+
+  return { ...nextObj, entries: mergedEntries };
+}
+
 export async function runIngest(options: RunIngestOptions = {}): Promise<RunIngestReport> {
   const dryRun = options.dryRun ?? false;
   const repoRoot = options.repoRoot ?? process.cwd();
@@ -110,13 +163,25 @@ export async function runIngest(options: RunIngestOptions = {}): Promise<RunInge
       const res = await runner(ctx);
       const absTarget = resolve(repoRoot, res.targetPath);
       const existing = readJsonIfExists(absTarget);
+      const warnings = [...res.warnings];
+
+      const effectiveData = res.crossCheckOnly
+        ? res.data
+        : preserveVerifiedTariffEntries(repoRoot, res.targetPath, existing, res.data, warnings);
+
       const diffs = existing
-        ? diffJson(existing, res.data)
+        ? diffJson(existing, effectiveData)
         : [{ path: "$", kind: "added" as const }];
 
-      if (!dryRun) {
+      if (res.crossCheckOnly) {
+        if (diffs.length > 0) {
+          warnings.push(
+            `Cross-check only (${sourceId} is a replica feed and never writes ${res.targetPath}): ${diffs.length} diff(s) vs committed file`,
+          );
+        }
+      } else if (!dryRun) {
         mkdirSync(dirname(absTarget), { recursive: true });
-        writeFileSync(absTarget, `${JSON.stringify(res.data, null, 2)}\n`, "utf8");
+        writeFileSync(absTarget, `${JSON.stringify(effectiveData, null, 2)}\n`, "utf8");
       }
 
       if (manifest?.feedHealth[sourceId]) {
@@ -132,7 +197,7 @@ export async function runIngest(options: RunIngestOptions = {}): Promise<RunInge
         ok: true,
         targetPath: res.targetPath,
         diffs,
-        warnings: res.warnings,
+        warnings,
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -153,7 +218,15 @@ export async function runIngest(options: RunIngestOptions = {}): Promise<RunInge
   }
 
   if (!dryRun && manifest) {
-    manifest.rulesetVersion = readDate.replace(/-/g, ".");
+    const today = readDate.replace(/-/g, ".");
+    if (manifest.rulesetVersion === today) {
+      manifest.rulesetVersion = `${today}.1`;
+    } else if (manifest.rulesetVersion.startsWith(`${today}.`)) {
+      const prevN = Number(manifest.rulesetVersion.slice(today.length + 1));
+      manifest.rulesetVersion = Number.isFinite(prevN) ? `${today}.${prevN + 1}` : `${today}.1`;
+    } else {
+      manifest.rulesetVersion = today;
+    }
     manifest.knownAt = knownAt;
     const validated = ManifestSchema.parse(manifest);
     writeFileSync(manifestPath, `${JSON.stringify(validated, null, 2)}\n`, "utf8");

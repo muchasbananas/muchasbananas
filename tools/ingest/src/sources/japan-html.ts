@@ -8,7 +8,7 @@ import { fetchText } from "../http.js";
 import { DEFAULT_HS6_CODES, type IngestContext, type SourceIngestResult } from "../types.js";
 import { parsePercentageRate } from "./eu-xi.js";
 
-const JAPAN_TARIFF_BASE_URL = "https://www.customs.go.jp/english/tariff/2026_04_01";
+const JAPAN_TARIFF_BASE_URL = "https://www.customs.go.jp/english/tariff/2026_12_03";
 
 function stripHtml(raw: string): string {
   return raw
@@ -98,7 +98,7 @@ export function parseJapanChapterHtml(
       ftaRates,
       sourceUrl,
       readDate,
-      effectiveFrom: "2026-04-01",
+      effectiveFrom: "2026-12-03",
       effectiveTo: null,
     };
   }
@@ -142,7 +142,7 @@ export async function ingestJapanHtml(ctx: IngestContext): Promise<SourceIngestR
     jurisdiction: "JP",
     sourceUrl: `${JAPAN_TARIFF_BASE_URL}/index.htm`,
     readDate: ctx.readDate,
-    effectiveFrom: "2026-04-01",
+    effectiveFrom: "2026-12-03",
     effectiveTo: null,
     defaultCurrency: "JPY",
     entries,
