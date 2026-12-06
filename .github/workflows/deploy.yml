@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      # Two commits, so the version check can compare against the previous main commit.
+      # Two commits, so a manual run can compare against HEAD^1 (see "Check versions").
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
@@ -40,9 +40,20 @@ jobs:
         run: bun run test
 
       # Served code changed: release bumped. rules/ changed: rulesetVersion bumped. Both later
-      # than the previous main commit, so a version two PRs both claimed fails here.
+      # than main before this push, so a version two PRs both claimed fails here. The base is
+      # the push's `before` commit, not HEAD^1: a rebase merge pushes several commits, and
+      # HEAD^1 would then be the PR's own previous commit. A manual run falls back to HEAD^1.
       - name: Check versions
-        run: bun run check:versions --base HEAD^1 --main HEAD^1
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base='HEAD^1'
+          if [ -n "${BEFORE:-}" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+            base="$BEFORE"
+          fi
+          bun run check:versions --base "$base" --main "$base"
 
       - name: Type check
         run: bun run typecheck
