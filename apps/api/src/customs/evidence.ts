@@ -3,7 +3,8 @@
  * verbatim, pinpointed, archived proof from a primary source. See AGENTS.md for the standard.
  */
 import { z } from "zod";
-import { Iso2Schema, IsoDateSchema } from "./schemas.js";
+import { nationalPinpointSpans } from "./pinpoints-national.js";
+import { GoodsRateRuleSchema, Iso2Schema, IsoDateSchema } from "./schemas.js";
 
 export const EvidenceRefSchema = z.object({
   sourceId: z.string().min(1),
@@ -30,12 +31,39 @@ export const EvidenceSourceSchema = z
     url: z.string().url(),
     /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
     captureUrl: z.string().url(),
-    language: z.enum(["en", "de"]),
+    language: z.enum([
+      "en",
+      "de",
+      "he",
+      "ro",
+      // Goods-rate pages (rules/goods-rates)
+      "es",
+      "pt",
+      "cs",
+      "sk",
+      "pl",
+      "hu",
+      "sl",
+      "hr",
+      "et",
+      "lv",
+      "lt",
+      "nl",
+      "fr",
+    ]),
     /**
      * How the archived bytes are read: "html" (visible text, see htmlToVisibleText), "json" (the
-     * response text as served, e.g. an API export) or "pdf" (the text layer, see evidence-pdf.ts).
+     * response text as served, e.g. an API export) or "pdf" (the text layer, see
+     * tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and therefore
+     * require `screenshot: true`.
      */
     format: z.enum(["html", "json", "pdf"]).default("html"),
+    /**
+     * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
+     * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
+     * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
+     */
+    fetchedVia: z.enum(["http", "browser"]).default("http"),
     /**
      * Set when the document is a frame another page loads with a session token in its URL (TARIC
      * measures): the capture tool opens `captureUrl`, archives the first response whose URL starts
@@ -71,9 +99,22 @@ export const EvidenceSourceSchema = z
      */
     screenshot: z.boolean().default(false),
   })
-  .refine((s) => s.versionQuote || s.versionInUrl || s.versionProvenBy, {
-    message: "a source needs versionQuote, versionInUrl or versionProvenBy to prove its version",
+  .superRefine((s, ctx) => {
+    if (s.format === "pdf" && !s.screenshot) {
+      ctx.addIssue({
+        code: "custom",
+        message: "pdf sources cannot render in the HTML viewer and must set screenshot: true",
+      });
+    }
+    if (!s.versionQuote && !s.versionInUrl && !s.versionProvenBy) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "a source needs versionQuote, versionInUrl or versionProvenBy to prove its version",
+      });
+    }
   });
+export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 
 /** Repository path of a source's archived snapshot: the gzip of the fetched bytes. */
 export const snapshotPath = (source: Pick<EvidenceSource, "id" | "format">, sha256: string) =>
@@ -87,7 +128,6 @@ export const snapshotPath = (source: Pick<EvidenceSource, "id" | "format">, sha2
 export function archivedText(format: "html" | "json", body: string): string {
   return format === "json" ? normalizeText(body) : htmlToVisibleText(body);
 }
-export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 
 const ScalarSchema = z.union([
   z.number(),
@@ -168,6 +208,8 @@ export const CountryEvidenceSchema = z.object({
         path: z.string(),
         label: z.string().regex(/^[^\d€$£%]+$/, "omitted label must not state a value"),
         reason: z.string(),
+        /** Set when the rule data must hold null here; the check fails if it holds a value. */
+        overlayValue: z.null().optional(),
       }),
     )
     .default([]),
@@ -196,7 +238,7 @@ export const TariffEvidenceSchema = z.object({
 });
 export type TariffEvidence = z.infer<typeof TariffEvidenceSchema>;
 
-/** Claim-level evidence for a country page or a tariff jurisdiction. */
+/** Claim-level evidence for a country page, goods-rate page, guide, or tariff jurisdiction. */
 export type EvidenceDoc = { claims: Record<string, Claim> };
 
 /**
@@ -246,6 +288,111 @@ export function requiredTariffPaths(
   return paths;
 }
 
+/**
+ * A country's VAT rates for imports of particular goods (rules/goods-rates/<ISO2>.json): the rules
+ * the quote engine applies per line, and the claims that prove them, shown on
+ * /customs/goods-rates/<iso2>. Claims bind `rules[id=…].<field>`.
+ */
+export const GoodsRateEvidenceSchema = CountryEvidenceSchema.extend({
+  rules: z.array(GoodsRateRuleSchema).min(1),
+});
+export type GoodsRateEvidence = z.infer<typeof GoodsRateEvidenceSchema>;
+
+/**
+ * Titles and headings show no values. A guide heading may name the CFR section or part it covers
+ * ("21 CFR 801.410", "21 CFR part 807"); the evidence check requires a claim under that heading
+ * to cite it.
+ */
+const HEADING_CFR = /\b21 CFR (?:part )?\d+(?:\.\d+)?/g;
+const valueFreeHeading = z
+  .string()
+  .min(1)
+  .refine(
+    (t) => !/[\d€$£%]/.test(t.replace(HEADING_CFR, "")),
+    "headings must not state a value (a 21 CFR citation is allowed)",
+  );
+
+/** CFR sections or parts a heading names, e.g. ["801.410"] or ["807"]. */
+export function headingCfrCitations(title: string): string[] {
+  return [...title.matchAll(HEADING_CFR)].map((m) => m[0].replace(/^21 CFR (?:part )?/, ""));
+}
+
+const GuideTableSchema = z.object({
+  id: z.string(),
+  title: valueFreeHeading,
+  columns: z.array(z.string()).min(1),
+  rows: z.array(z.array(z.string())),
+});
+
+/**
+ * A point the cited sources leave open for the guide's reader ("Not settled by these sources").
+ * It must not state law, so its form is fixed: one sentence saying what the cited sources do not
+ * say ("The cited sources do not say whether …"), with no value (digit or currency), no clause
+ * that asserts something else ("because", "but", …), and links to the claims (`about`) whose
+ * sources it means. A sentence like "Foreign resellers never need to register." fails.
+ */
+export const OPEN_QUESTION_FORM =
+  /^The cited (?:text does|sources do) not say (?:whether|which|who|how|what|if) [^.;:!?\d€$£%]+\.$/;
+const ASSERTING_WORDS =
+  /\b(?:because|since|although|though|but|however|while|whereas|therefore|thus)\b/i;
+export const OpenQuestionSchema = z
+  .object({
+    text: z
+      .string()
+      .regex(OPEN_QUESTION_FORM, "an open question only says what the cited sources do not say")
+      .refine((t) => !ASSERTING_WORDS.test(t), "an open question must not assert a reason or fact"),
+    about: z.array(z.string()).min(1),
+  })
+  .strict();
+
+/**
+ * One block of a guide section, in reading order: a claim shown as a paragraph, a table of claims,
+ * or an open question (OpenQuestionSchema).
+ */
+export const GuideBlockSchema = z.union([
+  z.object({ claim: z.string() }).strict(),
+  z.object({ table: GuideTableSchema }).strict(),
+  z.object({ open: OpenQuestionSchema }).strict(),
+]);
+export type GuideBlock = z.infer<typeof GuideBlockSchema>;
+
+/** A compliance guide with claim-level evidence: every statement it makes is a claim. */
+export const GuideEvidenceSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  /** Reused in listings, so it must not state legal specifics. */
+  title: valueFreeHeading,
+  /** Neutral one-line description for listings and metadata; no legal statements. */
+  teaser: z.string().regex(/^[^\d€$£%]+$/, "teasers must not state a value"),
+  category: z.string().min(1),
+  /** Who and what the guide is written for. Describes the reader, states no law. */
+  scope: z.array(z.string().regex(/^[^\d€$£%]+$/, "scope notes must not state a value")),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        title: valueFreeHeading,
+        blocks: z.array(GuideBlockSchema).min(1),
+      }),
+    )
+    .min(1),
+  claims: z.record(z.string(), ClaimSchema),
+});
+export type GuideEvidence = z.infer<typeof GuideEvidenceSchema>;
+
+/** Claim ids in the order a reader meets them on a guide page (tables row by row). */
+/** The open questions of a guide, with the section they sit in. */
+export function guideOpenQuestions(doc: GuideEvidence) {
+  return doc.sections.flatMap((s) =>
+    s.blocks.flatMap((b) => ("open" in b ? [{ section: s.id, ...b.open }] : [])),
+  );
+}
+
+export function guideClaimOrder(doc: GuideEvidence): string[] {
+  return doc.sections.flatMap((s) =>
+    s.blocks.flatMap((b) => ("claim" in b ? [b.claim] : "table" in b ? b.table.rows.flat() : [])),
+  );
+}
+
 export const CapturesManifestSchema = z.object({
   snapshots: z.record(
     z.string(),
@@ -284,8 +431,21 @@ export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
 /** Classes the sources use for screen-reader-only duplicates of the visible text. */
 export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
 
+/**
+ * An inline `display:none` hides an element from readers (the Israeli tariff book repeats each
+ * item's text in a hidden tooltip). The capture tool applies the same rule to the live DOM.
+ */
+export const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none\b/i;
+
+const NORMALIZE_SPACE_RE = /[\u00a0\u2007\u202f]/g;
+const SOFT_HYPHEN_RE = /\u00ad/g;
+
+function normalizeChars(s: string): string {
+  return s.replace(NORMALIZE_SPACE_RE, " ").replace(SOFT_HYPHEN_RE, "");
+}
+
 export function normalizeText(s: string): string {
-  return s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
+  return normalizeChars(s).replace(/\s+/g, " ").trim();
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -366,7 +526,13 @@ export function htmlToVisibleText(html: string): string {
     }
     if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
     const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
-    stack.push({ tag, hidden: cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) });
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
   }
   return normalizeText(out.join(""));
 }
@@ -397,6 +563,9 @@ export const ENUM_COLUMNS: Record<string, string> = {
   "Applies to imports": "appliesToImportGoods",
   "Buyer type": "appliesTo",
   Required: "required",
+  "How the quote applies it": "kind",
+  "Device class": "deviceClass",
+  "Premarket notification (510(k))": "exempt510k",
 };
 
 /** Columns stating whether a rule applies today; see `statusProblems`. */
@@ -417,6 +586,21 @@ export function derivedDisplay(field: string, value: unknown): string | undefine
           : undefined;
     case "category":
       return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+    case "kind":
+      return value === "reduced"
+        ? "Applies this rate to every import of these goods"
+        : value === "conditional"
+          ? "Charges the standard rate and warns that this rate may apply"
+          : value === "standard"
+            ? "Charges the standard rate"
+            : undefined;
+    case "deviceClass":
+      return ({ "1": "Class I", "2": "Class II", "3": "Class III" } as Record<string, string>)[
+        String(value)
+      ];
+    case "exempt510k":
+      if (typeof value !== "boolean") return undefined;
+      return value ? "Exempt, subject to § 886.9" : "Required";
     default:
       return undefined;
   }
@@ -446,8 +630,8 @@ export function englishDate(iso: string): string {
  * Checks a status cell against its data: a bound `effectiveTo` on or before `today` must read
  * "Abolished from <the next day>"; one in the future or absent must not say "Abolished"; a bound
  * null (no relief) must read "Abolished …" or "None". The cell must also contain one of its
- * `mustQuote` phrases ("EUR 3" may be shown as "€3"), so a reworded status that no quote states
- * fails.
+ * `mustQuote` phrases ("EUR 3" may be shown as "€3"; "75$" and "75 דולר" as "USD 75"), so a
+ * reworded status that no quote states fails.
  */
 export function statusProblems(
   claim: Claim,
@@ -478,6 +662,8 @@ export function statusProblems(
   const asShown = (t: string) =>
     normalizeText(t)
       .replace(/\bEUR (\d)/g, "€$1")
+      .replace(/\bUSD (\d)/g, "$$$1")
+      .replace(/(\d+(?:[.,]\d+)?) ?(?:\$|דולר)/g, "$$$1")
       .toLowerCase();
   const display = asShown(shown);
   if (!claim.mustQuote.flat().some((alt) => display.includes(asShown(alt)))) {
@@ -547,6 +733,244 @@ const ANY_ARTICLE_HEADING = new RegExp(
   `${NOT_A_REFERENCE}(?:\\bArticle \\d+[a-z]?(?= [A-Z0-9])|\\bDone at |\\bANNEX )`,
 );
 
+/**
+ * Romanian consolidated text (legislatie.just.ro): articles live in `<span class="S_ART">`,
+ * paragraphs in `<span class="S_ALN">`, letters in `<span class="S_LIT">`, and editorial notes
+ * reproducing other laws in `<span class="S_NTA">`. Resolving against the HTML structure ensures
+ * paragraphs and letters reproduced inside an editorial `Notă` never match the enclosing article.
+ */
+function roSpanBlockEnd(html: string, openStart: number): number {
+  const re = /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<(\/?)span\b/gi;
+  re.lastIndex = openStart;
+  let depth = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m[2] === undefined) continue;
+    if (m[2] === "/") {
+      depth--;
+      if (depth === 0) {
+        const gt = html.indexOf(">", m.index);
+        return gt < 0 ? -1 : gt + 1;
+      }
+    } else {
+      depth++;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Maps each visible text token of `html` to its exact `[htmlStart, htmlEnd, visStart, visEnd]`
+ * coordinates in `htmlToVisibleText(html)`, using the same tokenizer and hidden-element rules.
+ * Cached for the last HTML string so repeated pinpoint lookups on a large statute stay O(log N).
+ */
+type VisibleChunk = readonly [htmlStart: number, htmlEnd: number, visStart: number, visEnd: number];
+let lastVisibleChunkCache: { html: string; chunks: VisibleChunk[] } | null = null;
+
+function htmlVisibleChunks(html: string): VisibleChunk[] {
+  if (lastVisibleChunkCache?.html === html) return lastVisibleChunkCache.chunks;
+  const chunks: VisibleChunk[] = [];
+  const stack: { tag: string; hidden: boolean }[] = [];
+  const hiddenDepth = () => stack.some((s) => s.hidden);
+  let outLen = 0;
+  let inSpace = false;
+  let started = false;
+  const re =
+    /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<\/?([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)/g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    const [whole, , tagName, attrs, text] = m;
+    if (text !== undefined) {
+      if (!hiddenDepth()) {
+        const decoded = normalizeChars(decodeEntities(text));
+        let chunkStart = -1;
+        let chunkEnd = -1;
+        for (const tok of decoded.match(/\S+|\s+/g) ?? []) {
+          if (/^\s+$/.test(tok)) {
+            if (started) inSpace = true;
+          } else {
+            if (inSpace) {
+              outLen += 1;
+              inSpace = false;
+            }
+            if (chunkStart < 0) chunkStart = outLen;
+            started = true;
+            outLen += tok.length;
+            chunkEnd = outLen;
+          }
+        }
+        if (chunkStart >= 0 && chunkEnd > chunkStart) {
+          chunks.push([m.index, m.index + whole.length, chunkStart, chunkEnd]);
+        }
+      }
+      continue;
+    }
+    if (started) inSpace = true;
+    if (!tagName) continue;
+    const tag = tagName.toLowerCase();
+    if (whole.startsWith("</")) {
+      const idx = stack.map((s) => s.tag).lastIndexOf(tag);
+      if (idx >= 0) stack.length = idx;
+      continue;
+    }
+    if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
+    const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
+  }
+  lastVisibleChunkCache = { html, chunks };
+  return chunks;
+}
+
+/** Converts an HTML offset span (at tag boundaries) to its exact visible-text span, or null if empty. */
+function htmlSpanToVisibleSpan(chunks: VisibleChunk[], [hs, he]: Span): Span | null {
+  let lo = 0;
+  let hi = chunks.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((chunks[mid]?.[0] ?? 0) < hs) lo = mid + 1;
+    else hi = mid;
+  }
+  let visStart = -1;
+  let visEnd = -1;
+  for (let i = lo; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (!c || c[0] >= he) break;
+    if (c[1] > he) continue;
+    if (visStart < 0) visStart = c[2];
+    visEnd = c[3];
+  }
+  return visStart >= 0 && visEnd > visStart ? [visStart, visEnd] : null;
+}
+
+function roStripClassSpans(html: string, [start, end]: Span, cls: string): Span[] | null {
+  const out: Span[] = [];
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    if (m.index > pos) out.push([pos, m.index]);
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    pos = blockEnd;
+    re.lastIndex = blockEnd;
+  }
+  if (pos < end) out.push([pos, end]);
+  return out;
+}
+
+/**
+ * Splits a `legislatie.just.ro` HTML span into either its `(la ...)` amendment-note `<span class="S_PAR">`
+ * spans (`wantAmendmentNotes = true`) or the operative spans outside those amendment notes (`false`).
+ */
+function roPartitionAmendmentNotes(
+  html: string,
+  [start, end]: Span,
+  wantAmendmentNotes: boolean,
+): Span[] | null {
+  const notes: Span[] = [];
+  const body: Span[] = [];
+  const re = /<span\b[^>]*\bclass\s*=\s*["'][^"']*\bS_PAR\b[^"']*["'][^>]*>/gi;
+  re.lastIndex = start;
+  let pos = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    if (m.index < pos) continue;
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) return null;
+    if (htmlToVisibleText(html.slice(m.index, blockEnd)).startsWith("(la ")) {
+      if (m.index > pos) body.push([pos, m.index]);
+      notes.push([m.index, blockEnd]);
+      pos = blockEnd;
+      re.lastIndex = blockEnd;
+    }
+  }
+  if (pos < end) body.push([pos, end]);
+  return wantAmendmentNotes ? notes : body;
+}
+
+function roFindStructuralBlocks(
+  html: string,
+  [start, end]: Span,
+  blockClass: string,
+  titleClass: string,
+  wantTitle: string,
+): Span[] {
+  const res: Span[] = [];
+  const re = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b(?:${blockClass}|S_NTA)\\b[^"']*["'][^>]*>`,
+    "gi",
+  );
+  const ttlRe = new RegExp(
+    `<span\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${titleClass}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>`,
+    "i",
+  );
+  re.lastIndex = start;
+  for (let m = re.exec(html); m && m.index < end; m = re.exec(html)) {
+    const blockEnd = roSpanBlockEnd(html, m.index);
+    if (blockEnd < 0 || blockEnd > end) continue;
+    if (/\bclass\s*=\s*["'][^"']*\bS_NTA\b/.test(m[0])) {
+      re.lastIndex = blockEnd;
+      continue;
+    }
+    const ttl = ttlRe.exec(html.slice(m.index, blockEnd));
+    if (ttl?.[1] !== undefined && htmlToVisibleText(ttl[1]) === wantTitle) {
+      res.push([m.index, blockEnd]);
+    }
+    re.lastIndex = blockEnd;
+  }
+  return res;
+}
+
+function roLegislationSpans(
+  html: string | undefined,
+  artNum: string,
+  paraNum: string,
+  letter?: string,
+  amendmentNote = false,
+): Span[] | null {
+  if (html === undefined || !/\bclass\s*=\s*["'][^"']*\bS_ART\b/.test(html)) return null;
+  const full: Span = [0, html.length];
+  const arts = roFindStructuralBlocks(html, full, "S_ART", "S_ART_TTL", `Articolul ${artNum}`);
+  const chunks = htmlVisibleChunks(html);
+  const spans: Span[] = [];
+  for (const artSpan of arts) {
+    const alns = roFindStructuralBlocks(html, artSpan, "S_ALN", "S_ALN_TTL", `(${paraNum})`);
+    const targets = letter
+      ? alns.flatMap((aln) => roFindStructuralBlocks(html, aln, "S_LIT", "S_LIT_TTL", `${letter})`))
+      : alns;
+    for (const target of targets) {
+      const withoutNota = roStripClassSpans(html, target, "S_NTA");
+      if (!withoutNota) return null;
+      const scoped: Span[] = [];
+      if (amendmentNote && !letter) {
+        for (const p of withoutNota) {
+          const stripped = roStripClassSpans(html, p, "S_LIT");
+          if (!stripped) return null;
+          scoped.push(...stripped);
+        }
+      } else {
+        scoped.push(...withoutNota);
+      }
+      for (const chunk of scoped) {
+        const partitioned = roPartitionAmendmentNotes(html, chunk, amendmentNote);
+        if (!partitioned) return null;
+        for (const htmlPart of partitioned) {
+          const vis = htmlSpanToVisibleSpan(chunks, htmlPart);
+          if (vis) spans.push(vis);
+        }
+      }
+    }
+  }
+  return spans;
+}
+
 /** Austrian "(1a)" paragraph and "3." item headings. */
 const paragraphHeading = (p: string) => new RegExp(`(?:^| )\\(${escapeRe(p)}\\) `, "g");
 const ANY_PARAGRAPH_HEADING = / \(\d+[a-z]?\) /;
@@ -555,6 +979,87 @@ const nextItemHeading = (n: string) => {
   const next = String(Number.parseInt(n, 10) + 1);
   return new RegExp(` ${next}\\. (?=\\S)`);
 };
+
+/**
+ * eCFR renders each paragraph designation in its own element, so the visible text shows a
+ * designation as "( c )" with spaces, while cross-references in running text read "(c)(1)". Only
+ * the spaced form is a paragraph heading. A paragraph runs to its next sibling's designation (or
+ * the end of its parent); "( i )" may be a letter or a roman numeral, so either successor ends it.
+ * A wrong guess can only end a span early, which fails the check rather than passing it.
+ */
+function cfrSpans(text: string, section: string, path: string): Span[] {
+  const start = text.indexOf(`§ ${section} `);
+  if (start < 0) return [];
+  // The section ends at its source note, "[ 41 FR 6896 , …]".
+  const note = text.slice(start).search(/ \[ \d+ FR /);
+  let spans: Span[] = [[start, note < 0 ? text.length : start + note]];
+  for (const [, p] of path.matchAll(/\(([a-z0-9]+)\)/g)) {
+    if (!p) return [];
+    const ends = cfrSuccessors(p).map((n) => `\\( ${escapeRe(n)} \\) `);
+    const endRe = new RegExp(` (?:${ends.join("|")})`);
+    spans = spans.flatMap((sp) =>
+      headingSpans(text, sp, new RegExp(`(?:^| )\\( ${escapeRe(p)} \\) `, "g"), endRe),
+    );
+  }
+  return spans;
+}
+
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii"];
+
+/** Designations that can follow `p` at the same level. */
+function cfrSuccessors(p: string): string[] {
+  if (/^\d+$/.test(p)) return [String(Number(p) + 1)];
+  const next: string[] = [];
+  const r = ROMAN.indexOf(p);
+  if (r >= 0 && r + 1 < ROMAN.length) next.push(ROMAN[r + 1] as string);
+  if (/^[a-z]$/.test(p) && p !== "z") next.push(String.fromCharCode(p.charCodeAt(0) + 1));
+  return next;
+}
+
+/** A Federal Register page in GPO's text edition: "[[Page N]]" up to "[[Page N+1]]". */
+function federalRegisterPageSpans(text: string, page: number): Span[] | null {
+  const first = /\[Pages? (\d+)(?:-\d+)?\]/.exec(text);
+  if (!first?.[1]) return null;
+  const marker = (n: number) => text.indexOf(`[[Page ${n}]]`);
+  const start = page === Number(first[1]) ? first.index : marker(page);
+  if (start < 0) return [];
+  const end = marker(page + 1);
+  return [[start, end < 0 ? text.length : end]];
+}
+
+/**
+ * The part of a web page under `heading`: from each place the heading's text appears, in page
+ * order, to the place the next heading appears. `headings` are the page's h1–h6 texts in order.
+ */
+function headingSectionSpans(text: string, headings: readonly string[], heading: string): Span[] {
+  // Locate from the end: pages often repeat their headings earlier as a table of contents, and
+  // the real heading is the last occurrence that still comes before the next heading.
+  const located: { text: string; at: number }[] = [];
+  let cursor = text.length;
+  for (const h of [...headings].reverse()) {
+    const at = text.lastIndexOf(h, cursor - h.length);
+    if (at < 0) continue;
+    located.unshift({ text: h, at });
+    cursor = at;
+  }
+  const want = normalizeText(heading);
+  return located.flatMap((h, i) =>
+    h.text === want ? [[h.at, located[i + 1]?.at ?? text.length] as Span] : [],
+  );
+}
+
+/**
+ * The page outline `section ‘…’` uses, in document order: the visible text of each h1–h6
+ * element and of each paragraph that holds nothing but bold text (`<p><strong>Labeling</strong></p>`,
+ * the way fda.gov marks the sections of many pages).
+ */
+export function htmlHeadings(html: string): string[] {
+  const re =
+    /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>|<p\b[^>]*>\s*(?:<a\b[^>]*>\s*<\/a>\s*)?<(strong|b)\b[^>]*>((?:(?!<\/?(?:p|strong|b)\b)[\s\S])*)<\/\2\s*>\s*<\/p\s*>/gi;
+  return [...html.matchAll(re)]
+    .map((m) => htmlToVisibleText(m[1] ?? m[3] ?? ""))
+    .filter((t) => t.length > 0);
+}
 
 /**
  * Resolves an OSCOLA pinpoint to the spans of `text` its quote must fall in. Supported forms:
@@ -566,8 +1071,29 @@ const nextItemHeading = (n: string) => {
  * - Austrian statutes (RIS): `s N(P)`, `s N(P) no K`, `annex N item K`, and `annex N items K–L`
  *   (the whole annex body, since such a quote includes the annex heading).
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
+ * - Romanian statutes (legislatie.just.ro), cited in the Romanian form without full stops:
+ *   `art N alin (P)` and `art N alin (P) lit L)`, where N, P and L may carry an index
+ *   (`art 315^3 alin (4)`, `art 293 alin (1) lit d^1)`). Needs the page's HTML: resolved strictly
+ *   within the `S_ART` → `S_ALN` → `S_LIT` structure, with editorial `Notă` (`S_NTA`) blocks
+ *   excluded so reproduced statutes inside notes never match. Text after the pinpoint
+ *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
+ *   by the source's jurisdiction.
+ * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
+ * - US Federal Register (GPO text): a page number, `48138`, from "[[Page 48138]]" to the next page.
+ * - Web pages: `section ‘Heading’`, from that heading to the next heading of the page (needs the
+ *   page's HTML, to extract its outline with `htmlHeadings`).
+ * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
+ *   `First Addition, item AA.BB, discount code AABBNNNNNN`: the text of the item with that code,
+ *   whose first four digits must be the item number. With `, customs rate` appended: the customs
+ *   rates table, which the page shows only for its own item, so the code must be that item's.
+ * - gov.il guides: `ch N`: the chapter the page shows. Needs the page's HTML: entry N of the
+ *   chapter menu must be the current page, and the chapter text must start with its heading.
+ * - gov.il pages with an in-page table of contents: `section "<heading>" (<gloss>)`: from that
+ *   heading to the next one. Needs the HTML (the contents' links and their anchors).
+ * - gov.il VAT history: `list of rate changes`: from the first dated rate change to the last.
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
@@ -582,9 +1108,23 @@ const nextItemHeading = (n: string) => {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+export function pinpointSpans(
+  text: string,
+  pinpoint: string,
+  html?: string,
+  jurisdiction?: string,
+): Span[] | null {
   const tariffSpans = tariffPinpointSpans(text, pinpoint);
   if (tariffSpans !== undefined) return tariffSpans;
+  // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
+  const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
+  if (national !== undefined) return national;
+  const cfr = /^s (\d+\.\d+[a-z]?)((?:\([a-z0-9]+\))*)/.exec(pinpoint);
+  if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");
+  const frPage = /^(\d{3,6})$/.exec(pinpoint);
+  if (frPage?.[1]) return federalRegisterPageSpans(text, Number(frPage[1]));
+  const heading = /^section [‘']([^’']+)[’']$/.exec(pinpoint);
+  if (heading?.[1]) return html ? headingSectionSpans(text, htmlHeadings(html), heading[1]) : null;
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -604,6 +1144,13 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
       new RegExp(` \\(${n}\\) `, "g"),
       new RegExp(` \\(${Number(n) + 1}\\) `),
     );
+  }
+  if (/^art\b.*\balin\b/.test(pinpoint)) {
+    const ro =
+      /^art (\d+(?:\^\d+)?) alin \((\d+(?:\^\d+)?)\)(?: lit ([a-z](?:\^\d+)?)\))?(, amendment note)?$/.exec(
+        pinpoint,
+      );
+    return ro?.[1] && ro[2] ? roLegislationSpans(html, ro[1], ro[2], ro[3], Boolean(ro[4])) : null;
   }
   const art = /\bart (\d+[a-z]?)(?:\((\d+)\))?/.exec(pinpoint);
   if (art?.[1]) {
@@ -653,6 +1200,113 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   const annexItem = /^annex \d+ item (\d+)/.exec(pinpoint);
   if (annexItem?.[1]) {
     return headingSpans(text, body(), itemHeading(annexItem[1]), nextItemHeading(annexItem[1]));
+  }
+  const tariff =
+    /^First Addition, item (\d\d)\.(\d\d)(?: \(discount code (\d{10})\)|, discount code (\d{10}))(, customs rate)?$/.exec(
+      pinpoint,
+    );
+  if (tariff)
+    return tariffItemSpans(
+      text,
+      `${tariff[1]}${tariff[2]}`,
+      tariff[3] ?? tariff[4] ?? "",
+      Boolean(tariff[5]),
+    );
+  const chapter = /^ch (\d+)$/.exec(pinpoint);
+  if (chapter?.[1])
+    return html === undefined ? null : guideChapterSpans(text, html, Number(chapter[1]));
+  const tocSection = /^section "([^"]+)"(?: \([^()]+\))?$/.exec(pinpoint);
+  if (tocSection?.[1]) {
+    return html === undefined ? null : tocSectionSpans(text, html, normalizeText(tocSection[1]));
+  }
+  if (pinpoint === "list of rate changes") {
+    const page = govIlBody(text);
+    if (!page) return null;
+    const changes = [
+      ...text
+        .slice(page[0], page[1])
+        .matchAll(/\d{1,2}\.\d{1,2}\.\d{2} (?:עלה|ירד) המע"מ ל-? ?\d+(?:\.\d+)?%/g),
+    ];
+    const first = changes[0];
+    const last = changes[changes.length - 1];
+    if (!first || !last) return null;
+    return [[page[0] + first.index, page[0] + last.index + last[0].length]];
+  }
+  const roHgPoint = /^art I pct (\d+) \(p (\d+)\)$/.exec(pinpoint);
+  if (roHgPoint?.[1] && roHgPoint[2]) {
+    const artIMatch = /(?:^| )Art\.\s*I(?=\s|-)/.exec(text);
+    if (!artIMatch) return null;
+    const artIStart = artIMatch.index;
+    const artIIRel = text.slice(artIStart).search(/ Art\.\s*II\b/);
+    if (artIIRel < 0) return null;
+    const artIEnd = artIStart + artIIRel;
+    const artISlice = text.slice(artIStart, artIEnd);
+    const n = Number(roHgPoint[1]);
+    const itemHeadingRe = new RegExp(`(?:^| )${n}\\. (?:La |După |Punctul |Anexa )`);
+    const itemMatch = itemHeadingRe.exec(artISlice);
+    if (!itemMatch) return null;
+    const itemStart = artIStart + itemMatch.index;
+    const rest = artISlice.slice(itemMatch.index + itemMatch[0].length);
+    const nextRel = rest.search(new RegExp(` ${n + 1}\\. (?:La |După |Punctul |Anexa )`));
+    const itemEnd = nextRel < 0 ? artIEnd : itemStart + itemMatch[0].length + nextRel;
+
+    const marker = `[[PAGE ${roHgPoint[2]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+
+    const start = Math.max(itemStart, afterMarker);
+    const end = Math.min(itemEnd, pageEnd);
+    return start < end ? [[start, end]] : null;
+  }
+  const pdfSections = /^ss (\d+)[–-](\d+) \(p (\d+)\)$/.exec(pinpoint);
+  if (pdfSections?.[1] && pdfSections[2] && pdfSections[3]) {
+    const marker = `[[PAGE ${pdfSections[3]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${pdfSections[1]} \\. `);
+    const startMatch = startRe.exec(pageSlice);
+    if (!startMatch) return null;
+    const start = afterMarker + startMatch.index;
+    const nextSec = Number(pdfSections[2]) + 1;
+    const rest = pageSlice.slice(startMatch.index + startMatch[0].length);
+    const endRel = rest.search(new RegExp(` (?:${nextSec} \\. |י"ח באדר|שר האוצר)`));
+    return [[start, endRel < 0 ? pageEnd : start + startMatch[0].length + endRel]];
+  }
+  const ilLawSection = /^s (\d+)\(([a-z])\)(?:[–-]\(([a-z])\))? \(p (\d+)\)$/.exec(pinpoint);
+  if (ilLawSection?.[1] && ilLawSection[2] && ilLawSection[4]) {
+    const hebrewSub = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+    const startIdx = ilLawSection[2].charCodeAt(0) - 97;
+    const endIdx = (ilLawSection[3] ?? ilLawSection[2]).charCodeAt(0) - 97;
+    const sub = hebrewSub[startIdx];
+    const nextSub = hebrewSub[endIdx + 1];
+    if (!sub || endIdx < startIdx) return null;
+    const marker = `[[PAGE ${ilLawSection[4]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${ilLawSection[1]} \\. \\( ${sub} \\) `);
+    const m = startRe.exec(pageSlice);
+    if (!m) return null;
+    const start = afterMarker + m.index;
+    const rest = pageSlice.slice(m.index + m[0].length);
+    const nextNum = Number(ilLawSection[1]) + 1;
+    const stopParts = [
+      ...(nextSub ? [`\\( ${nextSub} \\) `] : []),
+      `${ilLawSection[1]} א \\. `,
+      `${nextNum} \\. `,
+    ];
+    const endRel = rest.search(new RegExp(` (?:${stopParts.join("|")})`));
+    return [[start, endRel < 0 ? pageEnd : start + m[0].length + endRel]];
   }
   const section = /^s \d+[a-z]?\((\d+[a-z]?)\)(?: no (\d+))?/.exec(pinpoint);
   if (section?.[1]) {
@@ -704,7 +1358,7 @@ function nextSubdivision(label: string, roman: boolean): string {
  * this skips references such as "subdivisions (b) through (k)".
  */
 function subdivisionSpans(text: string, within: Span, label: string, roman: boolean): Span[] {
-  const after = roman ? "" : "(?=[A-Z])";
+  const after = roman ? "" : "(?=[A-Z]|\\[\\[PAGE \\d+\\]\\])";
   return headingSpans(
     text,
     within,
@@ -812,25 +1466,137 @@ function tariffPinpointSpans(text: string, pinpoint: string): Span[] | null | un
   return undefined;
 }
 
+/** gov.il pages: the body, between the share row ("שתפו:") and the related links or footer. */
+function govIlBody(text: string): Span | null {
+  const marker = " שתפו: ";
+  const at = text.indexOf(marker);
+  if (at < 0) return null;
+  const start = at + marker.length;
+  const end = text.slice(start).search(/ (?:עוד באותו נושא|מידע שימושי) /);
+  return end < 0 ? null : [start, start + end];
+}
+
+/**
+ * A gov.il guide chapter: the guide's chapter menu (nav "Guide chapters") lists the chapters in
+ * order, and marks the one the page shows with aria-current="page". Chapter N is resolved only
+ * if menu entry N is the current one; its span runs from its heading, after the menu, to the end
+ * of the body, so a menu entry never counts as chapter text.
+ */
+function guideChapterSpans(text: string, html: string, n: number): Span[] | null {
+  const nav = /<nav\b[^>]*aria-label="[^"]*Guide chapters"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
+  if (!nav?.[1]) return null;
+  const entries = [
+    ...nav[1].matchAll(/<li\b[^>]*aria-posinset="(\d+)"[^>]*>([\s\S]*?)<\/li>/g),
+  ].map((m) => ({
+    pos: Number(m[1]),
+    heading: htmlToVisibleText(m[2] ?? ""),
+    current: /\baria-current="page"/.test(m[2] ?? ""),
+  }));
+  const current = entries.filter((e) => e.current);
+  if (current.length !== 1 || current[0]?.pos !== n || !current[0].heading) return null;
+  const page = govIlBody(text);
+  if (!page) return null;
+  const menu = entries.map((e) => e.heading).join(" ");
+  const chapterStart = page[0] + menu.length + 1;
+  if (!text.startsWith(`${menu} ${current[0].heading} `, page[0])) return null;
+  return [[chapterStart, page[1]]];
+}
+
+/**
+ * A section of a gov.il page that opens with a table of contents: links to in-page anchors
+ * (`<a href="#x">`) whose targets are `<a id="x">` headings. The contents must be the first text
+ * of the body; the section runs from its heading, after the contents, to the next heading.
+ */
+function tocSectionSpans(text: string, html: string, heading: string): Span[] | null {
+  const anchorText = (id: string) => {
+    for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      if (/\bid="([^"]*)"/.exec(m[1] ?? "")?.[1] === id) return htmlToVisibleText(m[2] ?? "");
+    }
+    return null;
+  };
+  const toc = [...html.matchAll(/<a\b[^>]*\bhref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap(
+    (m) => {
+      const target = anchorText(decodeEntities(m[1] ?? ""));
+      return target ? [{ link: htmlToVisibleText(m[2] ?? ""), heading: target }] : [];
+    },
+  );
+  const page = govIlBody(text);
+  if (!page || toc.length === 0) return null;
+  const contents = toc.map((t) => t.link).join(" ");
+  if (!text.startsWith(`${contents} `, page[0])) return null;
+  const starts: number[] = [];
+  let from = page[0] + contents.length;
+  for (const t of toc) {
+    const at = text.indexOf(` ${t.heading} `, from);
+    if (at < 0 || at >= page[1]) return null;
+    starts.push(at + 1);
+    from = at + 1 + t.heading.length;
+  }
+  const i = toc.findIndex((t) => t.heading === heading);
+  const start = starts[i];
+  if (start === undefined) return null;
+  return [[start, starts[i + 1] ?? page[1]]];
+}
+
+/**
+ * Israeli tariff book (Shaar Olami) item page: each item is "-<10-digit code>[/check digit]"
+ * followed by its text; the page's own item is the last one before its rates tables (customs,
+ * then purchase tax). An item's text runs to the next code or to the rates.
+ */
+function tariffItemSpans(
+  text: string,
+  item: string,
+  code: string,
+  customsRate: boolean,
+): Span[] | null {
+  if (!code.startsWith(item)) return null;
+  const rates = text.indexOf(" שיעורי מס מכס ");
+  if (rates < 0) return null;
+  const codes = [...text.slice(0, rates).matchAll(/ -(\d{10})(?:\/\d)?(?= )/g)];
+  const at = codes.findIndex((m) => m[1] === code);
+  const own = codes[codes.length - 1];
+  if (at < 0 || !own) return null;
+  if (customsRate) {
+    if (own[1] !== code) return null;
+    const purchaseTax = text.indexOf(" מס קניה ", rates);
+    return purchaseTax < 0 ? null : [[rates, purchaseTax]];
+  }
+  const start = codes[at]?.index ?? 0;
+  return [[start, codes[at + 1]?.index ?? rates]];
+}
+
 /** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
-export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
-  const spans = pinpointSpans(text, pinpoint);
+export function quoteInPinpoint(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  html?: string,
+  jurisdiction?: string,
+): boolean | null {
+  const spans = pinpointSpans(text, pinpoint, html, jurisdiction);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));
 }
 
 /**
- * Every evidence ref a country's page shows: each claim's evidence, then the corrigenda of the
- * sources those claims cite. The capture tool, the tests and the page all use this list.
+ * Every evidence ref a page shows: each claim's evidence, then the corrigenda of the sources those
+ * claims cite. The capture tool, the tests and the pages all use this list.
  */
+export function claimRefs(
+  claims: Record<string, Claim>,
+  sources: Record<string, EvidenceSource | undefined>,
+): EvidenceRef[] {
+  const refs = Object.values(claims).flatMap((c) => c.evidence);
+  const cited = [...new Set(refs.map((r) => r.sourceId))];
+  return [...refs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
+}
+
 export function countryRefs(
   doc: EvidenceDoc,
   sources: Record<string, EvidenceSource | undefined>,
 ): EvidenceRef[] {
-  const claimRefs = Object.values(doc.claims).flatMap((c) => c.evidence);
-  const cited = [...new Set(claimRefs.map((r) => r.sourceId))];
-  return [...claimRefs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
+  return claimRefs(doc.claims, sources);
 }
 
 // ---------------------------------------------------------------------------
@@ -883,9 +1649,9 @@ export interface ServedSource {
 }
 
 /**
- * Every source the evidenced pages cite, with its snapshot. The site serves exactly these
- * archives and source indexes. A ref whose source or snapshot is missing is left out here; the
- * evidence check and the page build fail on it.
+ * Every source the evidenced pages (country pages, goods-rate pages, tariff pages, and guides)
+ * cite, with its snapshot. The site serves exactly these archives and source indexes. A ref whose
+ * source or snapshot is missing is left out here; the evidence check and the page build fail on it.
  */
 export function servedEvidence(
   docs: readonly EvidenceDoc[],
@@ -894,7 +1660,7 @@ export function servedEvidence(
 ): Record<string, ServedSource> {
   const served: Record<string, ServedSource> = {};
   for (const doc of docs) {
-    for (const ref of countryRefs(doc, sources)) {
+    for (const ref of claimRefs(doc.claims, sources)) {
       const source = sources[ref.sourceId];
       const snapshot = captures.snapshots[ref.sourceId];
       if (!source || !snapshot) continue;
@@ -926,18 +1692,24 @@ export function sourceIndex({ source, snapshot, refs, screenshots }: ServedSourc
       href: archivePath(snapshot.sha256, source.format),
     },
     hidden: [...HIDDEN_CLASSES],
+    /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
+    hiddenStyle: HIDDEN_STYLE.source,
+    // Sorted by key: several countries can cite one source, and the index must not depend on the
+    // order in which their pages are read.
     refs: Object.fromEntries(
-      Object.entries(refs).map(([key, ref]) => [
-        key,
-        {
-          pinpoint: ref.pinpoint,
-          quote: ref.quote,
-          emphasis: ref.emphasis,
-          translation: ref.translation ?? null,
-          liveUrl: liveQuoteUrl(source.url, ref.quote),
-          screenshot: screenshots[key] ?? null,
-        },
-      ]),
+      Object.entries(refs)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, ref]) => [
+          key,
+          {
+            pinpoint: ref.pinpoint,
+            quote: ref.quote,
+            emphasis: ref.emphasis,
+            translation: ref.translation ?? null,
+            liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
+            screenshot: screenshots[key] ?? null,
+          },
+        ]),
     ),
   };
 }

@@ -180,16 +180,6 @@
       "method": "official_law",
       "verbatimQuote": "Personal Customs Clearance Code (PCCC) is required for personal import clearance in the Republic of Korea.",
       "quoteVerifiedAt": null
-    },
-    "il-customs-personal": {
-      "id": "il-customs-personal",
-      "authority": "Israel Tax Authority / Customs (gov.il)",
-      "law": "Israeli VAT Law (18% VAT) & USD 75 Personal Import Exemption",
-      "url": "https://www.gov.il/en/service/customs-personal-import",
-      "readDate": "2026-12-05",
-      "method": "official_law",
-      "verbatimQuote": "Personal imports into Israel exceeding USD 75 are subject to VAT and require recipient identification.",
-      "quoteVerifiedAt": null
     }
   }
 }

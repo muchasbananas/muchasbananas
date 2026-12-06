@@ -1,4 +1,5 @@
 import { loadDefaultRulePack } from "./customs/rulepack.js";
+import { openApiWarningSchemas, WARNINGS_PAGE_URL } from "./customs/warning-docs.js";
 import { APP_VERSION } from "./version.js";
 
 export function buildOpenApiSpec() {
@@ -36,7 +37,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Calculate landed cost quote",
           description:
-            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. For EU destinations it also applies the EU low-value customs duty and the Union handling fee per item when buyerType is B2C; the API treats B2C as a distance sale and B2B as not, which approximates the legal test. See https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty for how the quote applies them and what it does not cover. In a cross-border quote to a destination with a loaded tariff schedule, a line whose HS6 code is not in the tariff data gets a MISSING_TARIFF_CELL unknown, unless the parcel is within a duty de minimis (a line charged the EU low-value duty keeps that dutyMethod and amount but is still flagged). Domestic and intra-EU quotes charge no customs duty and never check the code. Import VAT/GST uses the destination's standard rate; where reduced rates for imported goods exist and VAT is charged, a REDUCED_VAT_RATE_NOT_EVALUATED warning names them.",
+            "Computes per-line and total landed cost using integer minor-unit math, origin VAT stripping, FX, MFN/FTA/Chapter 99 duty, CIF+Duty VAT/GST, and 3-way de minimis. For EU destinations it also applies the EU low-value customs duty and the Union handling fee per item when buyerType is B2C; the API treats B2C as a distance sale and B2B as not, which approximates the legal test. See https://muchasbananas.com/customs/compliance/eu-2026-low-value-duty for how the quote applies them and what it does not cover. In a cross-border quote to a destination with a loaded tariff schedule, a line whose HS6 code is not in the tariff data gets a MISSING_TARIFF_CELL unknown, unless the parcel is within a duty de minimis (a line charged the EU low-value duty keeps that dutyMethod and amount but is still flagged). Domestic and intra-EU quotes charge no customs duty and never check the code. Import VAT/GST uses the destination's standard rate unless a goods-rate rule covers the line (see https://muchasbananas.com/customs/goods-rates/{iso2}). A rule matches the line's HS6 code and, where the code does not decide it, the vertical attributes (for eyewear: verticalAttrs.category). A reduced rate that applies to every import of the goods is applied (trace step goods_rate_applied); a rate the law ties to a condition the request does not establish (a prescription, a disability) is not applied: the line keeps the standard rate and gets a REDUCED_VAT_RATE_CONDITIONAL warning naming the condition and the lower rate. Where the law leaves the goods at the standard rate, trace step goods_rate_standard says so. Lines no rule covers keep the REDUCED_VAT_RATE_NOT_EVALUATED warning where reduced rates for imported goods exist and VAT is charged. Where a destination's low-value relief has conditions the request does not establish, unknowns[] carries warnings: DE_MINIMIS_EXCLUDED_GOODS (a line's HS code may hold goods the relief excludes, so no relief was applied), DE_MINIMIS_EXCLUSION_NOT_EVALUATED (a line has no HS code, so the exclusion could not be checked), DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT (the relief was applied after a discount the destination may not deduct), and SPLIT_CONSIGNMENT_NOT_EVALUATED (the destination combines packages sent within a time window). OTHER_IMPORT_TAXES_NOT_EVALUATED names import taxes besides duty and VAT that the quote does not compute.",
           requestBody: {
             required: true,
             content: {
@@ -68,8 +69,21 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a nationalCode when one declarable code is known, and, where the classification or a preference cannot be settled, candidateCodes and a dutyRange {min, max}: duty is then the maximum. For the US, Chapter 99 is modelled from 24 July 2026 for the US note 52 duties of the origins loaded (all-in headings such as 9903.05.74 set the total rate; others add to the column 1 rate) and for Section 301 List 4A; other dates and origins return a blocking unknown. Each line also has a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. Tariff and Chapter 99 steps list the claims[] they rest on (links to the tariff page anchors with quoted, archived sources) and drop the label when every value they use is evidenced. collection.assumptions lists facts the collection split depends on that the request does not establish.",
-              content: { "application/json": { schema: { type: "object" } } },
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a nationalCode when one declarable code is known, and, where the classification or a preference cannot be settled, candidateCodes and a dutyRange {min, max}: duty is then the maximum. For the US, Chapter 99 is modelled from 24 July 2026 for the US note 52 duties of the origins loaded (all-in headings such as 9903.05.74 set the total rate; others add to the column 1 rate) and for Section 301 List 4A; other dates and origins return a blocking unknown. Each line also has a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. Steps and warnings that rest on claim-level evidence instead list those claims in claims[] (id, kind, url of the claim on its page). Tariff and Chapter 99 steps list the claims[] they rest on (links to the tariff page anchors with quoted, archived sources) and drop the label when every value they use is evidenced. collection.assumptions lists facts the collection split depends on that the request does not establish.",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      unknowns: {
+                        type: "array",
+                        description: `Every code, its severity and who must act: ${WARNINGS_PAGE_URL}`,
+                        items: { $ref: "#/components/schemas/UnknownItem" },
+                      },
+                    },
+                  },
+                },
+              },
             },
             "400": {
               description:
@@ -84,7 +98,7 @@ export function buildOpenApiSpec() {
           tags: ["Customs"],
           summary: "Evaluate shipment compliance & checkout requirements",
           description:
-            "Returns required checkout buyer IDs (e.g. KR PCCC, EU B2B VAT/EORI), DAP consent, carrier/EDI hints (e.g. IL Y864, US openFDA codes), required documents, and pre-ship blockers.",
+            "Returns required checkout buyer IDs (e.g. KR PCCC, EU B2B VAT/EORI), DAP consent, carrier/EDI hints (e.g. IL Y864, US openFDA codes), required documents, and pre-ship blockers. A hint, document or blocker that an evidenced page proves lists those claims in `claims` (its sourceUrl is the first claim); one that no evidenced claim proves carries verification: unverified.",
           requestBody: {
             required: true,
             content: {
@@ -94,7 +108,27 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            "200": { description: "Shipment requirements and compliance blockers" },
+            "200": {
+              description: "Shipment requirements and compliance blockers",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      blockers: {
+                        type: "array",
+                        description: `Every code and who must act: ${WARNINGS_PAGE_URL}`,
+                        items: { $ref: "#/components/schemas/Blocker" },
+                      },
+                      unknowns: {
+                        type: "array",
+                        items: { $ref: "#/components/schemas/UnknownItem" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
             "400": { description: "Validation error" },
           },
         },
@@ -144,7 +178,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                'Country tax and de minimis metadata. `verification` is "claim_level_evidence" when every value is backed by a pinpointed, quoted, archived primary source in `evidence.claims` (legacy `citations` is then empty), or "unverified" when it is not. Each evidence item gives `snapshotSha256` (SHA-256 of the archived copy), `snapshotUrl` (that copy, gzipped), `viewerUrl` (the quote highlighted in the archived copy) and, only where a screenshot is kept, `captureUrl` (a PNG). `captureUrl` is optional.',
+                'Country tax and de minimis metadata. `verification` is "claim_level_evidence" when every value is backed by a pinpointed, quoted, archived official source (or labelled as Muchas Bananas policy) in `evidence.claims` (legacy `citations` is then empty), or "unverified" when it is not. Each evidence item gives `snapshotSha256` (SHA-256 of the archived copy), `snapshotUrl` (that copy, gzipped), `viewerUrl` (the quote highlighted in the archived copy) and, only where a screenshot is kept, `captureUrl` (a PNG). `captureUrl` is optional.',
             },
             "404": { description: "Country not found" },
           },
@@ -162,6 +196,7 @@ export function buildOpenApiSpec() {
     },
     components: {
       schemas: {
+        ...openApiWarningSchemas(),
         Money: {
           type: "object",
           required: ["amount", "currency"],

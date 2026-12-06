@@ -6,28 +6,39 @@
 
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
+import ilClaims from "../../../../rules/evidence/claims/IL.json" with { type: "json" };
+import roClaims from "../../../../rules/evidence/claims/RO.json" with { type: "json" };
+import usFdaEyewearGuide from "../../../../rules/evidence/guides/us-fda-eyewear.json" with {
+  type: "json",
+};
 import sourcesJson from "../../../../rules/evidence/sources.json" with { type: "json" };
 import euTariffClaims from "../../../../rules/evidence/tariffs/EU.json" with { type: "json" };
 import gbTariffClaims from "../../../../rules/evidence/tariffs/GB.json" with { type: "json" };
 import usTariffClaims from "../../../../rules/evidence/tariffs/US.json" with { type: "json" };
+import overlayJson from "../../../../rules/overlays/vat-and-deminimis.json" with { type: "json" };
 import {
   archivePath,
   CapturesManifestSchema,
   type CountryEvidence,
   CountryEvidenceSchema,
   type EvidenceRef,
+  type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  type GuideEvidence,
+  GuideEvidenceSchema,
+  resolvePath,
   type TariffEvidence,
   TariffEvidenceSchema,
   viewerPath,
 } from "./evidence.js";
+import type { ClaimLink } from "./schemas.js";
 
 const SITE = "https://muchasbananas.com";
 
 /** Every file in rules/evidence/claims must be listed here (checked in test/evidence.test.ts). */
 export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntries(
-  [atClaims].map((json) => {
+  [atClaims, ilClaims, roClaims].map((json) => {
     const doc = CountryEvidenceSchema.parse(json);
     return [doc.country, doc];
   }),
@@ -51,11 +62,15 @@ const captures = CapturesManifestSchema.parse(capturesJson);
  * `snapshotUrl` is that copy (gzip of the bytes `snapshotSha256` names), and `captureUrl` (a PNG
  * screenshot) is present only where one is kept.
  */
-function quoteLinks(ref: EvidenceRef, snapshotSha256: string) {
+function quoteLinks(
+  ref: EvidenceRef,
+  snapshotSha256: string,
+  format: EvidenceSource["format"] = "html",
+) {
   const image = captures.images[evidenceKey(ref)];
   return {
-    viewerUrl: `${SITE}${viewerPath(ref)}`,
-    snapshotUrl: `${SITE}${archivePath(snapshotSha256, sources[ref.sourceId]?.format)}`,
+    ...(format !== "pdf" && { viewerUrl: `${SITE}${viewerPath(ref)}` }),
+    snapshotUrl: `${SITE}${archivePath(snapshotSha256, format)}`,
     ...(image && { captureUrl: `${SITE}${image.path.replace(/^apps\/web\/public/, "")}` }),
   };
 }
@@ -101,6 +116,32 @@ export function countryPageUrl(iso2: string): string {
   return `${SITE}/customs/countries/${iso2.toLowerCase()}`;
 }
 
+/** Every file in rules/evidence/guides must be listed here (checked in test/evidence.test.ts). */
+export const GUIDE_EVIDENCE: Record<string, GuideEvidence> = Object.fromEntries(
+  [usFdaEyewearGuide].map((json) => {
+    const doc = GuideEvidenceSchema.parse(json);
+    return [doc.slug, doc];
+  }),
+);
+
+export function guidePageUrl(slug: string): string {
+  return `${SITE}/customs/compliance/${slug}`;
+}
+
+/**
+ * Links to claims of an evidenced guide. Throws on an unknown guide or claim, so an engine output
+ * can never point at proof that does not exist.
+ */
+export function guideClaimLinks(slug: string, ids: readonly string[]): ClaimLink[] {
+  const doc = GUIDE_EVIDENCE[slug];
+  if (!doc) throw new Error(`No evidenced guide ${slug}`);
+  return ids.map((id) => {
+    const claim = doc.claims[id];
+    if (!claim) throw new Error(`Guide ${slug} has no claim ${id}`);
+    return { id, kind: claim.kind, url: `${guidePageUrl(slug)}#claim-${encodeURIComponent(id)}` };
+  });
+}
+
 /** The country's claims with their full citations, or null if it has no claim-level evidence. */
 export function countryEvidenceResponse(iso2: string) {
   const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
@@ -133,7 +174,7 @@ export function countryEvidenceResponse(iso2: string) {
                 translation: ref.translation ?? null,
                 accessedAt: snapshot.fetchedAt,
                 snapshotSha256: snapshot.sha256,
-                ...quoteLinks(ref, snapshot.sha256),
+                ...quoteLinks(ref, snapshot.sha256, source.format),
                 corrigenda: source.correctedBy.map((corr) => {
                   const cs = sources[corr.sourceId];
                   const csnap = captures.snapshots[corr.sourceId];
@@ -144,7 +185,7 @@ export function countryEvidenceResponse(iso2: string) {
                     oscola: `${cs.oscola}, ${corr.pinpoint} <${cs.url}> accessed ${csnap.fetchedAt}`,
                     quote: corr.quote,
                     snapshotSha256: csnap.sha256,
-                    ...quoteLinks(corr, csnap.sha256),
+                    ...quoteLinks(corr, csnap.sha256, cs.format),
                   };
                 }),
               };
@@ -161,10 +202,25 @@ export function countryEvidenceResponse(iso2: string) {
  */
 const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
   [/^destination_tax_summary$/, () => ["country.standardRatePct", "country.valuationBase"]],
-  [/^vat_(tax_amount_)?de_minimis$/, () => ["country.deMinimis.vatRelief"]],
+  [/^origin_vat_strip$/, () => ["country.standardRatePct"]],
+  [
+    /^vat_(tax_amount_)?de_minimis$/,
+    () => [
+      "country.deMinimis.vatRelief.amount",
+      "country.deMinimis.vatRelief.appliesToBuyerTypes",
+      "country.deMinimis.vatRelief.requiresPersonalUse",
+      "country.deMinimis.vatRelief.excludedHsPrefixes",
+    ],
+  ],
   [
     /^duty_(tax_amount_)?de_minimis$/,
-    () => ["country.deMinimis.dutyRelief.amount", "country.deMinimis.dutyRelief.effectiveTo"],
+    () => [
+      "country.deMinimis.dutyRelief.amount",
+      "country.deMinimis.dutyRelief.effectiveTo",
+      "country.deMinimis.dutyRelief.appliesToBuyerTypes",
+      "country.deMinimis.dutyRelief.requiresPersonalUse",
+      "country.deMinimis.dutyRelief.excludedHsPrefixes",
+    ],
   ],
   [
     /^MISSING_BUYER_ID_(.+)$/,
@@ -176,30 +232,81 @@ const OUTPUT_DATA_PATHS: Array<[RegExp, (m: RegExpMatchArray) => string[]]> = [
   ],
 ];
 
-export interface ClaimLink {
-  id: string;
-  kind: "fact" | "policy";
-  url: string;
+/**
+ * Whether an evidenced country's page states the value at `path` as cited law ("fact") or as
+ * Muchas Bananas policy ("policy"). Undefined for a country without claim-level evidence.
+ */
+export function claimKindForPath(iso2: string, path: string): "fact" | "policy" | undefined {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  return Object.values(doc?.claims ?? {}).find((c) => c.binds.some((b) => b.path === path))?.kind;
 }
 
-/** The claims behind one engine output of an evidenced country, in the order of OUTPUT_DATA_PATHS. */
-export function claimsForOutput(iso2: string, stepOrCode: string): ClaimLink[] {
-  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
-  if (!doc) return [];
+export type { ClaimLink };
+
+/** The data paths one engine output relies on, or null if the output is not mapped. */
+function outputPaths(stepOrCode: string, description?: string): string[] | null {
+  if (stepOrCode === "destination_tax_summary" && description?.includes("no import VAT")) {
+    // VAT on the sale (IOSS / GB low-value) or reverse charge does not use the import VAT base.
+    return ["country.standardRatePct"];
+  }
   for (const [pattern, pathsOf] of OUTPUT_DATA_PATHS) {
     const m = stepOrCode.match(pattern);
-    if (!m) continue;
-    return pathsOf(m).flatMap((path) =>
-      Object.entries(doc.claims)
-        .filter(([, claim]) => claim.binds.some((b) => b.path === path))
-        .map(([id, claim]) => ({
+    if (m) return pathsOf(m);
+  }
+  return null;
+}
+
+const bindsPath = (doc: CountryEvidence, id: string, path: string) =>
+  doc.claims[id]?.binds.some((b) => path === b.path || path.startsWith(`${b.path}.`)) ?? false;
+
+/** The claims behind one engine output of an evidenced country, in the order of OUTPUT_DATA_PATHS. */
+export function claimsForOutput(
+  iso2: string,
+  stepOrCode: string,
+  description?: string,
+): ClaimLink[] {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  if (!doc) return [];
+  const seen = new Set<string>();
+  const links: ClaimLink[] = [];
+  const isDomesticSummary =
+    stepOrCode === "destination_tax_summary" && Boolean(description?.includes("domestic/intra-EU"));
+  for (const path of outputPaths(stepOrCode, description) ?? []) {
+    for (const [id, claim] of Object.entries(doc.claims)) {
+      if (seen.has(id)) continue;
+      if (isDomesticSummary && path === "country.valuationBase" && claim.kind === "fact") continue;
+      if (claim.binds.some((b) => b.path === path || b.path.startsWith(`${path}.`))) {
+        seen.add(id);
+        links.push({
           id,
           kind: claim.kind,
           url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
-        })),
-    );
+        });
+      }
+    }
   }
-  return [];
+  return links;
+}
+
+/**
+ * Data an output relies on that no claim binds: a value present in the rule data (not undefined)
+ * with no claim on it or on an enclosing value. An output with any is not proven.
+ */
+export function unclaimedOutputPaths(
+  iso2: string,
+  stepOrCode: string,
+  description?: string,
+): string[] {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  if (!doc) return [];
+  const context = {
+    country: (overlayJson.countries as Record<string, unknown>)[doc.country],
+  };
+  return (outputPaths(stepOrCode, description) ?? []).filter(
+    (path) =>
+      resolvePath(context, path) !== undefined &&
+      !Object.keys(doc.claims).some((id) => bindsPath(doc, id, path)),
+  );
 }
 
 const evidencedPages = new Map(
@@ -209,6 +316,7 @@ const evidencedPages = new Map(
 type Linkable = {
   step?: string;
   code?: string;
+  description?: string;
   sourceUrl?: string;
   citation?: string;
   verification?: "unverified";
@@ -217,20 +325,37 @@ type Linkable = {
 /**
  * Points each trace step or blocker that cites an evidenced country page at the
  * claims it relies on. `sourceUrl` becomes the first claim; `claims` lists them all. An output
- * resting only on fact claims loses its `verification: "unverified"` label; one resting only on
+ * resting only on fact claims, with no value it relies on left unclaimed, loses its
+ * `verification: "unverified"` label; one resting only on
  * policy claims carries no legal citation. Outputs with no mapped claim keep the page URL and
  * their label.
  */
 export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: ClaimLink[] } {
   const iso2 = item.sourceUrl ? evidencedPages.get(item.sourceUrl) : undefined;
   if (!iso2) return item;
-  const claims = claimsForOutput(iso2, item.step ?? item.code ?? "");
+  const key = item.step ?? item.code ?? "";
+  const claims = claimsForOutput(iso2, key, item.description);
   const first = claims[0];
   if (!first) return item;
   const linked: T & { claims?: ClaimLink[] } = { ...item, sourceUrl: first.url, claims };
   if (claims.every((c) => c.kind === "policy")) delete linked.citation;
-  // Every legal statement it relies on now has claim-level evidence.
-  if (claims.every((c) => c.kind === "fact")) delete linked.verification;
+  // Every legal statement it relies on now has claim-level evidence, unless the engine marked
+  // the step conditional on an unverified request input (e.g. omitted HS code or personal use)
+  // or summarizes an unverified sales-VAT / reverse-charge treatment.
+  const hasUnverifiedTreatment =
+    key === "origin_vat_strip" ||
+    item.description?.includes("Conditional ") ||
+    item.description?.includes("VAT on the sale") ||
+    item.description?.includes("reverse-charged") ||
+    item.description?.includes("no import VAT") ||
+    item.description?.includes("domestic/intra-EU");
+  if (
+    claims.every((c) => c.kind === "fact") &&
+    unclaimedOutputPaths(iso2, key, item.description).length === 0 &&
+    !hasUnverifiedTreatment
+  ) {
+    delete linked.verification;
+  }
   return linked;
 }
 

@@ -32,7 +32,7 @@
         {
           "sourceId": "gb-ch-origin-protocol",
           "pinpoint": "Protocol art 17(1)",
-          "quote": "Products originating in one of the Parties shall, on importation into the other Party, benefit from the provisions of this Agreement upon submission of one of the following proofs of origin: (a) a movement certificate EUR.1, a specimen of which appears in Annex IV to this Protocol; (b) in the cases specified in Article 18(1), a declaration, subsequently referred to as the “origin declaration",
+          "quote": "other Party, benefit from the provisions of this Agreement upon submission of one of the following proofs of origin: (a) a movement certificate EUR.1, a specimen of which appears in Annex IV to this Protocol; (b) in the cases specified in Article 18(1), a declaration, subsequently referred to as the “origin declaration",
           "emphasis": ["proofs of origin"]
         }
       ]
@@ -84,7 +84,7 @@
       "binds": [
         {
           "path": "tariff.entries.900140.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900140.effectiveFrom",
@@ -318,7 +318,7 @@
       "binds": [
         {
           "path": "tariff.entries.900150.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900150.effectiveFrom",
@@ -532,7 +532,7 @@
       "binds": [
         {
           "path": "tariff.entries.900311.mfnRatePct",
-          "equals": 0.0
+          "equals": 0
         },
         {
           "path": "tariff.entries.900311.effectiveFrom",
@@ -600,7 +600,7 @@
       "binds": [
         {
           "path": "tariff.entries.900319.mfnRatePct",
-          "equals": 0.0
+          "equals": 0
         },
         {
           "path": "tariff.entries.900319.effectiveFrom",
@@ -674,7 +674,7 @@
       "binds": [
         {
           "path": "tariff.entries.900390.mfnRatePct",
-          "equals": 0.0
+          "equals": 0
         },
         {
           "path": "tariff.entries.900390.effectiveFrom",
@@ -752,7 +752,7 @@
       "binds": [
         {
           "path": "tariff.entries.900410.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900410.effectiveFrom",
@@ -976,7 +976,7 @@
       "binds": [
         {
           "path": "tariff.entries.900490.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900490.effectiveFrom",

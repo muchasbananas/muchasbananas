@@ -1,0 +1,727 @@
+{
+  "country": "IL",
+  "cards": [
+    {
+      "title": "Import VAT rate",
+      "claim": "IL.vat.standard.rate"
+    },
+    {
+      "title": "Import tax base",
+      "claim": "IL.vat.base"
+    },
+    {
+      "title": "Customs tariff",
+      "claim": "IL.customs.engine"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "VAT on personal imports of goods",
+      "columns": ["Rate", "Goods covered", "Applies to imports"],
+      "rows": [["IL.vat.standard.rate", "IL.vat.standard.scope", "IL.vat.standard.import"]],
+      "notes": ["IL.vat.tableScope", "IL.vat.engineBase"]
+    },
+    {
+      "id": "low-value",
+      "title": "Personal imports by parcel post or courier: exemptions and how they are applied",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["IL.lv.allTaxes.name", "IL.lv.allTaxes.status"],
+        ["IL.lv.dutyRelief.name", "IL.lv.dutyRelief.status"],
+        ["IL.lv.split.name", "IL.lv.split.status"]
+      ],
+      "notes": [
+        "IL.lv.personal.status",
+        "IL.lv.purchaseTax.note",
+        "IL.lv.fx.note",
+        "IL.lv.discount.note",
+        "IL.lv.engineLimitation"
+      ]
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        ["IL.buyer.id.field", "IL.buyer.id.appliesTo", "IL.buyer.id.required", "IL.buyer.id.format"]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "IL.vat.standard.rate": {
+      "label": "Israel's VAT rate is 18% from 1 January 2025.",
+      "display": "18%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 18
+        },
+        {
+          "path": "country.standardRateEffectiveFrom",
+          "equals": "2025-01-01"
+        }
+      ],
+      "mustQuote": [["18%"], ["1 בינואר 2025"], ["ל-18%"]],
+      "evidence": [
+        {
+          "sourceId": "il-vat-order-2024",
+          "pinpoint": "ss 1–2 (p 2)",
+          "quote": "1 . בסעיף 1 לצו מס ערך מוסף (שיעור המס על עסקה ועל יבוא טובין), התשס\"ה- 2005 2 , במקום \" 17% \" יבוא \" 18% .\" תחילה 2 . תחילתו של צו זה ביום א' בטבת התשפ\"ה ( 1 בינואר 2025 .)",
+          "emphasis": ["\" 18% .\"", "1 בינואר 2025"],
+          "translation": "1. In section 1 of the Value Added Tax Order (Rate of Tax on a Transaction and on Import of Goods), 5765–2005, for \"17%\" substitute \"18%\". Commencement: 2. The commencement of this Order is on 1 Tevet 5785 (1 January 2025)."
+        },
+        {
+          "sourceId": "il-ita-vat-history",
+          "pinpoint": "list of rate changes",
+          "quote": "1.1.25 עלה המע\"מ ל-18%",
+          "emphasis": ["עלה המע\"מ ל-18%"],
+          "translation": "1.1.25: VAT rose to 18%"
+        }
+      ]
+    },
+    "IL.vat.standard.scope": {
+      "label": "Goods imported by personal import are subject to import taxes, VAT among them, unless the low-value relief below applies.",
+      "display": "Goods imported by personal import: import taxes (customs duty, purchase tax, VAT) apply according to the goods' value and tariff classification, unless the low-value relief below applies.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["חלים מסי יבוא (מכס, מס קנייה, מע\"מ)"],
+        ["על פי ערכם, על פי סיווגם בתעריף המכס"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch3",
+          "pinpoint": "ch 3",
+          "quote": "ככלל, על טובין המיובאים ביבוא אישי חלים מסי יבוא (מכס, מס קנייה, מע\"מ), על פי ערכם, על פי סיווגם בתעריף המכס, ועל פי הצהרת המכס שצורפה לחבילה/צרור.",
+          "emphasis": ["חלים מסי יבוא (מכס, מס קנייה, מע\"מ)"],
+          "translation": "As a rule, goods imported by personal import are subject to import taxes (customs duty, purchase tax, VAT), according to their value, their classification in the customs tariff and the customs declaration attached to the parcel or bundle."
+        }
+      ]
+    },
+    "IL.vat.standard.import": {
+      "label": "VAT is charged on goods imported into Israel.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [["מע\"מ"]],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch3",
+          "pinpoint": "ch 3",
+          "quote": "ככלל, על טובין המיובאים ביבוא אישי חלים מסי יבוא (מכס, מס קנייה, מע\"מ), על פי ערכם, על פי סיווגם בתעריף המכס, ועל פי הצהרת המכס שצורפה לחבילה/צרור.",
+          "emphasis": ["חלים מסי יבוא (מכס, מס קנייה, מע\"מ)"],
+          "translation": "As a rule, goods imported by personal import are subject to import taxes (customs duty, purchase tax, VAT), according to their value, their classification in the customs tariff and the customs declaration attached to the parcel or bundle."
+        }
+      ]
+    },
+    "IL.vat.tableScope": {
+      "label": "This table lists only the rate that applies to personal imports of goods.",
+      "display": "This page covers personal imports of goods. Other VAT rates and exemptions, and rules for commercial imports, are not listed.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page."
+    },
+    "IL.vat.base": {
+      "label": "As a general rule, Israel charges import VAT on the customs value of the goods (including shipping and insurance), plus customs duty and any other tax or levy on the import; statutory exceptions apply under s 11(b) (s 26(b) imports) and s 11(c) (goods repaired, renewed or improved abroad and returned).",
+      "display": "Generally customs value of the goods (including shipping and insurance, if any), plus customs duty and any other tax or levy on the import; statutory exceptions apply for s 26(b) imports (s 11(b)) and goods repaired, renewed or improved abroad and returned (s 11(c))",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["בתוספת המכס וכל מס או היטל אחר החלים על היבוא"],
+        ["למעט טובין שחל עליהם סעיף קטן ( ב ,)"],
+        ["מחירם של טובין כאמור בסעיף 26 ( ב )"],
+        ["ערכו של התיקון , החידוש או השיפור"],
+        ["ערך החבילה בתוספת דמי המשלוח והביטוח"],
+        ["עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-vat-law-1975",
+          "pinpoint": "s 11(a)–(c) (p 5)",
+          "quote": "11 . ( א ) מחירם של טובין ביבוא , למעט טובין שחל עליהם סעיף קטן ( ב ,) הוא ערכם כאמור בסעיפים 129 עד 134 א , לפי הענין לפקודת המכס במועד תשלום המס , בתוספת המכס וכל מס או היטל אחר החלים על היבוא . ( ב ) מחירם של טובין כאמור בסעיף 26 ( ב ) הוא התמורה בלירות ישראליות של מטבע החוץ לפי שער הקניה שלו בעת רכישת המטבע בעד תשלום התמורה או בעת העברתו לחוץ לארץ לשם תשלום , לפי המוק דם ; לא נרכש ולא הועבר מטבע חוץ כאמור - יהא מחיר הטובין המחיר כאמור בסעיף . 7 ( ג ) טובין שיוצאו מישראל ובהיותם מחוץ לישראל תוקנו , חודשו או שופרו , והוחזרו לישראל , מחירם ביבוא הוא ערכו של התיקון , החידוש או השיפור בתוספת התשלומים כאמור בסעיף קטן ( א .)",
+          "emphasis": [
+            "למעט טובין שחל עליהם סעיף קטן ( ב ,)",
+            "בתוספת המכס וכל מס או היטל אחר החלים על היבוא",
+            "מחירם של טובין כאמור בסעיף 26 ( ב )",
+            "ערכו של התיקון , החידוש או השיפור"
+          ],
+          "translation": "11. (a) The price of goods on import, except goods to which subsection (b) applies, is their value as stated in sections 129 to 134A, as the case may be, of the Customs Ordinance at the time of payment of the tax, plus customs duty and any other tax or levy applicable to the import. (b) The price of goods referred to in section 26(b) is the consideration in Israeli pounds of the foreign currency at its buying rate when the currency was purchased to pay the consideration or when it was transferred abroad for payment, whichever is earlier; if no foreign currency was purchased or transferred as stated, the price of the goods shall be the price as stated in section 7. (c) For goods exported from Israel and while outside Israel repaired, renewed or improved and returned to Israel, their price on import is the value of the repair, renewal or improvement plus the payments stated in subsection (a)."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "גובה המס מחושב לפי ערך החבילה בתוספת דמי המשלוח והביטוח אם קיימים.",
+          "emphasis": ["ערך החבילה בתוספת דמי המשלוח והביטוח"],
+          "translation": "The amount of tax is calculated on the value of the parcel plus the shipping charges and the insurance, if any."
+        },
+        {
+          "sourceId": "il-ita-personal-import-info",
+          "pinpoint": "section \"כללי\" (General)",
+          "quote": "עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים (כלומר שהמסים מחושבים גם עליהם).",
+          "emphasis": ["עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים"],
+          "translation": "Shipping and insurance costs are added to the value of the product for tax purposes (that is, the taxes are also calculated on them)."
+        }
+      ]
+    },
+    "IL.vat.engineBase": {
+      "label": "Our quote API adds allocated shipping and any customs duty to the base it charges VAT on.",
+      "display": "Our quote API charges VAT on the value of the goods plus allocated shipping and any customs duty. It has no insurance field and does not compute purchase tax or other import levies, so omitting applicable purchase tax or insurance can understate VAT. With no Israeli customs tariff loaded, the API computes no duty, so adding duty does not change a quote today.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "policyNote": "Assumption of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "IL.customs.engine": {
+      "label": "The Muchas Bananas quote API has no Israeli customs tariff loaded.",
+      "display": "Not loaded in our quote API: above the customs duty exemption below it returns duty as unknown.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": null
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "IL.lv.allTaxes.name": {
+      "label": "Israel exempts low-value personal imports by parcel from all import taxes: customs duty, purchase tax and VAT.",
+      "display": "Exemption from all import taxes (customs duty, purchase tax and VAT)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.coversOtherImportTaxes",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["פטור לחלוטין מתשלום מסי יבוא"],
+        ["חלים מסי יבוא (מכס, מס קנייה, מע\"מ)"],
+        ["כללי פטור"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "משלוח המכיל חפצים שערכם הכולל עד 75$ - פטור לחלוטין מתשלום מסי יבוא.",
+          "emphasis": ["עד 75$", "פטור לחלוטין מתשלום מסי יבוא"],
+          "translation": "A consignment containing items whose total value is up to $75 is completely exempt from payment of import taxes."
+        },
+        {
+          "sourceId": "il-ita-guide-ch3",
+          "pinpoint": "ch 3",
+          "quote": "ככלל, על טובין המיובאים ביבוא אישי חלים מסי יבוא (מכס, מס קנייה, מע\"מ), על פי ערכם, על פי סיווגם בתעריף המכס, ועל פי הצהרת המכס שצורפה לחבילה/צרור.",
+          "emphasis": ["חלים מסי יבוא (מכס, מס קנייה, מע\"מ)"],
+          "translation": "As a rule, goods imported by personal import are subject to import taxes (customs duty, purchase tax, VAT), according to their value, their classification in the customs tariff and the customs declaration attached to the parcel or bundle."
+        },
+        {
+          "sourceId": "il-tariff-9802000000",
+          "pinpoint": "First Addition, item 98.02 (discount code 9802000000), customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 27/10/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 27/10/2019 | 31/12/2069"
+        }
+      ]
+    },
+    "IL.lv.allTaxes.status": {
+      "label": "A consignment of goods for own use with a total value up to USD 75, not counting transport and insurance charged separately, is exempt from all import taxes; tobacco products, alcohol, intoxicating beverages and electronic cigarettes are excluded.",
+      "display": "Consignments of goods for own use with a total value up to USD 75, not counting transport and insurance charged separately. Excluded: tobacco products, alcohol, intoxicating beverages and electronic cigarettes.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.amount",
+          "equals": 7500
+        },
+        {
+          "path": "country.deMinimis.vatRelief.currency",
+          "equals": "USD"
+        },
+        {
+          "path": "country.deMinimis.vatRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["75 דולר", "75$"],
+        ["מיועדים לשימוש עצמי"],
+        ["לא כולל הובלה וביטוח אם הם מחושבים בנפרד"],
+        ["ולמעט מוצרי טבק, כוהל ומשקאות משכרים"],
+        ["וסיגריות אלקטרוניות"],
+        ["פטור לחלוטין מתשלום מסי יבוא"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-tariff-9802000000",
+          "pinpoint": "First Addition, item 98.02 (discount code 9802000000)",
+          "quote": "טובין לרבות חבילות שי ולמעט מוצרי טבק, כוהל ומשקאות משכרים, הארוזים באריזה אחת או בכמה אריזות והם מיועדים לשימוש עצמי כהגדרתו בסעיף 129 לפקודת המכס, ובלבד שמחיר העסקה שלהם אינו עולה על 75 דולר ארה\"ב",
+          "emphasis": [
+            "ולמעט מוצרי טבק, כוהל ומשקאות משכרים",
+            "מיועדים לשימוש עצמי",
+            "אינו עולה על 75 דולר ארה\"ב"
+          ],
+          "translation": "Goods, including gift parcels and excluding tobacco products, alcohol and intoxicating beverages, packed in one package or in several packages and intended for own use as defined in section 129 of the Customs Ordinance, provided that their transaction price does not exceed 75 US dollars"
+        },
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "משלוח המכיל חפצים שערכם הכולל עד 75$ - פטור לחלוטין מתשלום מסי יבוא.",
+          "emphasis": ["עד 75$", "פטור לחלוטין מתשלום מסי יבוא"],
+          "translation": "A consignment containing items whose total value is up to $75 is completely exempt from payment of import taxes."
+        },
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "ערך כולל של עד 75$- לא כולל הובלה וביטוח אם הם מחושבים בנפרד מערך הסחורה.",
+          "emphasis": ["לא כולל הובלה וביטוח אם הם מחושבים בנפרד"],
+          "translation": "A total value of up to $75 does not include transport and insurance if they are calculated separately from the value of the goods."
+        },
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "הפטור אינו חל על מוצרי טבק, כוהל, משקאות משכרים וסיגריות אלקטרוניות .",
+          "emphasis": ["מוצרי טבק, כוהל, משקאות משכרים וסיגריות אלקטרוניות"],
+          "translation": "The exemption does not apply to tobacco products, alcohol, intoxicating beverages and electronic cigarettes."
+        }
+      ]
+    },
+    "IL.lv.dutyRelief.name": {
+      "label": "Israel exempts personal imports by parcel of a higher value from customs duty only.",
+      "display": "Customs duty exemption (VAT and any purchase tax still due)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["פטור מתשלום מכס בלבד"], ["חייב בתשלום מע\"מ ומס קנייה אם חל"], ["כללי פטור"]],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "משלוח המכיל חפצים שערכם הכולל הוא: 75$-500$ - פטור מתשלום מכס בלבד וחייב בתשלום מע\"מ ומס קנייה אם חל.",
+          "emphasis": ["75$-500$", "פטור מתשלום מכס בלבד", "חייב בתשלום מע\"מ ומס קנייה אם חל"],
+          "translation": "A consignment containing items whose total value is $75-$500 is exempt from payment of customs duty only and is liable to payment of VAT, and of purchase tax if it applies."
+        },
+        {
+          "sourceId": "il-tariff-9803101000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803101000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        },
+        {
+          "sourceId": "il-tariff-9803102000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803102000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        },
+        {
+          "sourceId": "il-tariff-9803109000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803109000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        },
+        {
+          "sourceId": "il-tariff-9803201000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803201000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        },
+        {
+          "sourceId": "il-tariff-9803209000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803209000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        },
+        {
+          "sourceId": "il-tariff-9803300000",
+          "pinpoint": "First Addition, item 98.03, discount code 9803300000, customs rate",
+          "quote": "שיעורי מס מכס שם הסכם שיעור מכס שיעור מכס במסגרת מכסה מס' מכסה יחידת מידה סטטיסטית בתוקף מ בתוקף עד כללי פטור כל אחד 11/11/2019 31/12/2069",
+          "emphasis": ["כללי פטור"],
+          "translation": "Tax rates. Customs: agreement name | customs rate | customs rate within quota | quota no. | statistical unit | valid from | valid to. General | exempt | each | 11/11/2019 | 31/12/2069"
+        }
+      ]
+    },
+    "IL.lv.dutyRelief.status": {
+      "label": "A consignment of goods for own use with a total value up to USD 500, not counting transport and insurance charged separately, is exempt from customs duty; above USD 75 it pays VAT, and purchase tax if it applies; tobacco products, alcohol, intoxicating beverages and electronic cigarettes are excluded.",
+      "display": "Consignments of goods for own use with a total value up to USD 500, not counting transport and insurance charged separately. Above USD 75, VAT is due, and purchase tax if it applies. Excluded: tobacco products, alcohol, intoxicating beverages and electronic cigarettes.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 50000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.currency",
+          "equals": "USD"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["500 דולר", "75$-500$"],
+        ["75$-500$"],
+        ["מיועדים לשימושעצמי"],
+        ["לא כולל הובלה וביטוח אם הם מחושבים בנפרד"],
+        ["למעט מוצרי טבק, כוהל ומשקאות משכרים"],
+        ["וסיגריות אלקטרוניות"],
+        ["חייב בתשלום מע\"מ ומס קנייה אם חל"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-tariff-9803300000",
+          "pinpoint": "First Addition, item 98.03 (discount code 9803000000)",
+          "quote": "טובין הארוזים באריזה אחת או בכמה אריזות, והם מיועדים לשימושעצמי כהגדרתו בסעיף 129 לפקודת המכס, למעט מוצרי טבק, כוהל ומשקאות משכרים,ובלבד שמחיר העסקה שלהם אינו עולה על 500 דולר ארה\"ב, ולמעט טובין שסיווגם בפרט 98.02-",
+          "emphasis": [
+            "מיועדים לשימושעצמי",
+            "למעט מוצרי טבק, כוהל ומשקאות משכרים",
+            "אינו עולה על 500 דולר ארה\"ב"
+          ],
+          "translation": "Goods packed in one package or in several packages and intended for own use as defined in section 129 of the Customs Ordinance, excluding tobacco products, alcohol and intoxicating beverages, provided that their transaction price does not exceed 500 US dollars, and excluding goods classified in item 98.02"
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "משלוח המכיל חפצים שערכם הכולל הוא: 75$-500$ - פטור מתשלום מכס בלבד וחייב בתשלום מע\"מ ומס קנייה אם חל.",
+          "emphasis": ["75$-500$", "פטור מתשלום מכס בלבד", "חייב בתשלום מע\"מ ומס קנייה אם חל"],
+          "translation": "A consignment containing items whose total value is $75-$500 is exempt from payment of customs duty only and is liable to payment of VAT, and of purchase tax if it applies."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "ערך כולל של עד 75$-500$, לא כולל הובלה וביטוח אם הם מחושבים בנפרד מערך החפצים.",
+          "emphasis": ["לא כולל הובלה וביטוח אם הם מחושבים בנפרד"],
+          "translation": "A total value of up to $75-$500 does not include transport and insurance if they are calculated separately from the value of the items."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "הפטור ממכס אינו חל על מוצרי טבק כוהל, משקאות משכרים וסיגריות אלקטרוניות.",
+          "emphasis": ["מוצרי טבק כוהל, משקאות משכרים וסיגריות אלקטרוניות"],
+          "translation": "The exemption from customs duty does not apply to tobacco products, alcohol, intoxicating beverages and electronic cigarettes."
+        }
+      ]
+    },
+    "IL.lv.personal.status": {
+      "label": "Personal import applies to goods for own personal use in a reasonable quantity; a business's import of goods for its own use or for trade is a commercial import, not a personal import.",
+      "display": "Both exemptions apply only to goods for own personal use imported in a reasonable quantity. A business's import for its own use or for trade is a commercial import, not a personal import.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.requiresPersonalUse",
+          "equals": true
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.requiresPersonalUse",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["לא ייחשב יבוא אישי אלא מסחרי"],
+        ["בכמות סבירה לשימוש עצמי"],
+        ["מיועדים לשימוש עצמי"],
+        ["מיועדים לשימושעצמי"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-tariff-9802000000",
+          "pinpoint": "First Addition, item 98.02 (discount code 9802000000)",
+          "quote": "טובין לרבות חבילות שי ולמעט מוצרי טבק, כוהל ומשקאות משכרים, הארוזים באריזה אחת או בכמה אריזות והם מיועדים לשימוש עצמי כהגדרתו בסעיף 129 לפקודת המכס, ובלבד שמחיר העסקה שלהם אינו עולה על 75 דולר ארה\"ב",
+          "emphasis": [
+            "ולמעט מוצרי טבק, כוהל ומשקאות משכרים",
+            "מיועדים לשימוש עצמי",
+            "אינו עולה על 75 דולר ארה\"ב"
+          ],
+          "translation": "Goods, including gift parcels and excluding tobacco products, alcohol and intoxicating beverages, packed in one package or in several packages and intended for own use as defined in section 129 of the Customs Ordinance, provided that their transaction price does not exceed 75 US dollars"
+        },
+        {
+          "sourceId": "il-tariff-9803300000",
+          "pinpoint": "First Addition, item 98.03 (discount code 9803000000)",
+          "quote": "טובין הארוזים באריזה אחת או בכמה אריזות, והם מיועדים לשימושעצמי כהגדרתו בסעיף 129 לפקודת המכס, למעט מוצרי טבק, כוהל ומשקאות משכרים,ובלבד שמחיר העסקה שלהם אינו עולה על 500 דולר ארה\"ב, ולמעט טובין שסיווגם בפרט 98.02-",
+          "emphasis": [
+            "מיועדים לשימושעצמי",
+            "למעט מוצרי טבק, כוהל ומשקאות משכרים",
+            "אינו עולה על 500 דולר ארה\"ב"
+          ],
+          "translation": "Goods packed in one package or in several packages and intended for own use as defined in section 129 of the Customs Ordinance, excluding tobacco products, alcohol and intoxicating beverages, provided that their transaction price does not exceed 500 US dollars, and excluding goods classified in item 98.02"
+        },
+        {
+          "sourceId": "il-ita-personal-import-info",
+          "pinpoint": "section \"כללי\" (General)",
+          "quote": "המושג יבוא אישי מתייחס ליבוא טובין, שנועדו לשימושו האישי הפרטי של האדם, ומיובאים בכמות סבירה לשימוש עצמי.",
+          "emphasis": ["לשימושו האישי הפרטי של האדם", "בכמות סבירה לשימוש עצמי"],
+          "translation": "The term personal import refers to the import of goods intended for a person's private personal use and imported in a reasonable quantity for own use."
+        },
+        {
+          "sourceId": "il-ita-personal-import-info",
+          "pinpoint": "section \"כללי\" (General)",
+          "quote": "יבוא טובין לשימושו העצמי של עסק ו/או למסחר – לא ייחשב יבוא אישי אלא מסחרי.",
+          "emphasis": ["לא ייחשב יבוא אישי אלא מסחרי"],
+          "translation": "Import of goods for a business's own use and/or for trade will not be considered personal import but commercial import."
+        }
+      ]
+    },
+    "IL.lv.split.name": {
+      "label": "Israel combines split consignments for its import taxes.",
+      "display": "Split consignments",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["כמשלוח אחד שפוצל"]],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "שתי חבילות או יותר שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות, ייחשבו כמשלוח אחד שפוצל, ומסי היבוא יחושבו לפי ערכן הכולל.",
+          "emphasis": ["שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות", "ערכן הכולל"],
+          "translation": "Two or more packages that are sent from the same supplier to the same customer up to 72 hours apart will be considered one consignment that was split, and the import taxes will be calculated on their combined value."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "שתי חבילות או יותר שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות, ייחשבו כמשלוח אחד שפוצל, ומסי היבוא יחושבו לפי ערכם הכולל.",
+          "emphasis": ["שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות", "ערכם הכולל"],
+          "translation": "Two or more packages that are sent from the same supplier to the same customer up to 72 hours apart will be considered one consignment that was split, and the import taxes will be calculated on their combined value."
+        }
+      ]
+    },
+    "IL.lv.split.status": {
+      "label": "Two or more packages sent from the same supplier to the same customer up to 72 hours apart are one split consignment, and import taxes are calculated on their combined value.",
+      "display": "Packages sent from the same supplier to the same customer up to 72 hours apart are one consignment; import taxes are calculated on their combined value.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.aggregatesShipmentsWithinHours",
+          "equals": 72
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.aggregatesShipmentsWithinHours",
+          "equals": 72
+        }
+      ],
+      "mustQuote": [
+        ["72"],
+        ["72 שעות"],
+        ["שיישלחו מאותו ספק לאותו לקוח"],
+        ["ערכן הכולל", "ערכם הכולל"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch4",
+          "pinpoint": "ch 4",
+          "quote": "שתי חבילות או יותר שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות, ייחשבו כמשלוח אחד שפוצל, ומסי היבוא יחושבו לפי ערכן הכולל.",
+          "emphasis": ["שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות", "ערכן הכולל"],
+          "translation": "Two or more packages that are sent from the same supplier to the same customer up to 72 hours apart will be considered one consignment that was split, and the import taxes will be calculated on their combined value."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "שתי חבילות או יותר שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות, ייחשבו כמשלוח אחד שפוצל, ומסי היבוא יחושבו לפי ערכם הכולל.",
+          "emphasis": ["שיישלחו מאותו ספק לאותו לקוח בהפרש של עד 72 שעות", "ערכם הכולל"],
+          "translation": "Two or more packages that are sent from the same supplier to the same customer up to 72 hours apart will be considered one consignment that was split, and the import taxes will be calculated on their combined value."
+        }
+      ]
+    },
+    "IL.lv.fx.note": {
+      "label": "Import taxes and the conversion of prices not in US dollars are calculated on the date the goods arrive, at the exchange rate set for that date.",
+      "display": "Taxes, and the conversion of prices not in US dollars, are calculated on the date the goods arrive in Israel, at the exchange rate set for that date, not the date of purchase.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["מבוצע במועד הגעת הטובין הארץ"], ["לשער המטבע הקבוע באותו מועד"]],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch3",
+          "pinpoint": "ch 3",
+          "quote": "חישוב המסים וכן המרת המטבע (אם העסקה בוצעה במטבע שאינו דולר ארה\"ב) מבוצע במועד הגעת הטובין הארץ, ובהתאם לשער המטבע הקבוע באותו מועד ולא במועד ביצוע העסקה/הרכישה.",
+          "emphasis": ["מבוצע במועד הגעת הטובין הארץ", "לשער המטבע הקבוע באותו מועד"],
+          "translation": "The calculation of the taxes, and the currency conversion (if the transaction was made in a currency other than the US dollar), is made on the date the goods arrive in the country, at the exchange rate set for that date and not on the date of the transaction or purchase."
+        }
+      ]
+    },
+    "IL.lv.discount.note": {
+      "label": "Customs does not recognise some discounts, such as vouchers, points from earlier purchases or compensation for an earlier order; the parcel's value is then the total price before the discount.",
+      "display": "Customs does not recognise some discounts when it sets a parcel's value, for example compensation for a problem with an earlier order, vouchers, or points collected on earlier purchases: the value is then the total price before the discount.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.someDiscountsNotDeducted",
+          "equals": true
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.someDiscountsNotDeducted",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["ישנן הנחות שלא יוכרו ע\"י המכס"],
+        ["וערך החבילה ייקבע לפי המחיר הכולל לפני ההנחה"],
+        ["כפיצוי על תקלה בהזמנה קודמת"],
+        ["וואוצ'רים"],
+        ["צבירת נקודות מרכישות קודמות"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch3",
+          "pinpoint": "ch 3",
+          "quote": "ישנן הנחות שלא יוכרו ע\"י המכס לצורך חישוב המסים וערך החבילה ייקבע לפי המחיר הכולל לפני ההנחה. מדובר לדוגמה במגוון הנחות אישיות כגון הנחה שניתנה כפיצוי על תקלה בהזמנה קודמת, וואוצ'רים (שוברי תשלום) למיניהם, צבירת נקודות מרכישות קודמות וכד'.",
+          "emphasis": [
+            "ישנן הנחות שלא יוכרו ע\"י המכס",
+            "וערך החבילה ייקבע לפי המחיר הכולל לפני ההנחה"
+          ],
+          "translation": "There are discounts that customs will not recognise for the purpose of calculating the taxes, and the value of the parcel will be set by the total price before the discount. These are, for example, various personal discounts such as a discount given as compensation for a problem with an earlier order, vouchers (payment vouchers) of all kinds, points collected on earlier purchases, and the like."
+        }
+      ]
+    },
+    "IL.lv.purchaseTax.note": {
+      "label": "Personal imports may also bear purchase tax, which is due above USD 75 if it applies to the goods.",
+      "display": "Purchase tax is a separate import tax on some goods (for example consumer electronics and vehicle spare parts); above USD 75 it is due, if it applies, together with VAT.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.otherImportTaxes.0",
+          "equals": "purchase tax"
+        }
+      ],
+      "mustQuote": [
+        ["מס קנייה חל על: אלקטרוניקה בידורית, חלקי חילוף לרכב ועוד"],
+        ["חייב בתשלום מע\"מ ומס קנייה אם חל"],
+        ["75$-500$"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "מס קנייה חל על: אלקטרוניקה בידורית, חלקי חילוף לרכב ועוד.",
+          "emphasis": ["מס קנייה חל על: אלקטרוניקה בידורית, חלקי חילוף לרכב ועוד"],
+          "translation": "Purchase tax applies to: consumer electronics, vehicle spare parts and more."
+        },
+        {
+          "sourceId": "il-ita-guide-ch5",
+          "pinpoint": "ch 5",
+          "quote": "משלוח המכיל חפצים שערכם הכולל הוא: 75$-500$ - פטור מתשלום מכס בלבד וחייב בתשלום מע\"מ ומס קנייה אם חל.",
+          "emphasis": ["75$-500$", "פטור מתשלום מכס בלבד", "חייב בתשלום מע\"מ ומס קנייה אם חל"],
+          "translation": "A consignment containing items whose total value is $75-$500 is exempt from payment of customs duty only and is liable to payment of VAT, and of purchase tax if it applies."
+        }
+      ]
+    },
+    "IL.lv.engineLimitation": {
+      "label": "How the Muchas Bananas quote API applies the Israeli low-value rules.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies these exemptions only to B2C quotes, without verifying personal use or reasonable quantity; it returns a DE_MINIMIS_PERSONAL_USE_NOT_EVALUATED warning and leaves relief trace steps conditional and unverified. It applies no exemption to a consignment with a line in HS chapter 22 or 24 or subheading 8543.40, which may hold excluded goods, and returns a DE_MINIMIS_EXCLUDED_GOODS warning; a line with no HS code cannot be checked, so it returns a DE_MINIMIS_EXCLUSION_NOT_EVALUATED warning. It deducts a discount before testing the thresholds and, because it cannot tell whether customs recognises that discount, returns a DE_MINIMIS_DISCOUNT_MAY_NOT_COUNT warning. It cannot see other packages, so it returns a SPLIT_CONSIGNMENT_NOT_EVALUATED warning when it applies an exemption. It does not compute purchase tax (OTHER_IMPORT_TAXES_NOT_EVALUATED warning), and it converts currencies at the exchange rates it has loaded, not the customs rate for the arrival date.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.appliesToBuyerTypes.0",
+          "equals": "B2C"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.appliesToBuyerTypes.0",
+          "equals": "B2C"
+        },
+        {
+          "path": "country.deMinimis.vatRelief.excludedHsPrefixes.0",
+          "equals": "22"
+        },
+        {
+          "path": "country.deMinimis.vatRelief.excludedHsPrefixes.1",
+          "equals": "24"
+        },
+        {
+          "path": "country.deMinimis.vatRelief.excludedHsPrefixes.2",
+          "equals": "854340"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.excludedHsPrefixes.0",
+          "equals": "22"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.excludedHsPrefixes.1",
+          "equals": "24"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.excludedHsPrefixes.2",
+          "equals": "854340"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "IL.buyer.id.field": {
+      "label": "We ask buyers for an Israeli ID number (Teudat Zehut) or company number.",
+      "display": "Israeli Teudat Zehut / Company ID (national_id)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=national_id].label",
+          "equals": "Israeli Teudat Zehut / Company ID"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "IL.buyer.id.appliesTo": {
+      "label": "We ask every buyer for the ID.",
+      "display": "All buyers",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=national_id].appliesTo",
+          "equals": "ALL"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "IL.buyer.id.required": {
+      "label": "The ID is required at our checkout.",
+      "display": "Required",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=national_id].required",
+          "equals": true
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "IL.buyer.id.format": {
+      "label": "Our checkout and API accept the ID only as 9 digits.",
+      "display": "9 digits (pattern ^\\d{9}$). Enforced: /v1/customs/requirements returns a blocker if the ID is missing or does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=national_id].pattern",
+          "equals": "^\\d{9}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It does not verify the check digit and may reject valid IDs; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null. The former EUR 6,000 value had no source.",
+      "overlayValue": null
+    },
+    {
+      "path": "country.deMinimis.simplifiedEntry",
+      "label": "Simplified customs entry threshold",
+      "reason": "No Israeli source for an entry-type threshold was found (the former USD 1,000 value had none); the overlay value is null.",
+      "overlayValue": null
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts, which the sources state in US dollars."
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+/**
+ * Pinpoint sections for national statutes and guidance cited on goods-rate pages: where in a
+ * source's visible text a pinpoint's words must be. Each jurisdiction has its own forms, keyed by
+ * the source's `jurisdiction`; a pinpoint that matches none of them resolves to null, which fails
+ * the evidence check. As in evidence.ts, every match of a heading yields a candidate span (an
+ * index or a cross-reference can repeat a heading's words), and a quote passes if any candidate
+ * contains it; a stray match can only end a span early, which fails rather than passes.
+ */
+
+export type Span = readonly [number, number];
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Spans from each match of `start` (global) inside `within` to the next match of `end`. */
+function between(text: string, within: Span, start: RegExp, end: RegExp): Span[] {
+  const [from, limit] = within;
+  const slice = text.slice(from, limit);
+  const spans: Span[] = [];
+  for (const m of slice.matchAll(start)) {
+    const s = m.index ?? 0;
+    const rest = slice.slice(s + m[0].length);
+    const next = rest.search(end);
+    spans.push([from + s, next < 0 ? limit : from + s + m[0].length + next]);
+  }
+  return spans;
+}
+
+const all = (text: string): Span => [0, text.length];
+const within = (text: string, spans: Span[], start: RegExp, end: RegExp) =>
+  spans.flatMap((sp) => between(text, sp, start, end));
+
+// ---------------------------------------------------------------------------
+// Spain: BOE consolidated text. "art 91.Uno.1.6º c)" → Artículo 91, apartado Uno;
+// "anexo, apartado octavo" → that numbered paragraph of the Annex.
+// ---------------------------------------------------------------------------
+const ES_APARTADOS = ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve"];
+const ES_ORDINALS = [
+  "Primero",
+  "Segundo",
+  "Tercero",
+  "Cuarto",
+  "Quinto",
+  "Sexto",
+  "Séptimo",
+  "Octavo",
+  "Noveno",
+  "Décimo",
+];
+const ES_ANY_ARTICLE = / Artículo \d+(?: bis| ter| quater)?\. | ANEXO /;
+
+function es(text: string, pinpoint: string): Span[] | null {
+  const art = /^art (\d+)\.(Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve)\b/.exec(pinpoint);
+  if (art?.[1] && art[2]) {
+    const articles = between(
+      text,
+      all(text),
+      new RegExp(` Artículo ${art[1]}\\. `, "g"),
+      ES_ANY_ARTICLE,
+    );
+    const i = ES_APARTADOS.indexOf(art[2]);
+    const next = ES_APARTADOS[i + 1];
+    return within(
+      text,
+      articles,
+      new RegExp(` ${art[2]}\\. `, "g"),
+      next ? new RegExp(` ${next}\\. `) : /$^/,
+    );
+  }
+  const annex = /^anexo, apartado ([a-zé]+)$/.exec(pinpoint);
+  if (annex?.[1]) {
+    const word = annex[1][0]?.toUpperCase() + annex[1].slice(1);
+    const i = ES_ORDINALS.indexOf(word);
+    if (i < 0) return null;
+    const next = ES_ORDINALS[i + 1];
+    const annexes = between(text, all(text), / ANEXO /g, /$^/);
+    return within(
+      text,
+      annexes,
+      new RegExp(` ${word}\\. `, "g"),
+      next ? new RegExp(` ${next}\\. `) : /$^/,
+    );
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Portugal: Código do IVA on the Portal das Finanças. "art 18.º(1)(a)" → Artigo 18.º, n.º 1;
+// "Lista I, verba 2.6" → that item of List I (items are separated by zero-width spaces).
+// ---------------------------------------------------------------------------
+function pt(text: string, pinpoint: string): Span[] | null {
+  const art = /^art (\d+)\.º(?:\((\d+)\))?/.exec(pinpoint);
+  if (art?.[1]) {
+    const articles = between(
+      text,
+      all(text),
+      new RegExp(`Artigo ${art[1]}\\.º `, "g"),
+      /Artigo \d+\.º-?[A-Z]? /,
+    );
+    const para = art[2];
+    if (!para) return articles;
+    return within(
+      text,
+      articles,
+      new RegExp(`(?:^|[\\s\\u200b])${para} - `, "g"),
+      new RegExp(`[\\s\\u200b]${Number(para) + 1} - `),
+    );
+  }
+  const item = /^Lista (I|II), verba (\d+(?:\.\d+)*)$/.exec(pinpoint);
+  if (item?.[1] && item[2]) {
+    const lists = between(
+      text,
+      all(text),
+      new RegExp(`LISTA ${item[1]} BENS`, "g"),
+      item[1] === "I" ? /LISTA II BENS/ : /$^/,
+    );
+    return within(
+      text,
+      lists,
+      new RegExp(`[\\s\\u200b]${esc(item[2])} - `, "g"),
+      /[\s\u200b]\d+(?:\.\d+)* - /,
+    );
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// United Kingdom: legislation.gov.uk and GOV.UK.
+// "s 2(1)" → section 2, subsection (1); "sch 8 group 12 note (4)" → that note of the Group;
+// "para 4.8" → numbered paragraph of an HMRC notice.
+// ---------------------------------------------------------------------------
+function gb(text: string, pinpoint: string): Span[] | null {
+  const sec = /^s (\d+[A-Z]*)\((\d+[A-Z]*)\)/.exec(pinpoint);
+  if (sec?.[1] && sec[2]) {
+    const sections = between(
+      text,
+      all(text),
+      new RegExp(` ${sec[1]} [A-Z][a-z]+[^.]*\\. U\\.K\\. `, "g"),
+      /$^/,
+    );
+    return within(text, sections, new RegExp(` \\(${sec[2]}\\) `, "g"), / \(\d+[A-Z]*\) /);
+  }
+  const note = /^sch \d+ group (\d+) note \((\d+[A-Z]*)\)/.exec(pinpoint);
+  if (note?.[1] && note[2]) {
+    const groups = between(
+      text,
+      all(text),
+      new RegExp(`Group ${note[1]}— `, "g"),
+      new RegExp(`Group ${Number(note[1]) + 1}— `),
+    );
+    const notes = within(text, groups, / Notes: U\.K\. /g, /$^/);
+    return within(text, notes, new RegExp(`[ \\]] ?\\(${note[2]}\\) `, "g"), / \(\d+[A-Z]*\) /);
+  }
+  const para = /^para (\d+)\.(\d+)(?:\.(\d+))?$/.exec(pinpoint);
+  if (para?.[1] && para[2]) {
+    const num = [para[1], para[2], para[3]].filter(Boolean).join(".");
+    return between(
+      text,
+      all(text),
+      new RegExp(` ${esc(num)} [A-Z]`, "g"),
+      / \d+\.\d+(?:\.\d+)? [A-Z]/,
+    );
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Ireland: Revised Acts (Law Reform Commission) and Revenue's VAT rates database.
+// "s 46(1)" → section 46, subsection (1); "sch 2 para 11(3)" → that sub-paragraph of a Schedule;
+// `entry "OPTICAL GOODS"` → the rates-database entry of that name (one entry per page).
+// ---------------------------------------------------------------------------
+function ie(text: string, pinpoint: string): Span[] | null {
+  const sec = /^s (\d+)\((\d+)\)/.exec(pinpoint);
+  if (sec?.[1] && sec[2]) {
+    const sections = between(
+      text,
+      all(text),
+      new RegExp(`Section ${sec[1]} ${sec[1]} `, "g"),
+      / Section \d+[A-Z]? \d+[A-Z]? /,
+    );
+    // The next subsection starts with a capital ("(1A) Notwithstanding"); "subsection (1A) ," does not.
+    return within(
+      text,
+      sections,
+      new RegExp(`[ —]\\(${sec[2]}\\) `, "g"),
+      / \(\d+[A-Z]?\) (?=[A-Z(])/,
+    );
+  }
+  const para = /^sch (\d+) para (\d+)(?:\((\d+)\))?/.exec(pinpoint);
+  if (para?.[1] && para[2]) {
+    const schedules = between(
+      text,
+      all(text),
+      new RegExp(`SCHEDULE ${para[1]} `, "g"),
+      new RegExp(`SCHEDULE ${Number(para[1]) + 1} `),
+    );
+    const paras = within(text, schedules, new RegExp(` \\. ${para[2]}\\. `, "g"), / \. \d+\. /);
+    const sub = para[3];
+    if (!sub) return paras;
+    return within(text, paras, new RegExp(` \\(${sub}\\) `, "g"), / \(\d+\) /);
+  }
+  const entry = /^entry "([^"]+)"$/.exec(pinpoint);
+  if (entry?.[1]) {
+    return between(
+      text,
+      all(text),
+      new RegExp(`${esc(entry[1])} Rate `, "g"),
+      / Please rate how useful /,
+    );
+  }
+  return null;
+}
+
+const NATIONAL: Record<string, (text: string, pinpoint: string) => Span[] | null> = {
+  ES: es,
+  PT: pt,
+  GB: gb,
+  IE: ie,
+};
+
+/** Spans for a national pinpoint, or undefined when the jurisdiction has no national forms. */
+export function nationalPinpointSpans(
+  text: string,
+  pinpoint: string,
+  jurisdiction: string,
+): Span[] | null | undefined {
+  const resolve = NATIONAL[jurisdiction];
+  return resolve ? resolve(text, pinpoint) : undefined;
+}

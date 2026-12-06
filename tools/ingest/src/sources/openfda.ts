@@ -88,7 +88,7 @@ export function parseOpenFdaEyewear(
       sourceUrl:
         "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.410",
       summary:
-        "Impact-resistant lenses in eyeglasses and sunglasses require FDA Drop Ball testing (5/8-inch steel ball from 50 inches). Plastic/polycarbonate lenses may use statistical batch testing; glass lenses require individual testing.",
+        "Eyeglasses and sunglasses must be fitted with impact-resistant lenses unless a physician or optometrist directs otherwise in writing. Each finished glass lens for prescription use is tested individually, apart from raised multifocal and certain special lenses; other lenses, including laminated glass lenses, are tested by a statistically significant sample of each production batch. Evidence: https://muchasbananas.com/customs/compliance/us-fda-eyewear#impact-resistance",
     },
     productCodes,
   });

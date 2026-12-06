@@ -7,7 +7,11 @@ import {
   type CustomsDocumentsRequest,
   CustomsDocumentsRequestSchema,
 } from "./schemas.js";
-import { EyewearAttrsSchema, resolveFdaProductCode } from "./verticals/eyewear.js";
+import {
+  EyewearAttrsSchema,
+  isPrescriptionEyewear,
+  resolveFdaProductCode,
+} from "./verticals/eyewear.js";
 
 export interface DocumentsOptions {
   rulePack?: RulePack;
@@ -127,8 +131,11 @@ export function buildCustomsDocuments(
             coveredLines.push({
               lineId: item.id,
               productCode: code,
+              // 21 CFR 801.410(c)(3): only glass lenses for prescription use are tested one by one.
               testingMethod:
-                parsed.data.lensMaterial === "glass" ? "individual_glass" : "statistical_batch",
+                parsed.data.lensMaterial === "glass" && isPrescriptionEyewear(parsed.data)
+                  ? "individual_glass"
+                  : "statistical_batch",
             });
           }
         }

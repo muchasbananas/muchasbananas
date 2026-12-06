@@ -77,11 +77,15 @@ export interface ComplianceGuide {
 
 export const UNVERIFIED_LABEL = "Unverified — evidence pending";
 
-/** Guides taken down until they meet the citation standard. Their URLs stay live as notices. */
-export const WITHDRAWN_GUIDES: { slug: string; title: string }[] = [
+/**
+ * Guides taken down until they meet the citation standard. Their URLs stay live as notices;
+ * `replacedBy` names the evidenced guide that replaces one.
+ */
+export const WITHDRAWN_GUIDES: { slug: string; title: string; replacedBy?: string }[] = [
   {
     slug: "fda-drop-ball-eyewear",
     title: "US FDA Drop Ball Impact Resistance & Class 1 Eyewear Codes",
+    replacedBy: "us-fda-eyewear",
   },
   {
     slug: "fta-origin-declarations",
@@ -197,11 +201,14 @@ import {
   CountryEvidenceSchema,
   type EvidenceSource,
   EvidenceSourceSchema,
+  type GuideEvidence,
+  GuideEvidenceSchema,
   type ServedSource,
   servedEvidence,
   type TariffEvidence,
   TariffEvidenceSchema,
 } from "../../../api/src/customs/evidence";
+import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(evidenceSourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
@@ -234,9 +241,36 @@ export const TARIFF_EVIDENCE: Record<string, TariffEvidence> = Object.fromEntrie
   }),
 );
 
+const guideFiles = import.meta.glob<{ default: unknown }>(
+  "../../../../rules/evidence/guides/*.json",
+  { eager: true },
+);
+
+/** Compliance guides whose every statement carries claim-level evidence (verified pages). */
+export const EVIDENCE_GUIDES: GuideEvidence[] = Object.values(guideFiles).map((m) =>
+  GuideEvidenceSchema.parse(m.default),
+);
+
+/** Every live guide, for listings: evidenced guides first, then unverified ones. */
+export const GUIDE_LISTING: {
+  slug: string;
+  title: string;
+  teaser: string;
+  category: string;
+  verified: boolean;
+}[] = [
+  ...EVIDENCE_GUIDES.map((g) => ({ ...g, verified: true })),
+  ...COMPLIANCE_GUIDES.map((g) => ({ ...g, verified: false })),
+];
+
 /** Every cited source with its archived snapshot, as served under /evidence/. */
 export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
-  [...Object.values(COUNTRY_EVIDENCE), ...Object.values(TARIFF_EVIDENCE)],
+  [
+    ...Object.values(COUNTRY_EVIDENCE),
+    ...Object.values(TARIFF_EVIDENCE),
+    ...EVIDENCE_GUIDES,
+    ...Object.values(GOODS_RATE_EVIDENCE),
+  ],
   EVIDENCE_SOURCES,
   EVIDENCE_CAPTURES,
 );

@@ -16,6 +16,7 @@ import type {
   TraceStep,
   UnknownItem,
 } from "./schemas.js";
+import { warn } from "./warnings.js";
 
 export interface TariffLine {
   id: string;
@@ -130,11 +131,13 @@ export function tariffDuty(
   const entry = getTariffEntry(ctx.pack, ctx.jurisdiction, hs6, ctx.effectiveAt);
   if (!entry) {
     out.unknowns.push({
-      code: "MISSING_TARIFF_CELL",
+      ...warn("MISSING_TARIFF_CELL", {
+        hs6,
+        jurisdiction: ctx.jurisdiction,
+        date: ctx.effectiveAt,
+      }),
       lineId: line.id,
       field: "hs6",
-      message: `HS6 ${hs6} not found in ${ctx.jurisdiction} tariff schedule effective ${ctx.effectiveAt}.`,
-      severity: "warning",
     });
     // Say also why the Chapter 99 duties of that date are unknown.
     if (ctx.jurisdiction === "US" && line.originCountry) {
@@ -146,11 +149,14 @@ export function tariffDuty(
   }
   if (code && !nationalCodesOf(entry).includes(code)) {
     out.unknowns.push({
-      code: "NATIONAL_CODE_NOT_LOADED",
+      ...warn("NATIONAL_CODE_NOT_LOADED", {
+        nationalCode: code,
+        jurisdiction: ctx.jurisdiction,
+        hs6,
+        loaded: nationalCodesOf(entry).join(", "),
+      }),
       lineId: line.id,
       field: "nationalCode",
-      message: `National code ${code} is not among the ${ctx.jurisdiction} codes loaded under HS6 ${hs6} (${nationalCodesOf(entry).join(", ")}), so its rates are not verified.`,
-      severity: "blocking",
     });
     return out;
   }
@@ -194,22 +200,29 @@ export function tariffDuty(
     );
     if (pref.status === "no_proof") {
       out.unknowns.push({
-        code: "PREFERENCE_NOT_CLAIMED",
+        ...warn("PREFERENCE_NOT_CLAIMED", {
+          origin: line.originCountry ?? "",
+          program: pref.fta.program,
+          ratePct: pref.fta.ratePct,
+          codeText,
+          proofNote: pref.fta.proofRequired ? ` Proof required: ${pref.fta.proofRequired}.` : "",
+        }),
         lineId: line.id,
         field: "preferentialOriginProof",
-        severity: "warning",
-        message: `Origin ${line.originCountry} qualifies for ${pref.fta.program} at ${pref.fta.ratePct}% on ${codeText}, but no proof of origin is declared (preferentialOriginProof is false), so the MFN rate applies.${pref.fta.proofRequired ? ` Proof required: ${pref.fta.proofRequired}.` : ""}`,
       });
     }
     if (pref.status === "indirect") {
       out.minRatePct = pref.fta.ratePct;
       out.unknowns.push({
-        code: "PREFERENCE_INDIRECT_SHIPMENT",
+        ...warn("PREFERENCE_INDIRECT_SHIPMENT", {
+          origin: line.originCountry ?? "",
+          shippedFrom: ctx.shippedFrom,
+          program: pref.fta.program,
+          ratePct: pref.fta.ratePct,
+          mfnRatePct: entry.mfnRatePct,
+        }),
         lineId: line.id,
         field: "originCountry",
-        severity: "warning",
-        verification: "unverified",
-        message: `Goods of ${line.originCountry} origin shipped from ${ctx.shippedFrom}: ${pref.fta.program} (${pref.fta.ratePct}%) applies only if the goods were not altered in ${ctx.shippedFrom} and stayed under customs supervision there (the agreement's non-alteration rule), and the claim is backed by a proof of origin the importer can obtain from the exporter in the origin country. The quote cannot check this, so it returns the range from ${pref.fta.ratePct}% to the MFN rate ${entry.mfnRatePct}% and charges the MFN rate.`,
       });
     }
   }
@@ -245,25 +258,27 @@ function usChapter99(
   const origin = line.originCountry;
   if (!origin) {
     unknowns.push({
-      code: "US_CH99_ORIGIN_REQUIRED",
+      ...warn("US_CH99_ORIGIN_REQUIRED", {
+        jurisdiction: ctx.jurisdiction,
+        line: line.id,
+      }),
       lineId: line.id,
       field: "originCountry",
-      message: `US Chapter 99 origin duties cannot be evaluated for line ${line.id} without originCountry.`,
-      severity: "blocking",
     });
     return { ratePct: null, applied: false, trace, unknowns };
   }
   if (ctx.effectiveAt < overlay.modelledFrom) {
     unknowns.push({
-      code: "US_CH99_NOT_MODELLED",
+      ...(ctx.effectiveAt < IEEPA_END
+        ? warn("US_CH99_NOT_MODELLED:ieepa", {
+            effectiveAt: ctx.effectiveAt,
+            modelledFrom: overlay.modelledFrom,
+          })
+        : warn("US_CH99_NOT_MODELLED:sec122", {
+            modelledFrom: overlay.modelledFrom,
+          })),
       lineId: line.id,
       field: "asOf",
-      severity: "blocking",
-      verification: "unverified",
-      message:
-        ctx.effectiveAt < IEEPA_END
-          ? `On ${ctx.effectiveAt} IEEPA duties applied to most origins; the Supreme Court held on 20 February 2026 that IEEPA does not authorise tariffs. They are not loaded, so the Chapter 99 duty is unknown. The rule pack models Chapter 99 from ${overlay.modelledFrom}.`
-          : `Between 20 February and 23 July 2026 the IEEPA duties had ended and a temporary Section 122 surcharge applied from 24 February 2026. It is not loaded, so the Chapter 99 duty is unknown. The rule pack models Chapter 99 from ${overlay.modelledFrom}.`,
     });
     return { ratePct: null, applied: false, trace, unknowns };
   }
@@ -286,12 +301,13 @@ function usChapter99(
       return { ratePct: base, applied: false, trace, unknowns };
     }
     unknowns.push({
-      code: "US_CH99_ORIGIN_NOT_MODELLED",
+      ...warn("US_CH99_ORIGIN_NOT_MODELLED", {
+        origin,
+        hs6,
+        jurisdiction: ctx.jurisdiction,
+      }),
       lineId: line.id,
       field: "originCountry",
-      severity: "blocking",
-      verification: "unverified",
-      message: `The rule pack does not model the Chapter 99 duties for origin ${origin} on HS6 ${hs6}. US note 52 imposes additional duties on all products of 60 economies (headings 9903.05.20–9903.05.84); only some are loaded, so the duty is unknown.`,
     });
     return { ratePct: null, applied: false, trace, unknowns };
   }
@@ -325,13 +341,9 @@ function usChapter99(
   }
   if (ctx.effectiveAt <= NOTE52_TRANSIT_END) {
     unknowns.push({
-      code: "US_CH99_IN_TRANSIT_EXCEPTION",
+      ...warn("US_CH99_IN_TRANSIT_EXCEPTION", { citation: "91 FR 47318" }),
       lineId: line.id,
       field: "asOf",
-      severity: "warning",
-      verification: "unverified",
-      message:
-        "Goods loaded onto a vessel and in transit before 24 July 2026 and entered before 28 July 2026 are not subject to the note 52 duties (91 FR 47318, DATES). The quote assumes they do not qualify.",
     });
   }
   return { ratePct: rate, applied: true, trace, unknowns };

@@ -222,12 +222,16 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".admin.ch",
   ".europa.eu",
   ".ris.bka.gv.at",
+  ".legislatie.just.ro",
+  ".anaf.ro",
   ".gov.uk",
   ".usitc.gov",
   ".federalregister.gov",
   ".cbp.gov",
   ".fda.gov",
   ".ecfr.gov",
+  ".govinfo.gov",
+  ".federalregister.gov",
   ".customs.go.jp",
   ".nta.go.jp",
   ".cbsa-asfc.gc.ca",
@@ -242,6 +246,11 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".ird.govt.nz",
   ".customs.go.kr",
   ".gov.il",
+  // National statutes and tax-authority guidance cited on goods-rate pages
+  ".boe.es",
+  ".portaldasfinancas.gov.pt",
+  ".lawreform.ie",
+  ".revenue.ie",
 ];
 
 export function isOfficialGovUrl(url: string): boolean {
@@ -261,6 +270,39 @@ export const DeMinimisThresholdSchema = z.object({
   basis: z.enum(["intrinsic", "cif", "tax_amount"]),
   effectiveFrom: IsoDateSchema.optional(),
   effectiveTo: IsoDateSchema.nullable().optional(),
+  /** Buyer types the relief is open to; absent means every buyer (e.g. own-use imports only). */
+  appliesToBuyerTypes: z.array(BuyerTypeSchema).min(1).optional(),
+  /**
+   * The law restricts the relief to personal / own-use imports in a reasonable non-commercial
+   * quantity. The API only sees `buyerType: "B2C"`, not whether customs will accept the goods and
+   * quantity as personal use, so it warns and leaves relief trace steps conditional/unverified.
+   */
+  requiresPersonalUse: z.literal(true).optional(),
+  /**
+   * HS chapters, headings or subheadings the relief does not cover. The engine applies no
+   * relief to a consignment containing such a line and returns a warning, because whether the
+   * excluded goods count towards the threshold is not modelled.
+   */
+  excludedHsPrefixes: z
+    .array(z.string().regex(/^\d{2,6}$/))
+    .min(1)
+    .optional(),
+  /**
+   * Shipments from the same supplier to the same importer this many hours apart or less are one
+   * consignment. A quote sees one shipment only, so the engine warns when it applies the relief.
+   */
+  aggregatesShipmentsWithinHours: z.number().int().positive().optional(),
+  /**
+   * The relief exempts the consignment from every import tax, including the country's
+   * `otherImportTaxes`, so the engine does not warn about those when it applies the relief.
+   */
+  coversOtherImportTaxes: z.literal(true).optional(),
+  /**
+   * Some discounts (e.g. vouchers or loyalty points) are not deducted from the value tested
+   * against the threshold. The quote cannot tell which kind a request's discount is, so it warns
+   * when it applies the relief to a discounted consignment.
+   */
+  someDiscountsNotDeducted: z.literal(true).optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
@@ -287,6 +329,53 @@ export const ReducedVatEntrySchema = z.object({
 });
 export type ReducedVatEntry = z.infer<typeof ReducedVatEntrySchema>;
 
+/**
+ * One country's VAT rate for imports of a class of goods, from rules/goods-rates/<ISO2>.json.
+ * Goods are matched by HS6 prefix, optionally narrowed by product-vertical attributes the HS code
+ * does not reveal (corrective or not). Every rule is proven by claims in the same file.
+ */
+export const GoodsRateRuleSchema = z
+  .object({
+    id: z.string().regex(/^[A-Z]{2}\.[a-z0-9.-]+$/),
+    /** The goods covered, in words (shown in warnings and on the page). */
+    goods: z.string().min(1),
+    hsPrefixes: z.array(z.string().regex(/^\d{2,6}$/)).min(1),
+    /**
+     * Narrows the goods within `hsPrefixes`: the line must be of this vertical and match one of
+     * the attribute sets (each key's value in the listed values). A line with no vertical
+     * attributes cannot be decided, so the rule is reported as a possibility, not applied.
+     */
+    vertical: z
+      .object({
+        id: z.string().min(1),
+        anyOf: z
+          .array(z.record(z.string(), z.array(z.union([z.string(), z.boolean()])).min(1)))
+          .min(1),
+      })
+      .optional(),
+    /**
+     * "reduced": the rate applies to every import of these goods. "conditional": it applies only
+     * if `condition` holds, which the quote cannot verify, so the quote charges the standard rate
+     * and warns. "standard": the law expressly leaves these goods at the standard rate.
+     */
+    kind: z.enum(["reduced", "conditional", "standard"]),
+    ratePct: z.number().min(0),
+    condition: z.string().min(1).optional(),
+    /** Claims in the same file that prove the rule (rate, goods, condition, import). */
+    claims: z.array(z.string().min(1)).min(1),
+    effectiveFrom: IsoDateSchema,
+    effectiveTo: IsoDateSchema.nullable(),
+  })
+  .superRefine((r, ctx) => {
+    if ((r.kind === "conditional") !== (r.condition !== undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "condition is required for, and only for, kind conditional",
+      });
+    }
+  });
+export type GoodsRateRule = z.infer<typeof GoodsRateRuleSchema>;
+
 export const CountryVatRuleSchema = z.object({
   iso2: Iso2Schema,
   name: z.string().min(1),
@@ -294,6 +383,8 @@ export const CountryVatRuleSchema = z.object({
   tariffJurisdiction: TariffJurisdictionSchema.nullable(),
   taxName: z.string().min(1),
   standardRatePct: z.number().min(0),
+  /** Earliest date from which `standardRatePct` is known to apply, when proven by evidence. */
+  standardRateEffectiveFrom: IsoDateSchema.optional(),
   /** Legacy registry citations. Absent for countries with claim-level evidence (rules/evidence). */
   standardRateCitationIds: z.array(z.string().min(1)).min(1).optional(),
   reducedRates: z.array(ReducedVatEntrySchema).default([]),
@@ -304,6 +395,8 @@ export const CountryVatRuleSchema = z.object({
     vatRelief: DeMinimisThresholdSchema.nullable(),
     simplifiedEntry: DeMinimisThresholdSchema.nullable(),
   }),
+  /** Import taxes besides duty and VAT that the engine does not compute (e.g. Israeli purchase tax). */
+  otherImportTaxes: z.array(z.string().min(1)).min(1).optional(),
   originDeclarationThreshold: MoneyInputSchema.nullable(),
   checkoutBuyerIds: z.array(CheckoutBuyerIdSchema),
   sourceUrl: z.string().url(),
@@ -359,6 +452,14 @@ export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 
 export const VerificationSchema = z.enum(["unverified"]);
 
+/** A claim on an evidenced page (country page or guide) that an output relies on. */
+export const ClaimLinkSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["fact", "policy"]),
+  url: z.string().url(),
+});
+export type ClaimLink = z.infer<typeof ClaimLinkSchema>;
+
 export const TraceStepSchema = z.object({
   step: z.string().min(1),
   lineId: z.string().optional(),
@@ -374,10 +475,8 @@ export const TraceStepSchema = z.object({
    * (AGENTS.md, "Transitional rule: pages not yet migrated").
    */
   verification: VerificationSchema.optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
 });
 export type TraceStep = z.infer<typeof TraceStepSchema>;
 
@@ -389,6 +488,10 @@ export const UnknownItemSchema = z.object({
   severity: z.enum(["warning", "blocking"]),
   /** Set when the message states legal rules that have no claim-level evidence yet. */
   verification: VerificationSchema.optional(),
+  /** The claims the message relies on, where it states evidenced law (sourceUrl-free). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type UnknownItem = z.infer<typeof UnknownItemSchema>;
 
@@ -602,6 +705,10 @@ export const CarrierHintSchema = z.object({
   value: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  /** Present when no evidenced claim proves this output. */
+  verification: VerificationSchema.optional(),
 });
 export type CarrierHint = z.infer<typeof CarrierHintSchema>;
 
@@ -612,6 +719,8 @@ export const RequiredDocumentSchema = z.object({
   reason: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type RequiredDocument = z.infer<typeof RequiredDocumentSchema>;
 
@@ -622,10 +731,9 @@ export const BlockerSchema = z.object({
   remediation: z.string().min(1),
   citation: z.string().optional(),
   sourceUrl: z.string().url().optional(),
-  /** For a country with claim-level evidence: the claims this output relies on (sourceUrl is the first). */
-  claims: z
-    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
-    .optional(),
+  /** The evidenced claims this output relies on (sourceUrl is the first). */
+  claims: z.array(ClaimLinkSchema).optional(),
+  verification: VerificationSchema.optional(),
 });
 export type Blocker = z.infer<typeof BlockerSchema>;
 

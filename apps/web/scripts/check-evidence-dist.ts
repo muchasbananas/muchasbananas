@@ -21,6 +21,7 @@ import {
   CountryEvidenceSchema,
   type EvidenceDoc,
   EvidenceSourceSchema,
+  GuideEvidenceSchema,
   type SourceIndex,
   servedEvidence,
   sourceIndex,
@@ -43,7 +44,9 @@ const readDocs = (dir: string) =>
     .map((f) => JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")));
 const docs: EvidenceDoc[] = [
   ...readDocs("rules/evidence/claims").map((j) => CountryEvidenceSchema.parse(j)),
+  ...readDocs("rules/goods-rates").map((j) => CountryEvidenceSchema.parse(j)),
   ...readDocs("rules/evidence/tariffs").map((j) => TariffEvidenceSchema.parse(j)),
+  ...readDocs("rules/evidence/guides").map((j) => GuideEvidenceSchema.parse(j)),
 ];
 const served = servedEvidence(docs, sources, captures);
 
@@ -77,7 +80,24 @@ for (const [id, entry] of Object.entries(served)) {
   if (!gz.equals(readFileSync(resolve(ROOT, entry.snapshot.path)))) {
     problems.push(`${href} is not the committed ${entry.snapshot.path}`);
   }
-  const sha = createHash("sha256").update(gunzipSync(gz)).digest("hex");
+  if (entry.source.screenshot) {
+    for (const key of Object.keys(entry.refs)) {
+      const img = captures.images[key];
+      if (!img) {
+        problems.push(`${key}: source requires screenshot but captures.images has none`);
+      } else {
+        read(img.path.replace(/^apps\/web\/public/, ""));
+      }
+    }
+  }
+  let page: Buffer;
+  try {
+    page = gunzipSync(gz);
+  } catch (err) {
+    problems.push(`${href} is not a valid gzip: ${err instanceof Error ? err.message : err}`);
+    continue;
+  }
+  const sha = createHash("sha256").update(page).digest("hex");
   if (sha !== entry.snapshot.sha256) problems.push(`${href} decompresses to SHA-256 ${sha}`);
 }
 

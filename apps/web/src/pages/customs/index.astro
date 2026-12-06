@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import {
-  COMPLIANCE_GUIDES,
+  GUIDE_LISTING,
   RULES_MANIFEST,
   TARIFF_FILES,
   type TariffJurKey,
@@ -59,14 +59,17 @@ import UnverifiedLabel from "../../components/UnverifiedLabel.astro";
 
     <section class="space-y-4">
       <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">Compliance Guides <UnverifiedLabel /></h2>
+      <p class="text-xs text-muted-foreground">
+        Each card says whether its guide is fully footnoted to primary sources or still unverified.
+      </p>
       <div class="grid gap-4 sm:grid-cols-3">
-        {COMPLIANCE_GUIDES.map((g) => (
+        {GUIDE_LISTING.map((g) => (
           <a
             href={`/customs/compliance/${g.slug}`}
             class="rounded-lg border p-5 space-y-2 hover:bg-accent/40 transition-colors block"
           >
             <span class="text-[11px] font-mono text-muted-foreground">
-              {g.category}{g.evidenceStatus === "unverified" ? ` · ${UNVERIFIED_LABEL}` : ""}
+              {g.category}{g.verified ? " · Every statement footnoted to a primary source" : ` · ${UNVERIFIED_LABEL}`}
             </span>
             <h3 class="font-semibold text-sm leading-snug">{g.title}</h3>
             <p class="text-xs text-muted-foreground line-clamp-3">{g.teaser}</p>

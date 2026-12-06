@@ -1,0 +1,174 @@
+---
+/**
+ * The references of a page with claim-level evidence (OSCOLA, verbatim quote with emphasis,
+ * translation, a link to the quote highlighted in the archived copy), then the list of Muchas Bananas policy values. Shared by country pages
+ * and guides.
+ */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  archivePath,
+  type EvidenceRef,
+  evidenceKey,
+  viewerPath,
+} from "../../../api/src/customs/evidence";
+import { type Footnote, type PolicyNote, required } from "../lib/evidence-footnotes";
+import { EVIDENCE_CAPTURES, EVIDENCE_SOURCES, SERVED_EVIDENCE } from "../lib/rules";
+import SuggestCorrection from "./SuggestCorrection.astro";
+
+interface Props {
+  pageUrl: string;
+  footnotes: Footnote[];
+  policyClaims: PolicyNote[];
+}
+const { pageUrl, footnotes, policyClaims } = Astro.props;
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** Splits a quote into plain and emphasised runs (first occurrence of each emphasis). */
+function quoteRuns(quote: string, emphasis: readonly string[]) {
+  const marks = new Array<boolean>(quote.length).fill(false);
+  for (const e of emphasis) {
+    const at = quote.indexOf(e);
+    if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
+  }
+  const runs: { text: string; em: boolean }[] = [];
+  for (let i = 0; i < quote.length; i++) {
+    const em = marks[i] ?? false;
+    const last = runs[runs.length - 1];
+    if (last && last.em === em) last.text += quote[i];
+    else runs.push({ text: quote[i] ?? "", em });
+  }
+  return runs;
+}
+
+// Astro builds from apps/web; snapshot and image paths in the manifest are relative to the
+// repository root.
+const REPO_ROOT = resolve(process.cwd(), "../..");
+if (!existsSync(resolve(REPO_ROOT, "apps/web/astro.config.mjs"))) {
+  throw new Error(`Run the web build from apps/web (cwd is ${process.cwd()})`);
+}
+/** Where a reader sees the quote highlighted in the archived copy; fails if it cannot be served. */
+const viewerUrl = (ref: EvidenceRef) => {
+  const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+  if (!existsSync(resolve(REPO_ROOT, snap.path))) required(null, `snapshot file missing: ${snap.path}`);
+  required(SERVED_EVIDENCE[ref.sourceId]?.refs[evidenceKey(ref)], `${ref.sourceId} quote not served`);
+  return viewerPath(ref);
+};
+/**
+ * A screenshot, only for a source whose archived copy cannot be rendered (`screenshot: true`);
+ * for every other source the viewer replaces it, so it is not linked.
+ */
+const screenshotUrl = (ref: EvidenceRef) => {
+  if (!EVIDENCE_SOURCES[ref.sourceId]?.screenshot) return null;
+  const rel = required(EVIDENCE_CAPTURES.images[evidenceKey(ref)], `no screenshot for ${ref.sourceId} ${ref.pinpoint}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `screenshot file missing: ${rel}`);
+  return rel.replace(/^apps\/web\/public/, "");
+};
+---
+
+<section class="border-t pt-6 space-y-4" id="references">
+  <h2 class="text-base font-semibold tracking-tight">References</h2>
+  <p class="text-xs text-muted-foreground">
+    Citations follow OSCOLA. Highlighting in quotations is ours (emphasis added). Translations are
+    the author's own, not official.
+  </p>
+  <ol class="space-y-4 text-xs">
+    {footnotes.map(({ num, ref, claims }) => {
+      const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+      const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+      const shot = screenshotUrl(ref);
+      return (
+        <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
+          <p class="leading-relaxed">
+            <span class="font-mono font-semibold">[{num}]</span>{" "}
+            {source.oscola}, {ref.pinpoint}{" "}
+            &lt;<a href={source.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{source.url}</a>&gt;
+            {` accessed ${longDate(snap.fetchedAt)}`}.
+          </p>
+          <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
+          {source.correctedBy.map((corr) => {
+            const cs = required(EVIDENCE_SOURCES[corr.sourceId], `unknown source ${corr.sourceId}`);
+            const csnap = required(EVIDENCE_CAPTURES.snapshots[corr.sourceId], `no snapshot ${corr.sourceId}`);
+            return (
+              <div class="space-y-1 border-l-2 pl-3">
+                <p class="leading-relaxed">
+                  Corrected by {cs.oscola}, {corr.pinpoint}{" "}
+                  &lt;<a href={cs.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{cs.url}</a>&gt;
+                  {` accessed ${longDate(csnap.fetchedAt)}`}:
+                </p>
+                <blockquote class="leading-relaxed" lang={cs.language}>
+                  &ldquo;{quoteRuns(corr.quote, corr.emphasis).map((r) =>
+                    r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                  )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+                </blockquote>
+                <a href={viewerUrl(corr)} class="underline underline-offset-2 text-muted-foreground">
+                  View the correction highlighted in the archived copy (SHA-256 <span class="font-mono">{csnap.sha256.slice(0, 16)}…</span>)
+                </a>
+              </div>
+            );
+          })}
+          <blockquote class="border-l-2 pl-3 leading-relaxed" lang={source.language}>
+            &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
+              r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+            )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+          </blockquote>
+          {ref.translation && (
+            <p class="pl-3 italic text-muted-foreground" lang="en">
+              &ldquo;{ref.translation}&rdquo; (author's translation)
+            </p>
+          )}
+          <p class="space-x-3">
+            <a href={viewerUrl(ref)} class="underline underline-offset-2">
+              View the quote highlighted in the archived copy
+            </a>
+            <span class="text-[11px] text-muted-foreground">
+              fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+              <a href={archivePath(snap.sha256)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+            </span>
+          </p>
+          {shot && (
+            <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+              Screenshot of the highlighted quote
+            </a>
+          )}
+          <div class="space-y-1 border-t pt-2">
+            <p class="text-muted-foreground">Supports:</p>
+            <ul class="space-y-1">
+              {claims.map((c) => (
+                <li class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span>{c.label}</span>
+                  <SuggestCorrection pageUrl={pageUrl} claimId={c.id} claimLabel={c.label} currentValue={c.display} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+
+  {policyClaims.length > 0 && (
+    <div id="policy" class="rounded-md border p-4 space-y-2 text-xs scroll-mt-20">
+      <p><span class="font-mono font-semibold">[P]</span> Muchas Bananas policy, not law</p>
+      <ul class="space-y-1">
+        {policyClaims.map((p) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-2">
+            <span>
+              {p.label} <span class="text-muted-foreground">— {p.note}</span>
+            </span>
+            <SuggestCorrection pageUrl={pageUrl} claimId={p.id} claimLabel={p.label} currentValue={p.display} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <slot />
+</section>

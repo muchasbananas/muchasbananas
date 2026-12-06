@@ -1,20 +1,14 @@
 /**
- * Captures evidence for a country page or a tariff jurisdiction: fetches every cited source once,
- * archives the exact bytes
- * with their SHA-256, and proves that every quote is in the archived copy: in the build's visible
- * text, in the section its pinpoint names, and in the DOM the evidence viewer (/evidence/view/)
- * highlights it in. Readers see the quote highlighted in that archived copy, rendered on demand.
+ * Captures evidence for a page (country pages, goods-rate pages, or compliance guides): fetches
+ * every cited source once, archives the exact bytes with their SHA-256, and proves that every quote
+ * is in the archived copy: in the build's visible text, in the section its pinpoint names, and in
+ * the DOM the evidence viewer (/evidence/view/) highlights it in. Readers see the quote highlighted
+ * in that archived copy, rendered on demand.
  *
- *   bun tools/evidence/capture.ts AT                  capture all evidence for AT
+ *   bun tools/evidence/capture.ts AT                  capture all evidence for the AT page
+ *   bun tools/evidence/capture.ts us-fda-eyewear      capture all evidence for a guide
  *   bun tools/evidence/capture.ts AT --screenshots    also store a PNG of every highlighted quote
- *   bun tools/evidence/capture.ts --tariff US         capture all evidence for the US tariff
- *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's text (to pick quotes)
- *
- * Formats (`format` in sources.json): HTML is archived and rendered as served. A frame (TARIC
- * measures, `frameUrl`) is archived from the response its parent page loads. JSON is archived as
- * served and shown as text (jsonAsHtml). A PDF is archived as served and read through its text
- * layer (pdf-text.ts); the viewer cannot render it, so PDF sources keep a screenshot of that text
- * around each quote.
+ *   bun tools/evidence/capture.ts --dump <sourceId>   print a source's visible text (to pick quotes)
  *
  * Screenshots are optional. A source marked `screenshot: true` in rules/evidence/sources.json
  * (one whose archived copy cannot be rendered meaningfully) always gets them; `--screenshots`
@@ -25,8 +19,8 @@
  * exits non-zero and leaves the snapshots, images and rules/evidence/captures.json untouched.
  * Publishing writes content-addressed files, switches the manifest by rename, and deletes old
  * files last, so an interruption never leaves the manifest pointing at a missing or changed file.
- * A source shared by several countries is recaptured for all of them, so no image is ever paired
- * with a snapshot it was not rendered from.
+ * A source shared by several pages is recaptured for all of them, so no image is ever paired with
+ * a snapshot it was not rendered from.
  */
 import { createHash } from "node:crypto";
 import {
@@ -44,29 +38,26 @@ import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, type Page } from "playwright";
 import {
-  archivedText,
   type CapturesManifest,
   CapturesManifestSchema,
+  type Claim,
   CountryEvidenceSchema,
-  countryRefs,
-  type EvidenceDoc,
+  claimRefs,
   type EvidenceRef,
   type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  GuideEvidenceSchema,
   HIDDEN_CLASSES,
+  HIDDEN_STYLE,
+  htmlToVisibleText,
   normalizeText,
-  pinpointSpans,
   quoteInPinpoint,
   snapshotPath,
   TariffEvidenceSchema,
 } from "../../apps/api/src/customs/evidence.ts";
-import {
-  jsonAsHtml,
-  type MarkQuoteArgs,
-  markQuote,
-} from "../../apps/web/src/lib/evidence-highlight.ts";
-import { pdfText } from "./pdf-text.ts";
+import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
+import { type PdfHighlightRect, pdfQuoteRects, pdfText } from "./pdf-text.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
 const SOURCES_PATH = resolve(ROOT, "rules/evidence/sources.json");
@@ -130,45 +121,75 @@ function clipAroundMarks() {
   };
 }
 
-async function fetchSource(page: Page, id: string) {
-  // TARIC sometimes never loads the frame; a fresh attempt does.
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await fetchOnce(page, id);
-    } catch (e) {
-      if (attempt >= 3 || !sources[id]?.frameUrl) throw e;
-      console.log(`  [retry] ${id}: ${(e as Error).message.split("\n")[0]}`);
-      await page.goto("about:blank");
-    }
+const ASIDE = process.env.ASIDE_BIN ?? `${process.env.HOME}/.local/bin/aside`;
+
+/**
+ * Fetches a page through a real browser session (the Aside browser), for sites that refuse
+ * automated clients. Archives the DOM the browser rendered: that is the text a reader saw. It
+ * waits until the page's text shows `versionQuote` (the page date the archive must prove), not
+ * for a fixed time, so a slow page is not archived half-rendered.
+ */
+function fetchViaBrowser(url: string, versionQuote: string) {
+  const script = `const ev = await openTab(${JSON.stringify(url)});
+await ev.waitForFunction((q) => {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const parts = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (!["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(n.parentElement?.tagName ?? "")) parts.push(n.nodeValue);
   }
+  return parts.join(" ").replace(/[\\s\\u00a0]+/g, " ").includes(q);
+}, ${JSON.stringify(normalizeText(versionQuote))}, { timeout: 90000 });
+const evHtml = await ev.content();
+console.log("<<<EVIDENCE " + ev.url() + " " + Buffer.from(evHtml, "utf8").toString("base64") + " EVIDENCE>>>");
+await closeTab(ev);`;
+  const run = Bun.spawnSync([ASIDE, "repl", script], { stdout: "pipe", stderr: "pipe" });
+  const out = run.stdout.toString();
+  const m = /<<<EVIDENCE (\S+) ([A-Za-z0-9+/=]+) EVIDENCE>>>/.exec(out);
+  if (run.exitCode !== 0 || !m?.[1] || !m[2]) {
+    throw new Error(
+      `browser fetch failed for ${url}: ${out.slice(0, 300)} ${run.stderr.toString()}`,
+    );
+  }
+  const body = Buffer.from(m[2], "base64");
+  if (
+    /<title>[^<]*(?:Just a moment|Attention Required|page not found|לא נמצא)/i.test(
+      body.toString("utf8"),
+    )
+  ) {
+    throw new Error(`browser fetch of ${url} returned a challenge or error page`);
+  }
+  return { body, finalUrl: m[1] };
 }
 
-async function fetchOnce(page: Page, id: string) {
+async function fetchSource(page: Page, id: string) {
   const source = sources[id];
   if (!source) throw new Error(`Unknown source ${id}`);
-  if (source.format !== "html") {
-    // JSON exports and PDFs: the bytes as served, fetched without a browser rendering them.
-    // (Bun's fetch: the USITC API redirects to a relative Location Playwright's client rejects.)
+  if (source.format === "pdf") {
     const res = await fetch(source.captureUrl, {
       headers: { "user-agent": await page.evaluate(() => navigator.userAgent) },
       signal: AbortSignal.timeout(180_000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${source.captureUrl}`);
     const body = Buffer.from(await res.arrayBuffer());
-    const visible =
-      source.format === "pdf" ? await pdfText(body) : archivedText("json", body.toString("utf8"));
-    const contentType = res.headers.get("content-type") ?? "";
-    return { source, body, contentType, visible, finalUrl: res.url };
+    const finalUrl = /[?&]X-Amz-/.test(res.url) ? source.captureUrl : res.url;
+    return {
+      source,
+      body,
+      contentType: res.headers.get("content-type") ?? "application/pdf",
+      visible: await pdfText(body),
+      finalUrl,
+    };
   }
-  // A frame (TARIC measures) is loaded by its parent page with a session token in its URL: open
-  // the parent and archive the frame's own response.
-  const frame = source.frameUrl
-    ? page.waitForResponse(
-        // A redirect (HTTP 302) is not the frame: wait for the response it leads to.
-        (r) => r.url().startsWith(source.frameUrl ?? "") && (r.status() < 300 || r.status() >= 400),
-        { timeout: 90_000 },
-      )
-    : null;
+  if (source.fetchedVia === "browser") {
+    const { body, finalUrl } = fetchViaBrowser(source.captureUrl, source.versionQuote);
+    return {
+      source,
+      body,
+      contentType: "text/html; charset=utf-8",
+      visible: htmlToVisibleText(body.toString("utf8")),
+      finalUrl,
+    };
+  }
   // Official sites rate-limit (RIS answers 503, EUR-Lex 429) or answer with a bot challenge
   // (EUR-Lex: HTTP 202 and a JavaScript page that sets a cookie). Wait and fetch again; never
   // archive a challenge page (the versionQuote check would also reject it).
@@ -181,16 +202,17 @@ async function fetchOnce(page: Page, id: string) {
     await page.waitForTimeout(wait);
     res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
   }
-  if (frame) res = await frame;
   if (!res?.ok() || res.status() === 202) {
     throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
   }
   const body = await res.body();
+  const html = body.toString("utf8");
   return {
     source,
     body,
     contentType: res.headers()["content-type"] ?? "text/html; charset=utf-8",
-    visible: archivedText("html", body.toString("utf8")),
+    visible: htmlToVisibleText(html),
+    headings: htmlHeadings(html),
     finalUrl: res.url(),
   };
 }
@@ -198,62 +220,135 @@ async function fetchOnce(page: Page, id: string) {
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+const PDFJS_BUILD = resolve(import.meta.dir, "node_modules/pdfjs-dist/build");
+
 /**
- * For a PDF source's screenshot: the text layer the checks read, around `ref`'s quote inside its
- * pinpoint, headed with the archive it comes from.
+ * Renders the cited page of the archived PDF onto a canvas via pdf.js and overlays translucent
+ * highlight marks over the exact PDF text bounding boxes that match `ref.quote`, then returns the
+ * crop box around those marks.
  */
-function pdfExcerptPage(
+async function renderHighlightedPdfPage(
+  page: Page,
   source: EvidenceSource,
-  visible: string,
+  body: Buffer,
   ref: EvidenceRef,
   sha256: string,
-): string {
-  const q = normalizeText(ref.quote);
-  let at = 0;
-  for (const [s, e] of pinpointSpans(visible, ref.pinpoint) ?? []) {
-    const i = visible.slice(s, e).indexOf(q);
-    if (i >= 0) {
-      at = s + i;
-      break;
-    }
-  }
-  const from = Math.max(0, at - 600);
-  const to = Math.min(visible.length, at + q.length + 600);
-  const caption = `Text layer of the archived PDF ${source.captureUrl}, fetched ${today}, SHA-256 ${sha256}; characters ${from} to ${to} of ${visible.length}.`;
-  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff">
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  const pageMatch = /\(p (\d+)\)/.exec(ref.pinpoint);
+  const pageNum = pageMatch?.[1] ? Number(pageMatch[1]) : 1;
+  const scale = 2;
+  const located = await pdfQuoteRects(body, pageNum, ref.quote, ref.emphasis, scale, ref.pinpoint);
+  if (!located) return null;
+
+  const pdfJs = readFileSync(join(PDFJS_BUILD, "pdf.min.mjs"));
+  const pdfWorker = readFileSync(join(PDFJS_BUILD, "pdf.worker.min.mjs"));
+  const caption = `Archived PDF page ${pageNum} of ${source.captureUrl}, fetched ${today}, SHA-256 ${sha256}.`;
+  const overlayHtml = located.rects
+    .map(
+      (r: PdfHighlightRect) =>
+        `<mark data-evidence="${r.emphasis ? "emphasis" : "quote"}" style="position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${r.emphasis ? "rgba(255,167,38,0.45)" : "rgba(255,235,59,0.38)"};border-radius:2px;pointer-events:none;display:block"></mark>`,
+    )
+    .join("");
+  const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff">
 <div style="font:600 13px system-ui;padding:12px 16px;background:#f1f3f5;border-bottom:1px solid #ccc">${escapeHtml(caption)}</div>
-<p style="font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:16px;max-width:1100px">${from > 0 ? "… " : ""}${escapeHtml(visible.slice(from, to))}${to < visible.length ? " …" : ""}</p></body></html>`;
+<div style="position:relative;margin:16px;width:${Math.ceil(located.pageWidth)}px;height:${Math.ceil(located.pageHeight)}px">
+  <canvas id="pdf-canvas" width="${Math.ceil(located.pageWidth)}" height="${Math.ceil(located.pageHeight)}" style="display:block"></canvas>
+  ${overlayHtml}
+</div>
+<script type="module">
+import * as pdfjsLib from "/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+const pdf = await pdfjsLib.getDocument("/doc.pdf").promise;
+const pdfPage = await pdf.getPage(${pageNum});
+const viewport = pdfPage.getViewport({ scale: ${scale} });
+const canvas = document.getElementById("pdf-canvas");
+canvas.width = Math.ceil(viewport.width);
+canvas.height = Math.ceil(viewport.height);
+await pdfPage.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+window.__pdfDone = true;
+</script></body></html>`;
+
+  const origin = "https://pdf-render.local";
+  const handler = (route: import("playwright").Route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === "/index.html") {
+      return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html });
+    }
+    if (pathname === "/pdf.min.mjs") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/javascript; charset=utf-8",
+        body: pdfJs,
+      });
+    }
+    if (pathname === "/pdf.worker.min.mjs") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/javascript; charset=utf-8",
+        body: pdfWorker,
+      });
+    }
+    if (pathname === "/doc.pdf") {
+      return route.fulfill({ status: 200, contentType: "application/pdf", body });
+    }
+    return route.abort();
+  };
+  await page.route(`${origin}/**`, handler);
+  try {
+    await page.setViewportSize({
+      width: Math.max(1200, Math.ceil(located.pageWidth) + 32),
+      height: Math.ceil(located.pageHeight) + 96,
+    });
+    await page.goto(`${origin}/index.html`, { waitUntil: "load", timeout: 90_000 });
+    await page.waitForFunction(() => (window as { __pdfDone?: boolean }).__pdfDone === true, {
+      timeout: 60_000,
+    });
+    return await page.evaluate(clipAroundMarks);
+  } finally {
+    await page.unroute(`${origin}/**`, handler);
+  }
 }
 
-async function dump(ids: string[]) {
+async function dump(id: string) {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  for (const id of ids) {
-    const { visible, finalUrl } = await fetchSource(page, id);
-    if (ids.length > 1) console.log(`=== ${id} ${finalUrl}`);
-    console.log(visible);
-  }
+  const { visible } = await fetchSource(page, id);
+  console.log(visible);
   await browser.close();
 }
 
-const readDir = (dir: string): unknown[] =>
-  existsSync(dir)
+/** A page with claim-level evidence: a country (its ISO2) or a guide (its slug). */
+interface EvidencedPage {
+  id: string;
+  claims: Record<string, Claim>;
+}
+
+const readDir = (rel: string) => {
+  const dir = resolve(ROOT, rel);
+  return existsSync(dir)
     ? readdirSync(dir)
         .filter((f) => f.endsWith(".json"))
-        .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")))
+        .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as unknown)
     : [];
-/** Every evidence document, keyed "AT" for a country page and "tariff:US" for a tariff. */
-const loadDocs = (): Map<string, EvidenceDoc> =>
-  new Map<string, EvidenceDoc>([
-    ...readDir(resolve(ROOT, "rules/evidence/claims")).map((j) => {
-      const d = CountryEvidenceSchema.parse(j);
-      return [d.country, d] as const;
-    }),
-    ...readDir(resolve(ROOT, "rules/evidence/tariffs")).map((j) => {
-      const d = TariffEvidenceSchema.parse(j);
-      return [`tariff:${d.jurisdiction}`, d] as const;
-    }),
-  ]);
+};
+const loadPages = (): EvidencedPage[] => [
+  ...readDir("rules/evidence/claims").map((json) => {
+    const doc = CountryEvidenceSchema.parse(json);
+    return { id: doc.country, claims: doc.claims };
+  }),
+  ...readDir("rules/goods-rates").map((json) => {
+    const doc = CountryEvidenceSchema.parse(json);
+    return { id: doc.country, claims: doc.claims };
+  }),
+  ...readDir("rules/evidence/guides").map((json) => {
+    const doc = GuideEvidenceSchema.parse(json);
+    return { id: doc.slug, claims: doc.claims };
+  }),
+  ...readDir("rules/evidence/tariffs").map((json) => {
+    const doc = TariffEvidenceSchema.parse(json);
+    return { id: doc.jurisdiction, claims: doc.claims };
+  }),
+];
 
 /** Content-addressed: the snapshot hash is in the name, so a new capture never overwrites a
  * file the current manifest points to (except a re-render of the same snapshot, written by
@@ -271,21 +366,33 @@ function publishFile(from: string, to: string) {
   renameSync(tmp, to);
 }
 
-async function capture(docKey: string, allScreenshots: boolean) {
-  const docs = loadDocs();
-  const doc = docs.get(docKey);
-  if (!doc) throw new Error(`No evidence document ${docKey}`);
+async function capture(pageId: string, allScreenshots: boolean, onlySource?: string) {
+  const docs = loadPages();
+  const mine = docs.filter((d) => d.id === pageId);
+  if (mine.length === 0) {
+    throw new Error(
+      `No rules/evidence/claims/${pageId}.json, rules/goods-rates/${pageId}.json, or guide with slug ${pageId}`,
+    );
+  }
   const manifest: CapturesManifest = CapturesManifestSchema.parse(
     existsSync(CAPTURES_PATH)
       ? JSON.parse(readFileSync(CAPTURES_PATH, "utf8"))
       : { snapshots: {}, images: {} },
   );
 
-  // Every source this country cites, with the refs of every country that cites it.
-  const touched = new Set(countryRefs(doc, sources).map((ref) => ref.sourceId));
+  // Every source this page cites (or just `onlySource`), with the refs of every page that cites it.
+  const touched = new Set(
+    mine
+      .flatMap((doc) => claimRefs(doc.claims, sources))
+      .map((ref) => ref.sourceId)
+      .filter((id) => !onlySource || id === onlySource),
+  );
+  if (onlySource && !touched.has(onlySource)) {
+    throw new Error(`${pageId} does not cite source ${onlySource}`);
+  }
   const refsBySource = new Map<string, Map<string, EvidenceRef>>();
-  for (const d of docs.values()) {
-    for (const ref of countryRefs(d, sources)) {
+  for (const d of docs) {
+    for (const ref of claimRefs(d.claims, sources)) {
       if (!touched.has(ref.sourceId)) continue;
       const bucket = refsBySource.get(ref.sourceId) ?? new Map<string, EvidenceRef>();
       bucket.set(evidenceKey(ref), ref);
@@ -300,42 +407,40 @@ async function capture(docKey: string, allScreenshots: boolean) {
 
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({
+    const contextOptions = {
       viewport: { width: 1200, height: 900 },
       deviceScaleFactor: 1.5,
       locale: "en-GB",
-    });
+    };
+    const context = await browser.newContext(contextOptions);
+    // A browser-archived page is the DOM after its scripts ran; running them again offline
+    // would rebuild or blank it, so its screenshots render it as archived.
+    const staticContext = await browser.newContext({ ...contextOptions, javaScriptEnabled: false });
     for (const [sourceId, refs] of refsBySource) {
-      const page = await context.newPage();
+      const page = await (sources[sourceId]?.fetchedVia === "browser"
+        ? staticContext
+        : context
+      ).newPage();
       const viewerPage = await context.newPage();
       try {
         const { source, body, contentType, visible, finalUrl } = await fetchSource(page, sourceId);
         const sha256 = createHash("sha256").update(body).digest("hex");
         const snapshotRel = snapshotPath(source, sha256);
-        const snapshotTmp = join(staging, snapshotRel.split("/").pop() ?? sourceId);
+        const snapshotTmp = join(staging, `${sourceId}.${source.format}.gz`);
         writeFileSync(snapshotTmp, gzipSync(body, { level: 9 }));
         staged.push({ from: snapshotTmp, to: resolve(ROOT, snapshotRel) });
         next.snapshots[sourceId] = { path: snapshotRel, sha256, fetchedAt: today, finalUrl };
-        if (source.versionQuote && !visible.includes(normalizeText(source.versionQuote))) {
+        if (!visible.includes(normalizeText(source.versionQuote))) {
           failures.push(`${sourceId}: versionQuote not found: "${source.versionQuote}"`);
-        }
-        if (source.versionInUrl && !finalUrl.includes(source.versionInUrl)) {
-          failures.push(`${sourceId}: versionInUrl "${source.versionInUrl}" not in ${finalUrl}`);
         }
         console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
 
-        // What the viewer parses: the HTML as served, or the JSON as text. PDFs it cannot show.
-        const html =
-          source.format === "json"
-            ? jsonAsHtml(body.toString("utf8"))
-            : source.format === "html"
-              ? body.toString("utf8")
-              : null;
-        const screenshots = allScreenshots || source.screenshot || source.format === "pdf";
+        const html = source.format === "pdf" ? undefined : body.toString("utf8");
+        const screenshots = allScreenshots || source.screenshot;
         // Screenshots render the archived bytes: the document request is answered from `body`,
         // so the capture shows exactly the snapshot whose hash and date it is captioned with.
-        const documentUrl = new URL(source.frameUrl ? finalUrl : source.captureUrl).href;
-        if (screenshots && source.format === "html") {
+        const documentUrl = new URL(source.captureUrl).href;
+        if (screenshots && source.format !== "pdf") {
           await page.route(
             (url) => url.href === documentUrl,
             (route) => route.fulfill({ status: 200, contentType, body }),
@@ -346,7 +451,9 @@ async function capture(docKey: string, allScreenshots: boolean) {
             failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
             continue;
           }
-          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote) !== true) {
+          if (
+            quoteInPinpoint(visible, ref.pinpoint, ref.quote, html, source.jurisdiction) !== true
+          ) {
             failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
             continue;
           }
@@ -354,31 +461,46 @@ async function capture(docKey: string, allScreenshots: boolean) {
             quote: ref.quote,
             emphasis: ref.emphasis,
             hidden: [...HIDDEN_CLASSES],
+            hiddenStyle: HIDDEN_STYLE.source,
           };
-          const inViewer = html === null ? null : await markInViewerDom(viewerPage, html, args);
-          if (inViewer && !inViewer.ok) {
-            failures.push(`${key}: the viewer cannot highlight it: ${inViewer.error}`);
-            continue;
+          if (html !== undefined) {
+            const inViewer = await markInViewerDom(viewerPage, html, args);
+            if (!inViewer.ok) {
+              failures.push(`${key}: the viewer cannot highlight it: ${inViewer.error}`);
+              continue;
+            }
           }
           if (!screenshots) {
             console.log(`  [verified] ${ref.pinpoint}`);
             continue;
           }
           // Fresh DOM for every quote so earlier highlights never leak into a capture.
-          if (source.format === "html") {
-            await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
-          } else if (source.format === "json") {
-            await page.setContent(html ?? "");
+          let clip: { x: number; y: number; width: number; height: number } | null;
+          if (source.format === "pdf") {
+            clip = await renderHighlightedPdfPage(page, source, body, ref, sha256);
+            if (!clip) {
+              failures.push(`${key}: could not locate quote bounding boxes on PDF page`);
+              continue;
+            }
           } else {
-            await page.setContent(pdfExcerptPage(source, visible, ref, sha256));
-          }
-          const marked = (await page.evaluate(
-            `(${markQuote.toString()})(document, ${JSON.stringify(args)})`,
-          )) as ReturnType<typeof markQuote>;
-          const clip = marked.ok ? await page.evaluate(clipAroundMarks) : null;
-          if (!clip) {
-            failures.push(`${key}: ${marked.error ?? "highlight has no layout box"}`);
-            continue;
+            await page.goto(documentUrl, { waitUntil: "load", timeout: 90_000 });
+            // A full-page screenshot widens the viewport to the page's width, which moves
+            // right-aligned (Hebrew) text that overflows sideways; widen first so the clip
+            // measured below is where the text is painted.
+            for (let i = 0; i < 3; i++) {
+              const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+              const view = page.viewportSize();
+              if (!view || wide <= view.width) break;
+              await page.setViewportSize({ width: wide, height: view.height });
+            }
+            const marked = (await page.evaluate(
+              `(${markQuote.toString()})(document, ${JSON.stringify(args)})`,
+            )) as ReturnType<typeof markQuote>;
+            clip = marked.ok ? await page.evaluate(clipAroundMarks) : null;
+            if (!clip) {
+              failures.push(`${key}: ${marked.error ?? "highlight has no layout box"}`);
+              continue;
+            }
           }
           const imageRel = imagePathFor(key, sha256);
           const imageTmp = join(staging, `${key}.png`);
@@ -449,20 +571,26 @@ async function capture(docKey: string, allScreenshots: boolean) {
 }
 
 const args = process.argv.slice(2);
-const tariff = args[0] === "--tariff" ? args[1] : undefined;
-const country = tariff ? undefined : args.find((a) => /^[A-Z]{2}$/.test(a));
+const sourceIdx = args.indexOf("--source");
+const onlySource = sourceIdx >= 0 ? args[sourceIdx + 1] : undefined;
+const page = args.find(
+  (a, idx) =>
+    (sourceIdx < 0 || idx !== sourceIdx + 1) && /^(?:[A-Z]{2}|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(a),
+);
 const unknown = args.filter(
-  (a) => a !== country && a !== "--screenshots" && a !== "--tariff" && a !== tariff,
+  (a, idx) =>
+    a !== page &&
+    a !== "--screenshots" &&
+    a !== "--source" &&
+    (sourceIdx < 0 || idx !== sourceIdx + 1),
 );
 if (args[0] === "--dump" && args[1]) {
-  await dump(args.slice(1));
-} else if (tariff && /^[A-Z]{2}$/.test(tariff) && unknown.length === 0) {
-  await capture(`tariff:${tariff}`, args.includes("--screenshots"));
-} else if (country && unknown.length === 0) {
-  await capture(country, args.includes("--screenshots"));
+  await dump(args[1]);
+} else if (page && unknown.length === 0 && (sourceIdx < 0 || Boolean(onlySource))) {
+  await capture(page, args.includes("--screenshots"), onlySource);
 } else {
   console.error(
-    "Usage: bun tools/evidence/capture.ts <ISO2> [--screenshots] | --tariff <EU|GB|US> [--screenshots] | --dump <sourceId>...",
+    "Usage: bun tools/evidence/capture.ts <ISO2 | guide slug> [--screenshots] [--source <sourceId>] | --dump <sourceId>",
   );
   process.exit(2);
 }

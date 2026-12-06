@@ -29,7 +29,7 @@
       "binds": [
         {
           "path": "tariff.entries.900140.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900140.effectiveFrom",
@@ -79,7 +79,7 @@
       "binds": [
         {
           "path": "tariff.entries.900150.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900150.effectiveFrom",
@@ -179,7 +179,7 @@
       "binds": [
         {
           "path": "tariff.entries.900319.mfnRatePct",
-          "equals": 0.0
+          "equals": 0
         },
         {
           "path": "tariff.entries.900319.effectiveFrom",
@@ -279,7 +279,7 @@
       "binds": [
         {
           "path": "tariff.entries.900410.mfnRatePct",
-          "equals": 2.0
+          "equals": 2
         },
         {
           "path": "tariff.entries.900410.effectiveFrom",
@@ -1055,7 +1055,7 @@
         {
           "sourceId": "us-hts-rev23-ch99",
           "pinpoint": "ch 99 subch III US note 20(s)(i)",
-          "quote": "9001.40.00 9001.30.00 8907.90.00 8906.10.00 9003.90.00 9003.19.00 9003.11.00 9001.50.00 9005.80.60 9005.10.00 9004.90.00 9004.10.00",
+          "quote": "8906.10.00 8907.90.00 9001.30.00 9001.40.00 9001.50.00 9003.11.00 9003.19.00 9003.90.00 9004.10.00 9004.90.00 9005.10.00 9005.80.60",
           "emphasis": [
             "9001.40.00",
             "9003.90.00",

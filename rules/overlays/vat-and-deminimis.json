@@ -1344,7 +1344,7 @@
           "ratePct": 6,
           "category": "reduced",
           "label": "Reduced (6%)",
-          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices & corrective lenses",
+          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices; lenses for correcting vision only if prescribed by a medical prescription",
           "appliesToImportGoods": true,
           "citationIds": ["eu-vat-rates-ec"]
         }
@@ -1357,7 +1357,8 @@
       "currency": "RON",
       "tariffJurisdiction": "EU",
       "taxName": "VAT",
-      "standardRatePct": 19,
+      "standardRatePct": 21,
+      "standardRateEffectiveFrom": "2025-08-01",
       "valuationBase": "cif_plus_duty",
       "deMinimis": {
         "dutyRelief": {
@@ -1365,51 +1366,36 @@
           "currency": "EUR",
           "basis": "intrinsic",
           "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "excludedHsPrefixes": ["2203", "2204", "2205", "2206", "2207", "2208", "24", "3303"]
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^RO\\d{2,10}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^RO\\d{2,10}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/ro",
       "readDate": "2026-12-05",
       "reducedRates": [
         {
-          "ratePct": 9,
+          "ratePct": 11,
           "category": "reduced",
-          "label": "Reduced (9%)",
-          "scope": "Foodstuffs, medicines, orthopedic products, hotel accommodation",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
-        },
-        {
-          "ratePct": 5,
-          "category": "reduced",
-          "label": "Reduced (5%)",
-          "scope": "Books, newspapers, magazines, firewood",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "label": "Reduced (11%)",
+          "scope": "Medicines for human use; food, including beverages, for human and animal consumption, and live animals and birds of domestic species (CN codes set by the implementing rules; for goods covered by point 37(5) of the implementing rules, the standard rate applies if the importer cannot provide the prescribed proof under point 37(6)–(8), even if a later supply of the same goods qualifies for 11%), except alcoholic beverages, non-alcoholic beverages of CN code 2202, foods with added sugar whose total sugar content is at least 10 g/100 g of product (other than milk powder for newborns, infants and young children) and food supplements; water for irrigation in agriculture transported through primary and/or secondary irrigation infrastructure (including suppliers feeding irrigation systems from the Danube, inland rivers, springs, reservoirs or other water sources); fertilisers and pesticides of the kind normally used in agricultural production, and seeds and other agricultural products for sowing or planting, as listed by joint order of the ministers of finance and of agriculture (for chemical fertilisers and chemical pesticides, until 31 December 2031); school textbooks and books bearing an ISBN (including printed music scores bearing an ISMN) and newspapers and magazines bearing an ISSN, on physical media or electronically, except those wholly or predominantly of video or music audio content and those wholly or mainly (more than half of content) devoted to advertising; until 31 December 2029, supplies to individuals, or to legal persons and other entities, of firewood (CN 4401 11 00 and 4401 12 00) and of wood pellets, briquettes and similar agglomerated forms (CN 4401 31 00 and 4401 32 00); also until 31 December 2029, supplies to individuals, or to legal persons and other entities, as final users on the buyer's own declaration, of non-agglomerated sawdust and wood waste (CN 4401 41 00 and 4401 49 00) for use as heating fuel; protein cakes, sugar-based syrups and mixtures with a total sugar content above 10 g/100 g, intended for bees. Imports declared under the special mechanism for declaring and paying import VAT (consignments up to €150) pay the standard rate instead.",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "SK": {
       "iso2": "SK",
@@ -1576,7 +1562,7 @@
           "ratePct": 10,
           "category": "reduced",
           "label": "Reduced (10%)",
-          "scope": "Foodstuffs, hospitality, prescription spectacles, contact lenses & medical devices",
+          "scope": "Foodstuffs, hospitality; spectacles, frames for prescription spectacles and prescription contact lenses only if designed to alleviate or treat a deficiency, for the personal use of persons with a deficiency",
           "appliesToImportGoods": true,
           "citationIds": ["eu-vat-rates-ec"]
         },
@@ -2198,54 +2184,46 @@
       "tariffJurisdiction": null,
       "taxName": "VAT",
       "standardRatePct": 18,
+      "standardRateEffectiveFrom": "2025-01-01",
       "valuationBase": "cif_plus_duty",
       "deMinimis": {
         "dutyRelief": {
-          "amount": 7500,
+          "amount": 50000,
           "currency": "USD",
           "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
+          "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
+          "excludedHsPrefixes": ["22", "24", "854340"],
+          "aggregatesShipmentsWithinHours": 72,
+          "someDiscountsNotDeducted": true
         },
         "vatRelief": {
           "amount": 7500,
           "currency": "USD",
           "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
+          "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
+          "excludedHsPrefixes": ["22", "24", "854340"],
+          "aggregatesShipmentsWithinHours": 72,
+          "coversOtherImportTaxes": true,
+          "someDiscountsNotDeducted": true
         },
-        "simplifiedEntry": {
-          "amount": 100000,
-          "currency": "USD",
-          "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
-        }
+        "simplifiedEntry": null
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "otherImportTaxes": ["purchase tax"],
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "national_id",
           "label": "Israeli Teudat Zehut / Company ID",
           "appliesTo": "ALL",
           "required": true,
-          "pattern": "^\\d{9}$",
-          "citationIds": ["il-customs-personal"]
+          "pattern": "^\\d{9}$"
         }
       ],
-      "sourceUrl": "https://www.gov.il/en/service/customs-personal-import",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/il",
       "readDate": "2026-12-05",
-      "reducedRates": [
-        {
-          "ratePct": 0,
-          "category": "zero",
-          "label": "Zero-Rated (0%)",
-          "scope": "Eilat Free Trade Zone and specific statutory exemptions",
-          "appliesToImportGoods": false,
-          "citationIds": ["il-customs-personal"]
-        }
-      ],
-      "standardRateCitationIds": ["il-customs-personal"]
+      "reducedRates": []
     }
   }
 }
