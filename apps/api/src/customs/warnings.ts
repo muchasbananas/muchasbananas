@@ -647,6 +647,131 @@ export const WARNINGS = {
     },
     since: "1.0.0-rc.5",
   },
+  NATIONAL_CODE_HS6_MISMATCH: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A line passes both hs6 and nationalCode, and nationalCode does not start with hs6.",
+    message:
+      "nationalCode {nationalCode} does not start with hs6 {hs6}; the quote uses the national code.",
+    basis: {
+      kind: "engine",
+      note: "When both codes are supplied and disagree, the more specific national code takes precedence.",
+    },
+    since: "1.0.0-rc.10",
+  },
+  NATIONAL_CODE_NOT_LOADED: {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "A line passes a nationalCode that is not among the declarable codes loaded under its HS6.",
+    message:
+      "National code {nationalCode} is not among the {jurisdiction} codes loaded under HS6 {hs6} ({loaded}), so its rates are not verified.",
+    basis: {
+      kind: "engine",
+      note: "The rule pack only verifies rates for the declarable national codes loaded under each HS6.",
+    },
+    since: "1.0.0-rc.10",
+  },
+  CLASSIFICATION_UNCLEAR: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A vertical classifier returns several candidate national codes whose duty rates may differ.",
+    message:
+      "Line {line} could be declared under {candidates} in the {jurisdiction} tariff.{note} The quote returns the duty range across these codes and charges the highest; pass nationalCode once the code is settled (for example by a binding ruling).",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  CLASSIFICATION_ASSUMED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A vertical classifier picks one national code subject to an explicit classification note.",
+    message: "Line {line} is classified under {candidate}. {note}",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  PREFERENCE_NOT_CLAIMED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "The origin qualifies for a preferential tariff rate, but preferentialOriginProof is false.",
+    message:
+      "Origin {origin} qualifies for {program} at {ratePct}% on {codeText}, but no proof of origin is declared (preferentialOriginProof is false), so the MFN rate applies.{proofNote}",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  PREFERENCE_INDIRECT_SHIPMENT: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "Goods of preferential origin are shipped via a third country, so non-alteration and origin proof cannot be checked.",
+    message:
+      "Goods of {origin} origin shipped from {shippedFrom}: {program} ({ratePct}%) applies only if the goods were not altered in {shippedFrom} and stayed under customs supervision there (the agreement's non-alteration rule), and the claim is backed by a proof of origin the importer can obtain from the exporter in the origin country. The quote cannot check this, so it returns the range from {ratePct}% to the MFN rate {mfnRatePct}% and charges the MFN rate.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  "US_CH99_NOT_MODELLED:ieepa": {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "A quote to the US is dated before 20 February 2026, when IEEPA tariffs applied.",
+    message:
+      "On {effectiveAt} IEEPA duties applied to most origins; the Supreme Court held on 20 February 2026 that IEEPA does not authorise tariffs. They are not loaded, so the Chapter 99 duty is unknown. The rule pack models Chapter 99 from {modelledFrom}.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  "US_CH99_NOT_MODELLED:sec122": {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "A quote to the US is dated between 20 February 2026 and 23 July 2026, during the temporary Section 122 surcharge.",
+    message:
+      "Between 20 February and 23 July 2026 the IEEPA duties had ended and a temporary Section 122 surcharge applied from 24 February 2026. It is not loaded, so the Chapter 99 duty is unknown. The rule pack models Chapter 99 from {modelledFrom}.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  US_CH99_ORIGIN_NOT_MODELLED: {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "A US-bound line has an origin whose Chapter 99 note 52 duty is not loaded in the rule pack.",
+    message:
+      "The rule pack does not model the Chapter 99 duties for origin {origin} on HS6 {hs6}. {jurisdiction} note 52 imposes additional duties on all products of 60 economies (headings 9903.05.20–9903.05.84); only some are loaded, so the duty is unknown.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  US_CH99_IN_TRANSIT_EXCEPTION: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A US-bound quote is dated during the 24–27 July 2026 in-transit window for note 52 duties.",
+    message:
+      "Goods loaded onto a vessel and in transit before 24 July 2026 and entered before 28 July 2026 are not subject to the note 52 duties ({citation}, DATES). The quote assumes they do not qualify.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  US_CH99_SCOPE: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A cross-border US quote is dated on or after the Chapter 99 modelledFrom date.",
+    message:
+      "Chapter 99 is modelled for the {jurisdiction} note 52 duties of the origins loaded and for Section 301 List 4A ({list4aOrigin}). Product-specific Chapter 99 measures (for example Section 232) and exclusions are not evaluated.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
+  US_SECTION301_PROPOSED: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A US-bound quote dated on or after 3 December 2026 includes an origin covered by USTR's proposed excess-capacity Section 301 action.",
+    message:
+      "On 3 December 2026 USTR proposed further Section 301 action for some origins of lines {lines}. For {exampleOrigins} it proposes a tariff of up to 15 % net of MFN rates and existing Section 301 tariffs (an all-in ceiling, not an addition to note 52). These are proposals only; the quote does not apply them.",
+    basis: LAW_UNEVIDENCED,
+    since: "1.0.0-rc.10",
+  },
 } as const satisfies Record<string, WarningDef>;
 
 export type WarningKey = keyof typeof WARNINGS;

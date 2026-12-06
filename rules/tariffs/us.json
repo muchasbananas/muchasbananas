@@ -6,90 +6,22 @@
   "effectiveTo": null,
   "defaultCurrency": "USD",
   "entries": {
-    "900410": {
-      "hs6": "900410",
-      "description": "Sunglasses",
-      "nationalCode": "9004.10.0000",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CA": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "MX": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "SG": {
-          "ratePct": 0,
-          "program": "US-Singapore FTA",
-          "proofRequired": "origin_certification"
-        },
-        "KR": { "ratePct": 0, "program": "KORUS FTA", "proofRequired": "origin_certification" },
-        "AU": { "ratePct": 0, "program": "AUSFTA", "proofRequired": "origin_certification" },
-        "IL": { "ratePct": 0, "program": "US-Israel FTA", "proofRequired": "origin_certification" }
-      },
-      "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=900410",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900490": {
-      "hs6": "900490",
-      "description": "Spectacles, goggles and the like, corrective, protective or other",
-      "nationalCode": "9004.90.0000",
-      "mfnRatePct": 2.5,
-      "ftaRates": {
-        "CA": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "MX": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "SG": {
-          "ratePct": 0,
-          "program": "US-Singapore FTA",
-          "proofRequired": "origin_certification"
-        },
-        "KR": { "ratePct": 0, "program": "KORUS FTA", "proofRequired": "origin_certification" },
-        "AU": { "ratePct": 0, "program": "AUSFTA", "proofRequired": "origin_certification" },
-        "IL": { "ratePct": 0, "program": "US-Israel FTA", "proofRequired": "origin_certification" }
-      },
-      "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=900490",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900150": {
-      "hs6": "900150",
-      "description": "Spectacle lenses of materials other than glass, unmounted",
-      "nationalCode": "9001.50.0000",
-      "mfnRatePct": 2.0,
-      "ftaRates": {
-        "CA": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "SG": {
-          "ratePct": 0,
-          "program": "US-Singapore FTA",
-          "proofRequired": "origin_certification"
-        },
-        "KR": { "ratePct": 0, "program": "KORUS FTA", "proofRequired": "origin_certification" }
-      },
-      "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=900150",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
-    "900311": {
-      "hs6": "900311",
-      "description": "Frames and mountings for spectacles, of plastics",
-      "nationalCode": "9003.11.0000",
-      "mfnRatePct": 2.5,
-      "ftaRates": {
-        "CA": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" }
-      },
-      "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=900311",
-      "readDate": "2026-12-05",
-      "effectiveFrom": "2026-01-01",
-      "effectiveTo": null
-    },
     "610910": {
       "hs6": "610910",
       "description": "T-shirts, singlets, tank tops and similar garments, knitted or crocheted, of cotton",
       "nationalCode": "6109.10.0004",
       "mfnRatePct": 16.5,
       "ftaRates": {
-        "CA": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" },
-        "MX": { "ratePct": 0, "program": "USMCA", "proofRequired": "origin_certification" }
+        "CA": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "MX": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        }
       },
       "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=610910",
       "readDate": "2026-12-05",
@@ -105,6 +37,202 @@
       "sourceUrl": "https://hts.usitc.gov/reststop/search?keyword=851713",
       "readDate": "2026-12-05",
       "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    "900140": {
+      "hs6": "900140",
+      "description": "Spectacle lenses of glass",
+      "nationalCodes": [
+        {
+          "code": "9001400000",
+          "description": "Spectacle lenses of glass"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {},
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900150": {
+      "hs6": "900150",
+      "description": "Spectacle lenses of other materials",
+      "nationalCodes": [
+        {
+          "code": "9001500000",
+          "description": "Spectacle lenses of other materials"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "US-Singapore FTA",
+          "proofRequired": "origin_certification"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "KORUS FTA",
+          "proofRequired": "origin_certification"
+        }
+      },
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900311": {
+      "hs6": "900311",
+      "description": "Frames and mountings for spectacles, goggles or the like, of plastics",
+      "nationalCodes": [
+        {
+          "code": "9003110000",
+          "description": "Frames and mountings of plastics"
+        }
+      ],
+      "mfnRatePct": 2.5,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        }
+      },
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900319": {
+      "hs6": "900319",
+      "description": "Frames and mountings for spectacles, goggles or the like, of other materials",
+      "nationalCodes": [
+        {
+          "code": "9003190000",
+          "description": "Frames and mountings of other materials"
+        }
+      ],
+      "mfnRatePct": 0.0,
+      "ftaRates": {},
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900390": {
+      "hs6": "900390",
+      "description": "Parts of frames and mountings for spectacles, goggles or the like",
+      "nationalCodes": [
+        {
+          "code": "9003900000",
+          "description": "Parts of frames and mountings"
+        }
+      ],
+      "mfnRatePct": 2.5,
+      "ftaRates": {},
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900410": {
+      "hs6": "900410",
+      "description": "Sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004100000",
+          "description": "Sunglasses"
+        }
+      ],
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "MX": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "US-Singapore FTA",
+          "proofRequired": "origin_certification"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "KORUS FTA",
+          "proofRequired": "origin_certification"
+        },
+        "AU": {
+          "ratePct": 0,
+          "program": "AUSFTA",
+          "proofRequired": "origin_certification"
+        },
+        "IL": {
+          "ratePct": 0,
+          "program": "US-Israel FTA",
+          "proofRequired": "origin_certification"
+        }
+      },
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
+      "effectiveTo": null
+    },
+    "900490": {
+      "hs6": "900490",
+      "description": "Spectacles, goggles and the like, other than sunglasses",
+      "nationalCodes": [
+        {
+          "code": "9004900090",
+          "description": "Spectacles, goggles and the like other than sunglasses, other than safety glasses or safety goggles"
+        }
+      ],
+      "mfnRatePct": 2.5,
+      "ftaRates": {
+        "CA": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "MX": {
+          "ratePct": 0,
+          "program": "USMCA",
+          "proofRequired": "origin_certification"
+        },
+        "SG": {
+          "ratePct": 0,
+          "program": "US-Singapore FTA",
+          "proofRequired": "origin_certification"
+        },
+        "KR": {
+          "ratePct": 0,
+          "program": "KORUS FTA",
+          "proofRequired": "origin_certification"
+        },
+        "AU": {
+          "ratePct": 0,
+          "program": "AUSFTA",
+          "proofRequired": "origin_certification"
+        },
+        "IL": {
+          "ratePct": 0,
+          "program": "US-Israel FTA",
+          "proofRequired": "origin_certification"
+        }
+      },
+      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9001&to=9005&format=JSON&styles=false",
+      "readDate": "2026-12-05",
+      "effectiveFrom": "2026-11-10",
       "effectiveTo": null
     }
   }

@@ -1,0 +1,1117 @@
+{
+  "jurisdiction": "EU",
+  "covers": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"],
+  "claims": {
+    "EU.CH.proof": {
+      "label": "Proof of origin for the Switzerland tariff preference",
+      "display": "A movement certificate EUR.1 or an origin declaration (revised PEM rules)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900150.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900311.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900319.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900390.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900410.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        },
+        {
+          "path": "tariff.entries.900490.ftaRates.CH.proofRequired",
+          "equals": "Movement certificate EUR.1 or origin declaration (revised PEM rules, Appendix I art 17(1))"
+        }
+      ],
+      "mustQuote": [["movement certificate EUR.1"], ["origin declaration"]],
+      "evidence": [
+        {
+          "sourceId": "eu-pem-revised",
+          "pinpoint": "app I art 17(1)",
+          "quote": "Products originating in one of the Contracting Parties shall, on importation into other Contracting Parties, benefit from the provisions of the relevant Agreements upon submission of one of the following proofs of origin: (a) a movement certificate EUR.1, a specimen of which appears in Annex IV to this Appendix; (b) in the cases specified in Article 18(1), a declaration, subsequently referred to as the “origin declaration” given by the exporter on an invoice, a delivery note or any other commercial document which describes the products concerned in sufficient detail to",
+          "emphasis": ["movement certificate EUR.1", "the “origin declaration”"]
+        }
+      ]
+    },
+    "EU.SWITZ1007.proof": {
+      "label": "Proof required for goods of EU origin re-imported from Switzerland",
+      "display": "A movement certificate EUR.1 or EUR-MED, or an invoice declaration, stating European Community origin in the context of the EU–Switzerland agreement; EUR-MED forms must carry the remark \"no cumulation applied\"",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900150.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900311.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900319.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900390.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900410.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        },
+        {
+          "path": "tariff.entries.900490.ftaRates.EU.proofRequired",
+          "equals": "Movement certificate EUR.1 (or EUR-MED marked \"no cumulation applied\") or invoice declaration (or EUR-MED invoice declaration with that remark) stating European Community origin, in the context of the EU–Switzerland agreement (TARIC conditions U090, U091)"
+        }
+      ],
+      "mustQuote": [
+        ["U090 Movement certificate EUR. 1"],
+        ["U091 Invoice declaration"],
+        ["stating European Community origin"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-switz-1007-conditions",
+          "pinpoint": "measure 2959893, conditions",
+          "quote": "U090 Movement certificate EUR. 1 or Movement certificate EUR-MED (under the condition that in box 7 the remark \"no cumulation applied\" is marked with a cross) stating European Community origin, in the context of the agreement between the European Union and the Swiss Confederation",
+          "emphasis": ["Movement certificate EUR. 1", "stating European Community origin"]
+        },
+        {
+          "sourceId": "eu-taric-switz-1007-conditions",
+          "pinpoint": "measure 2959893, conditions",
+          "quote": "U091 Invoice declaration or Invoice declaration EUR-MED (under the condition the declaration contains the remark \"no cumulation applied\"), stating European Community origin, in the context of the agreement between the European Union and the Swiss Confederation",
+          "emphasis": ["Invoice declaration", "stating European Community origin"]
+        }
+      ]
+    },
+    "EU.900140.codes": {
+      "label": "Declarable EU codes for spectacle lenses of glass",
+      "display": "9001402000, 9001404100, 9001404900",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001402000].code",
+          "equals": "9001402000"
+        },
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001404100].code",
+          "equals": "9001404100"
+        },
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001404900].code",
+          "equals": "9001404900"
+        }
+      ],
+      "mustQuote": [["9001402000"], ["9001404100"], ["9001404900"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9001402000",
+          "pinpoint": "commodity 9001402000",
+          "quote": "\"goods_nomenclature_item_id\":\"9001402000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Not for the correction of vision\",\"description_plain\":\"Not for the correction of vision\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001402000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001404100",
+          "pinpoint": "commodity 9001404100",
+          "quote": "\"goods_nomenclature_item_id\":\"9001404100\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Single focal\",\"description_plain\":\"Single focal\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001404100\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001404900",
+          "pinpoint": "commodity 9001404900",
+          "quote": "\"goods_nomenclature_item_id\":\"9001404900\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001404900\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900140.mfn": {
+      "label": "EU third-country duty on spectacle lenses of glass",
+      "display": "2.9% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.mfnRatePct",
+          "equals": 2.9
+        },
+        {
+          "path": "tariff.entries.900140.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.90 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001402000",
+          "pinpoint": "goods code 9001402000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404100",
+          "pinpoint": "goods code 9001404100",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404900",
+          "pinpoint": "goods code 9001404900",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        }
+      ]
+    },
+    "EU.900140.CH": {
+      "label": "EU tariff preference for spectacle lenses of glass originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001402000",
+          "pinpoint": "goods code 9001402000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404100",
+          "pinpoint": "goods code 9001404100",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404900",
+          "pinpoint": "goods code 9001404900",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900140.SWITZ1007": {
+      "label": "EU tariff preference for spectacle lenses of glass of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900140.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900140.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900140.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001402000",
+          "pinpoint": "goods code 9001402000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404100",
+          "pinpoint": "goods code 9001404100",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001404900",
+          "pinpoint": "goods code 9001404900",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900150.codes": {
+      "label": "Declarable EU codes for spectacle lenses of other materials",
+      "display": "9001502000, 9001504190, 9001504990",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001502000].code",
+          "equals": "9001502000"
+        },
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001504190].code",
+          "equals": "9001504190"
+        },
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001504990].code",
+          "equals": "9001504990"
+        }
+      ],
+      "mustQuote": [["9001502000"], ["9001504190"], ["9001504990"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9001502000",
+          "pinpoint": "commodity 9001502000",
+          "quote": "\"goods_nomenclature_item_id\":\"9001502000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Not for the correction of vision\",\"description_plain\":\"Not for the correction of vision\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001502000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001504190",
+          "pinpoint": "commodity 9001504190",
+          "quote": "\"goods_nomenclature_item_id\":\"9001504190\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001504190\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001504990",
+          "pinpoint": "commodity 9001504990",
+          "quote": "\"goods_nomenclature_item_id\":\"9001504990\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001504990\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900150.mfn": {
+      "label": "EU third-country duty on spectacle lenses of other materials",
+      "display": "2.9% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.mfnRatePct",
+          "equals": 2.9
+        },
+        {
+          "path": "tariff.entries.900150.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.90 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001502000",
+          "pinpoint": "goods code 9001502000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504190",
+          "pinpoint": "goods code 9001504190",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504990",
+          "pinpoint": "goods code 9001504990",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        }
+      ]
+    },
+    "EU.900150.CH": {
+      "label": "EU tariff preference for spectacle lenses of other materials originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001502000",
+          "pinpoint": "goods code 9001502000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504190",
+          "pinpoint": "goods code 9001504190",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504990",
+          "pinpoint": "goods code 9001504990",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900150.SWITZ1007": {
+      "label": "EU tariff preference for spectacle lenses of other materials of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900150.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900150.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900150.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9001502000",
+          "pinpoint": "goods code 9001502000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504190",
+          "pinpoint": "goods code 9001504190",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001504990",
+          "pinpoint": "goods code 9001504990",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900311.codes": {
+      "label": "Declarable EU codes for frames and mountings of plastics",
+      "display": "9003110000",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.nationalCodes[code=9003110000].code",
+          "equals": "9003110000"
+        }
+      ],
+      "mustQuote": [["9003110000"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9003110000",
+          "pinpoint": "commodity 9003110000",
+          "quote": "\"goods_nomenclature_item_id\":\"9003110000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of plastics\",\"description_plain\":\"Of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.20\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1972-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003110000\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900311.mfn": {
+      "label": "EU third-country duty on frames and mountings of plastics",
+      "display": "2.2% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.mfnRatePct",
+          "equals": 2.2
+        },
+        {
+          "path": "tariff.entries.900311.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.20 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003110000",
+          "pinpoint": "goods code 9003110000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.20 %",
+          "emphasis": ["2.20 %"]
+        }
+      ]
+    },
+    "EU.900311.CH": {
+      "label": "EU tariff preference for frames and mountings of plastics originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003110000",
+          "pinpoint": "goods code 9003110000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900311.SWITZ1007": {
+      "label": "EU tariff preference for frames and mountings of plastics of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900311.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900311.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900311.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003110000",
+          "pinpoint": "goods code 9003110000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900319.codes": {
+      "label": "Declarable EU codes for frames and mountings of other materials",
+      "display": "9003190040, 9003190090",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.nationalCodes[code=9003190040].code",
+          "equals": "9003190040"
+        },
+        {
+          "path": "tariff.entries.900319.nationalCodes[code=9003190090].code",
+          "equals": "9003190090"
+        }
+      ],
+      "mustQuote": [["9003190040"], ["9003190090"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9003190040",
+          "pinpoint": "commodity 9003190040",
+          "quote": "\"goods_nomenclature_item_id\":\"9003190040\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of base metal\",\"description_plain\":\"Of base metal\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.20\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2019-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003190040\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9003190090",
+          "pinpoint": "commodity 9003190090",
+          "quote": "\"goods_nomenclature_item_id\":\"9003190090\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Of other materials\",\"description_plain\":\"Of other materials\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.20\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2011-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003190090\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900319.mfn": {
+      "label": "EU third-country duty on frames and mountings of other materials",
+      "display": "2.2% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.mfnRatePct",
+          "equals": 2.2
+        },
+        {
+          "path": "tariff.entries.900319.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.20 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003190040",
+          "pinpoint": "goods code 9003190040",
+          "quote": "Third country duty (01-01-1999 - ) : 2.20 %",
+          "emphasis": ["2.20 %"]
+        },
+        {
+          "sourceId": "eu-taric-9003190090",
+          "pinpoint": "goods code 9003190090",
+          "quote": "Third country duty (01-01-1999 - ) : 2.20 %",
+          "emphasis": ["2.20 %"]
+        }
+      ]
+    },
+    "EU.900319.CH": {
+      "label": "EU tariff preference for frames and mountings of other materials originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003190040",
+          "pinpoint": "goods code 9003190040",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9003190090",
+          "pinpoint": "goods code 9003190090",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900319.SWITZ1007": {
+      "label": "EU tariff preference for frames and mountings of other materials of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900319.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900319.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900319.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003190040",
+          "pinpoint": "goods code 9003190040",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9003190090",
+          "pinpoint": "goods code 9003190090",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900390.codes": {
+      "label": "Declarable EU codes for parts of frames and mountings",
+      "display": "9003900090",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.nationalCodes[code=9003900090].code",
+          "equals": "9003900090"
+        }
+      ],
+      "mustQuote": [["9003900090"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9003900090",
+          "pinpoint": "commodity 9003900090",
+          "quote": "\"goods_nomenclature_item_id\":\"9003900090\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.20\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2012-07-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9003900090\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900390.mfn": {
+      "label": "EU third-country duty on parts of frames and mountings",
+      "display": "2.2% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.mfnRatePct",
+          "equals": 2.2
+        },
+        {
+          "path": "tariff.entries.900390.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.20 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003900090",
+          "pinpoint": "goods code 9003900090",
+          "quote": "Third country duty (01-01-1999 - ) : 2.20 %",
+          "emphasis": ["2.20 %"]
+        }
+      ]
+    },
+    "EU.900390.CH": {
+      "label": "EU tariff preference for parts of frames and mountings originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003900090",
+          "pinpoint": "goods code 9003900090",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900390.SWITZ1007": {
+      "label": "EU tariff preference for parts of frames and mountings of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900390.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900390.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900390.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9003900090",
+          "pinpoint": "goods code 9003900090",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900410.codes": {
+      "label": "Declarable EU codes for sunglasses",
+      "display": "9004101000, 9004109100, 9004109900",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004101000].code",
+          "equals": "9004101000"
+        },
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004109100].code",
+          "equals": "9004109100"
+        },
+        {
+          "path": "tariff.entries.900410.nationalCodes[code=9004109900].code",
+          "equals": "9004109900"
+        }
+      ],
+      "mustQuote": [["9004101000"], ["9004109100"], ["9004109900"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9004101000",
+          "pinpoint": "commodity 9004101000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004101000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses optically worked\",\"description_plain\":\"With lenses optically worked\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1972-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004101000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9004109100",
+          "pinpoint": "commodity 9004109100",
+          "quote": "\"goods_nomenclature_item_id\":\"9004109100\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses of plastics\",\"description_plain\":\"With lenses of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004109100\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9004109900",
+          "pinpoint": "commodity 9004109900",
+          "quote": "\"goods_nomenclature_item_id\":\"9004109900\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004109900\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900410.mfn": {
+      "label": "EU third-country duty on sunglasses",
+      "display": "2.9% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.mfnRatePct",
+          "equals": 2.9
+        },
+        {
+          "path": "tariff.entries.900410.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.90 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004101000",
+          "pinpoint": "goods code 9004101000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109100",
+          "pinpoint": "goods code 9004109100",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109900",
+          "pinpoint": "goods code 9004109900",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        }
+      ]
+    },
+    "EU.900410.CH": {
+      "label": "EU tariff preference for sunglasses originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004101000",
+          "pinpoint": "goods code 9004101000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109100",
+          "pinpoint": "goods code 9004109100",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109900",
+          "pinpoint": "goods code 9004109900",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900410.SWITZ1007": {
+      "label": "EU tariff preference for sunglasses of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900410.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900410.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900410.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004101000",
+          "pinpoint": "goods code 9004101000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109100",
+          "pinpoint": "goods code 9004109100",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004109900",
+          "pinpoint": "goods code 9004109900",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.900490.codes": {
+      "label": "Declarable EU codes for spectacles, goggles and the like other than sunglasses",
+      "display": "9004901000, 9004909000",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.nationalCodes[code=9004901000].code",
+          "equals": "9004901000"
+        },
+        {
+          "path": "tariff.entries.900490.nationalCodes[code=9004909000].code",
+          "equals": "9004909000"
+        }
+      ],
+      "mustQuote": [["9004901000"], ["9004909000"], ["\"declarable\":true"]],
+      "evidence": [
+        {
+          "sourceId": "eu-xi-9004901000",
+          "pinpoint": "commodity 9004901000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004901000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"With lenses of plastics\",\"description_plain\":\"With lenses of plastics\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004901000\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9004909000",
+          "pinpoint": "commodity 9004909000",
+          "quote": "\"goods_nomenclature_item_id\":\"9004909000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1995-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9004909000\"", "\"declarable\":true"]
+        }
+      ]
+    },
+    "EU.900490.mfn": {
+      "label": "EU third-country duty on spectacles, goggles and the like other than sunglasses",
+      "display": "2.9% (third country duty, in force from 01-01-1999)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.mfnRatePct",
+          "equals": 2.9
+        },
+        {
+          "path": "tariff.entries.900490.effectiveFrom",
+          "equals": "1999-01-01"
+        }
+      ],
+      "mustQuote": [["Third country duty (01-01-1999 - ) : 2.90 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004901000",
+          "pinpoint": "goods code 9004901000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004909000",
+          "pinpoint": "goods code 9004909000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
+        }
+      ]
+    },
+    "EU.900490.CH": {
+      "label": "EU tariff preference for spectacles, goggles and the like other than sunglasses originating in Switzerland",
+      "display": "0% (tariff preference, Switzerland)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.ftaRates.CH.ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [["Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %"]],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004901000",
+          "pinpoint": "goods code 9004901000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004909000",
+          "pinpoint": "goods code 9004909000",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        }
+      ]
+    },
+    "EU.900490.SWITZ1007": {
+      "label": "EU tariff preference for spectacles, goggles and the like other than sunglasses of EU origin re-imported from Switzerland",
+      "display": "0% for re-imported goods under the EU-Switzerland agreement (SWITZ 1007), from 01-01-2007",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.entries.900490.ftaRates.EU.ratePct",
+          "equals": 0
+        },
+        {
+          "path": "tariff.entries.900490.ftaRates.EU.shippedFrom",
+          "equals": "CH"
+        },
+        {
+          "path": "tariff.entries.900490.ftaRates.EU.effectiveFrom",
+          "equals": "2007-01-01"
+        }
+      ],
+      "mustQuote": [
+        [
+          "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-taric-9004901000",
+          "pinpoint": "goods code 9004901000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9004909000",
+          "pinpoint": "goods code 9004909000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    }
+  },
+  "omitted": [
+    {
+      "path": "tariff.entries.900150.ftaRates.CA",
+      "label": "Tariff preference for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.GB",
+      "label": "Tariff preference for origin GB",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.IL",
+      "label": "Tariff preference for origin IL",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.KR",
+      "label": "Tariff preference for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.NO",
+      "label": "Tariff preference for origin NO",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900150.ftaRates.SG",
+      "label": "Tariff preference for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900311.ftaRates.GB",
+      "label": "Tariff preference for origin GB",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900311.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.CA",
+      "label": "Tariff preference for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.GB",
+      "label": "Tariff preference for origin GB",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.IL",
+      "label": "Tariff preference for origin IL",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.KR",
+      "label": "Tariff preference for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.NO",
+      "label": "Tariff preference for origin NO",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900410.ftaRates.SG",
+      "label": "Tariff preference for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.CA",
+      "label": "Tariff preference for origin CA",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.GB",
+      "label": "Tariff preference for origin GB",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.IL",
+      "label": "Tariff preference for origin IL",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.JP",
+      "label": "Tariff preference for origin JP",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.KR",
+      "label": "Tariff preference for origin KR",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.NO",
+      "label": "Tariff preference for origin NO",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    },
+    {
+      "path": "tariff.entries.900490.ftaRates.SG",
+      "label": "Tariff preference for origin SG",
+      "reason": "Kept from the earlier data; not re-verified against TARIC in this change, so served as unverified."
+    }
+  ]
+}

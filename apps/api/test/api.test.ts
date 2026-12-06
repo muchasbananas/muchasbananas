@@ -11,7 +11,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
   it("serves root, /health, /v1/openapi.json, and /v1/customs/coverage with required headers", async () => {
     const res = await app.request("/v1/customs/coverage");
     expect(res.status).toBe(200);
-    expect(res.headers.get("X-Ruleset-Version")).toBe("2026.12.05.4");
+    expect(res.headers.get("X-Ruleset-Version")).toBe("2026.12.05.5");
     expect(res.headers.get("X-Request-Id")).toBeTruthy();
     expect(res.headers.get("X-RateLimit-Limit")).toBe("30");
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
@@ -40,13 +40,13 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     };
     expect(body.version).toBe(pkg.version);
     expect(body.build).toEqual({ time: null, commit: null });
-    expect(body.rulesetVersion).toBe("2026.12.05.4");
+    expect(body.rulesetVersion).toBe("2026.12.05.5");
 
     const spec = (await (await app.request("/v1/openapi.json")).json()) as {
       info: { version: string; "x-ruleset-version": string };
     };
     expect(spec.info.version).toBe(pkg.version);
-    expect(spec.info["x-ruleset-version"]).toBe("2026.12.05.4");
+    expect(spec.info["x-ruleset-version"]).toBe("2026.12.05.5");
   });
 
   it("handles POST /v1/customs/quote, POST /v1/customs/requirements, GET tariffs & countries", async () => {

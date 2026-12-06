@@ -63,22 +63,53 @@ export type Manifest = z.infer<typeof ManifestSchema>;
 export const FtaRateSchema = z.object({
   ratePct: z.number().min(0),
   program: z.string().min(1),
+  /** The proof of origin the preference needs, in words (shown in the trace). */
   proofRequired: z.string().optional(),
   docCode: z.string().optional(),
+  /**
+   * Set when the preference applies only to goods shipped from this country, e.g. the EU's 0 %
+   * for goods of EU origin re-imported from Switzerland (TARIC measure "SWITZ 1007").
+   */
+  shippedFrom: Iso2Schema.optional(),
+  /** First day the preference applies, when later than the entry's effectiveFrom. */
+  effectiveFrom: IsoDateSchema.optional(),
 });
 export type FtaRate = z.infer<typeof FtaRateSchema>;
 
-export const TariffEntrySchema = z.object({
-  hs6: Hs6Schema,
+/** A declarable national code (EU/UK 10-digit commodity code, US 10-digit HTS statistical number). */
+export const NationalCodeSchema = z.object({
+  code: z.string().regex(/^\d{10}$/, "a declarable national code has 10 digits, no dots"),
   description: z.string().min(1),
-  nationalCode: z.string().min(1),
-  mfnRatePct: z.number().min(0),
-  ftaRates: z.record(Iso2Schema, FtaRateSchema).default({}),
-  sourceUrl: z.string().url(),
-  readDate: IsoDateSchema,
-  effectiveFrom: IsoDateSchema,
-  effectiveTo: IsoDateSchema.nullable(),
 });
+
+export const TariffEntrySchema = z
+  .object({
+    hs6: Hs6Schema,
+    description: z.string().min(1),
+    /** Legacy single code of an entry not yet split into its declarable codes. */
+    nationalCode: z.string().min(1).optional(),
+    /**
+     * The declarable national codes under this HS6 that the entry's rates were verified for. Every
+     * listed code carries the same rates. A code not listed is not loaded.
+     */
+    nationalCodes: z.array(NationalCodeSchema).min(1).optional(),
+    mfnRatePct: z.number().min(0),
+    /**
+     * Preferential rates keyed by origin: an ISO2 country, or "EU" for goods originating in any
+     * EU member state (a preference of the EU as a party).
+     */
+    ftaRates: z.record(Iso2Schema, FtaRateSchema).default({}),
+    sourceUrl: z.string().url(),
+    readDate: IsoDateSchema,
+    effectiveFrom: IsoDateSchema,
+    effectiveTo: IsoDateSchema.nullable(),
+  })
+  .refine((e) => e.nationalCode || e.nationalCodes, {
+    message: "a tariff entry needs nationalCode or nationalCodes",
+  })
+  .refine((e) => !e.nationalCodes || e.nationalCodes.every((c) => c.code.startsWith(e.hs6)), {
+    message: "every national code must start with the entry's HS6",
+  });
 export type TariffEntry = z.infer<typeof TariffEntrySchema>;
 
 /**
@@ -125,7 +156,13 @@ export const TariffFileSchema = z.object({
 });
 export type TariffFile = z.infer<typeof TariffFileSchema>;
 
-export const UsCh99StackModeSchema = z.enum(["add", "cap_total", "override"]);
+/**
+ * How a Chapter 99 rate combines with the column 1 rate:
+ * - add: the rate is added on top (e.g. +12.5 %).
+ * - all_in: the total is the rate where column 1 is lower, and column 1 alone where it is equal or
+ *   higher (HTSUS ch 99 subch III US note 52(k)).
+ */
+export const UsCh99StackModeSchema = z.enum(["add", "all_in"]);
 export type UsCh99StackMode = z.infer<typeof UsCh99StackModeSchema>;
 
 export const UsCh99RuleSchema = z.object({
@@ -147,6 +184,18 @@ export type UsCh99Rule = z.infer<typeof UsCh99RuleSchema>;
 export const UsCh99OverlaySchema = z.object({
   sourceUrl: z.string().url(),
   readDate: IsoDateSchema,
+  /**
+   * First day the overlay models. Before it, other Chapter 99 duties applied (IEEPA duties until
+   * 19 February 2026, the Section 122 surcharge from 24 February to 23 July 2026) that are not
+   * loaded, so a US quote dated earlier returns the Chapter 99 duty as unknown.
+   */
+  modelledFrom: IsoDateSchema,
+  /**
+   * Origins verified to be absent from every origin-wide Chapter 99 action in force on the
+   * overlay's read date (the economies of US note 52): no Chapter 99 duty applies to them unless a
+   * rule names them. An origin neither here nor in a rule returns the Chapter 99 duty as unknown.
+   */
+  unlistedOrigins: z.array(Iso2Schema).default([]),
   rules: z.array(UsCh99RuleSchema),
 });
 export type UsCh99Overlay = z.infer<typeof UsCh99OverlaySchema>;
@@ -177,6 +226,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".anaf.ro",
   ".gov.uk",
   ".usitc.gov",
+  ".federalregister.gov",
   ".cbp.gov",
   ".fda.gov",
   ".ecfr.gov",
@@ -448,6 +498,18 @@ export type UnknownItem = z.infer<typeof UnknownItemSchema>;
 export const QuoteItemInputSchema = z.object({
   id: z.string().min(1),
   hs6: Hs6Schema.optional(),
+  /**
+   * The declarable national code for the destination (EU/UK commodity code or US HTS statistical
+   * number, 10 digits; dots and spaces are ignored). Takes precedence over hs6 and vertical
+   * classification; its first six digits are the HS6.
+   */
+  nationalCode: z
+    .string()
+    .transform((s) => s.replace(/[.\s]/g, ""))
+    .pipe(z.string().regex(/^\d{10}$/, "nationalCode must have 10 digits"))
+    .optional(),
+  /** Overrides the request's preferentialOriginProof for this line. */
+  preferentialOriginProof: z.boolean().optional(),
   description: z.string().optional(),
   originCountry: Iso2Schema.nullable().optional(),
   quantity: z.number().int().positive(),
@@ -540,6 +602,14 @@ export const QuoteLineOutputSchema = z.object({
   customsValueNet: MoneyOutputSchema,
   allocatedShipping: MoneyOutputSchema,
   dutyRatePct: z.number().nullable(),
+  /**
+   * Set when the line's classification is unclear between national codes with different duty:
+   * the lowest and highest duty across `candidateCodes`. `duty` is the highest (a policy choice:
+   * quote the upper bound), and an unknowns[] entry names the codes and the rulings.
+   */
+  dutyRange: z.object({ min: MoneyOutputSchema, max: MoneyOutputSchema }).optional(),
+  /** The national codes the line could be declared under, when more than one. */
+  candidateCodes: z.array(z.string()).optional(),
   dutyMethod: z.enum([
     "mfn",
     "fta",

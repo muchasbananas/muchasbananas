@@ -27,7 +27,7 @@ describe("quoteLandedCost() core customs engine", () => {
     });
 
     expect(res.basis).toBe("estimate");
-    expect(res.rulesetVersion).toBe("2026.12.05.4");
+    expect(res.rulesetVersion).toBe("2026.12.05.5");
     expect(res.effectiveAt).toBe("2026-12-05");
     // DE has a reduced VAT rate for imported goods that the engine does not map goods to
     expect(res.unknowns.map((u) => u.code)).toEqual(["REDUCED_VAT_RATE_NOT_EVALUATED"]);
@@ -56,7 +56,13 @@ describe("quoteLandedCost() core customs engine", () => {
     expect(res.totals.dueOnDelivery.amount).toBe(0);
     expect(res.totals.landedTotal.amount).toBe(25466);
     expect(res.collection.payer).toBe("merchant");
-    expect(res.trace.some((t) => t.sourceUrl?.includes("trade-tariff.service.gov.uk"))).toBe(true);
+    // The duty step links the EU tariff claims behind the preference and carries no unverified label.
+    const fta = res.trace.find((t) => t.step === "tariff_fta");
+    expect(fta?.claims?.map((c) => c.id)).toEqual(["EU.900490.CH", "EU.CH.proof", "EU.900490.mfn"]);
+    expect(fta?.sourceUrl).toBe(
+      "https://muchasbananas.com/customs/tariffs/eu/900490#claim-EU.900490.CH",
+    );
+    expect(fta?.verification).toBeUndefined();
   });
 
   it("strips origin VAT on gross-priced exports before computing duty and destination VAT", () => {
@@ -491,103 +497,50 @@ describe("quoteLandedCost() core customs engine", () => {
     });
   });
 
-  it("stacks US Chapter 99 rules with add, cap_total, and bitemporal override modes", () => {
-    // 1. CN origin -> add stacking: 2.0% MFN + 7.5% Sec 301 + 20.0% Ch.99 = 29.5% on FOB value
-    const cnToUs = quoteLandedCost({
-      asOf: "2026-12-05",
-      origin: { country: "CH" },
-      destination: { country: "US" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "USD",
-      shipping: { amount: 2500, currency: "USD" },
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "cn_sg",
-          hs6: "900410",
-          originCountry: "CN",
-          quantity: 1,
-          unitPrice: { amount: 10000, currency: "USD" },
-          taxMode: "net",
-        },
-      ],
-    });
-
-    expect(cnToUs.lines[0]?.dutyMethod).toBe("ch99_stacked");
-    expect(cnToUs.lines[0]?.dutyRatePct).toBe(29.5);
-    // US uses FOB valuation base -> shipping excluded from duty base -> 29.5% of $100 = $29.50
-    expect(cnToUs.lines[0]?.duty.amount).toBe(2950);
-    expect(cnToUs.totals.importTax.amount).toBe(0);
-
-    // 2. DE (EU) origin cotton T-shirt (16.5% MFN) -> cap_total 15.0%
-    const deToUs = quoteLandedCost({
-      asOf: "2026-12-05",
-      origin: { country: "DE" },
-      destination: { country: "US" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "USD",
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "de_tshirt",
-          hs6: "610910",
-          originCountry: "DE",
-          quantity: 1,
-          unitPrice: { amount: 10000, currency: "USD" },
-          taxMode: "net",
-        },
-      ],
-    });
-
-    expect(deToUs.lines[0]?.dutyRatePct).toBe(15.0);
-    expect(deToUs.lines[0]?.duty.amount).toBe(1500);
-
-    // 3. Bitemporal CH -> US: May 2026 (2.0% + 10.0% add = 12.0%) vs Dec 2026 (5.0% override)
-    const chMay = quoteLandedCost({
-      asOf: "2026-05-01",
-      origin: { country: "CH" },
-      destination: { country: "US" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "USD",
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "ch_sg",
-          hs6: "900410",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 10000, currency: "USD" },
-          taxMode: "net",
-        },
-      ],
-    });
-    expect(chMay.lines[0]?.dutyRatePct).toBe(12.0);
-    expect(chMay.lines[0]?.duty.amount).toBe(1200);
-
-    const chDec = quoteLandedCost({
-      asOf: "2026-12-05",
-      origin: { country: "CH" },
-      destination: { country: "US" },
-      incoterms: "DDP",
-      buyerType: "B2C",
-      currency: "USD",
-      preferentialOriginProof: true,
-      items: [
-        {
-          id: "ch_sg",
-          hs6: "900410",
-          originCountry: "CH",
-          quantity: 1,
-          unitPrice: { amount: 10000, currency: "USD" },
-          taxMode: "net",
-        },
-      ],
-    });
-    expect(chDec.lines[0]?.dutyRatePct).toBe(5.0);
-    expect(chDec.lines[0]?.duty.amount).toBe(500);
+  it("applies US note 52 all-in rates and additive rates on top of the column 1 rate", () => {
+    const us = (origin: string, hs6: string, asOf = "2026-12-05") =>
+      quoteLandedCost({
+        asOf,
+        origin: { country: "CH" },
+        destination: { country: "US" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "USD",
+        shipping: { amount: 2500, currency: "USD" },
+        preferentialOriginProof: true,
+        items: [
+          {
+            id: "l",
+            hs6,
+            originCountry: origin,
+            quantity: 1,
+            unitPrice: { amount: 10000, currency: "USD" },
+            taxMode: "net",
+          },
+        ],
+      });
+    // CN: 2% + 12.5% (9903.05.31) + 7.5% (9903.88.15, List 4A) on the FOB value of USD 100.
+    const cn = us("CN", "900410");
+    expect(cn.lines[0]?.dutyMethod).toBe("ch99_stacked");
+    expect(cn.lines[0]?.dutyRatePct).toBe(22);
+    expect(cn.lines[0]?.duty.amount).toBe(2200);
+    expect(cn.totals.importTax.amount).toBe(0);
+    // CH: 12.5% all-in (9903.05.74), whatever the column 1 rate below it.
+    expect(us("CH", "900410").lines[0]?.dutyRatePct).toBe(12.5);
+    expect(us("CH", "900319").lines[0]?.dutyRatePct).toBe(12.5);
+    // An EU member state: 10% all-in (9903.05.39).
+    expect(us("DE", "900311").lines[0]?.dutyRatePct).toBe(10);
+    // An origin the overlay knows has no note 52 heading: column 1 only.
+    expect(us("IS", "900311").lines[0]?.dutyRatePct).toBe(2.5);
+    // An origin note 52 lists but the rule pack does not load: unknown, never column 1 alone.
+    const br = us("BR", "900410");
+    expect(br.lines[0]?.dutyRatePct).toBeNull();
+    expect(br.unknowns.find((u) => u.code === "US_CH99_ORIGIN_NOT_MODELLED")?.severity).toBe(
+      "blocking",
+    );
+    // The removed IEEPA, EU cap and India-heading rules no longer exist.
+    const steps = cn.trace.map((t) => t.ruleId).filter(Boolean);
+    expect(steps).toEqual(["us-301-n52-cn", "us-301-cn-list4a"]);
   });
 
   it("handles mixed-origin orders with exact remainder-safe discount and shipping allocation", () => {

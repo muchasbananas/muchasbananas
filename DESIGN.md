@@ -194,7 +194,7 @@ export interface VerticalPack<TAttrs = unknown> {
 ### Curated Overlays & Official Broker Bulk Files (Future Expansion)
 
 - **Curated Git JSON (`rules/overlays/`)**:
-  - `us-ch99.json`: Effective-dated origin surcharges (`stackMode: "add" | "cap_total" | "override"`) with mandatory CBP CSMS / Federal Register citation.
+  - `us-ch99.json`: Effective-dated Chapter 99 duties by origin (`stackMode: "add"` adds to the column 1 rate; `"all_in"` sets the total, as US note 52(k) does for headings such as 9903.05.74), modelled from `modelledFrom`; earlier dates and unloaded origins return unknown. Each value is evidenced in `rules/evidence/tariffs/US.json`.
   - `vat-and-deminimis.json`: 38-country VAT rates, CIF+Duty vs. goods-only valuation base, 3 independent de minimis thresholds (`dutyRelief`, `vatRelief`, `simplifiedEntry`), and checkout buyer IDs (KR PCCC `^P\d{12}$`, DAP consent, B2B VAT/EORI).
 - **Do NOT scrape** (verified blocked/dead): Australia ABF web (`403 WAF`), World Bank WITS (`>15s timeout`), legacy EU TEDB HTML form (`404`).
 - **Official broker bulk files for Phase 2+**: AU ABF ICS HTTPS files, KR `data.go.kr/en/data/15051179` XLSX, NZ CusMod flat files, NO `toll.no` open data, IL `data.gov.il` customsbook, SG (structurally 0% duty on non-excise goods, GST only).

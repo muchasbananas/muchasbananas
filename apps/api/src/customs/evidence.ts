@@ -52,21 +52,41 @@ export const EvidenceSourceSchema = z
       "fr",
     ]),
     /**
-     * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
-     * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
-     * therefore require `screenshot: true`.
+     * How the archived bytes are read: "html" (visible text, see htmlToVisibleText), "json" (the
+     * response text as served, e.g. an API export) or "pdf" (the text layer, see
+     * tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and therefore
+     * require `screenshot: true`.
      */
-    format: z.enum(["html", "pdf"]).default("html"),
+    format: z.enum(["html", "json", "pdf"]).default("html"),
     /**
      * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
      * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
      * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
      */
     fetchedVia: z.enum(["http", "browser"]).default("http"),
+    /**
+     * Set when the document is a frame another page loads with a session token in its URL (TARIC
+     * measures): the capture tool opens `captureUrl`, archives the first response whose URL starts
+     * with `frameUrl`, and renders that archive. `captureUrl` is then the page a reader opens.
+     */
+    frameUrl: z.string().url().optional(),
     /** Version of the text in force when fetched, in words. */
     versionInForce: z.string().min(1),
     /** Text that must appear in the fetched page to prove `versionInForce`. */
-    versionQuote: z.string().min(1),
+    versionQuote: z.string().min(1).optional(),
+    /**
+     * For a page whose text carries no date, e.g. a database view rendered for a reference date:
+     * text that must appear in the URL the archive was fetched from (`finalUrl`), such as
+     * "SimDate=20261205". At least one of `versionQuote` and `versionInUrl` is required.
+     */
+    versionInUrl: z.string().min(1).optional(),
+    /**
+     * For a database export that names no version (the USITC HTS export serves the current
+     * revision): another source, archived the same day, whose text names the version current then.
+     */
+    versionProvenBy: z
+      .object({ sourceId: z.string().min(1), quote: z.string().min(10) })
+      .optional(),
     /**
      * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
      * emphasis is the corrected wording, which `oscola` must contain.
@@ -86,6 +106,13 @@ export const EvidenceSourceSchema = z
         message: "pdf sources cannot render in the HTML viewer and must set screenshot: true",
       });
     }
+    if (!s.versionQuote && !s.versionInUrl && !s.versionProvenBy) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "a source needs versionQuote, versionInUrl or versionProvenBy to prove its version",
+      });
+    }
   });
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 
@@ -93,7 +120,22 @@ export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 export const snapshotPath = (source: Pick<EvidenceSource, "id" | "format">, sha256: string) =>
   `rules/evidence/snapshots/${source.id}-${sha256.slice(0, 16)}.${source.format}.gz`;
 
-const ScalarSchema = z.union([z.number(), z.string(), z.boolean(), z.null()]);
+/**
+ * The text quotes are matched against, for HTML and JSON archives. HTML: the visible text (see
+ * htmlToVisibleText). JSON: the response text as served, whitespace-normalised. PDF text is
+ * extracted by tools/evidence/pdf-text.ts (it needs pdf.js, which the API does not bundle).
+ */
+export function archivedText(format: "html" | "json", body: string): string {
+  return format === "json" ? normalizeText(body) : htmlToVisibleText(body);
+}
+
+const ScalarSchema = z.union([
+  z.number(),
+  z.string(),
+  z.boolean(),
+  z.null(),
+  z.array(z.union([z.number(), z.string()])),
+]);
 
 export const ClaimSchema = z
   .object({
@@ -107,6 +149,23 @@ export const ClaimSchema = z
     /** Each group must be found in some quote; any alternative in a group satisfies it. */
     mustQuote: z.array(z.array(z.string().min(1)).min(1)).default([]),
     evidence: z.array(EvidenceRefSchema).default([]),
+    /**
+     * Proof that something is not listed: the archived text between `from` and `to` (both
+     * verbatim, `to` after `from`) contains none of `values`. Each section must also be quoted in
+     * `evidence` (its `from` text), so the list it searches is cited and captured.
+     */
+    absences: z
+      .array(
+        z.object({
+          sourceId: z.string().min(1),
+          /** OSCOLA pinpoint of the list searched, e.g. "ch 99 subch III US note 52(j)(2)". */
+          pinpoint: z.string().min(1),
+          from: z.string().min(10),
+          to: z.string().min(10),
+          values: z.array(z.string().min(1)).min(1),
+        }),
+      )
+      .default([]),
     /** For kind "policy": why this is our decision, shown instead of a citation. */
     policyNote: z.string().min(1).optional(),
   })
@@ -156,6 +215,78 @@ export const CountryEvidenceSchema = z.object({
     .default([]),
 });
 export type CountryEvidence = z.infer<typeof CountryEvidenceSchema>;
+
+/**
+ * Claim-level evidence for one tariff jurisdiction (rules/evidence/tariffs/<JUR>.json). Claims
+ * bind paths in `{ tariff, ch99 }`: the jurisdiction's tariff file and, for the US, the Chapter 99
+ * overlay. Every entry listed in `covers` must have each served value bound (see
+ * `requiredTariffPaths`); entries not listed stay labelled unverified wherever they are served.
+ */
+export const TariffEvidenceSchema = z.object({
+  jurisdiction: z.enum(["EU", "GB", "US"]),
+  covers: z.array(z.string().regex(/^\d{6}$/)).min(1),
+  claims: z.record(z.string(), ClaimSchema),
+  omitted: z
+    .array(
+      z.object({
+        path: z.string(),
+        label: z.string().regex(/^[^\d€$£%]+$/, "omitted label must not state a value"),
+        reason: z.string(),
+      }),
+    )
+    .default([]),
+});
+export type TariffEvidence = z.infer<typeof TariffEvidenceSchema>;
+
+/** Claim-level evidence for a country page, goods-rate page, guide, or tariff jurisdiction. */
+export type EvidenceDoc = { claims: Record<string, Claim> };
+
+/**
+ * Data paths an evidenced tariff entry serves, each to be bound by a claim or omitted: every
+ * declarable code, the MFN rate and its start, and each preference's rate and conditions. For
+ * the US, also the Chapter 99 rules (`ch99`) and the origins the overlay knows to be outside them.
+ */
+export function requiredTariffPaths(
+  covers: readonly string[],
+  tariff: {
+    entries: Record<
+      string,
+      {
+        nationalCodes?: { code: string }[];
+        ftaRates: Record<string, Record<string, unknown>>;
+      }
+    >;
+  },
+  ch99?: { rules: { id: string }[] },
+): string[] {
+  const paths: string[] = [];
+  for (const hs6 of covers) {
+    const entry = tariff.entries[hs6];
+    const base = `tariff.entries.${hs6}`;
+    if (!entry) {
+      paths.push(`${base} (entry missing)`);
+      continue;
+    }
+    for (const { code } of entry.nationalCodes ?? []) {
+      paths.push(`${base}.nationalCodes[code=${code}].code`);
+    }
+    paths.push(`${base}.mfnRatePct`, `${base}.effectiveFrom`);
+    for (const [origin, fta] of Object.entries(entry.ftaRates)) {
+      for (const field of ["ratePct", "proofRequired", "shippedFrom", "effectiveFrom"]) {
+        if (fta[field] !== undefined) paths.push(`${base}.ftaRates.${origin}.${field}`);
+      }
+    }
+  }
+  if (ch99) {
+    paths.push("ch99.modelledFrom", "ch99.unlistedOrigins");
+    for (const rule of ch99.rules) {
+      for (const field of ["ratePct", "stackMode", "origins", "hsPrefixes", "effectiveFrom"]) {
+        paths.push(`ch99.rules[id=${rule.id}].${field}`);
+      }
+    }
+  }
+  return paths;
+}
 
 /**
  * A country's VAT rates for imports of particular goods (rules/goods-rates/<ISO2>.json): the rules
@@ -983,6 +1114,8 @@ export function pinpointSpans(
   html?: string,
   jurisdiction?: string,
 ): Span[] | null {
+  const tariffSpans = tariffPinpointSpans(text, pinpoint);
+  if (tariffSpans !== undefined) return tariffSpans;
   // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
   const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
   if (national !== undefined) return national;
@@ -1192,6 +1325,147 @@ export function pinpointSpans(
   return null;
 }
 
+/** The JSON value starting at `start` (an object or array), up to its matching bracket. */
+function jsonValueSpan(text: string, start: number): Span | null {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === "{" || ch === "[") depth++;
+    else if (ch === "}" || ch === "]") {
+      depth--;
+      if (depth === 0) return [start, i + 1];
+    }
+  }
+  return null;
+}
+
+const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
+
+/** The label after `label`: a letter (k) → (l), or a roman numeral (ii) → (iii). */
+function nextSubdivision(label: string, roman: boolean): string {
+  if (roman) return ROMANS[ROMANS.indexOf(label) + 1] ?? "xiii";
+  return String.fromCharCode(label.charCodeAt(0) + 1);
+}
+
+/**
+ * Spans of ` (label) ` inside `within`, each up to the next sibling label or the end. A lettered
+ * subdivision of an HTSUS note starts a sentence ("(k) As provided"), so a capital must follow;
+ * this skips references such as "subdivisions (b) through (k)".
+ */
+function subdivisionSpans(text: string, within: Span, label: string, roman: boolean): Span[] {
+  const after = roman ? "" : "(?=[A-Z]|\\[\\[PAGE \\d+\\]\\])";
+  return headingSpans(
+    text,
+    within,
+    new RegExp(` \\(${escapeRe(label)}\\) ${after}`, "g"),
+    new RegExp(` \\(${escapeRe(nextSubdivision(label, roman))}\\) ${after}`),
+  );
+}
+
+/** The JSON objects of `text` that start with `prefix` (e.g. `{"id":"20057869"`). */
+function jsonObjectsStartingWith(text: string, prefix: string): Span[] {
+  const spans: Span[] = [];
+  for (let at = text.indexOf(prefix); at >= 0; at = text.indexOf(prefix, at + 1)) {
+    const span = jsonValueSpan(text, at);
+    if (span) spans.push(span);
+  }
+  return spans;
+}
+
+/** The JSON object containing the member `member` (e.g. `"htsno" : "9004.10.00.00"`). */
+function jsonObjectsContaining(text: string, member: string): Span[] {
+  const spans: Span[] = [];
+  for (let at = text.indexOf(member); at >= 0; at = text.indexOf(member, at + 1)) {
+    // The nearest enclosing object: walk back past nested objects that close before `at`.
+    for (
+      let start = text.lastIndexOf("{", at);
+      start >= 0;
+      start = text.lastIndexOf("{", start - 1)
+    ) {
+      const span = jsonValueSpan(text, start);
+      if (span && span[1] > at) {
+        spans.push(span);
+        break;
+      }
+    }
+  }
+  return spans;
+}
+
+/**
+ * Pinpoints of tariff sources. Returns undefined when the pinpoint is not a tariff form.
+ *
+ * - TARIC measures (one goods code and reference date per page, both in the archived URL):
+ *   `goods code NNNNNNNNNN` and `measure M, conditions`: the whole page. The tests check that the
+ *   source's URL names the goods code.
+ * - UK Trade Tariff API (JSON, UK or XI): `commodity NNNNNNNNNN` (the whole response, which is
+ *   about that commodity) and `commodity NNNNNNNNNN, measure M`: the JSON objects whose id is M
+ *   or starts with "M-" (the measure and its duty expression).
+ * - USITC HTS export (JSON): `heading 9903.05.74`, `subheading 9004.10.00` or `statistical
+ *   reporting number 9004.90.00.90`: the object whose "htsno" is that number.
+ * - USITC release list (JSON): `release NAME`: that release's object.
+ * - HTSUS (PDF text layer): `ch 99 subch III US note 52(k)`, `… US note 20(s)(i)`: that
+ *   subdivision of the note, up to the next subdivision of the same level.
+ * - Federal Register full text: `DATES` (the DATES caption up to the next caption).
+ * - A protocol published as PDF: `Protocol art N(P)`: paragraph P of the body article N.
+ */
+function tariffPinpointSpans(text: string, pinpoint: string): Span[] | null | undefined {
+  if (/^goods code \d{10}$|^measure \d+, conditions$/.test(pinpoint)) {
+    return [[0, text.length]];
+  }
+  const uk = /^commodity \d{10}(?:, measure (\d+))?$/.exec(pinpoint);
+  if (uk) {
+    const id = uk[1];
+    if (!id) return [[0, text.length]];
+    return [
+      ...jsonObjectsStartingWith(text, `{"id":"${id}",`),
+      ...jsonObjectsStartingWith(text, `{"id":"${id}-`),
+    ];
+  }
+  const hts = /^(?:heading|subheading|statistical reporting number) (\d{4}(?:\.\d{2}){1,3})$/.exec(
+    pinpoint,
+  );
+  if (hts?.[1]) return jsonObjectsContaining(text, `"htsno" : "${hts[1]}"`);
+  const release = /^release (\w+)$/.exec(pinpoint);
+  if (release?.[1]) return jsonObjectsContaining(text, `"name" : "${release[1]}"`);
+  const note = /^ch (\d+) subch [IVX]+ US note (\d+)\(([a-z])\)(?:\(([ivx]+)\))?$/.exec(pinpoint);
+  if (note?.[2] && note[3]) {
+    const n = Number(note[2]);
+    const notes = headingSpans(
+      text,
+      [0, text.length],
+      new RegExp(` ${n}\\. \\(a\\) `, "g"),
+      new RegExp(` ${n + 1}\\. \\(a\\) |Rates of Duty Unit of Quantity Article Description`),
+    );
+    const subs = notes.flatMap((s) => subdivisionSpans(text, s, note[3] ?? "", false));
+    const inner = note[4];
+    return inner ? subs.flatMap((s) => subdivisionSpans(text, s, inner, true)) : subs;
+  }
+  // Body articles of a protocol in a PDF text layer, set in small capitals ("A RTICLE 17").
+  const protocolArt = /^Protocol art (\d+)\((\d+)\)$/.exec(pinpoint);
+  if (protocolArt?.[1] && protocolArt[2]) {
+    const [n, para] = [Number(protocolArt[1]), Number(protocolArt[2])];
+    const articles = headingSpans(
+      text,
+      [0, text.length],
+      new RegExp(`A ?RTICLE ${n} (?=[A-Z])`, "g"),
+      new RegExp(`A ?RTICLE ${n + 1} (?=[A-Z])`),
+    );
+    return articles.flatMap((a) =>
+      headingSpans(text, a, new RegExp(` ${para}\\. `, "g"), new RegExp(` ${para + 1}\\. `)),
+    );
+  }
+  if (pinpoint === "DATES") {
+    return headingSpans(text, [0, text.length], / DATES: /g, / [A-Z][A-Z ]{6,}[A-Z]: /);
+  }
+  return undefined;
+}
+
 /** gov.il pages: the body, between the share row ("שתפו:") and the related links or footer. */
 function govIlBody(text: string): Span | null {
   const marker = " שתפו: ";
@@ -1318,6 +1592,13 @@ export function claimRefs(
   return [...refs, ...cited.flatMap((id) => sources[id]?.correctedBy ?? [])];
 }
 
+export function countryRefs(
+  doc: EvidenceDoc,
+  sources: Record<string, EvidenceSource | undefined>,
+): EvidenceRef[] {
+  return claimRefs(doc.claims, sources);
+}
+
 // ---------------------------------------------------------------------------
 // Where the site serves evidence. The pages, the API, the build and the tests use these paths.
 // ---------------------------------------------------------------------------
@@ -1363,26 +1644,31 @@ export interface ServedSource {
   snapshot: CapturesManifest["snapshots"][string];
   /** Every quote some page shows from this source, keyed by evidenceKey(). */
   refs: Record<string, EvidenceRef>;
+  /** Site path of the screenshot kept for a quote, by evidenceKey() (PDF sources always). */
+  screenshots: Record<string, string>;
 }
 
 /**
- * Every source the evidenced pages (country pages and guides) cite, with its snapshot. The site serves exactly these
- * archives and source indexes. A ref whose source or snapshot is missing is left out here; the
- * evidence check and the page build fail on it.
+ * Every source the evidenced pages (country pages, goods-rate pages, tariff pages, and guides)
+ * cite, with its snapshot. The site serves exactly these archives and source indexes. A ref whose
+ * source or snapshot is missing is left out here; the evidence check and the page build fail on it.
  */
 export function servedEvidence(
-  pages: readonly Pick<CountryEvidence, "claims">[],
+  docs: readonly EvidenceDoc[],
   sources: Record<string, EvidenceSource | undefined>,
   captures: CapturesManifest,
 ): Record<string, ServedSource> {
   const served: Record<string, ServedSource> = {};
-  for (const doc of pages) {
+  for (const doc of docs) {
     for (const ref of claimRefs(doc.claims, sources)) {
       const source = sources[ref.sourceId];
       const snapshot = captures.snapshots[ref.sourceId];
       if (!source || !snapshot) continue;
-      const entry = served[ref.sourceId] ?? { source, snapshot, refs: {} };
-      entry.refs[evidenceKey(ref)] = ref;
+      const entry = served[ref.sourceId] ?? { source, snapshot, refs: {}, screenshots: {} };
+      const key = evidenceKey(ref);
+      entry.refs[key] = ref;
+      const image = captures.images[key];
+      if (image) entry.screenshots[key] = image.path.replace(/^apps\/web\/public/, "");
       served[ref.sourceId] = entry;
     }
   }
@@ -1390,14 +1676,14 @@ export function servedEvidence(
 }
 
 /** The JSON at sourceIndexPath(): everything the viewer shows besides the archived copy. */
-export function sourceIndex({ source, snapshot, refs }: ServedSource) {
+export function sourceIndex({ source, snapshot, refs, screenshots }: ServedSource) {
   return {
     sourceId: source.id,
-    format: source.format,
     oscola: source.oscola,
     authority: source.authority,
     url: source.url,
     language: source.language,
+    format: source.format,
     versionInForce: source.versionInForce,
     snapshot: {
       sha256: snapshot.sha256,
@@ -1421,6 +1707,7 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
             emphasis: ref.emphasis,
             translation: ref.translation ?? null,
             liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
+            screenshot: screenshots[key] ?? null,
           },
         ]),
     ),

@@ -80,8 +80,11 @@ describe("warning registry: emit sites", () => {
     for (const { file, text } of sources) {
       for (const name of ["unknowns.push", "blockers.push"]) {
         for (const arg of callArguments(text, name)) {
-          // Spreading another result's blockers (a vertical pack's) adds nothing new.
-          if (/^\s*\.\.\.\w+\.blockers\s*$/.test(arg)) continue;
+          // Forwarding already-built blockers or unknowns from a helper adds nothing new.
+          if (
+            /^\s*(?:\.\.\.[^\n]*\.(?:blockers|unknowns)(?:\.filter\([\s\S]*\))?|u),?\s*$/.test(arg)
+          )
+            continue;
           if (!/\bwarn\(/.test(arg)) bypass.push(`${file}: ${name}(${arg.trim().slice(0, 60)}`);
         }
       }

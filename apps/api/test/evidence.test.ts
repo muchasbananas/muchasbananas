@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { pdfQuoteRects, pdfText } from "../../../tools/evidence/pdf-text.js";
 import { claimMarkProblems, expectedFootnotes } from "../../web/scripts/check-claim-marks.js";
 import {
+  archivedText,
   archivePath,
   type CapturesManifest,
   CapturesManifestSchema,
@@ -19,6 +20,7 @@ import {
   claimRefs,
   derivedDisplay,
   ENUM_COLUMNS,
+  type EvidenceDoc,
   type EvidenceRef,
   type EvidenceSource,
   EvidenceSourceSchema,
@@ -36,12 +38,15 @@ import {
   normalizeText,
   pinpointSpans,
   quoteInPinpoint,
+  requiredTariffPaths,
   resolvePath,
   STATUS_COLUMNS,
   servedEvidence,
   snapshotPath,
   sourceIndex,
   statusProblems,
+  type TariffEvidence,
+  TariffEvidenceSchema,
   viewerPath,
 } from "../src/customs/evidence.js";
 import {
@@ -51,6 +56,7 @@ import {
   GUIDE_EVIDENCE,
   guideClaimLinks,
   linkOutputToClaims,
+  TARIFF_EVIDENCE,
 } from "../src/customs/evidence-pack.js";
 import { GOODS_RATE_EVIDENCE } from "../src/customs/goods-rates.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
@@ -66,7 +72,12 @@ const sources = Object.fromEntries(
 );
 const captures = CapturesManifestSchema.parse(readJson("rules/evidence/captures.json"));
 const overlay = readJson("rules/overlays/vat-and-deminimis.json");
-const tariffs = { EU: readJson("rules/tariffs/eu.json") };
+const tariffs = {
+  EU: readJson("rules/tariffs/eu.json"),
+  GB: readJson("rules/tariffs/gb.json"),
+  US: readJson("rules/tariffs/us.json"),
+};
+const ch99 = readJson("rules/overlays/us-ch99.json");
 
 const jsonFiles = (rel: string) =>
   readdirSync(resolve(ROOT, rel))
@@ -79,11 +90,15 @@ const countries: CountryEvidence[] = jsonFiles("rules/evidence/claims").map((j) 
 const goodsDocs: GoodsRateEvidence[] = jsonFiles("rules/goods-rates").map((j) =>
   GoodsRateEvidenceSchema.parse(j),
 );
+const tariffDocs: TariffEvidence[] = jsonFiles("rules/evidence/tariffs").map((j) =>
+  TariffEvidenceSchema.parse(j),
+);
 const allDocs: CountryEvidence[] = [...countries, ...goodsDocs];
 const isGoodsDoc = (doc: CountryEvidence): doc is GoodsRateEvidence => "rules" in doc;
 const guides: GuideEvidence[] = jsonFiles("rules/evidence/guides").map((j) =>
   GuideEvidenceSchema.parse(j),
 );
+const allPages: EvidenceDoc[] = [...allDocs, ...tariffDocs, ...guides];
 const fdaEyewear = readJson("rules/overlays/fda-eyewear.json");
 
 /** Cloudflare Workers static assets: largest file served. */
@@ -140,6 +155,9 @@ function readSnapshot(
   if (source?.format === "pdf") {
     const text = PDF_TEXT.get(sha);
     return text === undefined ? { problems: [`${sourceId}: PDF text not extracted`] } : { text };
+  }
+  if (source?.format === "json") {
+    return { text: archivedText("json", bytes.toString("utf8")) };
   }
   const html = bytes.toString("utf8");
   return { text: htmlToVisibleText(html), html };
@@ -202,7 +220,7 @@ const servedCache = new WeakMap<Archive, ReturnType<typeof servedEvidence>>();
 function servedFor(a: Archive) {
   let served = servedCache.get(a);
   if (!served) {
-    served = servedEvidence([...allDocs, ...guides], a.srcs, a.manifest);
+    served = servedEvidence(allPages, a.srcs, a.manifest);
     servedCache.set(a, served);
   }
   return served;
@@ -261,12 +279,9 @@ function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
   return problems;
 }
 
-/** "4.9" also as "4,9"; whole-number match only (no 150 inside 1500). */
+/** "4.9" also as "4,9" or "4.90"; whole-number match only (no 150 inside 1500). */
 function numberAppearsIn(n: number, haystack: string): boolean {
-  const forms = new Set([String(n), String(n).replace(".", ",")]);
-  return [...forms].some((f) =>
-    new RegExp(`(?<![\\d.,])${f.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`).test(haystack),
-  );
+  return new RegExp(num(String(n))).test(haystack) || (n === 0 && /\bFree\b/.test(haystack));
 }
 
 const MONTHS = [
@@ -412,7 +427,7 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
     `\\b${month} 0?${d},? ${y}\\b`,
     `(?<![\\d.])${dd}\\.${mm}\\.${y}\\b`,
     `(?<![\\d.])0?${d}\\.${mo}\\.${y}\\b`,
-    `\\b${y}-${mm}-${dd}\\b`,
+    `(?<!\\d)${y}-${mm}-${dd}(?!\\d)`,
     `(?<!\\d)${dd}-${mm}-${y}\\b`,
     `(?<![\\d/])${mo}/0?${d}/${y}\\b`,
   ];
@@ -435,8 +450,14 @@ const PERCENT_WORDS = [
   "posto",
 ].join("|");
 
-/** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
-const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
+/**
+ * "4.9" as a regex that also matches "4,9" and "4.90" (tariffs print "2.90 %"), "2" also "2.00";
+ * never part of a longer number.
+ */
+const num = (token: string) => {
+  const zeros = /[.,]/.test(token) ? "0*" : "(?:[.,]0+)?";
+  return `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}${zeros}(?![\\d]|[.,]\\d)`;
+};
 
 const CURRENCY_CODES = [...Intl.supportedValuesOf("currency"), "NIS"].filter(
   (c) => c !== "EUR" && c !== "USD",
@@ -493,7 +514,16 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     },
   );
   rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
-    check(whole, [`${num(n)} ?%`, `${num(n)} (?:${PERCENT_WORDS})`]),
+    check(whole, [
+      `${num(n)} ?%`,
+      `${num(n)} (?:${PERCENT_WORDS})`,
+      // The HTS prints a zero rate as "Free".
+      ...(Number(n.replace(",", ".")) === 0 ? ['"general" : "Free"'] : []),
+    ]),
+  );
+  // HTS numbers ("9903.05.74", "9004.90.00.90"): whole, never part of a longer number.
+  rest = rest.replace(/\b\d{4}\.\d{2}(?:\.\d{2}){1,2}\b/g, (whole) =>
+    check(whole, [`(?<![\\d.])${whole.replace(/\./g, "\\.")}(?![\\d]|\\.\\d)`]),
   );
   // "1,000,000" is one number, not "1,000" and "000".
   for (const token of rest.match(/\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?/g) ?? []) {
@@ -560,6 +590,71 @@ function displayProblems(
   return problems;
 }
 
+/**
+ * The source's version in force is proven: its versionQuote is in the archive, its versionInUrl is
+ * in the URL the archive was fetched from, and the source named by versionProvenBy was archived
+ * the same day with the quote naming the version.
+ */
+function versionProblems(
+  id: string,
+  source = sources[id] as EvidenceSource,
+  manifest: CapturesManifest = captures,
+): string[] {
+  const snap = manifest.snapshots[id];
+  if (!snap) return [`${id}: no snapshot`];
+  const problems: string[] = [];
+  if (source.versionQuote && !visibleSnapshot(id).includes(normalizeText(source.versionQuote))) {
+    problems.push(`${id}: versionQuote not in archived page`);
+  }
+  if (source.versionInUrl && !snap.finalUrl.includes(source.versionInUrl)) {
+    problems.push(`${id}: versionInUrl "${source.versionInUrl}" not in the archived URL`);
+  }
+  const by = source.versionProvenBy;
+  if (by) {
+    const other = manifest.snapshots[by.sourceId];
+    if (other?.fetchedAt !== snap.fetchedAt) {
+      problems.push(`${id}: ${by.sourceId} was not archived the same day`);
+    }
+    if (!visibleSnapshot(by.sourceId).includes(normalizeText(by.quote))) {
+      problems.push(`${id}: version quote not in ${by.sourceId}`);
+    }
+  }
+  // A TARIC frame names its goods code only in its URL.
+  if (source.frameUrl) {
+    const code = new URL(source.captureUrl).searchParams.get("Taric");
+    if (code && new URL(snap.finalUrl).searchParams.get("Taric") !== code) {
+      problems.push(`${id}: archived frame is not for goods code ${code}`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Each absence: the archived text from `from` to the next `to` contains none of `values`, and the
+ * claim quotes `from`, so the list searched is cited and captured.
+ */
+function absenceProblems(id: string, claim: Claim): string[] {
+  const problems: string[] = [];
+  for (const a of claim.absences) {
+    const text = visibleSnapshot(a.sourceId);
+    const start = text.indexOf(normalizeText(a.from));
+    const end = start < 0 ? -1 : text.indexOf(normalizeText(a.to), start + 1);
+    if (start < 0 || end < 0) {
+      problems.push(`${id}: absence section ${a.pinpoint} not found`);
+      continue;
+    }
+    const section = text.slice(start, end);
+    for (const v of a.values) {
+      if (section.includes(v)) problems.push(`${id}: "${v}" is listed in ${a.pinpoint}`);
+    }
+    const quoted = claim.evidence.some(
+      (e) => e.sourceId === a.sourceId && normalizeText(e.quote).includes(normalizeText(a.from)),
+    );
+    if (!quoted) problems.push(`${id}: the start of ${a.pinpoint} is quoted in no evidence`);
+  }
+  return problems;
+}
+
 /** Every data value a claim binds is the value in the rule data, and numbers are shown and quoted. */
 function expectBindsHold(id: string, claim: Claim, resolve: (path: string) => unknown) {
   for (const b of claim.binds) {
@@ -591,6 +686,7 @@ function expectProven(id: string, claim: Claim, page: string) {
     const found = group.some((alt) => quotes.some((q) => q.includes(normalizeText(alt))));
     expect(found, `${id}: no quote contains any of ${JSON.stringify(group)}`).toBe(true);
   }
+  expect(absenceProblems(id, claim)).toEqual([]);
 
   for (const ref of claim.evidence) {
     const where = `${id} ${ref.sourceId} ${ref.pinpoint}`;
@@ -600,6 +696,12 @@ function expectProven(id: string, claim: Claim, page: string) {
     expect(proves, `${where}: quote proves nothing this claim states`).toBe(true);
     expect(refProblems(ref), `${where} (run bun tools/evidence/capture.ts ${page})`).toEqual([]);
   }
+}
+
+/** Everything a claim needs to be published, against its data `context`. */
+function proveClaim(id: string, claim: Claim, context: unknown, captureHint: string) {
+  expectBindsHold(id, claim, (p) => resolvePath(context, p));
+  expectProven(id, claim, captureHint);
 }
 
 describe("claim-level evidence (AGENTS.md citation standard)", () => {
@@ -980,13 +1082,14 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   });
 
   it("serves every cited snapshot at its hash-addressed path, within the static-asset limits", () => {
-    const pages = [...allDocs, ...guides];
-    const served = servedEvidence(pages, sources, captures);
-    const refs = pages.flatMap((doc) => claimRefs(doc.claims, sources));
+    const served = servedEvidence(allPages, sources, captures);
+    const refs = allPages.flatMap((doc) => claimRefs(doc.claims, sources));
     expect(Object.keys(served).sort()).toEqual([...new Set(refs.map((r) => r.sourceId))].sort());
     for (const ref of refs) expect(servingProblems(ref, archive), ref.sourceId).toEqual([]);
-    for (const [id, { snapshot }] of Object.entries(served)) {
-      expect(archivePath(snapshot.sha256), id).toBe(`/evidence/archive/${snapshot.sha256}.html.gz`);
+    for (const [id, { source, snapshot }] of Object.entries(served)) {
+      expect(archivePath(snapshot.sha256, source.format), id).toBe(
+        `/evidence/archive/${snapshot.sha256}.${source.format}.gz`,
+      );
       expect(readSnapshot(id), id).toHaveProperty("text");
     }
   });
@@ -1067,9 +1170,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
   it("keeps each optional screenshot paired with the current archived snapshot of its source", () => {
     const keys = new Set(
-      [...allDocs, ...guides].flatMap((doc) =>
-        claimRefs(doc.claims, sources).map((ref) => evidenceKey(ref)),
-      ),
+      allPages.flatMap((doc) => claimRefs(doc.claims, sources).map((ref) => evidenceKey(ref))),
     );
     for (const [key, image] of Object.entries(captures.images)) {
       const snap = captures.snapshots[image.sourceId];
@@ -1089,7 +1190,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       );
     }
     for (const [id, snap] of Object.entries(captures.snapshots)) {
-      expect(snap.path, `${id}: snapshot path must name its hash`).toBe(
+      expect(snap.path, `${id}: snapshot path must name its hash and format`).toBe(
         snapshotPath({ id, format: sources[id]?.format ?? "html" }, snap.sha256),
       );
     }
@@ -1200,11 +1301,33 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       const source = sources[id];
       expect(source, `snapshot for unknown source ${id}`).toBeDefined();
       expect(snap.fetchedAt <= today, `${id} fetchedAt in the future`).toBe(true);
-      expect(
-        visibleSnapshot(id).includes(normalizeText(source?.versionQuote ?? "\u0000")),
-        `${id}: versionQuote not in archived page`,
-      ).toBe(true);
+      expect(versionProblems(id), id).toEqual([]);
     }
+  });
+
+  it("proves each version by a quote, by the archived URL, or by a same-day archive naming it", () => {
+    const id = "us-hts-export-ch90";
+    const s = sources[id] as EvidenceSource;
+    const proven = s.versionProvenBy as { sourceId: string; quote: string };
+    expect(versionProblems(id)).toEqual([]);
+    const other = { ...proven, quote: '"title" : "Revision 22 (2026)", "creator" : "nobody"' };
+    expect(versionProblems(id, { ...s, versionProvenBy: other }).join()).toMatch(/not in/);
+    const stale = {
+      ...captures,
+      snapshots: {
+        ...captures.snapshots,
+        [proven.sourceId]: {
+          ...(captures.snapshots[proven.sourceId] as CapturesManifest["snapshots"][string]),
+          fetchedAt: "2026-11-01",
+        },
+      },
+    };
+    expect(versionProblems(id, s, stale).join()).toMatch(/same day/);
+    const taric = sources["eu-taric-9004101000"] as EvidenceSource;
+    expect(versionProblems(taric.id)).toEqual([]);
+    expect(
+      versionProblems(taric.id, { ...taric, versionInUrl: "SimDate=20261204" }).join(),
+    ).toMatch(/not in the archived URL/);
   });
 
   for (const doc of allDocs) {
@@ -1358,10 +1481,108 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       });
 
       for (const [id, claim] of entries) {
-        it(`${id} is proven`, () => {
-          expectBindsHold(id, claim, (p) => resolvePath(context, p));
-          expectProven(id, claim, doc.country);
-        });
+        it(`${id} is proven`, () => proveClaim(id, claim, context, doc.country));
+      }
+    });
+  }
+
+  it("serves every tariff evidence document from the API", () => {
+    expect(Object.keys(TARIFF_EVIDENCE).sort()).toEqual(
+      tariffDocs.map((d) => d.jurisdiction).sort(),
+    );
+  });
+
+  for (const doc of tariffDocs) {
+    const context = {
+      tariff: tariffs[doc.jurisdiction],
+      ...(doc.jurisdiction === "US" && { ch99 }),
+    };
+    const entries = Object.entries(doc.claims) as [string, Claim][];
+    describe(`tariff ${doc.jurisdiction}`, () => {
+      it("binds every served value of the covered entries to a claim, or omits it with a reason", () => {
+        const required = requiredTariffPaths(
+          doc.covers,
+          context.tariff,
+          doc.jurisdiction === "US" ? ch99 : undefined,
+        );
+        const bound = new Set(entries.flatMap(([, c]) => c.binds.map((b) => b.path)));
+        const omitted = doc.omitted.map((o) => o.path);
+        for (const path of required) {
+          const ok = bound.has(path) || omitted.some((o) => path === o || path.startsWith(`${o}.`));
+          expect(ok, `${doc.jurisdiction}: ${path} is neither claimed nor omitted`).toBe(true);
+        }
+      });
+
+      it("fails the gate for reviewers' mutations of rates, codes, lists and archives", () => {
+        const fails = (id: string, claim: Claim, ctx: unknown = context) => {
+          try {
+            proveClaim(id, claim, ctx, "");
+            return false;
+          } catch {
+            return true;
+          }
+        };
+        const mfn = entries.find(([id]) => id.endsWith(".900410.mfn")) as [string, Claim];
+        expect(fails(...mfn)).toBe(false);
+        // The rate shown is changed.
+        const [id, claim] = mfn;
+        const rate = String(claim.binds[0]?.equals);
+        expect(fails(id, { ...claim, display: claim.display.replace(`${rate}%`, "4.5%") })).toBe(
+          true,
+        );
+        // The data drifts from the claim.
+        const drifted = structuredClone(context);
+        drifted.tariff.entries["900410"].mfnRatePct = 4.5;
+        expect(fails(id, claim, drifted)).toBe(true);
+        // A quote no longer verbatim.
+        const [ref] = claim.evidence;
+        const edited = { ...ref, quote: (ref?.quote ?? "").replace(rate, "4.5") } as EvidenceRef;
+        expect(fails(id, { ...claim, evidence: [edited] })).toBe(true);
+        // A national code not in the archive.
+        const codes = entries.find(([i]) => i.includes(".900410.code")) as [string, Claim];
+        const bad = codes[1].binds.map((b) => ({
+          ...b,
+          equals: `${String(b.equals).slice(0, 9)}7`,
+        }));
+        expect(fails(codes[0], { ...codes[1], binds: bad })).toBe(true);
+        if (doc.jurisdiction === "US") {
+          // A listed value in an absence section.
+          const scope = doc.claims["US.n52.scope"] as Claim;
+          const listed = {
+            ...scope,
+            absences: scope.absences.map((x) => ({ ...x, values: [...x.values, "9018.11.60"] })),
+          };
+          expect(absenceProblems("US.n52.scope", listed).join()).toMatch(/9018\.11\.60" is listed/);
+          // All-in proven only by its own heading.
+          const ch = doc.claims["US.us-301-n52-ch"] as Claim;
+          const add = {
+            ...ch,
+            binds: ch.binds.map((b) =>
+              b.path.endsWith(".stackMode") ? { ...b, equals: "add" } : b,
+            ),
+          };
+          expect(fails("US.us-301-n52-ch", add)).toBe(true);
+        }
+        if (doc.jurisdiction === "EU") {
+          // A TARIC frame archived for another goods code.
+          const s = sources["eu-taric-9004101000"] as EvidenceSource;
+          const snap = captures.snapshots[s.id] as CapturesManifest["snapshots"][string];
+          const other = {
+            ...captures,
+            snapshots: {
+              ...captures.snapshots,
+              [s.id]: {
+                ...snap,
+                finalUrl: snap.finalUrl.replace("Taric=9004101000", "Taric=9004109100"),
+              },
+            },
+          };
+          expect(versionProblems(s.id, s, other).join()).toMatch(/not for goods code/);
+        }
+      });
+
+      for (const [id, claim] of entries) {
+        it(`${id} is proven`, () => proveClaim(id, claim, context, `--tariff ${doc.jurisdiction}`));
       }
     });
   }

@@ -69,7 +69,7 @@ export function buildOpenApiSpec() {
           responses: {
             "200": {
               description:
-                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. Steps and warnings that rest on claim-level evidence instead list those claims in claims[] (id, kind, url of the claim on its page). collection.assumptions lists facts the collection split depends on that the request does not establish.",
+                "Landed cost estimate with trace[] citations and explicit unknowns[]. Each line has a dutyMethod (mfn, fta, ch99_stacked, eu_low_value_per_item, de_minimis_relief, domestic, unknown), a nationalCode when one declarable code is known, and, where the classification or a preference cannot be settled, candidateCodes and a dutyRange {min, max}: duty is then the maximum. For the US, Chapter 99 is modelled from 24 July 2026 for the US note 52 duties of the origins loaded (all-in headings such as 9903.05.74 set the total rate; others add to the column 1 rate) and for Section 301 List 4A; other dates and origins return a blocking unknown. Each line also has a unionHandlingFee, an importTax and a salesVat. salesVat is VAT on the sale, collected by the seller at checkout where no VAT is due on the importation: for EU imports under IOSS, and for GB low-value consignments (see the gb_low_value_* trace steps and the GB_* unknowns[] codes). In those cases importTax is zero; salesVat is included in checkoutTotal for DDP and DAP and never in dueOnDelivery. Every trace step, and every unknowns[] entry that states legal rules, carries verification: unverified until claim-level evidence exists. Steps and warnings that rest on claim-level evidence instead list those claims in claims[] (id, kind, url of the claim on its page). Tariff and Chapter 99 steps list the claims[] they rest on (links to the tariff page anchors with quoted, archived sources) and drop the label when every value they use is evidenced. collection.assumptions lists facts the collection split depends on that the request does not establish.",
               content: {
                 "application/json": {
                   schema: {
@@ -234,7 +234,12 @@ export function buildOpenApiSpec() {
             currency: { type: "string", pattern: "^[A-Z]{3}$" },
             discount: { $ref: "#/components/schemas/Money" },
             shipping: { $ref: "#/components/schemas/Money" },
-            preferentialOriginProof: { type: "boolean", default: true },
+            preferentialOriginProof: {
+              type: "boolean",
+              default: true,
+              description:
+                "Whether a proof of preferential origin (for example a movement certificate EUR.1 or an origin declaration) will be presented for every line. A line's own preferentialOriginProof overrides it. Without proof, a line whose origin qualifies for a preference pays the MFN rate and gets a PREFERENCE_NOT_CLAIMED warning.",
+            },
             euIossImport: {
               type: "boolean",
               description:
@@ -260,12 +265,26 @@ export function buildOpenApiSpec() {
                 properties: {
                   id: { type: "string" },
                   hs6: { type: "string", pattern: "^\\d{6}$" },
+                  nationalCode: {
+                    type: "string",
+                    example: "9004.10.91.00",
+                    description:
+                      "The 10-digit code the line is declared under in the destination tariff (EU TARIC or CN code, UK commodity code or US statistical reporting number; dots and spaces are ignored). It takes precedence over hs6 and over the vertical's classification. A code the rule pack has not verified returns a blocking NATIONAL_CODE_NOT_LOADED entry and no duty.",
+                  },
                   originCountry: { type: ["string", "null"] },
+                  preferentialOriginProof: {
+                    type: "boolean",
+                    description: "Overrides the request's preferentialOriginProof for this line.",
+                  },
                   quantity: { type: "integer", minimum: 1 },
                   unitPrice: { $ref: "#/components/schemas/Money" },
                   taxMode: { type: "string", enum: ["net", "gross"], default: "net" },
                   vertical: { type: "string", example: "eyewear" },
-                  verticalAttrs: { type: "object" },
+                  verticalAttrs: {
+                    type: "object",
+                    description:
+                      "For vertical eyewear: category (sunglasses, rx_spectacles, reading_glasses, rx_lenses, plano_lenses, rx_inserts, goggle_set, frames_only), lensMaterial, lensTint, isPrescription, frameMaterial, lensOpticallyWorked, lensDesign (single_vision, multifocal) and insertHasLenses. Where the sources leave the code open between candidates, the line returns candidateCodes, a dutyRange and a CLASSIFICATION_UNCLEAR warning naming the rulings; pass the missing attribute or a nationalCode to settle it.",
+                  },
                 },
               },
             },

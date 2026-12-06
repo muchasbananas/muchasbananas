@@ -16,6 +16,7 @@ export const EyewearAttrsSchema = z.object({
     "sunglasses",
     "rx_spectacles",
     "rx_lenses",
+    "plano_lenses",
     "rx_inserts",
     "goggle_set",
     "frames_only",
@@ -25,6 +26,12 @@ export const EyewearAttrsSchema = z.object({
   lensMaterial: z.enum(["plastic", "polycarbonate", "trivex", "glass", "none"]).optional(),
   isPrescription: z.boolean().optional(),
   frameMaterial: z.enum(["plastic", "metal", "other"]).optional(),
+  /** Sunglasses and plano lenses: whether the lenses are optically worked (ground or polished). */
+  lensOpticallyWorked: z.boolean().optional(),
+  /** Prescription lenses: single vision (single focal) or multifocal. */
+  lensDesign: z.enum(["single_vision", "multifocal"]).optional(),
+  /** Prescription inserts: sold with the prescription lenses fitted, or without lenses. */
+  insertHasLenses: z.boolean().optional(),
 });
 
 export type EyewearAttrs = z.infer<typeof EyewearAttrsSchema>;
@@ -43,6 +50,8 @@ export function resolveFdaProductCode(attrs: EyewearAttrs): "HQG" | "HQZ" | "HQY
     case "rx_lenses":
     case "rx_inserts":
       return "HQG";
+    case "plano_lenses":
+      return "HQY";
     case "sunglasses":
       return attrs.isPrescription ? "HQG" : "HQY";
     case "goggle_set":
@@ -50,49 +59,140 @@ export function resolveFdaProductCode(attrs: EyewearAttrs): "HQG" | "HQZ" | "HQY
   }
 }
 
+type Jur = "EU" | "GB" | "US";
+type Codes = Record<Jur, string[]>;
+
+const isGlass = (a: EyewearAttrs) => a.lensMaterial === "glass";
+/** EU/UK 9004 90: lenses of plastics (10) or other (90). */
+const cn9004_90 = (a: EyewearAttrs) => (isGlass(a) ? "9004909000" : "9004901000");
+/** EU/UK frames: 9003 11 (plastics), 9003 19 00 40 (base metal), 9003 19 00 90 (other). */
+const cnFrame = (a: EyewearAttrs) =>
+  a.frameMaterial === "metal"
+    ? "9003190040"
+    : a.frameMaterial === "other"
+      ? "9003190090"
+      : "9003110000";
+const usFrame = (a: EyewearAttrs) => (a.frameMaterial === "plastic" ? "9003110000" : "9003190000");
+const both = (eu: string[], us: string[]): Codes => ({ EU: eu, GB: eu, US: us });
+
+/**
+ * Candidate national codes per destination tariff. One code: the classification the sources
+ * support. Several: the sources point to more than one code; the quote returns the duty range
+ * across them and names the rulings (`unclear`). The codes and ruling references come from the
+ * research in docs/research/eyewear-classification.md; they are not claim-level evidence.
+ */
 export function classifyEyewear(rawAttrs: unknown): VerticalClassification {
-  const attrs = EyewearAttrsSchema.parse(rawAttrs);
+  const a = EyewearAttrsSchema.parse(rawAttrs);
+  const unclear: Partial<Record<Jur, string>> = {};
+  let codes: Codes;
+  let description: string;
 
-  switch (attrs.category) {
-    case "sunglasses":
-      // Tinted sunglasses map to 9004.10; clear/photochromic non-tinted fall under 9004.90
-      if (attrs.lensTint === "clear" || attrs.lensTint === "photochromic") {
-        return {
-          hs6: "900490",
-          nationalHint: { EU: "9004901000", GB: "9004901000", US: "9004.90.0000" },
-          description: "Photochromic or clear eyewear",
-        };
+  switch (a.category) {
+    case "sunglasses": {
+      if (a.isPrescription) {
+        description = "Prescription (corrective) sunglasses";
+        codes = both(["9004101000", cn9004_90(a)], ["9004100000"]);
+        unclear.EU = unclear.GB =
+          "Tinted corrective spectacles have no CN subheading of their own. Expired BTIs went both ways (FR-BTI-2021-07233: 9004 10 10; DE1327/15-1: 9004 10 91), and a third reading is 9004 90 (corrective spectacles). No valid BTI or ATaR was found.";
+        break;
       }
-      return {
-        hs6: "900410",
-        nationalHint: { EU: "9004109100", GB: "9004109100", US: "9004.10.0000" },
-        description: "Sunglasses",
-      };
-
+      description = "Sunglasses";
+      const worked =
+        a.lensOpticallyWorked === true
+          ? ["9004101000"]
+          : a.lensOpticallyWorked === false
+            ? [isGlass(a) ? "9004109900" : "9004109100"]
+            : ["9004101000", isGlass(a) ? "9004109900" : "9004109100"];
+      codes = both(worked, ["9004100000"]);
+      if (worked.length > 1) {
+        unclear.EU = unclear.GB =
+          "Whether the lenses are optically worked decides 9004 10 10 against 9004 10 91/99 (pass lensOpticallyWorked). BTI DEBTI44801/23-1 put tinted plastic sunglasses in 9004 10 91; ATaR 600010747 put optically worked polarised lenses in 9004 10 10.";
+      }
+      break;
+    }
     case "rx_spectacles":
-    case "rx_inserts":
-    case "goggle_set":
     case "reading_glasses":
-      return {
-        hs6: "900490",
-        nationalHint: { EU: "9004901000", GB: "9004901000", US: "9004.90.0000" },
-        description: "Corrective or protective spectacles / eyewear",
-      };
-
-    case "rx_lenses":
-      return {
-        hs6: "900150",
-        nationalHint: { EU: "9001504100", GB: "9001504100", US: "9001.50.0000" },
-        description: "Unmounted prescription spectacle lenses (non-glass)",
-      };
-
+      if (a.lensTint === "tinted") {
+        return classifyEyewear({ ...a, category: "sunglasses", isPrescription: true });
+      }
+      description = "Corrective spectacles";
+      codes = both([cn9004_90(a)], ["9004900090"]);
+      break;
+    case "goggle_set":
+      description = "Goggles";
+      codes = both([cn9004_90(a)], ["9004900090"]);
+      break;
     case "frames_only":
-      return {
-        hs6: "900311",
-        nationalHint: { EU: "9003110000", GB: "9003110000", US: "9003.11.0000" },
-        description: "Spectacle frames of plastics",
-      };
+      description = "Spectacle frames without lenses";
+      codes = both([cnFrame(a)], [usFrame(a)]);
+      break;
+    case "rx_lenses": {
+      description = "Unmounted corrective spectacle lenses";
+      const design =
+        a.lensDesign === "single_vision"
+          ? ["41"]
+          : a.lensDesign === "multifocal"
+            ? ["49"]
+            : ["41", "49"];
+      const eu = design.map((d) => (isGlass(a) ? `900140${d}00` : `900150${d}90`));
+      codes = both(eu, [isGlass(a) ? "9001400000" : "9001500000"]);
+      if (eu.length > 1) {
+        unclear.EU = unclear.GB =
+          "Single focal (41) or multifocal (49) lenses take different codes at the same rate (pass lensDesign).";
+      }
+      if (!isGlass(a)) {
+        const note =
+          "TARIC suffix 40 (0 % end-use relief) covers uncut corrective lenses for further processing; finished retail lenses take suffix 90. The only ruling on a finished lens is the expired FR-RTC-2016-000704 (9001 50 41 90).";
+        unclear.EU = unclear.EU ? `${unclear.EU} ${note}` : note;
+      }
+      break;
+    }
+    case "plano_lenses": {
+      description = "Unmounted lenses not for the correction of vision";
+      if (isGlass(a) && a.lensOpticallyWorked !== true) {
+        // Glass not optically worked is excluded from heading 9001 (heading 7015, not loaded).
+        return { hs6: "701590", codes: { EU: [], GB: [], US: [] }, description };
+      }
+      if (isGlass(a)) {
+        codes = both(["9001402000"], ["9001400000"]);
+        break;
+      }
+      codes = { EU: ["9001502000", "9004901000"], GB: ["9001502000"], US: ["9001500000"] };
+      unclear.EU =
+        "Valid BTIs DEBTI56073/24-1 and FR-BTI-2024-05275/-05276 classify non-corrective plastic lenses in 9001 50 20; valid BTI DEBTI20811/25-1 classifies replacement lenses for protective goggles in 9004 90 10 as parts.";
+      break;
+    }
+    case "rx_inserts": {
+      description = "Prescription insert for goggles or sunglasses";
+      const withLenses = [cn9004_90(a), cnFrame(a)];
+      const withoutLenses = [cnFrame(a), "9003900090"];
+      const usWith = [
+        "9004900090",
+        "9003900000",
+        ...(a.lensTint === "tinted" ? ["9004100000"] : []),
+      ];
+      const usWithout = [usFrame(a), "9003900000"];
+      const eu =
+        a.insertHasLenses === true
+          ? withLenses
+          : a.insertHasLenses === false
+            ? withoutLenses
+            : [...new Set([...withLenses, ...withoutLenses])];
+      const us =
+        a.insertHasLenses === true
+          ? usWith
+          : a.insertHasLenses === false
+            ? usWithout
+            : [...new Set([...usWith, ...usWithout])];
+      codes = both(eu, us);
+      const rulings =
+        "No ruling classifies a prescription insert as such. With lenses: BTI DEBTI30815/24-1 (9004 90 10), ATaR 600011070 (heading 9004) and NY N334394 (9004.90.0090) treat mounted corrective lens pairs as spectacles; the alternative is a frame or part of heading 9003 (GIR 3(b)); tinted inserts may follow NY N342166 to 9004.10. Without lenses: BTIs CZBTI51/152118/2024 and CZBTI51/152117/2024 (9003 11 00, frame); expired DE7621/14-1 (9003 90) and DE7622/14-1 (9003 19); NY K83940 (9003.19) against NY N294388 and N257049 (9003.90).";
+      unclear.EU = unclear.GB = unclear.US = rulings;
+      break;
+    }
   }
+  const first = codes.EU[0] ?? codes.US[0] ?? "";
+  return { hs6: first.slice(0, 6), codes, unclear, description };
 }
 
 const FDA_GUIDE = "us-fda-eyewear";

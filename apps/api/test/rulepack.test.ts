@@ -12,7 +12,7 @@ describe("bitemporal RulePack loader & fixtures", () => {
   const pack = loadDefaultRulePack();
 
   it("loads manifest, Top-7 tariff jurisdictions, and 38 countries", () => {
-    expect(pack.manifest.rulesetVersion).toBe("2026.12.05.4");
+    expect(pack.manifest.rulesetVersion).toBe("2026.12.05.5");
     expect(pack.manifest.jurisdictions).toEqual(["EU", "GB", "US", "JP", "CA", "SG", "CH"]);
     expect(Object.keys(pack.vatAndDeMinimis.countries)).toHaveLength(38);
     expect(getCountryRule(pack, "DE")?.standardRatePct).toBe(19);
@@ -47,11 +47,12 @@ describe("bitemporal RulePack loader & fixtures", () => {
     expect(getActiveLowValuePolicy(pack, "EU", "2028-06-30")).not.toBeNull();
     expect(getActiveLowValuePolicy(pack, "EU", "2028-07-01")).toBeNull();
 
-    // US Ch.99 CH rules switch from 10% add to 5% override on 2026-07-01
-    const chMay = getActiveUsCh99Rules(pack, "CH", "900410", "2026-05-01");
-    expect(chMay.map((r) => r.stackMode)).toEqual(["add"]);
-    const chDec = getActiveUsCh99Rules(pack, "CH", "900410", "2026-12-05");
-    expect(chDec.map((r) => r.stackMode)).toEqual(["override"]);
+    // US note 52: the Swiss all-in rule starts on 24 July 2026; nothing is loaded before it.
+    expect(getActiveUsCh99Rules(pack, "CH", "900410", "2026-07-23")).toEqual([]);
+    const ch = getActiveUsCh99Rules(pack, "CH", "900410", "2026-07-24");
+    expect(ch.map((r) => [r.heading, r.stackMode, r.ratePct])).toEqual([
+      ["9903.05.74", "all_in", 12.5],
+    ]);
 
     // Tariff lookup returns null for unknown HS6
     expect(getTariffEntry(pack, "EU", "900410", "2026-12-05")?.mfnRatePct).toBe(2.9);

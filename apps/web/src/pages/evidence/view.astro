@@ -69,7 +69,7 @@ import Layout from "../../layouts/Layout.astro";
 
 <script>
   import type { SourceIndex } from "../../../../api/src/customs/evidence";
-  import { markQuote } from "../../lib/evidence-highlight";
+  import { jsonAsHtml, markQuote } from "../../lib/evidence-highlight";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const status = $("ev-status");
@@ -230,7 +230,7 @@ import Layout from "../../layouts/Layout.astro";
     $<HTMLAnchorElement>("ev-live").href = ref.liveUrl;
     const download = $<HTMLAnchorElement>("ev-download");
     download.href = index.snapshot.href;
-    download.download = `${index.sourceId}-${index.snapshot.sha256.slice(0, 16)}.html.gz`;
+    download.download = `${index.sourceId}-${index.snapshot.sha256.slice(0, 16)}.${index.format}.gz`;
     $("ev-links").classList.remove("hidden");
 
     status.textContent = "Loading the archived copy…";
@@ -245,12 +245,29 @@ import Layout from "../../layouts/Layout.astro";
     $("ev-hash-status").textContent = "SHA-256 checked in your browser";
     const head = new TextDecoder("latin1").decode(bytes.subarray(0, 5));
     if (head === "%PDF-") {
-      throw new ViewerError(
-        "This archived copy is a PDF. The viewer renders HTML archives only; download the copy to read it.",
-      );
+      if (ref.screenshot) {
+        const img = document.createElement("img");
+        img.src = ref.screenshot;
+        img.alt = `The quote highlighted in the text layer of the archived PDF, ${ref.pinpoint}`;
+        img.className = "w-full rounded-lg border bg-white";
+        $("ev-header").after(img);
+      }
+      if (!ref.screenshot) {
+        throw new ViewerError(
+          "This archived copy is a PDF. The viewer renders HTML archives only; download the copy to read it.",
+        );
+      }
+      status.textContent =
+        "This archived copy is a PDF. Below is the quote highlighted in its text layer, as the build read it; download the copy to read the PDF itself.";
+      status.dataset.state = "ready";
+      return;
     }
 
-    const doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(bytes), "text/html");
+    const text = new TextDecoder("utf-8").decode(bytes);
+    const doc = new DOMParser().parseFromString(
+      index.format === "json" ? jsonAsHtml(text) : text,
+      "text/html",
+    );
     const result = markQuote(doc, {
       quote: ref.quote,
       emphasis: ref.emphasis,

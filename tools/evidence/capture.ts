@@ -54,6 +54,7 @@ import {
   normalizeText,
   quoteInPinpoint,
   snapshotPath,
+  TariffEvidenceSchema,
 } from "../../apps/api/src/customs/evidence.ts";
 import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
 import { type PdfHighlightRect, pdfQuoteRects, pdfText } from "./pdf-text.ts";
@@ -342,6 +343,10 @@ const loadPages = (): EvidencedPage[] => [
   ...readDir("rules/evidence/guides").map((json) => {
     const doc = GuideEvidenceSchema.parse(json);
     return { id: doc.slug, claims: doc.claims };
+  }),
+  ...readDir("rules/evidence/tariffs").map((json) => {
+    const doc = TariffEvidenceSchema.parse(json);
+    return { id: doc.jurisdiction, claims: doc.claims };
   }),
 ];
 

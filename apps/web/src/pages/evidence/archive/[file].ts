@@ -1,6 +1,6 @@
 /**
  * Archived source snapshots, served byte for byte from rules/evidence/snapshots at
- * /evidence/archive/<sha256>.html.gz (archivePath in evidence.ts). The name is the SHA-256 of
+ * /evidence/archive/<sha256>.<format>.gz (archivePath in evidence.ts). The name is the SHA-256 of
  * the fetched page; the file is its gzip, which the viewer decompresses and checks against the
  * name before showing it.
  */
