@@ -196,6 +196,11 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".ird.govt.nz",
   ".customs.go.kr",
   ".gov.il",
+  // National statutes and tax-authority guidance cited on goods-rate pages
+  ".boe.es",
+  ".portaldasfinancas.gov.pt",
+  ".lawreform.ie",
+  ".revenue.ie",
 ];
 
 export function isOfficialGovUrl(url: string): boolean {
@@ -273,6 +278,53 @@ export const ReducedVatEntrySchema = z.object({
   citationIds: z.array(z.string().min(1)).min(1).optional(),
 });
 export type ReducedVatEntry = z.infer<typeof ReducedVatEntrySchema>;
+
+/**
+ * One country's VAT rate for imports of a class of goods, from rules/goods-rates/<ISO2>.json.
+ * Goods are matched by HS6 prefix, optionally narrowed by product-vertical attributes the HS code
+ * does not reveal (corrective or not). Every rule is proven by claims in the same file.
+ */
+export const GoodsRateRuleSchema = z
+  .object({
+    id: z.string().regex(/^[A-Z]{2}\.[a-z0-9.-]+$/),
+    /** The goods covered, in words (shown in warnings and on the page). */
+    goods: z.string().min(1),
+    hsPrefixes: z.array(z.string().regex(/^\d{2,6}$/)).min(1),
+    /**
+     * Narrows the goods within `hsPrefixes`: the line must be of this vertical and match one of
+     * the attribute sets (each key's value in the listed values). A line with no vertical
+     * attributes cannot be decided, so the rule is reported as a possibility, not applied.
+     */
+    vertical: z
+      .object({
+        id: z.string().min(1),
+        anyOf: z
+          .array(z.record(z.string(), z.array(z.union([z.string(), z.boolean()])).min(1)))
+          .min(1),
+      })
+      .optional(),
+    /**
+     * "reduced": the rate applies to every import of these goods. "conditional": it applies only
+     * if `condition` holds, which the quote cannot verify, so the quote charges the standard rate
+     * and warns. "standard": the law expressly leaves these goods at the standard rate.
+     */
+    kind: z.enum(["reduced", "conditional", "standard"]),
+    ratePct: z.number().min(0),
+    condition: z.string().min(1).optional(),
+    /** Claims in the same file that prove the rule (rate, goods, condition, import). */
+    claims: z.array(z.string().min(1)).min(1),
+    effectiveFrom: IsoDateSchema,
+    effectiveTo: IsoDateSchema.nullable(),
+  })
+  .superRefine((r, ctx) => {
+    if ((r.kind === "conditional") !== (r.condition !== undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "condition is required for, and only for, kind conditional",
+      });
+    }
+  });
+export type GoodsRateRule = z.infer<typeof GoodsRateRuleSchema>;
 
 export const CountryVatRuleSchema = z.object({
   iso2: Iso2Schema,
@@ -386,6 +438,10 @@ export const UnknownItemSchema = z.object({
   severity: z.enum(["warning", "blocking"]),
   /** Set when the message states legal rules that have no claim-level evidence yet. */
   verification: VerificationSchema.optional(),
+  /** The claims the message relies on, where it states evidenced law (sourceUrl-free). */
+  claims: z
+    .array(z.object({ id: z.string(), kind: z.enum(["fact", "policy"]), url: z.string().url() }))
+    .optional(),
 });
 export type UnknownItem = z.infer<typeof UnknownItemSchema>;
 

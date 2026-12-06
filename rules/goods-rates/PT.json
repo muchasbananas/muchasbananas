@@ -1,0 +1,121 @@
+{
+  "country": "PT",
+  "rules": [
+    {
+      "id": "PT.eyewear.rx-lenses",
+      "goods": "lenses for correcting vision",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 6,
+      "condition": "they are prescribed by a medical prescription (receita médica)",
+      "claims": ["PT.eyewear.rx-lenses.goods", "PT.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "PT.eyewear.rx-lenses.goods",
+          "PT.eyewear.rx-lenses.rate",
+          "PT.eyewear.rx-lenses.quote",
+          "PT.eyewear.rx-lenses.match"
+        ]
+      ],
+      "notes": ["PT.goods.scope"]
+    }
+  ],
+  "claims": {
+    "PT.eyewear.rx-lenses.goods": {
+      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription.",
+      "display": "Lenses for correcting vision, if prescribed by a medical prescription",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-lenses].goods",
+          "equals": "lenses for correcting vision"
+        },
+        {
+          "path": "rules[id=PT.eyewear.rx-lenses].condition",
+          "equals": "they are prescribed by a medical prescription (receita médica)"
+        }
+      ],
+      "mustQuote": [["lentes para correção de vista"], ["receita médica"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.6",
+          "quote": "e as lentes para correção de vista, bem como calçado ortopédico, desde que prescrito por receita médica, nos termos regulamentados pelo Governo.",
+          "emphasis": ["lentes para correção de vista", "desde que prescrito por receita médica"],
+          "translation": "and lenses for correcting vision, as well as orthopaedic footwear, provided that it is prescribed by a medical prescription, as regulated by the Government."
+        }
+      ]
+    },
+    "PT.eyewear.rx-lenses.rate": {
+      "label": "Portugal charges VAT at 6% on imports of the goods in List I.",
+      "display": "6%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-lenses].ratePct",
+          "equals": 6
+        }
+      ],
+      "mustQuote": [["6%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["importações", "lista I", "6%"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        }
+      ]
+    },
+    "PT.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats lenses for correcting vision.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PT.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule PT.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PT.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

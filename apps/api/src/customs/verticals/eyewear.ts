@@ -175,7 +175,7 @@ export const eyewearVerticalPack: VerticalPack<EyewearAttrs> = {
   },
 
   taxOverride(_item: QuoteItemInput, _dest: DestinationContext): ReducedVatRule | null {
-    // Standard VAT rates apply unless a jurisdiction-specific verified reduced rate is explicitly modeled.
+    // VAT rates for eyewear are goods-rate rules (rules/goods-rates), evaluated per line by the quote.
     return null;
   },
 

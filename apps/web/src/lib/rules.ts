@@ -206,6 +206,7 @@ import {
   type ServedSource,
   servedEvidence,
 } from "../../../api/src/customs/evidence";
+import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(evidenceSourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
@@ -249,7 +250,7 @@ export const GUIDE_LISTING: {
 
 /** Every cited source with its archived snapshot, as served under /evidence/. */
 export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
-  [...Object.values(COUNTRY_EVIDENCE), ...EVIDENCE_GUIDES],
+  [...Object.values(COUNTRY_EVIDENCE), ...EVIDENCE_GUIDES, ...Object.values(GOODS_RATE_EVIDENCE)],
   EVIDENCE_SOURCES,
   EVIDENCE_CAPTURES,
 );

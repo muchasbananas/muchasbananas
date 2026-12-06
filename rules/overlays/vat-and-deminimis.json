@@ -1344,7 +1344,7 @@
           "ratePct": 6,
           "category": "reduced",
           "label": "Reduced (6%)",
-          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices & corrective lenses",
+          "scope": "Basic foodstuffs, books, pharmaceuticals, medical devices; lenses for correcting vision only if prescribed by a medical prescription",
           "appliesToImportGoods": true,
           "citationIds": ["eu-vat-rates-ec"]
         }
@@ -1562,7 +1562,7 @@
           "ratePct": 10,
           "category": "reduced",
           "label": "Reduced (10%)",
-          "scope": "Foodstuffs, hospitality, prescription spectacles, contact lenses & medical devices",
+          "scope": "Foodstuffs, hospitality; spectacles, frames for prescription spectacles and prescription contact lenses only if designed to alleviate or treat a deficiency, for the personal use of persons with a deficiency",
           "appliesToImportGoods": true,
           "citationIds": ["eu-vat-rates-ec"]
         },

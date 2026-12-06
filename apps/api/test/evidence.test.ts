@@ -23,6 +23,8 @@ import {
   type EvidenceSource,
   EvidenceSourceSchema,
   evidenceKey,
+  type GoodsRateEvidence,
+  GoodsRateEvidenceSchema,
   GuideBlockSchema,
   type GuideEvidence,
   GuideEvidenceSchema,
@@ -50,6 +52,7 @@ import {
   guideClaimLinks,
   linkOutputToClaims,
 } from "../src/customs/evidence-pack.js";
+import { GOODS_RATE_EVIDENCE } from "../src/customs/goods-rates.js";
 import { isOfficialGovUrl } from "../src/customs/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -72,6 +75,12 @@ const jsonFiles = (rel: string) =>
 const countries: CountryEvidence[] = jsonFiles("rules/evidence/claims").map((j) =>
   CountryEvidenceSchema.parse(j),
 );
+/** Goods-rate pages (rules/goods-rates): the same evidence standard, over the engine's rules. */
+const goodsDocs: GoodsRateEvidence[] = jsonFiles("rules/goods-rates").map((j) =>
+  GoodsRateEvidenceSchema.parse(j),
+);
+const allDocs: CountryEvidence[] = [...countries, ...goodsDocs];
+const isGoodsDoc = (doc: CountryEvidence): doc is GoodsRateEvidence => "rules" in doc;
 const guides: GuideEvidence[] = jsonFiles("rules/evidence/guides").map((j) =>
   GuideEvidenceSchema.parse(j),
 );
@@ -176,7 +185,9 @@ function refProblems(ref: EvidenceRef, a: Archive = archive): string[] {
   const read = a === archive ? archived(ref.sourceId) : readSnapshot(ref.sourceId, a);
   if ("problems" in read) return [...problems, ...read.problems];
   if (!read.text.includes(q)) problems.push(`${where}: quote not verbatim in archived source`);
-  else if (quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.html) !== true) {
+  else if (
+    quoteInPinpoint(read.text, ref.pinpoint, ref.quote, read.html, source.jurisdiction) !== true
+  ) {
     problems.push(
       `${where}: quote not inside the section its pinpoint names (or pinpoint form not supported)`,
     );
@@ -191,7 +202,7 @@ const servedCache = new WeakMap<Archive, ReturnType<typeof servedEvidence>>();
 function servedFor(a: Archive) {
   let served = servedCache.get(a);
   if (!served) {
-    served = servedEvidence([...countries, ...guides], a.srcs, a.manifest);
+    served = servedEvidence([...allDocs, ...guides], a.srcs, a.manifest);
     servedCache.set(a, served);
   }
   return served;
@@ -407,6 +418,23 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
   ];
 }
 
+/** "per cent" in the languages of the cited statutes (the number must precede it). */
+const PERCENT_WORDS = [
+  "per cent",
+  "percent",
+  "Prozent",
+  "por ciento",
+  "per cento",
+  "por cento",
+  "pour cent",
+  "procent",
+  "procentů",
+  "percentų",
+  "százalék",
+  "odstotk",
+  "posto",
+].join("|");
+
 /** "4.9" as a regex that also matches "4,9"; never part of a longer number. */
 const num = (token: string) => `(?<![\\d.,])${token.replace(/[.,]/g, "[.,]")}(?![\\d]|[.,]\\d)`;
 
@@ -465,7 +493,7 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     },
   );
   rest = rest.replace(/(\d+(?:[.,]\d+)?) ?%/g, (whole, n: string) =>
-    check(whole, [`${num(n)} ?%`, `${num(n)} (?:per cent|Prozent)`]),
+    check(whole, [`${num(n)} ?%`, `${num(n)} (?:${PERCENT_WORDS})`]),
   );
   // "1,000,000" is one number, not "1,000" and "000".
   for (const token of rest.match(/\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?/g) ?? []) {
@@ -583,6 +611,10 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(Object.keys(COUNTRY_EVIDENCE).sort()).toEqual(countries.map((c) => c.country).sort());
   });
 
+  it("gives the quote engine every goods-rate file", () => {
+    expect(Object.keys(GOODS_RATE_EVIDENCE).sort()).toEqual(goodsDocs.map((c) => c.country).sort());
+  });
+
   it("loads every evidenced guide into the API, and links only to claims that exist", () => {
     expect(guides.map((g) => g.slug)).toContain("us-fda-eyewear");
     expect(Object.keys(GUIDE_EVIDENCE).sort()).toEqual(guides.map((g) => g.slug).sort());
@@ -596,6 +628,8 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(unquotedNumbers("up to €22", "see Article 22 and 22%")).toEqual(["€22"]);
     expect(unquotedNumbers("4.9%", "ermäßigt sich auf 4,9%")).toEqual([]);
     expect(unquotedNumbers("20%", "Article 20 of the Regulation")).toEqual(["20%"]);
+    expect(unquotedNumbers("10%", "se aplicará el tipo del 10 por ciento")).toEqual([]);
+    expect(unquotedNumbers("10%", "artículo 10 de esta Ley")).toEqual(["10%"]);
     expect(unquotedNumbers("from 1 July 2026", "treten mit 1. Juli 2026 in Kraft")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2026", "Inkrafttretensdatum 01.07.2026")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
@@ -689,6 +723,32 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const maintained = "the customs duty relief for goods below EUR 150 was maintained";
     expect(quoteInPinpoint(reg382, "recital 2", maintained)).toBe(true);
     expect(quoteInPinpoint(reg382, "art 1", maintained)).toBe(false);
+  });
+
+  it("locates national pinpoints only in the section they name", () => {
+    const at = (id: string, pinpoint: string, quote: string, jurisdiction: string) =>
+      quoteInPinpoint(visibleSnapshot(id), pinpoint, quote, undefined, jurisdiction);
+    const deficiency = "estén diseñados para aliviar o tratar deficiencias";
+    expect(at("es-liva", "art 91.Uno.1.6º c)", deficiency, "ES")).toBe(true);
+    expect(at("es-liva", "art 91.Dos.1", deficiency, "ES")).toBe(false);
+    expect(at("es-liva", "anexo, apartado octavo", "Las gafas, monturas", "ES")).toBe(true);
+    expect(at("es-liva", "anexo, apartado séptimo", "Las gafas, monturas", "ES")).toBe(false);
+    const lenses = "lentes para correção de vista";
+    expect(at("pt-civa-listas", "Lista I, verba 2.6", lenses, "PT")).toBe(true);
+    expect(at("pt-civa-listas", "Lista I, verba 2.7", lenses, "PT")).toBe(false);
+    expect(at("pt-civa-18", "art 18.º(2)", "a taxa de 6%", "PT")).toBe(false);
+    const excluded = "corrective spectacles and contact lenses";
+    expect(at("ie-vatca", "sch 2 para 11(3)", excluded, "IE")).toBe(true);
+    expect(at("ie-vatca", "sch 2 para 11(4)", excluded, "IE")).toBe(false);
+    expect(at("ie-vatca", "s 46(1)", "23 per cent", "IE")).toBe(true);
+    expect(at("ie-vatca", "s 46(2)", "23 per cent", "IE")).toBe(false);
+    expect(at("ie-rev-sunglasses", 'entry "OPTICAL GOODS"', "Standard rate", "IE")).toBe(false);
+    const note4 = "dentures, spectacles and contact lenses";
+    expect(at("gb-vata-sch8", "sch 8 group 12 note (4)", note4, "GB")).toBe(true);
+    expect(at("gb-vata-sch8", "sch 8 group 12 note (5)", note4, "GB")).toBe(false);
+    expect(at("gb-hmrc-7017", "para 4.9", "are not relieved from VAT", "GB")).toBe(false);
+    // An unknown form in a jurisdiction with national forms fails rather than passes.
+    expect(at("gb-vata-s2", "section two", "20 per cent", "GB")).toBe(null);
   });
 
   it("resolves gov.il and Israeli tariff pinpoints to the section they name, and rejects wrong ones", () => {
@@ -920,7 +980,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   });
 
   it("serves every cited snapshot at its hash-addressed path, within the static-asset limits", () => {
-    const pages = [...countries, ...guides];
+    const pages = [...allDocs, ...guides];
     const served = servedEvidence(pages, sources, captures);
     const refs = pages.flatMap((doc) => claimRefs(doc.claims, sources));
     expect(Object.keys(served).sort()).toEqual([...new Set(refs.map((r) => r.sourceId))].sort());
@@ -1007,7 +1067,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
 
   it("keeps each optional screenshot paired with the current archived snapshot of its source", () => {
     const keys = new Set(
-      [...countries, ...guides].flatMap((doc) =>
+      [...allDocs, ...guides].flatMap((doc) =>
         claimRefs(doc.claims, sources).map((ref) => evidenceKey(ref)),
       ),
     );
@@ -1147,9 +1207,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     }
   });
 
-  for (const doc of countries) {
-    // The quote engine applies the standard rate to every imported line (quote.ts), so these are
-    // the values the API acts on for the standard-rate row.
+  for (const doc of allDocs) {
+    // The quote engine applies the standard rate to every imported line (quote.ts) unless a
+    // goods-rate rule decides otherwise, so these are the values the API acts on.
     const country = overlay.countries[doc.country];
     const context = {
       country: {
@@ -1157,10 +1217,11 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         standardRate: { category: "standard", appliesToImportGoods: true },
       },
       tariffs,
+      ...(isGoodsDoc(doc) && { rules: doc.rules }),
     };
     const entries = Object.entries(doc.claims) as [string, Claim][];
 
-    describe(doc.country, () => {
+    describe(isGoodsDoc(doc) ? `${doc.country} goods rates` : doc.country, () => {
       it("renders only defined claims and defines no unused ones", () => {
         const used = new Set([
           ...doc.cards.map((c) => c.claim),
@@ -1177,26 +1238,32 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       it("binds every displayed rule value to a claim, or omits it with a reason", () => {
         const country = context.country;
         expect(country, `${doc.country} missing from overlay`).toBeDefined();
-        const required = [
-          "country.standardRatePct",
-          "country.valuationBase",
-          "country.tariffJurisdiction",
-          "country.originDeclarationThreshold",
-          "country.currency",
-          ...country.reducedRates.flatMap((r: { ratePct: number }) =>
-            ["ratePct", "scope", "appliesToImportGoods"].map(
-              (f) => `country.reducedRates[ratePct=${r.ratePct}].${f}`,
-            ),
-          ),
-          ...(["dutyRelief", "vatRelief", "simplifiedEntry"] as const).map((k) =>
-            country.deMinimis[k] ? `country.deMinimis.${k}.amount` : `country.deMinimis.${k}`,
-          ),
-          ...country.checkoutBuyerIds.flatMap((b: { field: string }) =>
-            ["label", "appliesTo", "required", "pattern"].map(
-              (f) => `country.checkoutBuyerIds[field=${b.field}].${f}`,
-            ),
-          ),
-        ];
+        const required = isGoodsDoc(doc)
+          ? doc.rules.flatMap((r) =>
+              ["goods", "ratePct", "kind", ...(r.condition ? ["condition"] : [])].map(
+                (f) => `rules[id=${r.id}].${f}`,
+              ),
+            )
+          : [
+              "country.standardRatePct",
+              "country.valuationBase",
+              "country.tariffJurisdiction",
+              "country.originDeclarationThreshold",
+              "country.currency",
+              ...country.reducedRates.flatMap((r: { ratePct: number }) =>
+                ["ratePct", "scope", "appliesToImportGoods"].map(
+                  (f) => `country.reducedRates[ratePct=${r.ratePct}].${f}`,
+                ),
+              ),
+              ...(["dutyRelief", "vatRelief", "simplifiedEntry"] as const).map((k) =>
+                country.deMinimis[k] ? `country.deMinimis.${k}.amount` : `country.deMinimis.${k}`,
+              ),
+              ...country.checkoutBuyerIds.flatMap((b: { field: string }) =>
+                ["label", "appliesTo", "required", "pattern"].map(
+                  (f) => `country.checkoutBuyerIds[field=${b.field}].${f}`,
+                ),
+              ),
+            ];
         const bound = new Set(entries.flatMap(([, c]) => c.binds.map((b) => b.path)));
         const omitted = doc.omitted.map((o) => o.path);
         for (const path of required) {
@@ -1242,9 +1309,38 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["RO.lv.vatRelief.status", "None.", "Up to €22."],
             ["RO.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
+          "ES:goods": [
+            [
+              "ES.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "GB:goods": [
+            [
+              "GB.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "IE:goods": [
+            [
+              "IE.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "PT:goods": [
+            [
+              "PT.eyewear.rx-lenses.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
         };
-        const mutations = byCountry[doc.country];
-        expect(mutations, `${doc.country}: no display mutations defined`).toBeDefined();
+        const key = isGoodsDoc(doc) ? `${doc.country}:goods` : doc.country;
+        const mutations = byCountry[key];
+        expect(mutations, `${key}: no display mutations defined`).toBeDefined();
         if (!mutations) return;
         for (const [id, from, to] of mutations) {
           const claim = doc.claims[id];

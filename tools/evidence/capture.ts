@@ -1,9 +1,9 @@
 /**
- * Captures evidence for a page (a country page or a compliance guide): fetches every cited source
- * once, archives the exact bytes with their SHA-256, and proves that every quote is in the archived
- * copy: in the build's visible text, in the section its pinpoint names, and in the DOM the evidence
- * viewer (/evidence/view/) highlights it in. Readers see the quote highlighted in that archived
- * copy, rendered on demand.
+ * Captures evidence for a page (country pages, goods-rate pages, or compliance guides): fetches
+ * every cited source once, archives the exact bytes with their SHA-256, and proves that every quote
+ * is in the archived copy: in the build's visible text, in the section its pinpoint names, and in
+ * the DOM the evidence viewer (/evidence/view/) highlights it in. Readers see the quote highlighted
+ * in that archived copy, rendered on demand.
  *
  *   bun tools/evidence/capture.ts AT                  capture all evidence for the AT page
  *   bun tools/evidence/capture.ts us-fda-eyewear      capture all evidence for a guide
@@ -335,6 +335,10 @@ const loadPages = (): EvidencedPage[] => [
     const doc = CountryEvidenceSchema.parse(json);
     return { id: doc.country, claims: doc.claims };
   }),
+  ...readDir("rules/goods-rates").map((json) => {
+    const doc = CountryEvidenceSchema.parse(json);
+    return { id: doc.country, claims: doc.claims };
+  }),
   ...readDir("rules/evidence/guides").map((json) => {
     const doc = GuideEvidenceSchema.parse(json);
     return { id: doc.slug, claims: doc.claims };
@@ -359,9 +363,11 @@ function publishFile(from: string, to: string) {
 
 async function capture(pageId: string, allScreenshots: boolean, onlySource?: string) {
   const docs = loadPages();
-  const doc = docs.find((d) => d.id === pageId);
-  if (!doc) {
-    throw new Error(`No rules/evidence/claims/${pageId}.json or guide with slug ${pageId}`);
+  const mine = docs.filter((d) => d.id === pageId);
+  if (mine.length === 0) {
+    throw new Error(
+      `No rules/evidence/claims/${pageId}.json, rules/goods-rates/${pageId}.json, or guide with slug ${pageId}`,
+    );
   }
   const manifest: CapturesManifest = CapturesManifestSchema.parse(
     existsSync(CAPTURES_PATH)
@@ -371,7 +377,8 @@ async function capture(pageId: string, allScreenshots: boolean, onlySource?: str
 
   // Every source this page cites (or just `onlySource`), with the refs of every page that cites it.
   const touched = new Set(
-    claimRefs(doc.claims, sources)
+    mine
+      .flatMap((doc) => claimRefs(doc.claims, sources))
       .map((ref) => ref.sourceId)
       .filter((id) => !onlySource || id === onlySource),
   );
@@ -439,7 +446,9 @@ async function capture(pageId: string, allScreenshots: boolean, onlySource?: str
             failures.push(`${key}: quote not in archived page text: "${ref.quote.slice(0, 80)}…"`);
             continue;
           }
-          if (quoteInPinpoint(visible, ref.pinpoint, ref.quote, html) !== true) {
+          if (
+            quoteInPinpoint(visible, ref.pinpoint, ref.quote, html, source.jurisdiction) !== true
+          ) {
             failures.push(`${key}: quote not in the section for pinpoint "${ref.pinpoint}"`);
             continue;
           }

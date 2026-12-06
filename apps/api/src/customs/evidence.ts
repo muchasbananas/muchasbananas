@@ -3,7 +3,8 @@
  * verbatim, pinpointed, archived proof from a primary source. See AGENTS.md for the standard.
  */
 import { z } from "zod";
-import { Iso2Schema, IsoDateSchema } from "./schemas.js";
+import { nationalPinpointSpans } from "./pinpoints-national.js";
+import { GoodsRateRuleSchema, Iso2Schema, IsoDateSchema } from "./schemas.js";
 
 export const EvidenceRefSchema = z.object({
   sourceId: z.string().min(1),
@@ -30,7 +31,26 @@ export const EvidenceSourceSchema = z
     url: z.string().url(),
     /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
     captureUrl: z.string().url(),
-    language: z.enum(["en", "de", "he", "ro"]),
+    language: z.enum([
+      "en",
+      "de",
+      "he",
+      "ro",
+      // Goods-rate pages (rules/goods-rates)
+      "es",
+      "pt",
+      "cs",
+      "sk",
+      "pl",
+      "hu",
+      "sl",
+      "hr",
+      "et",
+      "lv",
+      "lt",
+      "nl",
+      "fr",
+    ]),
     /**
      * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
      * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
@@ -136,6 +156,16 @@ export const CountryEvidenceSchema = z.object({
     .default([]),
 });
 export type CountryEvidence = z.infer<typeof CountryEvidenceSchema>;
+
+/**
+ * A country's VAT rates for imports of particular goods (rules/goods-rates/<ISO2>.json): the rules
+ * the quote engine applies per line, and the claims that prove them, shown on
+ * /customs/goods-rates/<iso2>. Claims bind `rules[id=…].<field>`.
+ */
+export const GoodsRateEvidenceSchema = CountryEvidenceSchema.extend({
+  rules: z.array(GoodsRateRuleSchema).min(1),
+});
+export type GoodsRateEvidence = z.infer<typeof GoodsRateEvidenceSchema>;
 
 /**
  * Titles and headings show no values. A guide heading may name the CFR section or part it covers
@@ -402,6 +432,7 @@ export const ENUM_COLUMNS: Record<string, string> = {
   "Applies to imports": "appliesToImportGoods",
   "Buyer type": "appliesTo",
   Required: "required",
+  "How the quote applies it": "kind",
   "Device class": "deviceClass",
   "Premarket notification (510(k))": "exempt510k",
 };
@@ -424,6 +455,14 @@ export function derivedDisplay(field: string, value: unknown): string | undefine
           : undefined;
     case "category":
       return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+    case "kind":
+      return value === "reduced"
+        ? "Applies this rate to every import of these goods"
+        : value === "conditional"
+          ? "Charges the standard rate and warns that this rate may apply"
+          : value === "standard"
+            ? "Charges the standard rate"
+            : undefined;
     case "deviceClass":
       return ({ "1": "Class I", "2": "Class II", "3": "Class III" } as Record<string, string>)[
         String(value)
@@ -909,6 +948,8 @@ export function htmlHeadings(html: string): string[] {
  *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
+ *   by the source's jurisdiction.
  * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
  * - US Federal Register (GPO text): a page number, `48138`, from "[[Page 48138]]" to the next page.
  * - Web pages: `section ‘Heading’`, from that heading to the next heading of the page (needs the
@@ -936,7 +977,15 @@ export function htmlHeadings(html: string): string[] {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string, html?: string): Span[] | null {
+export function pinpointSpans(
+  text: string,
+  pinpoint: string,
+  html?: string,
+  jurisdiction?: string,
+): Span[] | null {
+  // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
+  const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
+  if (national !== undefined) return national;
   const cfr = /^s (\d+\.\d+[a-z]?)((?:\([a-z0-9]+\))*)/.exec(pinpoint);
   if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");
   const frPage = /^(\d{3,6})$/.exec(pinpoint);
@@ -1248,8 +1297,9 @@ export function quoteInPinpoint(
   pinpoint: string,
   quote: string,
   html?: string,
+  jurisdiction?: string,
 ): boolean | null {
-  const spans = pinpointSpans(text, pinpoint, html);
+  const spans = pinpointSpans(text, pinpoint, html, jurisdiction);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));

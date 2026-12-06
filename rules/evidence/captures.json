@@ -60,6 +60,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30"
     },
+    "es-liva": {
+      "path": "rules/evidence/snapshots/es-liva-78e939fdafe14af6.html.gz",
+      "sha256": "78e939fdafe14af6521fff085bb44f240fb6071373126e1a609010d1bfb7c65d",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+    },
     "eu-dec-2020-1109": {
       "path": "rules/evidence/snapshots/eu-dec-2020-1109-cf29ec7c19a66482.html.gz",
       "sha256": "cf29ec7c19a6648262c6f6f9aa530f9efb477a04a603fb5bb6c055355dd9dda2",
@@ -119,6 +125,48 @@
       "sha256": "a16899fd19666df9454b6c6413eefdb5d645c973d07b0565e96b198f49ee117e",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202602152"
+    },
+    "gb-hmrc-7017": {
+      "path": "rules/evidence/snapshots/gb-hmrc-7017-73c7ac4146287e44.html.gz",
+      "sha256": "73c7ac4146287e448339de56a5df8613fbafaa82133b05b25f8cce6cf02fb1be",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.gov.uk/guidance/reliefs-from-vat-for-disabled-and-older-people-notice-7017"
+    },
+    "gb-vata-s2": {
+      "path": "rules/evidence/snapshots/gb-vata-s2-f1563345ca8cd2c4.html.gz",
+      "sha256": "f1563345ca8cd2c4f83c7704ac41a6701caf0ebb7a826c0df107aaee776dc103",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.legislation.gov.uk/ukpga/1994/23/section/2"
+    },
+    "gb-vata-sch8": {
+      "path": "rules/evidence/snapshots/gb-vata-sch8-f67ae647ba5a5a55.html.gz",
+      "sha256": "f67ae647ba5a5a55853866bc0fdb6f5208d6eb9bd6638e8b0ece7fa9a06fa321",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.legislation.gov.uk/ukpga/1994/23/schedule/8"
+    },
+    "ie-rev-optical": {
+      "path": "rules/evidence/snapshots/ie-rev-optical-f57dcf9b21cd3cda.html.gz",
+      "sha256": "f57dcf9b21cd3cdad78015bd0ab5a08dcc0dcb32f12dd0007c0f0400f4d7b998",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/O/optical-goods.aspx"
+    },
+    "ie-rev-spectacles": {
+      "path": "rules/evidence/snapshots/ie-rev-spectacles-97c07b19dc0f777d.html.gz",
+      "sha256": "97c07b19dc0f777d328f1a64c17e053d774a353794a1fd44807fee5cb97a400c",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/G/glasses-spectacles.aspx"
+    },
+    "ie-rev-sunglasses": {
+      "path": "rules/evidence/snapshots/ie-rev-sunglasses-376d629680a80331.html.gz",
+      "sha256": "376d629680a80331b458301c7807aa0ac74b0c3b16cd918e79aa06aadabbffb5",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/S/sunglasses.aspx"
+    },
+    "ie-vatca": {
+      "path": "rules/evidence/snapshots/ie-vatca-51c0d73fd5ffcdd1.html.gz",
+      "sha256": "51c0d73fd5ffcdd1d113210cf3df20d11c523a445229059225e64a9eb6af158d",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html"
     },
     "il-ita-guide-ch3": {
       "path": "rules/evidence/snapshots/il-ita-guide-ch3-17d343d91fbf2761.html.gz",
@@ -203,6 +251,18 @@
       "sha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
+    },
+    "pt-civa-18": {
+      "path": "rules/evidence/snapshots/pt-civa-18-e273b8b2ecdc5c2f.html.gz",
+      "sha256": "e273b8b2ecdc5c2f0a42361d934362ac7b42e8343a0447be7b37993ed9f4fa84",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva18.aspx"
+    },
+    "pt-civa-listas": {
+      "path": "rules/evidence/snapshots/pt-civa-listas-543c13e12347f72e.html.gz",
+      "sha256": "543c13e12347f72e87eef192d439a6f26c055407392c4e2f465b59bc62768483",
+      "fetchedAt": "2026-12-05",
+      "finalUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx"
     },
     "ro-codul-fiscal": {
       "path": "rules/evidence/snapshots/ro-codul-fiscal-581c18482a3f9f17.html.gz",

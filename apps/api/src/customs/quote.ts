@@ -1,4 +1,5 @@
 import { COUNTRY_EVIDENCE } from "./evidence-pack.js";
+import { evaluateGoodsRate, ruleClaims } from "./goods-rates.js";
 import { convertMoney, money, percentOf, shareOut, stripIncludedVat } from "./money.js";
 import {
   activeThreshold,
@@ -796,6 +797,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
 
   // Step 5: Compute per-line duty and import tax
   const lineOutputs: QuoteLineOutput[] = [];
+  /** Lines whose rate a vertical or a goods-rate rule decided: no generic reduced-rate warning. */
   const taxRateOverridden = new Set<string>();
   let importBaseLines = 0;
   let domesticGrossLines = 0;
@@ -1011,6 +1013,59 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         });
       }
     }
+    // Goods rates are evidenced for imports (and the sale under IOSS or the GB low-value rules);
+    // domestic and intra-EU quotes keep the standard rate.
+    if (destRule && !isDomestic && !parcelVatDeMinimis && !taxRateOverridden.has(line.id)) {
+      const goodsRate = evaluateGoodsRate(
+        pack.goodsRates[destRule.iso2] ?? [],
+        { hs6: line.hs6, vertical: rawItem.vertical, verticalAttrs: rawItem.verticalAttrs },
+        effectiveAt,
+      );
+      if (goodsRate.covered) taxRateOverridden.add(line.id);
+      if (goodsRate.applied) {
+        const rule = goodsRate.applied;
+        importTaxRatePct = rule.ratePct;
+        trace.push({
+          step: "goods_rate_applied",
+          lineId: line.id,
+          ruleId: rule.id,
+          description: `${destRule.iso2} ${destRule.taxName} on ${rule.goods}: ${rule.ratePct}% instead of the ${destRule.standardRatePct}% standard rate.`,
+          sourceUrl: ruleClaims(destRule.iso2, rule)[0]?.url,
+          claims: ruleClaims(destRule.iso2, rule),
+          effectiveFrom: rule.effectiveFrom,
+          effectiveTo: rule.effectiveTo,
+        });
+      }
+      for (const rule of goodsRate.standard) {
+        if (goodsRate.applied) break;
+        trace.push({
+          step: "goods_rate_standard",
+          lineId: line.id,
+          ruleId: rule.id,
+          description: `${destRule.iso2} ${destRule.taxName} on ${rule.goods}: the law leaves these goods at the ${rule.ratePct}% standard rate.`,
+          sourceUrl: ruleClaims(destRule.iso2, rule)[0]?.url,
+          claims: ruleClaims(destRule.iso2, rule),
+          effectiveFrom: rule.effectiveFrom,
+          effectiveTo: rule.effectiveTo,
+        });
+      }
+      if (goodsRate.possible.length > 0) {
+        unknowns.push({
+          ...warn("REDUCED_VAT_RATE_CONDITIONAL", {
+            line: line.id,
+            taxName: destRule.taxName,
+            standardRatePct: importTaxRatePct,
+            iso2: destRule.iso2,
+            possible: goodsRate.possible
+              .map(({ rule, unless }) => `${rule.ratePct}% on ${rule.goods} if ${unless}`)
+              .join("; "),
+          }),
+          lineId: line.id,
+          field: "items",
+          claims: goodsRate.possible.flatMap(({ rule }) => ruleClaims(destRule.iso2, rule)),
+        });
+      }
+    }
 
     let lineImportTax = 0;
     let lineSalesVat = 0;
@@ -1144,9 +1199,9 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
   }
 
-  // The engine does not map goods to reduced VAT/GST rates; say so instead of silently
-  // charging the standard rate where a reduced rate may apply to imported goods. Only lines
-  // that still carry VAT after any minimum-collection waiver are named.
+  // Goods with no rule in rules/goods-rates are not mapped to reduced VAT/GST rates; say so
+  // instead of silently charging the standard rate where a reduced rate may apply to imported
+  // goods. Only lines that still carry VAT after any minimum-collection waiver are named.
   const importReducedRates = (destRule?.reducedRates ?? []).filter((r) => r.appliesToImportGoods);
   const standardRateLines = lineOutputs.filter(
     (l) => !taxRateOverridden.has(l.id) && (l.importTax.amount > 0 || l.salesVat.amount > 0),
@@ -1385,8 +1440,11 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         : {}),
     },
     ...(carrierBrokerageOut ? { carrierBrokerage: carrierBrokerageOut } : {}),
-    // No trace step carries claim-level evidence yet, so every step is labelled unverified.
-    trace: trace.map((t) => ({ ...t, verification: "unverified" as const })),
+    // A step that links its own claims rests only on claim-level evidence; every other step is
+    // labelled unverified (routes.ts removes the label where it links an evidenced country page).
+    trace: trace.map((t) =>
+      t.claims?.every((c) => c.kind === "fact") ? t : { ...t, verification: "unverified" as const },
+    ),
     unknowns,
   };
 }

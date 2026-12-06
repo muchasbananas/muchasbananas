@@ -336,6 +336,19 @@ export const WARNINGS = {
     },
     since: "1.0.0-rc.6",
   },
+  REDUCED_VAT_RATE_CONDITIONAL: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "merchant",
+    when: "A goods-rate rule matches the line, but the law ties the lower VAT rate to a condition the request does not establish (such as a prescription or disability).",
+    message:
+      "Line {line} was charged {taxName} at {standardRatePct}%. A lower {iso2} rate applies only in cases the request does not establish: {possible}.",
+    basis: {
+      kind: "law",
+      claimPaths: ["country.standardRatePct"],
+    },
+    since: "1.0.0-rc.9",
+  },
   "MISSING_BUYER_ID_{FIELD}": {
     output: "blockers",
     severity: "blocking",
