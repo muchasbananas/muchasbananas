@@ -619,6 +619,14 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(pinpointSpans(dupText, "art 291 alin (1), amendment note", dupHtml)).toEqual([
       [secondNote, secondNote + "(la amendment text)".length],
     ]);
+    // Soft hyphens (&#173;) before an article must not drift HTML-to-visible-text offsets.
+    const shyHtml =
+      '<p>soft&#173;hyphen&nbsp;prefix</p><span class="S_ART"><span class="S_ART_TTL">Articolul 291</span>' +
+      '<span class="S_ALN"><span class="S_ALN_TTL">(1)</span>Operative&#173;text</span></span>';
+    const shyText = htmlToVisibleText(shyHtml);
+    const shySpans = pinpointSpans(shyText, "art 291 alin (1)", shyHtml);
+    expect(shySpans).toHaveLength(1);
+    expect(shySpans?.map(([s, e]) => shyText.slice(s, e))).toEqual(["(1) Operativetext"]);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

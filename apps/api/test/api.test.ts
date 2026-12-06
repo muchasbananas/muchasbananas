@@ -190,6 +190,7 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     ]);
     expect(invalid?.citation).toBeUndefined();
     const invoice = rb.requiredDocuments.find((d) => d.code === "COMMERCIAL_INVOICE");
+    expect(invoice?.required).toBe(false);
     expect(invoice?.sourceUrl).toBeUndefined();
     const cn23 = rb.requiredDocuments.find((d) => d.code === "CN23");
     expect(cn23?.required).toBe(false);
@@ -354,16 +355,18 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       }),
     });
     const rb = (await req.json()) as {
-      requiredDocuments: { code: string; reason: string; sourceUrl?: string }[];
+      requiredDocuments: { code: string; required: boolean; reason: string; sourceUrl?: string }[];
       blockers: { code: string; message: string; claims?: { id: string; kind: string }[] }[];
     };
     // Commercial invoice and CN23 operational hints must not cite the verified Romania country page.
     const invoice = rb.requiredDocuments.find((d) => d.code === "COMMERCIAL_INVOICE");
     expect(invoice).toBeDefined();
+    expect(invoice?.required).toBe(false);
     expect(invoice?.sourceUrl).toBeUndefined();
     expect(invoice?.reason).toContain("unverified");
     const cn23 = rb.requiredDocuments.find((d) => d.code === "CN23");
     expect(cn23).toBeDefined();
+    expect(cn23?.required).toBe(false);
     expect(cn23?.sourceUrl).toBeUndefined();
     expect(cn23?.reason).toContain("unverified");
     const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");

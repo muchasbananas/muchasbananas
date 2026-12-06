@@ -181,8 +181,15 @@ export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
  */
 export const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none\b/i;
 
+const NORMALIZE_SPACE_RE = /[\u00a0\u2007\u202f]/g;
+const SOFT_HYPHEN_RE = /\u00ad/g;
+
+function normalizeChars(s: string): string {
+  return s.replace(NORMALIZE_SPACE_RE, " ").replace(SOFT_HYPHEN_RE, "");
+}
+
 export function normalizeText(s: string): string {
-  return s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
+  return normalizeChars(s).replace(/\s+/g, " ").trim();
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -499,7 +506,7 @@ function htmlVisibleChunks(html: string): VisibleChunk[] {
     const [whole, , tagName, attrs, text] = m;
     if (text !== undefined) {
       if (!hiddenDepth()) {
-        const decoded = decodeEntities(text);
+        const decoded = normalizeChars(decodeEntities(text));
         let chunkStart = -1;
         let chunkEnd = -1;
         for (const tok of decoded.match(/\S+|\s+/g) ?? []) {
