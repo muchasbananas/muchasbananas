@@ -263,7 +263,7 @@ export function evaluateShipmentRequirements(
           name: "Proof of preferential origin (origin declaration or movement certificate, depending on the agreement and consignment value)",
           required: true,
           reason: `Required to claim preferential tariff treatment under ${programsLabel}. Which proof is valid depends on the agreement's value limit, which is not modelled for ${destRule.iso2}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       } else if (exceedsThreshold && !hasExporterAuthorization) {
         requiredDocuments.push({
@@ -271,7 +271,7 @@ export function evaluateShipmentRequirements(
           name: "EUR.1 Movement Certificate (or Approved Exporter / REX Authorization)",
           required: true,
           reason: `Consignment exceeds invoice origin declaration threshold (${threshold.amount / 100} ${threshold.currency}) under ${programsLabel}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       } else {
         requiredDocuments.push({
@@ -279,7 +279,7 @@ export function evaluateShipmentRequirements(
           name: "Invoice Origin Declaration",
           required: true,
           reason: `Required to claim preferential tariff treatment under ${programsLabel}.`,
-          sourceUrl: destRule.sourceUrl,
+          verification: "unverified",
         });
       }
     }

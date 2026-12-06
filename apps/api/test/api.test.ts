@@ -394,6 +394,40 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     expect(cn23?.verification).toBe("unverified");
     expect(cn23?.sourceUrl).toBeUndefined();
     expect(cn23?.reason).toContain("unverified");
+    const prefProof = rb.requiredDocuments.find((d) => d.code === "PREFERENTIAL_ORIGIN_PROOF");
+    expect(prefProof).toBeDefined();
+    expect(prefProof?.sourceUrl).toBeUndefined();
+    expect(prefProof?.verification).toBe("unverified");
+    // With an approved exporter / REX number, ORIGIN_DECLARATION also omits the Romania page URL and stays unverified.
+    const reqWithRex = await app.request("/v1/customs/requirements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "CH" },
+        destination: { country: "RO" },
+        incoterms: "DDP",
+        buyerType: "B2B",
+        currency: "EUR",
+        merchantCompliance: { rexOrApprovedExporterNumber: "CHREX12345" },
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "CH",
+            quantity: 1,
+            unitPrice: { amount: 5000, currency: "EUR" },
+          },
+        ],
+      }),
+    });
+    const rbRex = (await reqWithRex.json()) as {
+      requiredDocuments: { code: string; sourceUrl?: string; verification?: string }[];
+    };
+    const origDecl = rbRex.requiredDocuments.find((d) => d.code === "ORIGIN_DECLARATION");
+    expect(origDecl).toBeDefined();
+    expect(origDecl?.sourceUrl).toBeUndefined();
+    expect(origDecl?.verification).toBe("unverified");
     const invalid = rb.blockers.find((b) => b.code === "INVALID_BUYER_ID_VAT_NUMBER");
     expect(invalid?.message).toContain("Muchas Bananas policy, not a legal format of Romania");
     expect(invalid?.message).not.toContain("required format");

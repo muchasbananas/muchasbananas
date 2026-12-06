@@ -641,6 +641,21 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const wrongArticlePdf =
       "[[PAGE 1]] Art. I - 1. La punctul 1 text [[PAGE 3]] Art. II - 7. La punctul 37 wrong article quote";
     expect(quoteInPinpoint(wrongArticlePdf, "art I pct 7 (p 3)", "wrong article quote")).toBe(null);
+    // Extraction variants (e.g. "Art.II") still bound Art. I, and a missing Art. II fails closed.
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "Art.II -"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
+    expect(
+      quoteInPinpoint(
+        hg.replace("Art. II -", "MISSING"),
+        "art I pct 15 (p 6)",
+        "DECLARAŢIE-ANGAJAMENT",
+      ),
+    ).toBe(null);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

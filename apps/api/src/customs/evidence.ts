@@ -857,11 +857,12 @@ export function pinpointSpans(text: string, pinpoint: string, html?: string): Sp
   }
   const roHgPoint = /^art I pct (\d+) \(p (\d+)\)$/.exec(pinpoint);
   if (roHgPoint?.[1] && roHgPoint[2]) {
-    const artIMatch = /(?:^| )Art\. I\b/.exec(text);
+    const artIMatch = /(?:^| )Art\.\s*I(?=\s|-)/.exec(text);
     if (!artIMatch) return null;
     const artIStart = artIMatch.index;
-    const artIIRel = text.slice(artIStart).search(/ Art\. II\b/);
-    const artIEnd = artIIRel < 0 ? text.length : artIStart + artIIRel;
+    const artIIRel = text.slice(artIStart).search(/ Art\.\s*II\b/);
+    if (artIIRel < 0) return null;
+    const artIEnd = artIStart + artIIRel;
     const artISlice = text.slice(artIStart, artIEnd);
     const n = Number(roHgPoint[1]);
     const itemHeadingRe = new RegExp(`(?:^| )${n}\\. (?:La |După |Punctul |Anexa )`);
