@@ -324,12 +324,22 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
     });
     const qb = (await quote.json()) as {
       lines: { importTaxRatePct: number }[];
-      trace: { step?: string; verification?: string; claims?: { id: string }[] }[];
+      trace: {
+        step?: string;
+        description?: string;
+        verification?: string;
+        claims?: { id: string }[];
+      }[];
     };
     expect(qb.lines[0]?.importTaxRatePct).toBe(21);
     const tax = qb.trace.find((t) => t.step === "destination_tax_summary");
-    expect(tax?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate", "RO.vat.base"]);
-    expect(tax?.verification).toBeUndefined();
+    expect(tax?.claims?.map((c) => c.id)).toEqual([
+      "RO.vat.standard.rate",
+      "RO.vat.base",
+      "RO.vat.engineBase",
+    ]);
+    expect(tax?.verification).toBe("unverified");
+    expect(tax?.description).toContain("estimated import base: cif_plus_duty");
 
     // The VAT ID format check is our policy: the blocker must not call it a legal format.
     const req = await app.request("/v1/customs/requirements", {

@@ -1289,10 +1289,10 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
   const vatBaseSummary = gbReverseCharge
     ? "reverse-charged by the customer under VATA 1994, s 7AA, no import VAT"
     : salesVatLines === 0
-      ? `base: ${destRule?.valuationBase}`
+      ? `estimated import base: ${destRule?.valuationBase}`
       : salesVatLines === prepared.length
         ? "charged as VAT on the sale (salesVat, base in the eu_sales_vat or gb_low_value_sales_vat step), no import VAT"
-        : `VAT on the sale for IOSS lines; import VAT base for the others: ${destRule?.valuationBase}`;
+        : `VAT on the sale for IOSS lines; estimated import VAT base for the others: ${destRule?.valuationBase}`;
   if (destRule) {
     if (standardRateNotYetEffective) {
       trace.push({

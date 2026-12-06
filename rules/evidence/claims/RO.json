@@ -686,8 +686,8 @@
       "policyNote": "Editorial scope of this page: it covers imports of goods."
     },
     "RO.vat.engineLimitation": {
-      "label": "The Muchas Bananas quote API does not yet apply Romania's reduced rate or import VAT exemptions.",
-      "display": "Product limitation: our quote API (/v1/customs/quote) applies the 21% standard rate to every imported line unless a product vertical sets another rate. It does not yet map goods to the 11% rate above, so its import VAT estimate for those goods is too high.",
+      "label": "The Muchas Bananas quote API defaults to Romania's 21% standard rate for supported quotes from 1 August 2025 and does not yet apply the 11% reduced rate or import VAT exemptions.",
+      "display": "Product limitation: for supported quotes from 1 August 2025, our quote API (/v1/customs/quote) defaults to the 21% standard rate unless a product vertical sets another rate (for IOSS shipments it estimates 21% VAT on the sale instead of import VAT; for dates before 1 August 2025 it flags the historical standard rate as unsupported and leaves import VAT at zero). It does not yet map goods to the 11% rate above or apply import VAT exemptions, so its VAT estimate for those goods is too high.",
       "kind": "policy",
       "binds": [],
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
@@ -696,7 +696,12 @@
       "label": "Our quote API computes Romanian import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
       "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
       "kind": "policy",
-      "binds": [],
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
     },
     "RO.lv.dutyRelief.name": {
