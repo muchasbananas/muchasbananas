@@ -380,7 +380,11 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
         verification?: string;
       }[];
       blockers: { code: string; message: string; claims?: { id: string; kind: string }[] }[];
+      trace: { step?: string; sourceUrl?: string; verification?: string }[];
     };
+    const reqTrace = rb.trace.find((t) => t.step === "requirements_evaluated");
+    expect(reqTrace?.sourceUrl).toBeUndefined();
+    expect(reqTrace?.verification).toBe("unverified");
     // Commercial invoice and CN23 operational hints must not cite the verified Romania country page.
     const invoice = rb.requiredDocuments.find((d) => d.code === "COMMERCIAL_INVOICE");
     expect(invoice).toBeDefined();

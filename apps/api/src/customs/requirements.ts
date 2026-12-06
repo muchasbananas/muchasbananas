@@ -287,8 +287,8 @@ export function evaluateShipmentRequirements(
     trace.push({
       step: "requirements_evaluated",
       description: `Evaluated checkout fields, carrier hints, documents, and blockers for ${req.origin.country} -> ${destRule.iso2} (${req.incoterms}, ${req.buyerType}).`,
-      sourceUrl: destRule.sourceUrl,
       readDate: destRule.readDate,
+      verification: "unverified",
     });
   }
 
