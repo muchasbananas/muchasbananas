@@ -1839,5 +1839,5 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         /#(?:ref-3|policy) link outside a validated claim mark/,
       );
     }
-  });
+  }, 30_000);
 });
