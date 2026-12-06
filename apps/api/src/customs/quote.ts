@@ -184,7 +184,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
           step: "origin_vat_strip",
           lineId: item.id,
           description: rulesetOrigin
-            ? `Stripped ${originVatRate}% origin VAT (${req.origin.country}) from gross unit price before export.`
+            ? `Engine assumption: assumed gross unit price included ${originVatRate}% ${req.origin.country} standard VAT and stripped it before export.`
             : `Stripped caller-supplied ${originVatRate}% origin VAT (${req.origin.country}) from gross unit price before export.`,
           ...(rulesetOrigin && {
             sourceUrl: rulesetOrigin.sourceUrl,

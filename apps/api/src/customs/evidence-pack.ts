@@ -265,6 +265,7 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
   // the step conditional on an unverified request input (e.g. omitted HS code or personal use)
   // or summarizes an unverified sales-VAT / reverse-charge treatment.
   const hasUnverifiedTreatment =
+    key === "origin_vat_strip" ||
     item.description?.includes("Conditional ") ||
     item.description?.includes("VAT on the sale") ||
     item.description?.includes("reverse-charged") ||

@@ -627,6 +627,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const shySpans = pinpointSpans(shyText, "art 291 alin (1)", shyHtml);
     expect(shySpans).toHaveLength(1);
     expect(shySpans?.map(([s, e]) => shyText.slice(s, e))).toEqual(["(1) Operativetext"]);
+    // Romanian Government Decision PDF pinpoints ("art I pct N (p P)") must stay inside item N on page P.
+    const hg = visibleSnapshot("ro-hg-602-2025");
+    const pct7Quote = "nu poate face dovada aplicării cotei reduse de TVA de 11%";
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 3)", pct7Quote)).toBe(true);
+    expect(quoteInPinpoint(hg, "art I pct 6 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 8 (p 3)", pct7Quote)).toBe(false);
+    expect(quoteInPinpoint(hg, "art I pct 7 (p 2)", pct7Quote)).toBe(null);
   });
 
   it("rejects Romania's former 19%, 9% and 5% rates in the data or on the page", () => {

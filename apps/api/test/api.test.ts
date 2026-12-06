@@ -592,6 +592,45 @@ describe("Hono Worker API (/v1/customs/*, /v1/openapi.json, limits & headers)", 
       ).toEqual(["RO.vat.standard.rate", "RO.vat.engineBase"]);
       expect(summary?.verification, label).toBe("unverified");
     }
+
+    // Gross-priced export from Romania (RO -> CH) without caller-supplied originVatRate must
+    // keep the RO.vat.standard.rate link, describe stripping as an assumption, and stay unverified.
+    const exportGrossRes = await app.request("/v1/customs/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asOf: "2026-12-05",
+        origin: { country: "RO" },
+        destination: { country: "CH" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "EUR",
+        items: [
+          {
+            id: "l1",
+            hs6: "610910",
+            originCountry: "RO",
+            quantity: 1,
+            unitPrice: { amount: 12100, currency: "EUR" },
+            taxMode: "gross",
+          },
+        ],
+      }),
+    });
+    const exportGross = (await exportGrossRes.json()) as {
+      totals: { originVatStripped: { amount: number } };
+      trace: {
+        step?: string;
+        description?: string;
+        verification?: string;
+        claims?: { id: string }[];
+      }[];
+    };
+    expect(exportGross.totals.originVatStripped.amount).toBe(2100);
+    const stripStep = exportGross.trace.find((t) => t.step === "origin_vat_strip");
+    expect(stripStep?.description).toContain("Engine assumption");
+    expect(stripStep?.claims?.map((c) => c.id)).toEqual(["RO.vat.standard.rate"]);
+    expect(stripStep?.verification).toBe("unverified");
   });
 
   it("enforces the anonymous line limit and trusts the service entrypoint", async () => {

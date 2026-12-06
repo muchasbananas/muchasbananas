@@ -209,6 +209,12 @@
       "sha256": "581c18482a3f9f17f6db4d83f5df299bd766ca06701f35c3f098c07526fbb9f6",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://legislatie.just.ro/Public/DetaliiDocument/171282"
+    },
+    "ro-hg-602-2025": {
+      "path": "rules/evidence/snapshots/ro-hg-602-2025-76c5c67832ac5bc1.pdf.gz",
+      "sha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "fetchedAt": "2026-12-06",
+      "finalUrl": "https://static.anaf.ro/static/10/Anaf/legislatie/HG_602_2025.pdf"
     }
   },
   "images": {
@@ -722,6 +728,13 @@
       "capturedAt": "2026-12-06",
       "snapshotSha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "sha256": "8e8aa0ea15ef4f8032bb885a3de4442ccb58464e5a4e16aae5eb6937cdd6b839"
+    },
+    "ro-hg-602-2025--0ce78e1ff26f8b": {
+      "path": "apps/web/public/evidence/ro-hg-602-2025/0ce78e1ff26f8b-76c5c67832ac.png",
+      "sourceId": "ro-hg-602-2025",
+      "capturedAt": "2026-12-06",
+      "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
+      "sha256": "1b23c56e6880fdc1498d24b4d58b7b3544b9fc334354ec5c82ba144bad780084"
     }
   }
 }
