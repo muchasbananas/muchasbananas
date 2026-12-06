@@ -2198,54 +2198,46 @@
       "tariffJurisdiction": null,
       "taxName": "VAT",
       "standardRatePct": 18,
+      "standardRateEffectiveFrom": "2025-01-01",
       "valuationBase": "cif_plus_duty",
       "deMinimis": {
         "dutyRelief": {
-          "amount": 7500,
+          "amount": 50000,
           "currency": "USD",
           "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
+          "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
+          "excludedHsPrefixes": ["22", "24", "854340"],
+          "aggregatesShipmentsWithinHours": 72,
+          "someDiscountsNotDeducted": true
         },
         "vatRelief": {
           "amount": 7500,
           "currency": "USD",
           "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
+          "appliesToBuyerTypes": ["B2C"],
+          "requiresPersonalUse": true,
+          "excludedHsPrefixes": ["22", "24", "854340"],
+          "aggregatesShipmentsWithinHours": 72,
+          "coversOtherImportTaxes": true,
+          "someDiscountsNotDeducted": true
         },
-        "simplifiedEntry": {
-          "amount": 100000,
-          "currency": "USD",
-          "basis": "intrinsic",
-          "citationIds": ["il-customs-personal"]
-        }
+        "simplifiedEntry": null
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "otherImportTaxes": ["purchase tax"],
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "national_id",
           "label": "Israeli Teudat Zehut / Company ID",
           "appliesTo": "ALL",
           "required": true,
-          "pattern": "^\\d{9}$",
-          "citationIds": ["il-customs-personal"]
+          "pattern": "^\\d{9}$"
         }
       ],
-      "sourceUrl": "https://www.gov.il/en/service/customs-personal-import",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/il",
       "readDate": "2026-12-05",
-      "reducedRates": [
-        {
-          "ratePct": 0,
-          "category": "zero",
-          "label": "Zero-Rated (0%)",
-          "scope": "Eilat Free Trade Zone and specific statutory exemptions",
-          "appliesToImportGoods": false,
-          "citationIds": ["il-customs-personal"]
-        }
-      ],
-      "standardRateCitationIds": ["il-customs-personal"]
+      "reducedRates": []
     }
   }
 }

@@ -19,34 +19,59 @@ export const EvidenceRefSchema = z.object({
 export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
 
 /** One fetched document (a page of a statute, an act on EUR-Lex). Formatted per OSCOLA. */
-export const EvidenceSourceSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  jurisdiction: z.string().min(2),
-  authority: z.string().min(1),
-  /** OSCOLA reference without pinpoint, URL or access date. */
-  oscola: z.string().min(1),
-  /** Canonical URL cited to readers (ELI where one exists). */
-  url: z.string().url(),
-  /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
-  captureUrl: z.string().url(),
-  language: z.enum(["en", "de"]),
-  /** Version of the text in force when fetched, in words. */
-  versionInForce: z.string().min(1),
-  /** Text that must appear in the fetched page to prove `versionInForce`. */
-  versionQuote: z.string().min(1),
-  /**
-   * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
-   * emphasis is the corrected wording, which `oscola` must contain.
-   */
-  correctedBy: z.array(EvidenceRefSchema).default([]),
-  /**
-   * Also store a PNG screenshot of each highlighted quote. Only for a source whose archived copy
-   * cannot be rendered meaningfully without its own scripts; readers otherwise see the quote
-   * highlighted in the archived copy itself (/evidence/view/). When true, the PNG is required.
-   */
-  screenshot: z.boolean().default(false),
-});
+export const EvidenceSourceSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    jurisdiction: z.string().min(2),
+    authority: z.string().min(1),
+    /** OSCOLA reference without pinpoint, URL or access date. */
+    oscola: z.string().min(1),
+    /** Canonical URL cited to readers (ELI where one exists). */
+    url: z.string().url(),
+    /** URL the capture tool fetches; same document as `url`, rendered as plain HTML. */
+    captureUrl: z.string().url(),
+    language: z.enum(["en", "de", "he"]),
+    /**
+     * How the archived bytes are read: "html" (visible text, see htmlToVisibleText) or "pdf" (the
+     * text layer, see tools/evidence/pdf-text.ts). PDFs cannot be highlighted in the HTML viewer and
+     * therefore require `screenshot: true`.
+     */
+    format: z.enum(["html", "pdf"]).default("html"),
+    /**
+     * How the capture tool fetches the page. "browser": the site refuses automated clients (a WAF
+     * such as gov.il's), so the tool archives the DOM a real browser session rendered (Aside) and
+     * renders that archive with scripts disabled. See AGENTS.md "Unreachable sources".
+     */
+    fetchedVia: z.enum(["http", "browser"]).default("http"),
+    /** Version of the text in force when fetched, in words. */
+    versionInForce: z.string().min(1),
+    /** Text that must appear in the fetched page to prove `versionInForce`. */
+    versionQuote: z.string().min(1),
+    /**
+     * Corrigenda to this text. Each is cited, pinpointed and archived like claim evidence; its
+     * emphasis is the corrected wording, which `oscola` must contain.
+     */
+    correctedBy: z.array(EvidenceRefSchema).default([]),
+    /**
+     * Also store a PNG screenshot of each highlighted quote. Only for a source whose archived copy
+     * cannot be rendered meaningfully without its own scripts; readers otherwise see the quote
+     * highlighted in the archived copy itself (/evidence/view/). When true, the PNG is required.
+     */
+    screenshot: z.boolean().default(false),
+  })
+  .superRefine((s, ctx) => {
+    if (s.format === "pdf" && !s.screenshot) {
+      ctx.addIssue({
+        code: "custom",
+        message: "pdf sources cannot render in the HTML viewer and must set screenshot: true",
+      });
+    }
+  });
 export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
+
+/** Repository path of a source's archived snapshot: the gzip of the fetched bytes. */
+export const snapshotPath = (source: Pick<EvidenceSource, "id" | "format">, sha256: string) =>
+  `rules/evidence/snapshots/${source.id}-${sha256.slice(0, 16)}.${source.format}.gz`;
 
 const ScalarSchema = z.union([z.number(), z.string(), z.boolean(), z.null()]);
 
@@ -104,6 +129,8 @@ export const CountryEvidenceSchema = z.object({
         path: z.string(),
         label: z.string().regex(/^[^\d€$£%]+$/, "omitted label must not state a value"),
         reason: z.string(),
+        /** Set when the rule data must hold null here; the check fails if it holds a value. */
+        overlayValue: z.null().optional(),
       }),
     )
     .default([]),
@@ -147,6 +174,12 @@ export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
 
 /** Classes the sources use for screen-reader-only duplicates of the visible text. */
 export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
+
+/**
+ * An inline `display:none` hides an element from readers (the Israeli tariff book repeats each
+ * item's text in a hidden tooltip). The capture tool applies the same rule to the live DOM.
+ */
+export const HIDDEN_STYLE = /(?:^|;)\s*display\s*:\s*none\b/i;
 
 export function normalizeText(s: string): string {
   return s.replace(/[   ]/g, " ").replace(/­/g, "").replace(/\s+/g, " ").trim();
@@ -230,7 +263,13 @@ export function htmlToVisibleText(html: string): string {
     }
     if (VOID_TAGS.has(tag) || whole.endsWith("/>")) continue;
     const cls = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1]?.split(/\s+/) ?? [];
-    stack.push({ tag, hidden: cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) });
+    const style = /\bstyle\s*=\s*["']([^"']*)["']/i.exec(attrs ?? "")?.[1] ?? "";
+    stack.push({
+      tag,
+      hidden:
+        cls.some((c) => (HIDDEN_CLASSES as readonly string[]).includes(c)) ||
+        HIDDEN_STYLE.test(style),
+    });
   }
   return normalizeText(out.join(""));
 }
@@ -310,8 +349,8 @@ export function englishDate(iso: string): string {
  * Checks a status cell against its data: a bound `effectiveTo` on or before `today` must read
  * "Abolished from <the next day>"; one in the future or absent must not say "Abolished"; a bound
  * null (no relief) must read "Abolished …" or "None". The cell must also contain one of its
- * `mustQuote` phrases ("EUR 3" may be shown as "€3"), so a reworded status that no quote states
- * fails.
+ * `mustQuote` phrases ("EUR 3" may be shown as "€3"; "75$" and "75 דולר" as "USD 75"), so a
+ * reworded status that no quote states fails.
  */
 export function statusProblems(
   claim: Claim,
@@ -342,6 +381,8 @@ export function statusProblems(
   const asShown = (t: string) =>
     normalizeText(t)
       .replace(/\bEUR (\d)/g, "€$1")
+      .replace(/\bUSD (\d)/g, "$$$1")
+      .replace(/(\d+(?:[.,]\d+)?) ?(?:\$|דולר)/g, "$$$1")
       .toLowerCase();
   const display = asShown(shown);
   if (!claim.mustQuote.flat().some((alt) => display.includes(asShown(alt)))) {
@@ -432,6 +473,15 @@ const nextItemHeading = (n: string) => {
  * - Austrian Federal Law Gazette (BGBl): `Z K` (amendment item K).
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - Israeli tariff book: `First Addition, item AA.BB (discount code AABBNNNNNN)` or
+ *   `First Addition, item AA.BB, discount code AABBNNNNNN`: the text of the item with that code,
+ *   whose first four digits must be the item number. With `, customs rate` appended: the customs
+ *   rates table, which the page shows only for its own item, so the code must be that item's.
+ * - gov.il guides: `ch N`: the chapter the page shows. Needs the page's HTML: entry N of the
+ *   chapter menu must be the current page, and the chapter text must start with its heading.
+ * - gov.il pages with an in-page table of contents: `section "<heading>" (<gloss>)`: from that
+ *   heading to the next one. Needs the HTML (the contents' links and their anchors).
+ * - gov.il VAT history: `list of rate changes`: from the first dated rate change to the last.
  *
  * Returns null for a pinpoint it cannot resolve; the evidence check fails on null, so every
  * pinpoint is either located or rejected. Limits: sub-paragraph letters (`(a)`, `lit b`) are
@@ -446,7 +496,7 @@ const nextItemHeading = (n: string) => {
  * word by word: a reviewer must read it against its quotes and translations. A changed word
  * that keeps every number, unit and `mustQuote` phrase can still pass.
  */
-export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
+export function pinpointSpans(text: string, pinpoint: string, html?: string): Span[] | null {
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -516,6 +566,84 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   if (annexItem?.[1]) {
     return headingSpans(text, body(), itemHeading(annexItem[1]), nextItemHeading(annexItem[1]));
   }
+  const tariff =
+    /^First Addition, item (\d\d)\.(\d\d)(?: \(discount code (\d{10})\)|, discount code (\d{10}))(, customs rate)?$/.exec(
+      pinpoint,
+    );
+  if (tariff)
+    return tariffItemSpans(
+      text,
+      `${tariff[1]}${tariff[2]}`,
+      tariff[3] ?? tariff[4] ?? "",
+      Boolean(tariff[5]),
+    );
+  const chapter = /^ch (\d+)$/.exec(pinpoint);
+  if (chapter?.[1])
+    return html === undefined ? null : guideChapterSpans(text, html, Number(chapter[1]));
+  const tocSection = /^section "([^"]+)"(?: \([^()]+\))?$/.exec(pinpoint);
+  if (tocSection?.[1]) {
+    return html === undefined ? null : tocSectionSpans(text, html, normalizeText(tocSection[1]));
+  }
+  if (pinpoint === "list of rate changes") {
+    const page = govIlBody(text);
+    if (!page) return null;
+    const changes = [
+      ...text
+        .slice(page[0], page[1])
+        .matchAll(/\d{1,2}\.\d{1,2}\.\d{2} (?:עלה|ירד) המע"מ ל-? ?\d+(?:\.\d+)?%/g),
+    ];
+    const first = changes[0];
+    const last = changes[changes.length - 1];
+    if (!first || !last) return null;
+    return [[page[0] + first.index, page[0] + last.index + last[0].length]];
+  }
+  const pdfSections = /^ss (\d+)[–-](\d+) \(p (\d+)\)$/.exec(pinpoint);
+  if (pdfSections?.[1] && pdfSections[2] && pdfSections[3]) {
+    const marker = `[[PAGE ${pdfSections[3]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${pdfSections[1]} \\. `);
+    const startMatch = startRe.exec(pageSlice);
+    if (!startMatch) return null;
+    const start = afterMarker + startMatch.index;
+    const nextSec = Number(pdfSections[2]) + 1;
+    const rest = pageSlice.slice(startMatch.index + startMatch[0].length);
+    const endRel = rest.search(new RegExp(` (?:${nextSec} \\. |י"ח באדר|שר האוצר)`));
+    return [[start, endRel < 0 ? pageEnd : start + startMatch[0].length + endRel]];
+  }
+  const ilLawSection = /^s (\d+)\(([a-z])\)(?:[–-]\(([a-z])\))? \(p (\d+)\)$/.exec(pinpoint);
+  if (ilLawSection?.[1] && ilLawSection[2] && ilLawSection[4]) {
+    const hebrewSub = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+    const startIdx = ilLawSection[2].charCodeAt(0) - 97;
+    const endIdx = (ilLawSection[3] ?? ilLawSection[2]).charCodeAt(0) - 97;
+    const sub = hebrewSub[startIdx];
+    const nextSub = hebrewSub[endIdx + 1];
+    if (!sub || endIdx < startIdx) return null;
+    const marker = `[[PAGE ${ilLawSection[4]}]]`;
+    const pageStart = text.indexOf(marker);
+    if (pageStart < 0) return null;
+    const afterMarker = pageStart + marker.length;
+    const nextPage = text.indexOf("[[PAGE ", afterMarker);
+    const pageEnd = nextPage < 0 ? text.length : nextPage;
+    const pageSlice = text.slice(afterMarker, pageEnd);
+    const startRe = new RegExp(`(?:^| )${ilLawSection[1]} \\. \\( ${sub} \\) `);
+    const m = startRe.exec(pageSlice);
+    if (!m) return null;
+    const start = afterMarker + m.index;
+    const rest = pageSlice.slice(m.index + m[0].length);
+    const nextNum = Number(ilLawSection[1]) + 1;
+    const stopParts = [
+      ...(nextSub ? [`\\( ${nextSub} \\) `] : []),
+      `${ilLawSection[1]} א \\. `,
+      `${nextNum} \\. `,
+    ];
+    const endRel = rest.search(new RegExp(` (?:${stopParts.join("|")})`));
+    return [[start, endRel < 0 ? pageEnd : start + m[0].length + endRel]];
+  }
   const section = /^s \d+[a-z]?\((\d+[a-z]?)\)(?: no (\d+))?/.exec(pinpoint);
   if (section?.[1]) {
     const paragraphs = headingSpans(
@@ -533,9 +661,113 @@ export function pinpointSpans(text: string, pinpoint: string): Span[] | null {
   return null;
 }
 
+/** gov.il pages: the body, between the share row ("שתפו:") and the related links or footer. */
+function govIlBody(text: string): Span | null {
+  const marker = " שתפו: ";
+  const at = text.indexOf(marker);
+  if (at < 0) return null;
+  const start = at + marker.length;
+  const end = text.slice(start).search(/ (?:עוד באותו נושא|מידע שימושי) /);
+  return end < 0 ? null : [start, start + end];
+}
+
+/**
+ * A gov.il guide chapter: the guide's chapter menu (nav "Guide chapters") lists the chapters in
+ * order, and marks the one the page shows with aria-current="page". Chapter N is resolved only
+ * if menu entry N is the current one; its span runs from its heading, after the menu, to the end
+ * of the body, so a menu entry never counts as chapter text.
+ */
+function guideChapterSpans(text: string, html: string, n: number): Span[] | null {
+  const nav = /<nav\b[^>]*aria-label="[^"]*Guide chapters"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
+  if (!nav?.[1]) return null;
+  const entries = [
+    ...nav[1].matchAll(/<li\b[^>]*aria-posinset="(\d+)"[^>]*>([\s\S]*?)<\/li>/g),
+  ].map((m) => ({
+    pos: Number(m[1]),
+    heading: htmlToVisibleText(m[2] ?? ""),
+    current: /\baria-current="page"/.test(m[2] ?? ""),
+  }));
+  const current = entries.filter((e) => e.current);
+  if (current.length !== 1 || current[0]?.pos !== n || !current[0].heading) return null;
+  const page = govIlBody(text);
+  if (!page) return null;
+  const menu = entries.map((e) => e.heading).join(" ");
+  const chapterStart = page[0] + menu.length + 1;
+  if (!text.startsWith(`${menu} ${current[0].heading} `, page[0])) return null;
+  return [[chapterStart, page[1]]];
+}
+
+/**
+ * A section of a gov.il page that opens with a table of contents: links to in-page anchors
+ * (`<a href="#x">`) whose targets are `<a id="x">` headings. The contents must be the first text
+ * of the body; the section runs from its heading, after the contents, to the next heading.
+ */
+function tocSectionSpans(text: string, html: string, heading: string): Span[] | null {
+  const anchorText = (id: string) => {
+    for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      if (/\bid="([^"]*)"/.exec(m[1] ?? "")?.[1] === id) return htmlToVisibleText(m[2] ?? "");
+    }
+    return null;
+  };
+  const toc = [...html.matchAll(/<a\b[^>]*\bhref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap(
+    (m) => {
+      const target = anchorText(decodeEntities(m[1] ?? ""));
+      return target ? [{ link: htmlToVisibleText(m[2] ?? ""), heading: target }] : [];
+    },
+  );
+  const page = govIlBody(text);
+  if (!page || toc.length === 0) return null;
+  const contents = toc.map((t) => t.link).join(" ");
+  if (!text.startsWith(`${contents} `, page[0])) return null;
+  const starts: number[] = [];
+  let from = page[0] + contents.length;
+  for (const t of toc) {
+    const at = text.indexOf(` ${t.heading} `, from);
+    if (at < 0 || at >= page[1]) return null;
+    starts.push(at + 1);
+    from = at + 1 + t.heading.length;
+  }
+  const i = toc.findIndex((t) => t.heading === heading);
+  const start = starts[i];
+  if (start === undefined) return null;
+  return [[start, starts[i + 1] ?? page[1]]];
+}
+
+/**
+ * Israeli tariff book (Shaar Olami) item page: each item is "-<10-digit code>[/check digit]"
+ * followed by its text; the page's own item is the last one before its rates tables (customs,
+ * then purchase tax). An item's text runs to the next code or to the rates.
+ */
+function tariffItemSpans(
+  text: string,
+  item: string,
+  code: string,
+  customsRate: boolean,
+): Span[] | null {
+  if (!code.startsWith(item)) return null;
+  const rates = text.indexOf(" שיעורי מס מכס ");
+  if (rates < 0) return null;
+  const codes = [...text.slice(0, rates).matchAll(/ -(\d{10})(?:\/\d)?(?= )/g)];
+  const at = codes.findIndex((m) => m[1] === code);
+  const own = codes[codes.length - 1];
+  if (at < 0 || !own) return null;
+  if (customsRate) {
+    if (own[1] !== code) return null;
+    const purchaseTax = text.indexOf(" מס קניה ", rates);
+    return purchaseTax < 0 ? null : [[rates, purchaseTax]];
+  }
+  const start = codes[at]?.index ?? 0;
+  return [[start, codes[at + 1]?.index ?? rates]];
+}
+
 /** True if `quote` (normalised) lies wholly inside one of the pinpoint's spans. */
-export function quoteInPinpoint(text: string, pinpoint: string, quote: string): boolean | null {
-  const spans = pinpointSpans(text, pinpoint);
+export function quoteInPinpoint(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  html?: string,
+): boolean | null {
+  const spans = pinpointSpans(text, pinpoint, html);
   if (spans === null) return null;
   const q = normalizeText(quote);
   return spans.some(([s, e]) => text.slice(s, e).includes(q));
@@ -562,8 +794,8 @@ export function countryRefs(
  * URL path of an archived snapshot, named by the SHA-256 of the fetched bytes (the file is
  * their gzip). A path never changes meaning: a new fetch of a source gets a new path.
  */
-export function archivePath(sha256: string): string {
-  return `/evidence/archive/${sha256}.html.gz`;
+export function archivePath(sha256: string, format: EvidenceSource["format"] = "html"): string {
+  return `/evidence/archive/${sha256}.${format}.gz`;
 }
 
 /** URL path of the JSON the viewer reads for one source: its citation, snapshot and quotes. */
@@ -629,6 +861,7 @@ export function servedEvidence(
 export function sourceIndex({ source, snapshot, refs }: ServedSource) {
   return {
     sourceId: source.id,
+    format: source.format,
     oscola: source.oscola,
     authority: source.authority,
     url: source.url,
@@ -638,9 +871,11 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
       sha256: snapshot.sha256,
       fetchedAt: snapshot.fetchedAt,
       finalUrl: snapshot.finalUrl,
-      href: archivePath(snapshot.sha256),
+      href: archivePath(snapshot.sha256, source.format),
     },
     hidden: [...HIDDEN_CLASSES],
+    /** HIDDEN_STYLE: inline styles that hide an element, as markQuote()'s `hiddenStyle`. */
+    hiddenStyle: HIDDEN_STYLE.source,
     refs: Object.fromEntries(
       Object.entries(refs).map(([key, ref]) => [
         key,
@@ -649,7 +884,7 @@ export function sourceIndex({ source, snapshot, refs }: ServedSource) {
           quote: ref.quote,
           emphasis: ref.emphasis,
           translation: ref.translation ?? null,
-          liveUrl: liveQuoteUrl(source.url, ref.quote),
+          liveUrl: source.format === "pdf" ? source.url : liveQuoteUrl(source.url, ref.quote),
         },
       ]),
     ),
