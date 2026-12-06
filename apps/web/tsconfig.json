@@ -8,5 +8,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*", "../../rules/**/*.json"]
+  "include": ["src/**/*", "../../rules/**/*.json", "../../package.json"]
 }

@@ -12,7 +12,7 @@ export function buildOpenApiSpec() {
       version: APP_VERSION,
       "x-ruleset-version": pack.manifest.rulesetVersion,
       description:
-        'Open-source, API-first cross-border commerce platform — Landed Cost, Tariffs, VAT/GST, De Minimis & Compliance. Informational estimates with official government citations (`basis: "estimate"`).',
+        'Open-source, API-first cross-border commerce platform — Landed Cost, Tariffs, VAT/GST, De Minimis & Compliance. Informational estimates (`basis: "estimate"`); each response and trace step is labelled `verified` (backed by claim-level primary sources) or `unverified` (evidence pending).',
       license: {
         name: "MIT",
         url: "https://github.com/MuchasBananas/muchasbananas/blob/main/LICENSE",

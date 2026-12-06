@@ -1,6 +1,6 @@
 # Versioning
 
-Muchas Bananas carries two independent versions. Every page footer, the API's `/health` and the response headers show both, plus the build.
+Muchas Bananas carries two independent versions. Every page footer and the API's `/health` show both plus the build; every API response carries `X-API-Version` and `X-Ruleset-Version` headers.
 
 | What | Scheme | Example | Where it is set |
 |---|---|---|---|

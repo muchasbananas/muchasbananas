@@ -472,7 +472,7 @@ export const TraceStepSchema = z.object({
   effectiveTo: IsoDateSchema.nullable().optional(),
   /**
    * "unverified": the legal statement in this step has no claim-level evidence yet
-   * (AGENTS.md, "Transitional rule: pages not yet migrated").
+   * (AGENTS.md, "Verified and unverified pages").
    */
   verification: VerificationSchema.optional(),
   /** The evidenced claims this output relies on (sourceUrl is the first). */

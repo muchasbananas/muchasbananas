@@ -35,7 +35,7 @@ app.get("/", (c) => {
   const pack = loadDefaultRulePack();
   return c.json({
     service: "muchasbananas-api",
-    version: "v1",
+    version: APP_VERSION,
     rulesetVersion: pack.manifest.rulesetVersion,
     docs: "https://muchasbananas.com/docs",
     openapi: "https://api.muchasbananas.com/v1/openapi.json",
