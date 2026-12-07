@@ -30,7 +30,6 @@ function versionsAt(read: (path: string) => string): Versions {
   return {
     release: {
       root: version("package.json"),
-      api: version("apps/api/package.json"),
       web: version("apps/web/package.json"),
     },
     data: (JSON.parse(read("rules/manifest.json")) as { rulesetVersion: string }).rulesetVersion,

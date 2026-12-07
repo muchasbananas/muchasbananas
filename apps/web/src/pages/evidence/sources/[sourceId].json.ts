@@ -1,7 +1,7 @@
 /** What the evidence viewer shows for one source: citation, snapshot and quotes (sourceIndex). */
 import type { APIRoute, GetStaticPaths } from "astro";
-import { sourceIndex } from "../../../../../api/src/customs/evidence";
 import { SERVED_EVIDENCE } from "../../../lib/rules";
+import { sourceIndex } from "../../../reference/evidence";
 
 export const getStaticPaths = (() =>
   Object.keys(SERVED_EVIDENCE).map((sourceId) => ({

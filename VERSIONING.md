@@ -4,9 +4,11 @@ Muchas Bananas carries two independent versions. Every page footer and the API's
 
 | What | Scheme | Example | Where it is set |
 |---|---|---|---|
-| **Release**: the API contract and the website | [SemVer](https://semver.org) with `-rc.N` before a release | `1.0.0-rc.1`, `1.0.0`, `1.1.0` | `version` in the root `package.json`, mirrored in `apps/api` and `apps/web` |
+| **Release**: the public website | [SemVer](https://semver.org) with `-rc.N` before a release | `1.0.0-rc.1`, `1.0.0`, `1.1.0` | `version` in the root `package.json`, mirrored in `apps/web` |
 | **Data**: the published legal and fiscal facts | CalVer `YYYY.MM.DD`; `.N` for a second release on one day; `-rc.N` for a candidate | `2026.12.05`, `2026.12.05.1` | `rulesetVersion` in `rules/manifest.json` |
 | **Build**: one deploy | UTC timestamp and short commit | `2026-12-05 19:52 UTC`, `715f0c4` | Added automatically by the build and deploy workflow |
+
+The private engine releases independently. Its API and ruleset versions are reported by the live service.
 
 ## Where it shows
 
@@ -32,4 +34,4 @@ Any change to a published fact (a rate, threshold, scope, date or ID format) set
 
 ## Checks
 
-`bun run check:versions` checks these rules against git. Served code changed (`apps/api/src`, `apps/web/src`, `apps/web/public`): the release must be later than at the merge base and later than main's. A file under `rules/` changed: the same for `rulesetVersion`. The three `package.json` files must carry one release. The deploy workflow runs the check against the previous main commit before it deploys. It cannot see other open PRs, so take numbers free after those too (AGENTS.md, checklist item 12).
+`bun run check:versions` checks these rules against git. Served code changed (`apps/web/src`, `apps/web/public`): the release must be later than at the merge base and later than main's. A file under `rules/` changed: the same for `rulesetVersion`. The two `package.json` files must carry one release. The deploy workflow runs the check against the previous main commit before it deploys. It cannot see other open PRs, so take numbers free after those too (AGENTS.md, checklist item 12).

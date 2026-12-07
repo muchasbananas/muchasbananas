@@ -1,48 +1,6 @@
 {
-  "rulesetVersion": "2026.12.05.5",
+  "rulesetVersion": "2026.12.07",
   "knownAt": "2026-12-05T00:00:00Z",
   "jurisdictions": ["EU", "GB", "US", "JP", "CA", "SG", "CH"],
-  "verticals": ["eyewear"],
-  "feedHealth": {
-    "eu-xi": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/xi/api/v2"
-    },
-    "uk-gt": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://www.trade-tariff.service.gov.uk/api/v2"
-    },
-    "usitc": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://hts.usitc.gov/reststop"
-    },
-    "usitc-ch99": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://hts.usitc.gov/reststop/exportList?from=9903.01&to=9903.02&format=JSON&styles=false"
-    },
-    "openfda": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://api.fda.gov/device/classification.json"
-    },
-    "japan-html": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://www.customs.go.jp/english/tariff/2026_04_01/index.htm"
-    },
-    "canada-cbsa": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/01-99/01-99-2026-3-eng.xlsx"
-    },
-    "fx": {
-      "status": "ok",
-      "lastUpdated": "2026-12-05T00:00:00Z",
-      "sourceUrl": "https://open.er-api.com/v6/latest/EUR"
-    }
-  }
+  "verticals": ["eyewear"]
 }

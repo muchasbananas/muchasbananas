@@ -70,7 +70,7 @@ Unverified pages today: country pages without a claims file, tariff pages, compl
 
 ### When data and source disagree
 
-The source wins. Do not keep a value because it was there before, because another country has it, or because the calculation engine expects it. Correct the data, note what changed and why in the commit message, and check whether `apps/api` relies on the old value. If the source is ambiguous, record it in `unknowns[]` or flag it to the user. Never pick an interpretation silently.
+The source wins. Do not keep a value because it was there before, because another country has it, or because the calculation engine expects it. Correct the data, note what changed and why in the commit message, and check whether the private quote engine relies on the old value. If the source is ambiguous, record it in `unknowns[]` or flag it to the user. Never pick an interpretation silently.
 
 ### Unreachable sources
 

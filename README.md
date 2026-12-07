@@ -33,18 +33,13 @@ Open cross-border commerce APIs — starting with **Customs, Landed Cost & Compl
 
 ## Repository Layout
 
-```text
-muchasbananas/
-├── apps/
-│   ├── api/          # Cloudflare Worker → https://api.muchasbananas.com/v1/*
-│   └── web/          # Astro site & Scalar docs → https://muchasbananas.com/*
-├── rules/            # Bitemporal tariff, VAT, de minimis & vertical RulePacks
-└── tools/ingest/     # Automated government feed ingesters → diff PRs
-```
+The public repository builds the documentation site and its evidence viewer. The hosted API serves the OpenAPI contract and shipment-specific quotes. The quote engine and ingestion tooling are maintained in a private repository.
 
-## Architecture & Build Plan
+- `apps/web/` contains the Astro site, API documentation, and reference rendering code.
+- `rules/` contains the public tariff and tax reference data, citations, and evidence used by the site.
+- `tools/evidence/` contains evidence capture and viewer checks.
 
-See [DESIGN.md](./DESIGN.md) for the complete architecture, verified government data sources, JSON contracts, legal boundaries, anti-exploitation limits, billing readiness, and 4-phase implementation plan.
+Run `bun install --frozen-lockfile` and `bun run --cwd apps/web build` to build the site. To refresh the warning documentation, export `warningCatalog()` from the deployed engine version to `apps/web/src/reference/warning-catalog.json`.
 
 ## License
 

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { llmsWarningLines } from "../../../api/src/customs/warning-docs";
 import { GUIDE_LISTING, RULES_MANIFEST, UNVERIFIED_LABEL, VAT_COUNTRIES } from "../lib/rules";
+import { llmsWarningLines } from "../reference/warning-docs";
 
 export const GET: APIRoute = () => {
   const lines = [

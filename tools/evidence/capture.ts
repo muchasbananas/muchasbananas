@@ -37,6 +37,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, type Page } from "playwright";
+import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
 import {
   type CapturesManifest,
   CapturesManifestSchema,
@@ -55,8 +56,7 @@ import {
   quoteInPinpoint,
   snapshotPath,
   TariffEvidenceSchema,
-} from "../../apps/api/src/customs/evidence.ts";
-import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
+} from "../../apps/web/src/reference/evidence.ts";
 import { type PdfHighlightRect, pdfQuotePage, pdfQuoteRects, pdfText } from "./pdf-text.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
