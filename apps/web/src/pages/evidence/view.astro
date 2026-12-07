@@ -68,7 +68,7 @@ import Layout from "../../layouts/Layout.astro";
 </Layout>
 
 <script>
-  import type { SourceIndex } from "../../../../api/src/customs/evidence";
+  import type { SourceIndex } from "../../reference/evidence";
   import { jsonAsHtml, markQuote } from "../../lib/evidence-highlight";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;

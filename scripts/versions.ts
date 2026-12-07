@@ -1,21 +1,21 @@
 /**
  * The version rules in VERSIONING.md, as pure functions. `check-versions.ts` feeds them from git.
  *
- * - The root, apps/api and apps/web package.json carry the same release version.
+ * - The root and apps/web package.json carry the same release version.
  * - A change to served code bumps the release; a change under rules/ bumps rulesetVersion.
  * - A bumped version is later than the base's and later than main's: two parallel PRs that both
  *   claim the next number collide, and the second must take the one after.
  */
 
 export interface Versions {
-  /** `version` in the root, apps/api and apps/web package.json. */
-  release: { root: string; api: string; web: string };
+  /** `version` in the root and apps/web package.json. */
+  release: { root: string; web: string };
   /** `rulesetVersion` in rules/manifest.json. */
   data: string;
 }
 
-/** Paths whose change alters what the API or website serves: the release must move. */
-const SERVED = [/^apps\/api\/src\//, /^apps\/web\/src\//, /^apps\/web\/public\//];
+/** Paths whose change alters what the website serves: the release must move. */
+const SERVED = [/^apps\/web\/src\//, /^apps\/web\/public\//];
 /** Paths whose change alters published data: rulesetVersion must move. */
 const DATA = [/^rules\/(?!manifest\.json$)/];
 
@@ -66,12 +66,11 @@ export function compareData(a: string, b: string): number {
   return compareKeys(ka, kb);
 }
 
-/** The three package.json versions agree and are well formed. */
+/** The two package.json versions agree and are well formed. */
 export function agreementProblems(v: Versions): string[] {
   const problems: string[] = [];
-  const { root, api, web } = v.release;
+  const { root, web } = v.release;
   if (!releaseKey(root)) problems.push(`root package.json version "${root}" is not SemVer`);
-  if (api !== root) problems.push(`apps/api/package.json is ${api}, root is ${root}`);
   if (web !== root) problems.push(`apps/web/package.json is ${web}, root is ${root}`);
   if (!dataKey(v.data)) problems.push(`rulesetVersion "${v.data}" is not CalVer`);
   return problems;

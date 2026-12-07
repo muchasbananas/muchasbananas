@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { pdfQuoteRects, pdfText } from "../../../tools/evidence/pdf-text.js";
-import { claimMarkProblems, expectedFootnotes } from "../../web/scripts/check-claim-marks.js";
+import { claimMarkProblems, expectedFootnotes } from "../scripts/check-claim-marks.js";
 import {
   archivedText,
   archivePath,
@@ -48,7 +48,7 @@ import {
   type TariffEvidence,
   TariffEvidenceSchema,
   viewerPath,
-} from "../src/customs/evidence.js";
+} from "../src/reference/evidence.js";
 import {
   COUNTRY_EVIDENCE,
   claimsForOutput,
@@ -57,9 +57,9 @@ import {
   guideClaimLinks,
   linkOutputToClaims,
   TARIFF_EVIDENCE,
-} from "../src/customs/evidence-pack.js";
-import { GOODS_RATE_EVIDENCE } from "../src/customs/goods-rates.js";
-import { isOfficialGovUrl } from "../src/customs/schemas.js";
+} from "../src/reference/evidence-pack.js";
+import { GOODS_RATE_EVIDENCE } from "../src/reference/goods-rates.js";
+import { isOfficialGovUrl } from "../src/reference/schemas.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const readJson = (rel: string) => JSON.parse(readFileSync(resolve(ROOT, rel), "utf8"));
@@ -709,15 +709,15 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(countries.map((c) => c.country)).toEqual(expect.arrayContaining(["AT", "IL"]));
   });
 
-  it("serves every evidenced country from the API", () => {
+  it("loads every evidenced country", () => {
     expect(Object.keys(COUNTRY_EVIDENCE).sort()).toEqual(countries.map((c) => c.country).sort());
   });
 
-  it("gives the quote engine every goods-rate file", () => {
+  it("loads every goods-rate file", () => {
     expect(Object.keys(GOODS_RATE_EVIDENCE).sort()).toEqual(goodsDocs.map((c) => c.country).sort());
   });
 
-  it("loads every evidenced guide into the API, and links only to claims that exist", () => {
+  it("loads every evidenced guide, and links only to claims that exist", () => {
     expect(guides.map((g) => g.slug)).toContain("us-fda-eyewear");
     expect(Object.keys(GUIDE_EVIDENCE).sort()).toEqual(guides.map((g) => g.slug).sort());
     expect(() => guideClaimLinks("us-fda-eyewear", ["no.such.claim"])).toThrow();
@@ -1486,7 +1486,7 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     });
   }
 
-  it("serves every tariff evidence document from the API", () => {
+  it("loads every tariff evidence document", () => {
     expect(Object.keys(TARIFF_EVIDENCE).sort()).toEqual(
       tariffDocs.map((d) => d.jurisdiction).sort(),
     );

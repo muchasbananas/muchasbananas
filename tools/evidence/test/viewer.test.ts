@@ -22,12 +22,12 @@ import {
   normalizeText,
   quoteInPinpoint,
   type SourceIndex,
-} from "../../../apps/api/src/customs/evidence.ts";
+} from "../../../apps/web/src/reference/evidence.ts";
 import {
   COUNTRY_EVIDENCE,
   GUIDE_EVIDENCE,
   TARIFF_EVIDENCE,
-} from "../../../apps/api/src/customs/evidence-pack.ts";
+} from "../../../apps/web/src/reference/evidence-pack.ts";
 import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
 import { pdfQuotePage, pdfQuoteRects, pdfText } from "../pdf-text.ts";
 

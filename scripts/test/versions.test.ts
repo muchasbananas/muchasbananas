@@ -13,16 +13,15 @@ const ROOT = resolve(import.meta.dirname, "../..");
 const read = (p: string) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 
 const v = (release: string, data: string): Versions => ({
-  release: { root: release, api: release, web: release },
+  release: { root: release, web: release },
   data,
 });
 
 describe("version rules (VERSIONING.md)", () => {
-  it("keeps the root, apps/api and apps/web package.json on one release version", () => {
+  it("keeps the root and apps/web package.json on one release version", () => {
     const repo: Versions = {
       release: {
         root: read("package.json").version,
-        api: read("apps/api/package.json").version,
         web: read("apps/web/package.json").version,
       },
       data: read("rules/manifest.json").rulesetVersion,
@@ -82,7 +81,7 @@ describe("version rules (VERSIONING.md)", () => {
     // #39, #43 and #44 each claimed rc.4 from rc.3; #39 and #44 each claimed data .1.
     const main = v("1.0.0-rc.4", "2026.12.05.1");
     const head = v("1.0.0-rc.4", "2026.12.05.1");
-    const changed = ["apps/api/src/customs/quote.ts", "rules/evidence/claims/IL.json"];
+    const changed = ["apps/web/src/lib/rules.ts", "rules/evidence/claims/IL.json"];
     expect(bumpProblems({ changed, base, main, head })).toEqual([
       "release 1.0.0-rc.4 is not after main's 1.0.0-rc.4: another PR took it; take the next free one",
       "rulesetVersion 2026.12.05.1 is not after main's 2026.12.05.1: another PR took it; take the next free one",

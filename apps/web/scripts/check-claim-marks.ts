@@ -29,8 +29,8 @@ import {
   evidenceKey,
   normalizeText,
   viewerPath,
-} from "../../api/src/customs/evidence";
-import { COUNTRY_EVIDENCE } from "../../api/src/customs/evidence-pack";
+} from "../src/reference/evidence";
+import { COUNTRY_EVIDENCE } from "../src/reference/evidence-pack";
 
 const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
