@@ -60,6 +60,90 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30"
     },
+    "ca-cbsa-d17-4-0": {
+      "path": "rules/evidence/snapshots/ca-cbsa-d17-4-0-794c2613f8cc8585.html.gz",
+      "sha256": "794c2613f8cc85859edc58cc9b4e4b5efab9ab886def5945124a47879d3390a2",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d17/d17-4-0-eng.html"
+    },
+    "ca-cbsa-d8-2-16": {
+      "path": "rules/evidence/snapshots/ca-cbsa-d8-2-16-06129e1356eeb33d.html.gz",
+      "sha256": "06129e1356eeb33dea4338d3aa037230ccff76cf16bcbfe5479fcef4e7ac233b",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d8/d8-2-16-eng.html"
+    },
+    "ca-ciro": {
+      "path": "rules/evidence/snapshots/ca-ciro-80f36cd8f55072f0.html.gz",
+      "sha256": "80f36cd8f55072f01c9ce09a2f7b680f171e7650b6c5d93c6d320d155a7f13b5",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-182/FullText.html"
+    },
+    "ca-cra-gst-hst-rates": {
+      "path": "rules/evidence/snapshots/ca-cra-gst-hst-rates-ddd4eb13fdc414fb.html.gz",
+      "sha256": "ddd4eb13fdc414fb09ecac2b95082f562b10db33699916c972c657573ee81ffc",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"
+    },
+    "ca-eta-s165": {
+      "path": "rules/evidence/snapshots/ca-eta-s165-d8cfcab34d58b79b.html.gz",
+      "sha256": "d8cfcab34d58b79b6b0fc5aa45360dc9b2345853ad07c5308a95661e83f0e750",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-165.html"
+    },
+    "ca-eta-s212": {
+      "path": "rules/evidence/snapshots/ca-eta-s212-b4f38a3d1dd67e22.html.gz",
+      "sha256": "b4f38a3d1dd67e2292de8cafa9855d09e19ceb1b3bde9263631998bbb119387f",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.html"
+    },
+    "ca-eta-s212-1": {
+      "path": "rules/evidence/snapshots/ca-eta-s212-1-75deedaaa4e67742.html.gz",
+      "sha256": "75deedaaa4e6774239f193c59e0391e19f9d394daebc56d35de18a9f26ea734e",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.1.html"
+    },
+    "ca-eta-s213": {
+      "path": "rules/evidence/snapshots/ca-eta-s213-f3ea3128ad62791f.html.gz",
+      "sha256": "f3ea3128ad62791f7182028b42c9e6c59fdbd6de2d2b7e3d89d5f600a09f3cc9",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-213.html"
+    },
+    "ca-eta-s215": {
+      "path": "rules/evidence/snapshots/ca-eta-s215-5e420cfe02248b8f.html.gz",
+      "sha256": "5e420cfe02248b8f4935d32135c08ed143d23e176ec41a3d69db2acab8e14f4b",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-215.html"
+    },
+    "ca-eta-sch-vi": {
+      "path": "rules/evidence/snapshots/ca-eta-sch-vi-53d8eff5b833a3b9.html.gz",
+      "sha256": "53d8eff5b833a3b9e3a4f44b49fb50a46f8c396840cb9fb9d2e9d5a142fbe18a",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-121.html"
+    },
+    "ca-eta-sch-vii": {
+      "path": "rules/evidence/snapshots/ca-eta-sch-vii-a3463846d06e6094.html.gz",
+      "sha256": "a3463846d06e6094a23ee94765f50eb5a09bb8c471ed716536541bc16187e5b8",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-122.html"
+    },
+    "ca-eta-sch-viii": {
+      "path": "rules/evidence/snapshots/ca-eta-sch-viii-25f9c2c5dfea6ce4.html.gz",
+      "sha256": "25f9c2c5dfea6ce4b0e5aad16f3951e61a1e6f55130fc0b50c63208a1a0b9dcf",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-123.html"
+    },
+    "ca-nhvat-regs": {
+      "path": "rules/evidence/snapshots/ca-nhvat-regs-49cbb17e31579753.html.gz",
+      "sha256": "49cbb17e31579753f6cd67b00f44dccdb4e4bca8db0387da7b1456c5661e9961",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2010-117/FullText.html"
+    },
+    "ca-piro": {
+      "path": "rules/evidence/snapshots/ca-piro-bc01ab62f046ed45.html.gz",
+      "sha256": "bc01ab62f046ed4528614c3f1209c0e3483d14c1d91fc45a3fd7784e4daff989",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-181/FullText.html"
+    },
     "es-liva": {
       "path": "rules/evidence/snapshots/es-liva-78e939fdafe14af6.html.gz",
       "sha256": "78e939fdafe14af6521fff085bb44f240fb6071373126e1a609010d1bfb7c65d",

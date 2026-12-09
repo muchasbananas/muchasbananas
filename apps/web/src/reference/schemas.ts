@@ -34,6 +34,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".nta.go.jp",
   ".cbsa-asfc.gc.ca",
   ".canada.ca",
+  ".laws-lois.justice.gc.ca",
   ".gov.sg",
   ".iras.gov.sg",
   ".toll.no",

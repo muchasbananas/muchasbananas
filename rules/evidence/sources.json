@@ -1649,6 +1649,160 @@
       "versionInForce": "Revision 23 (2026), current from 10 November 2026",
       "versionQuote": "Harmonized Tariff Schedule of the United States Revision 23 (2026)",
       "screenshot": true
+    },
+    "ca-eta-s165": {
+      "id": "ca-eta-s165",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-165.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-165.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Section 165(3) (0% rate for zero-rated supplies) is unchanged in this version",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-s212": {
+      "id": "ca-eta-s212",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Section 212 (5% on imported goods) was last amended by SC 2007, c 35, s 186",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-s212-1": {
+      "id": "ca-eta-s212-1",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.1.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.1.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Section 212.1 was last amended by SC 2012, c 19, s 21",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-s213": {
+      "id": "ca-eta-s213",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-213.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-213.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Section 213 is in its 1990 wording (SC 1990, c 45, s 12)",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-s215": {
+      "id": "ca-eta-s215",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-215.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-215.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Section 215(1) was last amended by SC 2007, c 18, s 143",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-sch-vi": {
+      "id": "ca-eta-sch-vi",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-121.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-121.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Schedule VI as consolidated in this version",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-sch-vii": {
+      "id": "ca-eta-sch-vii",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-122.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-122.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Schedule VII was last amended by SC 2024, c 32, s 3; section 7.01 was added by SC 2020, c 1, s 39 (Canada–United States–Mexico Agreement Implementation Act)",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-eta-sch-viii": {
+      "id": "ca-eta-sch-viii",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Excise Tax Act, RSC 1985, c E-15",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-123.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/page-123.html",
+      "language": "en",
+      "versionInForce": "Consolidated Act current to 2026-11-12, last amended on 2026-10-29. Schedule VIII was last amended by SC 2012, c 19, s 44",
+      "versionQuote": "Act current to 2026-11-12 and last amended on 2026-10-29"
+    },
+    "ca-nhvat-regs": {
+      "id": "ca-nhvat-regs",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "New Harmonized Value-added Tax System Regulations, SOR/2010-117",
+      "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2010-117/FullText.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2010-117/FullText.html",
+      "language": "en",
+      "versionInForce": "Consolidated Regulations current to 2026-11-12, last amended on 2025-04-01. Section 33.6 (Nova Scotia 9%) is in the wording of SOR/2025-77, s 1, in force from 1 April 2025; section 33.3(3) (Prince Edward Island 10%) was last amended by SOR/2016-212; sections 33.4 and 33.5 (New Brunswick and Newfoundland and Labrador 10%) by SOR/2016-119",
+      "versionQuote": "Regulations are current to 2026-11-12 and last amended on 2025-04-01"
+    },
+    "ca-ciro": {
+      "id": "ca-ciro",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Courier Imports Remission Order, SI/85-182",
+      "url": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-182/FullText.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-182/FullText.html",
+      "language": "en",
+      "versionInForce": "Consolidated Order current to 2026-11-12, last amended on 2022-10-01. Sections 4 and 4.1 are in the wording of SI/2020-34, s 1 (from 1 July 2020, when the Canada–United States–Mexico Agreement entered into force)",
+      "versionQuote": "Regulations are current to 2026-11-12 and last amended on 2022-10-01"
+    },
+    "ca-piro": {
+      "id": "ca-piro",
+      "jurisdiction": "CA",
+      "authority": "Canada — Department of Justice, Justice Laws Website (laws-lois.justice.gc.ca)",
+      "oscola": "Postal Imports Remission Order, SI/85-181",
+      "url": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-181/FullText.html",
+      "captureUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-181/FullText.html",
+      "language": "en",
+      "versionInForce": "Consolidated Order current to 2026-11-12, last amended on 2022-10-01. Section 4 is in the wording of SI/92-129, s 1",
+      "versionQuote": "Regulations are current to 2026-11-12 and last amended on 2022-10-01"
+    },
+    "ca-cbsa-d8-2-16": {
+      "id": "ca-cbsa-d8-2-16",
+      "jurisdiction": "CA",
+      "authority": "Canada Border Services Agency (cbsa-asfc.gc.ca), official guidance",
+      "oscola": "Canada Border Services Agency, 'Memorandum D8-2-16: Courier Imports Remission' (15 November 2024)",
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d8/d8-2-16-eng.html",
+      "captureUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d8/d8-2-16-eng.html",
+      "language": "en",
+      "versionInForce": "Memorandum dated Ottawa, 15 November 2024, the current version on the CBSA site when fetched",
+      "versionQuote": "Ottawa, November 15, 2024"
+    },
+    "ca-cbsa-d17-4-0": {
+      "id": "ca-cbsa-d17-4-0",
+      "jurisdiction": "CA",
+      "authority": "Canada Border Services Agency (cbsa-asfc.gc.ca), official guidance",
+      "oscola": "Canada Border Services Agency, 'Memorandum D17-4-0: Courier Low Value Shipment Program' (21 November 2026)",
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d17/d17-4-0-eng.html",
+      "captureUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d17/d17-4-0-eng.html",
+      "language": "en",
+      "versionInForce": "Memorandum dated Ottawa, 21 November 2026, the current version on the CBSA site when fetched",
+      "versionQuote": "Ottawa, November 21, 2026"
+    },
+    "ca-cra-gst-hst-rates": {
+      "id": "ca-cra-gst-hst-rates",
+      "jurisdiction": "CA",
+      "authority": "Canada Revenue Agency (canada.ca), official guidance",
+      "oscola": "Canada Revenue Agency, 'GST/HST calculator (and rates)' (canada.ca, modified 1 April 2025)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html",
+      "captureUrl": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html",
+      "language": "en",
+      "versionInForce": "Page as modified on 1 April 2025 (rates on or after 1 April 2025), the current version when fetched",
+      "versionQuote": "Date modified: 2025-04-01"
     }
   }
 }

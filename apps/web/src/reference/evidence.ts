@@ -1079,8 +1079,8 @@ export function htmlHeadings(html: string): string[] {
  *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
- * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
- *   by the source's jurisdiction.
+ * - National statutes and guidance (ES, PT, GB, IE, CA, …): the forms in pinpoints-national.ts,
+ *   chosen by the source's jurisdiction.
  * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
  * - US Federal Register (GPO text): a page number, `48138`, from "[[Page 48138]]" to the next page.
  * - Web pages: `section ‘Heading’`, from that heading to the next heading of the page (needs the
@@ -1117,7 +1117,9 @@ export function pinpointSpans(
   const tariffSpans = tariffPinpointSpans(text, pinpoint);
   if (tariffSpans !== undefined) return tariffSpans;
   // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
-  const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
+  const national = jurisdiction
+    ? nationalPinpointSpans(text, pinpoint, jurisdiction, html)
+    : undefined;
   if (national !== undefined) return national;
   const cfr = /^s (\d+\.\d+[a-z]?)((?:\([a-z0-9]+\))*)/.exec(pinpoint);
   if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");

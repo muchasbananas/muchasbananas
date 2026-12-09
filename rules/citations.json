@@ -121,16 +121,6 @@
       "verbatimQuote": "The consensus of the ophthalmic community is that the number of eye injuries would be substantially reduced by the use in eyeglasses and sunglasses of impact-resistant lenses.",
       "quoteVerifiedAt": "2026-12-05"
     },
-    "ca-cbsa-courier": {
-      "id": "ca-cbsa-courier",
-      "authority": "Canada Border Services Agency (CBSA)",
-      "law": "Courier Imports Remission Order (CAD 20) & GST/HST/PST",
-      "url": "https://www.cbsa-asfc.gc.ca/import/courier/menu-eng.html",
-      "readDate": "2026-12-05",
-      "method": "official_law",
-      "verbatimQuote": "If the item is worth more than CAN$20, you must pay the applicable duty, the GST or HST, and any PST on the item's full value.",
-      "quoteVerifiedAt": "2026-12-05"
-    },
     "jp-customs-10000": {
       "id": "jp-customs-10000",
       "authority": "Japan Customs",

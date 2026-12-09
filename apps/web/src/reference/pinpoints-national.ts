@@ -6,6 +6,7 @@
  * index or a cross-reference can repeat a heading's words), and a quote passes if any candidate
  * contains it; a stray match can only end a span early, which fails rather than passes.
  */
+import { htmlToVisibleText } from "./evidence.js";
 
 export type Span = readonly [number, number];
 
@@ -210,19 +211,114 @@ function ie(text: string, pinpoint: string): Span[] | null {
   return null;
 }
 
-const NATIONAL: Record<string, (text: string, pinpoint: string) => Span[] | null> = {
+// ---------------------------------------------------------------------------
+// Canada: Justice Laws (consolidated Acts and regulations), CBSA memoranda and canada.ca tables.
+// "s 212.1(2)" → section 212.1, subsection (2); "Sch VII s 7.01" → that section of Schedule VII;
+// "Sch VI Pt II s 9" → section 9 of Part II of Schedule VI; "Sch VIII item 1" → that numbered item;
+// "para 11" → numbered paragraph 11 of a CBSA D-memorandum; `table ‘<caption>’` → the table with
+// that caption (needs the page's HTML). Other forms (`section ‘Heading’`) fall through to the
+// generic resolvers in evidence.ts.
+// ---------------------------------------------------------------------------
+
+/** A provision number heading its text: " 4.1 Subject", " 212.1 (1) In", not "s. 1 Condition". */
+const caHeading = (n: string) =>
+  new RegExp(`(?<=^| )(?<!\\b(?:s|ss|c)\\. )${esc(n)} (?=\\(\\d+(?:\\.\\d+)?\\) [A-Z]|[A-Z])`, "g");
+/** Any provision heading, or the end of the provisions (amendment note, table of contents). */
+const CA_ANY_HEADING =
+  /(?<=^| )(?<!\b(?:s|ss|c)\. )\d+(?:\.\d+)* (?=\(\d+(?:\.\d+)?\) [A-Z]|[A-Z])|\[NOTE: | Table of Contents | Date modified: | PART [IVX]+ (?=[A-Z])|SCHEDULE [IVX]+ \(/;
+const CA_ANY_SUBSECTION = / \(\d+(?:\.\d+)?\) (?=[A-Z])/;
+
+/** The provisions of the page: after Justice Laws' "Go to full page Table of Contents" or the start. */
+function caBody(text: string): Span {
+  const marker = text.indexOf("Go to full page Table of Contents");
+  return [Math.max(0, marker), text.length];
+}
+
+function caProvision(text: string, spans: Span[], n: string, sub?: string): Span[] {
+  const sections = within(text, spans, caHeading(n), CA_ANY_HEADING);
+  if (!sub) return sections;
+  return within(
+    text,
+    sections,
+    new RegExp(`(?<=^| |${esc(n)} )\\(${esc(sub)}\\) (?=[A-Z])`, "g"),
+    CA_ANY_SUBSECTION,
+  );
+}
+
+function caTable(text: string, html: string, caption: string): Span[] | null {
+  const spans: Span[] = [];
+  for (const m of html.matchAll(/<table\b[\s\S]*?<\/table\s*>/gi)) {
+    const cap = /<caption\b[^>]*>([\s\S]*?)<\/caption\s*>/i.exec(m[0]);
+    if (!cap || htmlToVisibleText(cap[1] ?? "") !== caption) continue;
+    const visible = htmlToVisibleText(m[0]);
+    const at = text.indexOf(visible);
+    if (at >= 0) spans.push([at, at + visible.length]);
+  }
+  return spans.length > 0 ? spans : null;
+}
+
+function ca(text: string, pinpoint: string, html?: string): Span[] | null | undefined {
+  const table = /^table ‘([^’]+)’$/.exec(pinpoint);
+  if (table?.[1]) return html === undefined ? null : caTable(text, html, table[1]);
+  const para = /^para (\d+)$/.exec(pinpoint);
+  if (para?.[1]) {
+    return between(
+      text,
+      caBody(text),
+      new RegExp(`(?<=^| )${para[1]}\\. (?=[A-Z])`, "g"),
+      / \d+\. (?=[A-Z])| Date modified: /,
+    );
+  }
+  const prov =
+    /^(?:Sch ([IVX]+) )?(?:Pt ([IVX]+) )?(?:s (\d+(?:\.\d+)*)(?:\((\d+(?:\.\d+)?)\))?(?:\([a-z]\))*|item (\d+))$/.exec(
+      pinpoint,
+    );
+  if (!prov) return pinpoint.startsWith("section ‘") ? undefined : null;
+  const [, sch, part, sec, sub, item] = prov;
+  let spans: Span[] = [caBody(text)];
+  if (sch) {
+    spans = within(
+      text,
+      spans,
+      new RegExp(`SCHEDULE ${sch} \\(`, "g"),
+      /SCHEDULE [IVX]+ \(|\[NOTE: | Table of Contents /,
+    );
+  } else if (part) {
+    return null;
+  }
+  if (part) {
+    spans = within(
+      text,
+      spans,
+      new RegExp(` PART ${part} (?=[A-Z])`, "g"),
+      / PART [IVX]+ (?=[A-Z])|\[NOTE: /,
+    );
+  }
+  const n = sec ?? item;
+  return n ? caProvision(text, spans, n, sub) : null;
+}
+
+const NATIONAL: Record<
+  string,
+  (text: string, pinpoint: string, html?: string) => Span[] | null | undefined
+> = {
   ES: es,
   PT: pt,
   GB: gb,
   IE: ie,
+  CA: ca,
 };
 
-/** Spans for a national pinpoint, or undefined when the jurisdiction has no national forms. */
+/**
+ * Spans for a national pinpoint, or undefined when the jurisdiction has no national forms or its
+ * resolver leaves the form to the generic resolvers.
+ */
 export function nationalPinpointSpans(
   text: string,
   pinpoint: string,
   jurisdiction: string,
+  html?: string,
 ): Span[] | null | undefined {
   const resolve = NATIONAL[jurisdiction];
-  return resolve ? resolve(text, pinpoint) : undefined;
+  return resolve ? resolve(text, pinpoint, html) : undefined;
 }

@@ -1893,19 +1893,18 @@
           "amount": 2000,
           "currency": "CAD",
           "basis": "intrinsic",
-          "citationIds": ["ca-cbsa-courier"]
+          "excludedHsPrefixes": ["2203", "2204", "2205", "2206", "2208", "24", "854340"]
         },
         "vatRelief": {
           "amount": 2000,
           "currency": "CAD",
           "basis": "intrinsic",
-          "citationIds": ["ca-cbsa-courier"]
+          "excludedHsPrefixes": ["2203", "2204", "2205", "2206", "2208", "24", "854340"]
         },
         "simplifiedEntry": {
           "amount": 330000,
           "currency": "CAD",
-          "basis": "intrinsic",
-          "citationIds": ["ca-cbsa-courier"]
+          "basis": "intrinsic"
         }
       },
       "originDeclarationThreshold": null,
@@ -1915,48 +1914,41 @@
           "label": "CBSA Business Number (BN15)",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^\\d{9}RM\\d{4}$",
-          "citationIds": ["ca-cbsa-courier"]
+          "pattern": "^\\d{9}RM\\d{4}$"
         }
       ],
-      "sourceUrl": "https://www.cbsa-asfc.gc.ca/import/courier/menu-eng.html",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/ca",
+      "readDate": "2026-12-09",
       "reducedRates": [
         {
           "ratePct": 13,
           "category": "provincial",
           "label": "Ontario HST (13%)",
-          "scope": "Combined federal GST (5%) + provincial portion (8%) in ON",
-          "appliesToImportGoods": true,
-          "citationIds": ["ca-cbsa-courier"]
+          "scope": "Goods imported by a person resident in Ontario: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+          "appliesToImportGoods": true
+        },
+        {
+          "ratePct": 14,
+          "category": "provincial",
+          "label": "Nova Scotia HST (14%)",
+          "scope": "Goods imported by a person resident in Nova Scotia: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 15,
           "category": "provincial",
-          "label": "Atlantic HST (15%)",
-          "scope": "Combined HST in NB, NL, NS, and PE",
-          "appliesToImportGoods": true,
-          "citationIds": ["ca-cbsa-courier"]
-        },
-        {
-          "ratePct": 14.975,
-          "category": "provincial",
-          "label": "Quebec GST + QST (14.975%)",
-          "scope": "5% federal GST + 9.975% QST in QC (BC/MB/SK levy separate PST)",
-          "appliesToImportGoods": true,
-          "citationIds": ["ca-cbsa-courier"]
+          "label": "HST in New Brunswick, Newfoundland and Labrador, and Prince Edward Island (15%)",
+          "scope": "Goods imported by a person resident in New Brunswick, Newfoundland and Labrador or Prince Edward Island: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 0,
           "category": "zero",
-          "label": "Zero-Rated (0%)",
-          "scope": "Basic groceries, prescription drugs, listed medical devices (including prescription eyewear)",
-          "appliesToImportGoods": true,
-          "citationIds": ["ca-cbsa-courier"]
+          "label": "Zero-rated goods: non-taxable on import (0%)",
+          "scope": "Goods whose supply is zero-rated under Parts I to IV or VIII of Schedule VI to the Excise Tax Act (other than section 3.1 of Part IV), for example eyeglasses or contact lenses supplied under the authority of a prescription, or an assessment record, by a person entitled under provincial law to prescribe them, for the treatment or correction of a defect of vision of the consumer named in it. No GST or HST is payable on their import.",
+          "appliesToImportGoods": true
         }
-      ],
-      "taxNotes": "Federal GST is 5% nationwide; provincial HST/PST/QST depends on the destination province.",
-      "standardRateCitationIds": ["ca-cbsa-courier"]
+      ]
     },
     "JP": {
       "iso2": "JP",
