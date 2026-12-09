@@ -3,6 +3,7 @@
  * verbatim, pinpointed, archived proof from a primary source. See AGENTS.md for the standard.
  */
 import { z } from "zod";
+import { finlexPinpointHtmlSpans } from "./pinpoints-finlex.js";
 import { nationalPinpointSpans } from "./pinpoints-national.js";
 import { GoodsRateRuleSchema, Iso2Schema, IsoDateSchema } from "./schemas.js";
 
@@ -36,6 +37,7 @@ export const EvidenceSourceSchema = z
       "de",
       "he",
       "ro",
+      "fi",
       // Goods-rate pages (rules/goods-rates)
       "es",
       "pt",
@@ -1085,6 +1087,9 @@ export function htmlHeadings(html: string): string[] {
  *   (", amendment note") is ignored; in-paragraph amendment notes (`S_PAR`) lie inside its span.
  * - `… document metadata`: the RIS header above the statute text (validity dates).
  * - `corrigendum, …`: the corrections of an EUR-Lex corrigendum ("On page N, …" up to its ELI).
+ * - Finnish statutes (Finlex), cited in the Finnish form without full stops: `84 §`, `85 a §`,
+ *   `85 § 1 mom`, `85 § 1 mom 6 kohta`, `…, amendment note` and `entry into force, 5.7.2024/462`.
+ *   Needs the page's HTML; former and not-yet-in-force wordings are left out (pinpoints-finlex.ts).
  * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
  *   by the source's jurisdiction.
  * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
@@ -1122,6 +1127,12 @@ export function pinpointSpans(
 ): Span[] | null {
   const tariffSpans = tariffPinpointSpans(text, pinpoint);
   if (tariffSpans !== undefined) return tariffSpans;
+  const finlex = finlexPinpointHtmlSpans(html, pinpoint);
+  if (finlex !== undefined) {
+    if (finlex === null || html === undefined) return null;
+    const chunks = htmlVisibleChunks(html);
+    return finlex.map((s) => htmlSpanToVisibleSpan(chunks, s)).filter((s): s is Span => s !== null);
+  }
   // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
   const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
   if (national !== undefined) return national;

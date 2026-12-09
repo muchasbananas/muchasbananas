@@ -484,52 +484,43 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^FI\\d{8}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^FI\\d{8}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/fi",
+      "readDate": "2026-12-09",
       "reducedRates": [
         {
-          "ratePct": 14,
+          "ratePct": 13.5,
           "category": "reduced",
-          "label": "Reduced (14%)",
-          "scope": "Foodstuffs, animal feed, books, pharmaceuticals, sports/cultural services",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "label": "Reduced (13.5%)",
+          "scope": "Food: food, drink and other substances intended as such for human consumption, their raw materials, and the spices, preservatives, colourings and other additives used in making or preserving them, except live animals, tap water, alcoholic beverages within the meaning of the Alcohol and Alcoholic Beverages Tax Act, tobacco products and poisons; animal feed: feed and compound feed and the raw materials and additives for making them, industrial waste used as animal food, and feed fish; medicinal products within the meaning of the Medicines Act (395/1987); preparations under sections 22 and 22 a of the Medicines Act (traditional herbal and homeopathic preparations requiring registration) that a condition of their registration allows to be sold only from a pharmacy; clinical nutrition products, equivalent products and basic cream, if they qualify for reimbursement under the Health Insurance Act (1224/2004) (the Finnish Tax Administration applies this condition to these products only); menstrual protection, incontinence protection and children's nappies; books on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music; works of art within the meaning of section 79 c of the VAT Act (on import, without the conditions on the seller that apply to other sales).",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 10,
           "category": "reduced",
           "label": "Reduced (10%)",
-          "scope": "Newspapers and periodicals",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Newspapers and periodicals on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music.",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "FR": {
       "iso2": "FR",
