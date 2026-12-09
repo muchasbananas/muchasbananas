@@ -582,6 +582,18 @@
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://static.anaf.ro/static/10/Anaf/legislatie/HG_602_2025.pdf"
     },
+    "se-lag-1994-1551": {
+      "path": "rules/evidence/snapshots/se-lag-1994-1551-4ae5221db26f2c70.html.gz",
+      "sha256": "4ae5221db26f2c7065bf02cb5f6076326331500f017511fb754249704b714c88",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://data.riksdagen.se/dokument/sfs-1994-1551.html"
+    },
+    "se-ml-2023-200": {
+      "path": "rules/evidence/snapshots/se-ml-2023-200-464a99d6a4290dd9.html.gz",
+      "sha256": "464a99d6a4290dd94b4c7d56a29dc6299d119c27ab66c62f8f304f32fcde7530",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://data.riksdagen.se/dokument/sfs-2023-200.html"
+    },
     "us-cfr19-10-151": {
       "path": "rules/evidence/snapshots/us-cfr19-10-151-00cd124576861afc.html.gz",
       "sha256": "00cd124576861afc8e844f827bf541576056c648e34f9aeb73b5dec7cb7802a3",

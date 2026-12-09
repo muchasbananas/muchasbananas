@@ -37,6 +37,7 @@ export const EvidenceSourceSchema = z
       "de",
       "he",
       "ro",
+      "sv",
       "fi",
       // Goods-rate pages (rules/goods-rates)
       "es",

@@ -1565,52 +1565,43 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^SE\\d{12}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^SE\\d{12}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/se",
+      "readDate": "2026-12-09",
       "reducedRates": [
         {
           "ratePct": 12,
           "category": "reduced",
           "label": "Reduced (12%)",
-          "scope": "Foodstuffs, restaurants, hotels",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9 of the VAT Act. From 1 January 2028, also foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer (see the next row for their rate until then).",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 6,
           "category": "reduced",
           "label": "Reduced (6%)",
-          "scope": "Books, newspapers, passenger transport, cultural events",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Imports of: books, brochures, leaflets and similar printed matter, including single sheets; newspapers and periodicals; children's picture, drawing and colouring books; sheet music; maps, including atlases, wall maps and topographical maps (unless chapter 10, sections 20 and 21 provide otherwise, and provided the goods are not wholly or mainly devoted to advertising); programmes and catalogues for the activities referred to in chapter 9, sections 14, 15 or 18, or in chapter 10, section 25, provided they are not wholly or mainly devoted to advertising; cassette newspapers (unless chapter 10, section 24 provides otherwise), and cassettes or any other technical medium reproducing a reading of the content of the printed matter above; goods that make text or other information accessible especially to persons with reading impairments by sign language, braille or another such special method (unless chapter 10, sections 6 and 9 provide otherwise); and, temporarily, foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer. The 6% rate for foodstuffs applies from 1 April 2026 (Lag (2026:118)); that wording ceases to apply on 1 January 2028, when foodstuffs return to 12% (Lag (2026:119)).",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "GB": {
       "iso2": "GB",
