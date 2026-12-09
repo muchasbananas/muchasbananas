@@ -142,9 +142,9 @@ Reviews keep finding the same defects. The tests catch the ones a machine can ch
 
 Agents merge their own pull requests. No human review is required. CI runs only on pushes to main, so it cannot block a pull request; run the checks yourself before you merge.
 
-1. Rebase the branch onto the current main and resolve any conflicts.
+1. Bring the branch up to date with the current main (rebase, or merge main into it) and resolve any conflicts. Merge main into a branch that other branches are built on, so their commits are not rewritten.
 2. Take version numbers that are free after main (checklist item 12) and run `bun run check:versions`.
-3. Run the tests, typecheck, lint and the evidence checks on the rebased branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
+3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
 4. Go through the checklist above.
-5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and rebase the next one onto main after each merge.
+5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and bring the next one up to date with main after each merge.
 6. After the merge, check that the deploy workflow on main passed. If it failed, fix it or revert the merge.
