@@ -1694,6 +1694,18 @@
       "versionInForce": "Revision 23 (2026), current from 10 November 2026",
       "versionQuote": "Harmonized Tariff Schedule of the United States Revision 23 (2026)",
       "screenshot": true
+    },
+    "lt-pvm-istatymas": {
+      "id": "lt-pvm-istatymas",
+      "jurisdiction": "LT",
+      "authority": "Republic of Lithuania — Teisės aktų registras (Register of Legal Acts, e-tar.lt)",
+      "oscola": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas (Law on Value Added Tax of the Republic of Lithuania) of 5 March 2002, No IX-751, Valstybės žinios 2002, No 35-1271, as amended by Law No XV-984 of 4 June 2026 (consolidated version of 1 July 2026)",
+      "url": "https://www.e-tar.lt/portal/lt/legalAct/TAR.ED68997709F5/asr",
+      "captureUrl": "https://www.e-tar.lt/rs/actualedition/TAR.ED68997709F5/SyuwJSCZTS/",
+      "language": "lt",
+      "fetchedVia": "browser",
+      "versionInForce": "Consolidated version in force from 1 July 2026 to 31 December 2026, the version in force when fetched (last amended by Law No XV-984 of 4 June 2026)",
+      "versionQuote": "Suvestinė redakcija nuo 2026-07-01 iki 2026-12-31"
     }
   }
 }
