@@ -1,0 +1,1182 @@
+{
+  "country": "SE",
+  "cards": [
+    {
+      "title": "Standard VAT rate",
+      "claim": "SE.vat.standard.rate"
+    },
+    {
+      "title": "Import VAT base",
+      "claim": "SE.vat.base"
+    },
+    {
+      "title": "Customs territory",
+      "claim": "SE.customs.territory"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "VAT rates on imported goods",
+      "columns": ["Rate", "Category", "Goods covered", "Applies to imports"],
+      "rows": [
+        [
+          "SE.vat.standard.rate",
+          "SE.vat.standard.category",
+          "SE.vat.standard.scope",
+          "SE.vat.standard.import"
+        ],
+        ["SE.vat.r12.rate", "SE.vat.r12.category", "SE.vat.r12.scope", "SE.vat.r12.import"],
+        ["SE.vat.r6.rate", "SE.vat.r6.category", "SE.vat.r6.scope", "SE.vat.r6.import"]
+      ],
+      "notes": ["SE.vat.engineLimitation", "SE.vat.engineBase", "SE.vat.tableScope"]
+    },
+    {
+      "id": "low-value",
+      "title": "Low-value consignments: duty relief, flat duty, VAT relief, simplified entry and fees",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["SE.lv.dutyRelief.name", "SE.lv.dutyRelief.status"],
+        ["SE.lv.flatDuty.name", "SE.lv.flatDuty.status"],
+        ["SE.lv.vatRelief.name", "SE.lv.vatRelief.status"],
+        ["SE.lv.h7.name", "SE.lv.h7.status"],
+        ["SE.lv.fee.name", "SE.lv.fee.status"]
+      ],
+      "notes": []
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        [
+          "SE.buyer.vat.field",
+          "SE.buyer.vat.appliesTo",
+          "SE.buyer.vat.required",
+          "SE.buyer.vat.format"
+        ]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "SE.customs.territory": {
+      "label": "Sweden is part of the EU customs territory, where import duty is based on the Common Customs Tariff.",
+      "display": "EU customs territory — Common Customs Tariff",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": "EU"
+        }
+      ],
+      "mustQuote": [
+        ["The customs territory of the Union shall comprise the following territories"],
+        ["the territory of the Kingdom of Sweden"],
+        ["Common Customs Tariff"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "The customs territory of the Union shall comprise the following territories",
+          "emphasis": [
+            "The customs territory of the Union shall comprise the following territories"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "the territory of the Kingdom of Sweden,",
+          "emphasis": ["the territory of the Kingdom of Sweden"]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 56(1)",
+          "quote": "1. Import and export duty due shall be based on the Common Customs Tariff.",
+          "emphasis": ["based on the Common Customs Tariff"]
+        }
+      ]
+    },
+    "SE.vat.standard.rate": {
+      "label": "Sweden's standard VAT rate is 25%.",
+      "display": "25%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 25
+        }
+      ],
+      "mustQuote": [["25 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        }
+      ]
+    },
+    "SE.vat.standard.category": {
+      "label": "25% is the rate charged under the VAT Act unless one of the rates in sections 4–19 of its rates chapter applies.",
+      "display": "Standard",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.category",
+          "equals": "standard"
+        }
+      ],
+      "mustQuote": [
+        ["Skatt enligt denna lag tas ut med 25 procent"],
+        ["om inte annat följer av 4-19 §§"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        }
+      ]
+    },
+    "SE.vat.standard.scope": {
+      "label": "Taxable imports pay 25% unless a reduced rate below applies; exempt imports pay no import VAT.",
+      "display": "Taxable imports of goods not covered by a reduced rate below. Exempt imports pay no import VAT; exemptions include imports of goods whose corresponding supply in Sweden would be exempt, imports that qualify for exemption under the Act (1994:1551) on exemption from tax on import, and imports made by a taxable person or representative with an identification decision and identification number under the special scheme for distance sales of imported goods (chapter 22, sections 15 and 25, or the corresponding provisions of another EU country), if the number is provided to Swedish Customs no later than when the customs declaration is lodged.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["föremål för mervärdesskatt"],
+        ["import av varor till landet"],
+        ["om inte annat följer av 4-19 §§"],
+        ["Från skatteplikt undantas import av varor"],
+        ["skulle ha varit undantagen från skatteplikt"],
+        ["frihet från skatt enligt lagen (1994:1551)"],
+        ["identifieringsbeslut och identifieringsnummer enligt 1. 22 kap. 15 och 25 §§"],
+        ["motsvarande bestämmelser i ett annat EU-land"],
+        ["tillhandahållits Tullverket senast i samband med att tulldeklarationen lämnas in"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "Enligt denna lag är följande transaktioner föremål för mervärdesskatt:",
+          "emphasis": ["föremål för mervärdesskatt"],
+          "translation": "Under this Act, the following transactions are subject to VAT:"
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "4. import av varor till landet. Lag (2024:942) .",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country. Act (2024:942)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "10 kap. 53 §",
+          "quote": "Från skatteplikt undantas import av varor om motsvarande leverans av varor inom landet skulle ha varit undantagen från skatteplikt enligt denna lag.",
+          "emphasis": [
+            "Från skatteplikt undantas import av varor",
+            "skulle ha varit undantagen från skatteplikt"
+          ],
+          "translation": "The import of goods is exempt from tax if the corresponding supply of goods within the country would have been exempt from tax under this Act."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "10 kap. 54 §",
+          "quote": "Från skatteplikt undantas sådan import av varor som medför frihet från skatt enligt lagen (1994:1551) om frihet från skatt vid import, m.m.",
+          "emphasis": ["Från skatteplikt undantas", "frihet från skatt enligt lagen (1994:1551)"],
+          "translation": "Imports of goods that qualify for exemption from tax under the Act (1994:1551) on exemption from tax on import, etc. are exempt from tax."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "10 kap. 58 §",
+          "quote": "Från skatteplikt undantas import av varor som görs av en beskattningsbar person eller en representant som har ett identifieringsbeslut och identifieringsnummer enligt 1. 22 kap. 15 och 25 §§, eller 2. motsvarande bestämmelser i ett annat EU-land. Första stycket gäller bara om identifieringsnumret har tillhandahållits Tullverket senast i samband med att tulldeklarationen lämnas in.",
+          "emphasis": [
+            "Från skatteplikt undantas import av varor",
+            "identifieringsbeslut och identifieringsnummer enligt 1. 22 kap. 15 och 25 §§",
+            "motsvarande bestämmelser i ett annat EU-land",
+            "tillhandahållits Tullverket senast i samband med att tulldeklarationen lämnas in"
+          ],
+          "translation": "Imports of goods made by a taxable person or a representative that has an identification decision and identification number under 1. chapter 22, sections 15 and 25, or 2. corresponding provisions in another EU country, are exempt from tax. The first paragraph applies only if the identification number has been provided to Swedish Customs no later than when the customs declaration is lodged."
+        }
+      ]
+    },
+    "SE.vat.standard.import": {
+      "label": "Sweden's 25% standard VAT rate applies to taxable imports of goods into Sweden.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [["import av varor till landet"], ["import av varor"], ["25 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "4. import av varor till landet. Lag (2024:942) .",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country. Act (2024:942)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 1 §",
+          "quote": "I detta kapitel finns bestämmelser om tillämpliga skattesatser på leverans av varor, unionsinternt förvärv av varor, tillhandahållande av tjänster och import av varor.",
+          "emphasis": ["tillämpliga skattesatser", "import av varor"],
+          "translation": "This chapter contains provisions on the rates applicable to supplies of goods, intra-Union acquisitions of goods, supplies of services and imports of goods."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        }
+      ]
+    },
+    "SE.vat.base": {
+      "label": "In the general case, the import VAT base is the customs value plus, to the extent not already included, customs duty and other state taxes or charges Swedish Customs collects on import, and incidental costs up to the first place of destination in Sweden or a further known destination in the EU.",
+      "display": "General case: the value of the goods for customs purposes, as determined by Swedish Customs under the Union Customs Code, plus customs duty and other state taxes or charges (other than VAT) that Swedish Customs collects on import, to the extent not already included in that value, plus incidental costs such as commission, packing, transport and insurance costs incurred up to the first place of destination in Sweden, or up to another place of destination in Sweden or in another EU country if that place is known when the chargeable event occurs. Exceptions: goods reimported after outward processing outside the EU (other than repair) are taxed on that base less the base for VAT previously charged on the temporarily exported goods; goods reimported after repair outside the EU are taxed on the consideration for the repair plus customs duty and state taxes or charges collected by reason of the import.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "mustQuote": [
+        ["varans värde för tulländamål"],
+        ["unionstullkodexen"],
+        ["tull och andra statliga skatter eller avgifter"],
+        ["tas ut av Tullverket vid import"],
+        ["inte redan ingår i varans värde"],
+        ["bikostnader som provisions-, emballage-, transport- och försäkringskostnader"],
+        ["fram till första bestämmelseorten här i landet"],
+        ["någon bestämmelseort i ett annat EU-land"],
+        ["passiv förädling"],
+        ["Avdrag ska dock göras"],
+        ["ersättningen för reparationen"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "8 kap. 24 §",
+          "quote": "Beskattningsunderlaget vid import utgörs av varans värde för tulländamål, fastställt av Tullverket, enligt unionstullkodexen.",
+          "emphasis": ["varans värde för tulländamål"],
+          "translation": "The taxable amount on import is the value of the goods for customs purposes, as determined by Swedish Customs (Tullverket) under the Union Customs Code."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "8 kap. 25 §",
+          "quote": "I beskattningsunderlaget ska det även ingå tull och andra statliga skatter eller avgifter, utom skatt enligt denna lag, som 1. tas ut av Tullverket vid import, och 2. inte redan ingår i varans värde.",
+          "emphasis": [
+            "tull och andra statliga skatter eller avgifter, utom skatt enligt denna lag",
+            "tas ut av Tullverket vid import",
+            "inte redan ingår i varans värde"
+          ],
+          "translation": "The taxable amount shall also include customs duty and other state taxes or charges, other than tax under this Act, that 1. are collected by Swedish Customs on import, and 2. are not already included in the value of the goods."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "8 kap. 26 §",
+          "quote": "I beskattningsunderlaget ska det dessutom ingå bikostnader som provisions-, emballage-, transport- och försäkringskostnader som uppkommer fram till första bestämmelseorten här i landet. Om det när den beskattningsgrundande händelsen inträffar är känt att varan ska transporteras till någon annan bestämmelseort här i landet eller till någon bestämmelseort i ett annat EU-land, ska också bikostnaderna fram till den orten ingå i beskattningsunderlaget.",
+          "emphasis": [
+            "bikostnader som provisions-, emballage-, transport- och försäkringskostnader",
+            "fram till första bestämmelseorten här i landet",
+            "någon bestämmelseort i ett annat EU-land"
+          ],
+          "translation": "The taxable amount shall in addition include incidental costs such as commission, packing, transport and insurance costs incurred up to the first place of destination in this country. If, when the chargeable event occurs, it is known that the goods are to be transported to another place of destination in this country or to a place of destination in another EU country, the incidental costs up to that place shall also be included in the taxable amount."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "8 kap. 29 §",
+          "quote": "Vid återimport av sådana varor som exporterats temporärt med användning av tullförfarandet passiv förädling och bearbetats utanför EU på något annat sätt än genom reparation, ska beskattningsunderlaget beräknas på det sätt som anges i 24, 25, 26 och 28 §§. Avdrag ska dock göras för beskattningsunderlaget för mervärdesskatt som tidigare tagits ut i Sverige eller i ett annat EU-land för de temporärt exporterade varorna.",
+          "emphasis": ["återimport", "passiv förädling", "Avdrag ska dock göras"],
+          "translation": "On the reimportation of goods temporarily exported under the outward processing customs procedure and processed outside the EU other than by repair, the taxable amount shall be calculated as set out in sections 24, 25, 26 and 28. A deduction shall however be made for the taxable amount for VAT previously charged in Sweden or in another EU country on the temporarily exported goods."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "8 kap. 31 §",
+          "quote": "Om unionsvaror exporterats för att repareras utanför EU, ska beskattningsunderlaget vid återimport utgöras av ersättningen för reparationen samt tull och statliga skatter eller avgifter, utom skatt enligt denna lag, som tas ut med anledning av importen.",
+          "emphasis": ["repareras utanför EU", "ersättningen för reparationen"],
+          "translation": "Where Union goods have been exported to be repaired outside the EU, the taxable amount on reimportation shall be the consideration for the repair plus customs duty and state taxes or charges, other than tax under this Act, collected by reason of the import."
+        }
+      ]
+    },
+    "SE.vat.r12.rate": {
+      "label": "Imports of works of art, collectors' items and antiques are taxed at 12%.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=12].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["12 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 6 §",
+          "quote": "Skatt tas ut med 12 procent av beskattningsunderlaget för 1. leverans och unionsinternt förvärv av sådana konstverk som avses i 20 kap. 7 § och som inte omfattas av den särskilda ordningen för begagnade varor, konstverk, samlarföremål och antikviteter i 20 kap., och 2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§. Lag (2024:942) .",
+          "emphasis": [
+            "12 procent",
+            "2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§"
+          ],
+          "translation": "Tax is charged at 12 per cent of the taxable amount on 1. supplies and intra-Union acquisitions of works of art as referred to in chapter 20, section 7 that are not covered by the special scheme for second-hand goods, works of art, collectors' items and antiques in chapter 20, and 2. imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9. Act (2024:942)."
+        }
+      ]
+    },
+    "SE.vat.r12.category": {
+      "label": "12% is one of the rates that apply instead of the 25% standard rate under sections 4–19 of the VAT Act's rates chapter.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=12].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [["om inte annat följer av 4-19 §§"], ["12 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 6 §",
+          "quote": "Skatt tas ut med 12 procent av beskattningsunderlaget för 1. leverans och unionsinternt förvärv av sådana konstverk som avses i 20 kap. 7 § och som inte omfattas av den särskilda ordningen för begagnade varor, konstverk, samlarföremål och antikviteter i 20 kap., och 2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§. Lag (2024:942) .",
+          "emphasis": [
+            "12 procent",
+            "2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§"
+          ],
+          "translation": "Tax is charged at 12 per cent of the taxable amount on 1. supplies and intra-Union acquisitions of works of art as referred to in chapter 20, section 7 that are not covered by the special scheme for second-hand goods, works of art, collectors' items and antiques in chapter 20, and 2. imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9. Act (2024:942)."
+        }
+      ]
+    },
+    "SE.vat.r12.scope": {
+      "label": "The 12% rate applies to imports of works of art, collectors' items and antiques, and from 1 January 2028 also to foodstuffs.",
+      "display": "Imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9 of the VAT Act. From 1 January 2028, also foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer (see the next row for their rate until then).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=12].scope",
+          "equals": "Imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9 of the VAT Act. From 1 January 2028, also foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer (see the next row for their rate until then)."
+        }
+      ],
+      "mustQuote": [
+        ["import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§"],
+        ["Träder i kraft I:2028-01-01"],
+        ["import av sådana livsmedel"],
+        ["artikel 2 i EU:s livsmedelsförordning"],
+        ["vatten som avses i artikel 6 i dricksvattendirektivet"],
+        ["spritdrycker, vin och starköl"],
+        ["vatten som tappats på flaskor eller i behållare som är avsedda för försäljning"],
+        ["förordning (EG) nr 178/2002"],
+        ["direktiv (EU) 2020/2184"],
+        ["träder i kraft den 1 januari 2028"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 6 §",
+          "quote": "Skatt tas ut med 12 procent av beskattningsunderlaget för 1. leverans och unionsinternt förvärv av sådana konstverk som avses i 20 kap. 7 § och som inte omfattas av den särskilda ordningen för begagnade varor, konstverk, samlarföremål och antikviteter i 20 kap., och 2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§. Lag (2024:942) .",
+          "emphasis": [
+            "12 procent",
+            "2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§"
+          ],
+          "translation": "Tax is charged at 12 per cent of the taxable amount on 1. supplies and intra-Union acquisitions of works of art as referred to in chapter 20, section 7 that are not covered by the special scheme for second-hand goods, works of art, collectors' items and antiques in chapter 20, and 2. imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9. Act (2024:942)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 3 §",
+          "quote": "/Träder i kraft I:2028-01-01/ Skatt tas ut med 12 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning, med undantag för 1. vatten som avses i artikel 6 i dricksvattendirektivet, och 2. spritdrycker, vin och starköl. Skatt ska dock tas ut med 12 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av vatten som tappats på flaskor eller i behållare som är avsedda för försäljning. Lag (2026:119) .",
+          "emphasis": ["Träder i kraft I:2028-01-01", "12 procent", "import av sådana livsmedel"],
+          "translation": "/Enters into force E:2028-01-01/ Tax is charged at 12 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of foodstuffs as referred to in Article 2 of the EU Food Regulation, except 1. water as referred to in Article 6 of the Drinking Water Directive, and 2. spirits, wine and strong beer. Tax shall however be charged at 12 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of water bottled or in containers intended for sale. Act (2026:119)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "övergångsbestämmelser till SFS 2026:119",
+          "quote": "2026:119 1. Denna lag träder i kraft den 1 januari 2028.",
+          "emphasis": ["träder i kraft den 1 januari 2028"],
+          "translation": "2026:119 1. This Act enters into force on 1 January 2028."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "2 kap. 2 §",
+          "quote": "- dricksvattendirektivet: Europaparlamentets och rådets direktiv (EU) 2020/2184 av den 16 december 2020 om kvaliteten på dricksvatten, i den ursprungliga lydelsen, - EU:s livsmedelsförordning: Europaparlamentets och rådets förordning (EG) nr 178/2002 av den 28 januari 2002 om allmänna principer och krav för livsmedelslagstiftning,",
+          "emphasis": ["direktiv (EU) 2020/2184", "förordning (EG) nr 178/2002"],
+          "translation": "- the Drinking Water Directive: Directive (EU) 2020/2184 of the European Parliament and of the Council of 16 December 2020 on the quality of water intended for human consumption, in its original wording, - the EU Food Regulation: Regulation (EC) No 178/2002 of the European Parliament and of the Council of 28 January 2002 laying down the general principles and requirements of food law,"
+        }
+      ]
+    },
+    "SE.vat.r12.import": {
+      "label": "The 12% rate applies to imports of the goods listed.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=12].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [["2. import av sådana konstverk"], ["12 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 6 §",
+          "quote": "Skatt tas ut med 12 procent av beskattningsunderlaget för 1. leverans och unionsinternt förvärv av sådana konstverk som avses i 20 kap. 7 § och som inte omfattas av den särskilda ordningen för begagnade varor, konstverk, samlarföremål och antikviteter i 20 kap., och 2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§. Lag (2024:942) .",
+          "emphasis": [
+            "12 procent",
+            "2. import av sådana konstverk, samlarföremål och antikviteter som avses i 20 kap. 7-9 §§"
+          ],
+          "translation": "Tax is charged at 12 per cent of the taxable amount on 1. supplies and intra-Union acquisitions of works of art as referred to in chapter 20, section 7 that are not covered by the special scheme for second-hand goods, works of art, collectors' items and antiques in chapter 20, and 2. imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9. Act (2024:942)."
+        }
+      ]
+    },
+    "SE.vat.r6.rate": {
+      "label": "Imports of books, newspapers and similar goods, and temporarily of foodstuffs, are taxed at 6%.",
+      "display": "6%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=6].ratePct",
+          "equals": 6
+        }
+      ],
+      "mustQuote": [["6 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 9 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av 1. böcker, broschyrer, häften och liknande alster, även i form av enstaka blad, 2. tidningar och tidskrifter, 3. bilderböcker, ritböcker och målarböcker för barn, 4. musiknoter, och 5. kartor, inbegripet atlaser, väggkartor och topografiska kartor. Första stycket gäller under förutsättning att annat inte följer av 10 kap. 20 och 21 §§ och under förutsättning att varorna inte helt eller huvudsakligen är ägnade åt reklam.",
+          "emphasis": ["6 procent", "import av"],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of 1. books, brochures, leaflets and similar printed matter, including in the form of single sheets, 2. newspapers and periodicals, 3. children's picture books, drawing books and colouring books, 4. sheet music, and 5. maps, including atlases, wall maps and topographical maps. The first paragraph applies unless chapter 10, sections 20 and 21 provide otherwise and provided that the goods are not wholly or mainly devoted to advertising."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 19 §",
+          "quote": "/Ny beteckning 9 kap. 3 § U:2028-01-01/ Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning, med undantag för 1. vatten som avses i artikel 6 i dricksvattendirektivet, och 2. spritdrycker, vin och starköl. Skatt ska dock tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av vatten som tappats på flaskor eller i behållare som är avsedda för försäljning. Lag (2026:118) .",
+          "emphasis": [
+            "Ny beteckning 9 kap. 3 § U:2028-01-01",
+            "6 procent",
+            "import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning",
+            "Lag (2026:118)"
+          ],
+          "translation": "/New designation chapter 9, section 3 E:2028-01-01/ Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of foodstuffs as referred to in Article 2 of the EU Food Regulation, except 1. water as referred to in Article 6 of the Drinking Water Directive, and 2. spirits, wine and strong beer. Tax shall however be charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of water bottled or in containers intended for sale. Act (2026:118)."
+        }
+      ]
+    },
+    "SE.vat.r6.category": {
+      "label": "6% is one of the rates that apply instead of the 25% standard rate under sections 4–19 of the VAT Act's rates chapter.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=6].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [["om inte annat följer av 4-19 §§"], ["6 procent"]],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§. Lag (2026:118) .",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4–19. Act (2026:118)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 9 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av 1. böcker, broschyrer, häften och liknande alster, även i form av enstaka blad, 2. tidningar och tidskrifter, 3. bilderböcker, ritböcker och målarböcker för barn, 4. musiknoter, och 5. kartor, inbegripet atlaser, väggkartor och topografiska kartor. Första stycket gäller under förutsättning att annat inte följer av 10 kap. 20 och 21 §§ och under förutsättning att varorna inte helt eller huvudsakligen är ägnade åt reklam.",
+          "emphasis": ["6 procent", "import av"],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of 1. books, brochures, leaflets and similar printed matter, including in the form of single sheets, 2. newspapers and periodicals, 3. children's picture books, drawing books and colouring books, 4. sheet music, and 5. maps, including atlases, wall maps and topographical maps. The first paragraph applies unless chapter 10, sections 20 and 21 provide otherwise and provided that the goods are not wholly or mainly devoted to advertising."
+        }
+      ]
+    },
+    "SE.vat.r6.scope": {
+      "label": "The 6% rate applies to imports of books, newspapers, children's books, sheet music, maps, certain programmes and catalogues, cassette newspapers and audio readings, goods making information accessible to persons with reading impairments, and, from 1 April 2026 until foodstuffs return to 12% on 1 January 2028, foodstuffs.",
+      "display": "Imports of: books, brochures, leaflets and similar printed matter, including single sheets; newspapers and periodicals; children's picture, drawing and colouring books; sheet music; maps, including atlases, wall maps and topographical maps (unless chapter 10, sections 20 and 21 provide otherwise, and provided the goods are not wholly or mainly devoted to advertising); programmes and catalogues for the activities referred to in chapter 9, sections 14, 15 or 18, or in chapter 10, section 25, provided they are not wholly or mainly devoted to advertising; cassette newspapers (unless chapter 10, section 24 provides otherwise), and cassettes or any other technical medium reproducing a reading of the content of the printed matter above; goods that make text or other information accessible especially to persons with reading impairments by sign language, braille or another such special method (unless chapter 10, sections 6 and 9 provide otherwise); and, temporarily, foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer. The 6% rate for foodstuffs applies from 1 April 2026 (Lag (2026:118)); that wording ceases to apply on 1 January 2028, when foodstuffs return to 12% (Lag (2026:119)).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=6].scope",
+          "equals": "Imports of: books, brochures, leaflets and similar printed matter, including single sheets; newspapers and periodicals; children's picture, drawing and colouring books; sheet music; maps, including atlases, wall maps and topographical maps (unless chapter 10, sections 20 and 21 provide otherwise, and provided the goods are not wholly or mainly devoted to advertising); programmes and catalogues for the activities referred to in chapter 9, sections 14, 15 or 18, or in chapter 10, section 25, provided they are not wholly or mainly devoted to advertising; cassette newspapers (unless chapter 10, section 24 provides otherwise), and cassettes or any other technical medium reproducing a reading of the content of the printed matter above; goods that make text or other information accessible especially to persons with reading impairments by sign language, braille or another such special method (unless chapter 10, sections 6 and 9 provide otherwise); and, temporarily, foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer. The 6% rate for foodstuffs applies from 1 April 2026 (Lag (2026:118)); that wording ceases to apply on 1 January 2028, when foodstuffs return to 12% (Lag (2026:119))."
+        }
+      ],
+      "mustQuote": [
+        ["1. böcker, broschyrer, häften och liknande alster, även i form av enstaka blad"],
+        ["2. tidningar och tidskrifter"],
+        ["3. bilderböcker, ritböcker och målarböcker för barn"],
+        ["4. musiknoter"],
+        ["5. kartor, inbegripet atlaser, väggkartor och topografiska kartor"],
+        ["10 kap. 20 och 21 §§"],
+        ["helt eller huvudsakligen är ägnade åt reklam"],
+        ["import av program och kataloger för verksamhet som avses i 14, 15 eller 18 §"],
+        ["import av program och kataloger för verksamhet som avses i 10 kap. 25 §"],
+        ["import av kassettidningar, om inte annat följer av 10 kap. 24 §"],
+        [
+          "import av kassetter eller något annat tekniskt medium som återger en uppläsning av innehållet i en vara som omfattas av 9 §"
+        ],
+        ["teckenspråk, punktskrift eller annan sådan särskild metod"],
+        ["personer med läsnedsättning, om inte annat följer av 10 kap. 6 och 9 §§"],
+        ["Ny beteckning 9 kap. 3 § U:2028-01-01"],
+        ["import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning"],
+        ["vatten som avses i artikel 6 i dricksvattendirektivet"],
+        ["spritdrycker, vin och starköl"],
+        ["vatten som tappats på flaskor eller i behållare som är avsedda för försäljning"],
+        ["förordning (EG) nr 178/2002"],
+        ["direktiv (EU) 2020/2184"],
+        ["träder i kraft den 1 april 2026"],
+        ["träder i kraft den 1 januari 2028"],
+        ["Träder i kraft I:2028-01-01"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 9 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av 1. böcker, broschyrer, häften och liknande alster, även i form av enstaka blad, 2. tidningar och tidskrifter, 3. bilderböcker, ritböcker och målarböcker för barn, 4. musiknoter, och 5. kartor, inbegripet atlaser, väggkartor och topografiska kartor. Första stycket gäller under förutsättning att annat inte följer av 10 kap. 20 och 21 §§ och under förutsättning att varorna inte helt eller huvudsakligen är ägnade åt reklam.",
+          "emphasis": ["6 procent", "import av"],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of 1. books, brochures, leaflets and similar printed matter, including in the form of single sheets, 2. newspapers and periodicals, 3. children's picture books, drawing books and colouring books, 4. sheet music, and 5. maps, including atlases, wall maps and topographical maps. The first paragraph applies unless chapter 10, sections 20 and 21 provide otherwise and provided that the goods are not wholly or mainly devoted to advertising."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 10 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för 1. leverans, unionsinternt förvärv och import av program och kataloger för verksamhet som avses i 14, 15 eller 18 §, och 2. annan leverans än för egen verksamhet, unionsinternt förvärv och import av program och kataloger för verksamhet som avses i 10 kap. 25 §. Första stycket gäller under förutsättning att programmen och katalogerna inte helt eller huvudsakligen är ägnade åt reklam.",
+          "emphasis": ["6 procent", "import av program och kataloger"],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on 1. supplies, intra-Union acquisitions and imports of programmes and catalogues for activities referred to in sections 14, 15 or 18, and 2. supplies other than for the supplier's own activities, intra-Union acquisitions and imports of programmes and catalogues for activities referred to in chapter 10, section 25. The first paragraph applies provided that the programmes and catalogues are not wholly or mainly devoted to advertising."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 11 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för 1. tillhandahållande av radiotidningar om inte annat följer av 10 kap. 24 §, 2. leverans, unionsinternt förvärv och import av kassettidningar, om inte annat följer av 10 kap. 24 §, och 3. leverans, unionsinternt förvärv och import av kassetter eller något annat tekniskt medium som återger en uppläsning av innehållet i en vara som omfattas av 9 §.",
+          "emphasis": [
+            "6 procent",
+            "import av kassettidningar",
+            "import av kassetter eller något annat tekniskt medium"
+          ],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on 1. the supply of radio newspapers unless chapter 10, section 24 provides otherwise, 2. supplies, intra-Union acquisitions and imports of cassette newspapers, unless chapter 10, section 24 provides otherwise, and 3. supplies, intra-Union acquisitions and imports of cassettes or any other technical medium reproducing a reading of the content of goods covered by section 9."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 12 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av varor som genom teckenspråk, punktskrift eller annan sådan särskild metod gör skrift eller annan information tillgänglig särskilt för personer med läsnedsättning, om inte annat följer av 10 kap. 6 och 9 §§.",
+          "emphasis": [
+            "6 procent",
+            "import av varor som genom teckenspråk, punktskrift eller annan sådan särskild metod"
+          ],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of goods that, by sign language, braille or another such special method, make text or other information accessible especially to persons with reading impairments, unless chapter 10, sections 6 and 9 provide otherwise."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 19 §",
+          "quote": "/Ny beteckning 9 kap. 3 § U:2028-01-01/ Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning, med undantag för 1. vatten som avses i artikel 6 i dricksvattendirektivet, och 2. spritdrycker, vin och starköl. Skatt ska dock tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av vatten som tappats på flaskor eller i behållare som är avsedda för försäljning. Lag (2026:118) .",
+          "emphasis": [
+            "Ny beteckning 9 kap. 3 § U:2028-01-01",
+            "6 procent",
+            "import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning",
+            "Lag (2026:118)"
+          ],
+          "translation": "/New designation chapter 9, section 3 E:2028-01-01/ Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of foodstuffs as referred to in Article 2 of the EU Food Regulation, except 1. water as referred to in Article 6 of the Drinking Water Directive, and 2. spirits, wine and strong beer. Tax shall however be charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of water bottled or in containers intended for sale. Act (2026:118)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "övergångsbestämmelser till SFS 2026:118",
+          "quote": "2026:118 1. Denna lag träder i kraft den 1 april 2026.",
+          "emphasis": ["träder i kraft den 1 april 2026"],
+          "translation": "2026:118 1. This Act enters into force on 1 April 2026."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 3 §",
+          "quote": "/Träder i kraft I:2028-01-01/ Skatt tas ut med 12 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning, med undantag för 1. vatten som avses i artikel 6 i dricksvattendirektivet, och 2. spritdrycker, vin och starköl. Skatt ska dock tas ut med 12 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av vatten som tappats på flaskor eller i behållare som är avsedda för försäljning. Lag (2026:119) .",
+          "emphasis": ["Träder i kraft I:2028-01-01", "12 procent", "import av sådana livsmedel"],
+          "translation": "/Enters into force E:2028-01-01/ Tax is charged at 12 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of foodstuffs as referred to in Article 2 of the EU Food Regulation, except 1. water as referred to in Article 6 of the Drinking Water Directive, and 2. spirits, wine and strong beer. Tax shall however be charged at 12 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of water bottled or in containers intended for sale. Act (2026:119)."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "övergångsbestämmelser till SFS 2026:119",
+          "quote": "2026:119 1. Denna lag träder i kraft den 1 januari 2028.",
+          "emphasis": ["träder i kraft den 1 januari 2028"],
+          "translation": "2026:119 1. This Act enters into force on 1 January 2028."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "2 kap. 2 §",
+          "quote": "- dricksvattendirektivet: Europaparlamentets och rådets direktiv (EU) 2020/2184 av den 16 december 2020 om kvaliteten på dricksvatten, i den ursprungliga lydelsen, - EU:s livsmedelsförordning: Europaparlamentets och rådets förordning (EG) nr 178/2002 av den 28 januari 2002 om allmänna principer och krav för livsmedelslagstiftning,",
+          "emphasis": ["direktiv (EU) 2020/2184", "förordning (EG) nr 178/2002"],
+          "translation": "- the Drinking Water Directive: Directive (EU) 2020/2184 of the European Parliament and of the Council of 16 December 2020 on the quality of water intended for human consumption, in its original wording, - the EU Food Regulation: Regulation (EC) No 178/2002 of the European Parliament and of the Council of 28 January 2002 laying down the general principles and requirements of food law,"
+        }
+      ]
+    },
+    "SE.vat.r6.import": {
+      "label": "The 6% rate applies to imports of the goods listed.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=6].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["leverans, unionsinternt förvärv och import av 1. böcker"],
+        ["import av sådana livsmedel"],
+        ["6 procent"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 9 §",
+          "quote": "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av 1. böcker, broschyrer, häften och liknande alster, även i form av enstaka blad, 2. tidningar och tidskrifter, 3. bilderböcker, ritböcker och målarböcker för barn, 4. musiknoter, och 5. kartor, inbegripet atlaser, väggkartor och topografiska kartor. Första stycket gäller under förutsättning att annat inte följer av 10 kap. 20 och 21 §§ och under förutsättning att varorna inte helt eller huvudsakligen är ägnade åt reklam.",
+          "emphasis": ["6 procent", "import av"],
+          "translation": "Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of 1. books, brochures, leaflets and similar printed matter, including in the form of single sheets, 2. newspapers and periodicals, 3. children's picture books, drawing books and colouring books, 4. sheet music, and 5. maps, including atlases, wall maps and topographical maps. The first paragraph applies unless chapter 10, sections 20 and 21 provide otherwise and provided that the goods are not wholly or mainly devoted to advertising."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "9 kap. 19 §",
+          "quote": "/Ny beteckning 9 kap. 3 § U:2028-01-01/ Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning, med undantag för 1. vatten som avses i artikel 6 i dricksvattendirektivet, och 2. spritdrycker, vin och starköl. Skatt ska dock tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av vatten som tappats på flaskor eller i behållare som är avsedda för försäljning. Lag (2026:118) .",
+          "emphasis": [
+            "Ny beteckning 9 kap. 3 § U:2028-01-01",
+            "6 procent",
+            "import av sådana livsmedel som avses i artikel 2 i EU:s livsmedelsförordning",
+            "Lag (2026:118)"
+          ],
+          "translation": "/New designation chapter 9, section 3 E:2028-01-01/ Tax is charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of foodstuffs as referred to in Article 2 of the EU Food Regulation, except 1. water as referred to in Article 6 of the Drinking Water Directive, and 2. spirits, wine and strong beer. Tax shall however be charged at 6 per cent of the taxable amount on supplies, intra-Union acquisitions and imports of water bottled or in containers intended for sale. Act (2026:118)."
+        }
+      ]
+    },
+    "SE.vat.tableScope": {
+      "label": "This table lists only rates that can apply to imported goods.",
+      "display": "Rates that apply only to services or domestic supplies are not listed.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page: it covers imports of goods."
+    },
+    "SE.vat.engineLimitation": {
+      "label": "The Muchas Bananas quote API applies Sweden's 25% standard rate and does not yet apply the 12% or 6% rates or import VAT exemptions.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies the 25% standard rate to every imported line unless a product vertical sets another rate (for IOSS shipments it estimates 25% VAT on the sale instead of import VAT). It does not yet map goods to the 12% or 6% rates above or apply import VAT exemptions, so its VAT estimate for those goods is too high.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "SE.vat.engineBase": {
+      "label": "Our quote API computes Swedish import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "SE.lv.dutyRelief.name": {
+      "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",
+      "display": "Customs duty relief for consignments of negligible value (intrinsic value up to €150) dispatched direct from a third country, except alcoholic products, perfumes and toilet waters, and tobacco",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["dispatched direct from a third country"],
+        ["admitted free of import duties"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(1)",
+          "quote": "1. Subject to Article 24, any consignments made up of goods of negligible value dispatched direct from a third country to a consignee in the Community shall be admitted free of import duties.",
+          "emphasis": [
+            "Subject to Article 24",
+            "dispatched direct from a third country",
+            "admitted free of import duties"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(2)",
+          "quote": "2. For the purposes of paragraph 1, ‘goods of negligible value’ means goods the intrinsic value of which does not exceed a total of EUR 150 per consignment.",
+          "emphasis": ["intrinsic value", "EUR 150"]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 24",
+          "quote": "Article 24 The relief shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "shall not apply",
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        }
+      ]
+    },
+    "SE.lv.dutyRelief.status": {
+      "label": "The EUR 150 customs duty relief was deleted with effect from 1 July 2026.",
+      "display": "Abolished from 1 July 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.effectiveTo",
+          "equals": "2026-06-30"
+        }
+      ],
+      "mustQuote": [
+        ["is deleted"],
+        ["1 July 2026"],
+        ["instead of the relief eliminated pursuant to Article 1"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 1",
+          "quote": "Article 1 Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted.",
+          "emphasis": ["is deleted"]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 4",
+          "quote": "It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "SE.lv.flatDuty.name": {
+      "label": "A temporary flat customs duty applies to consignments with an intrinsic value up to EUR 150 where the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or the goods are in a qualifying postal consignment sold in distance sales of imported goods.",
+      "display": "Temporary flat customs duty on consignments with an intrinsic value up to €150 that are either VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC (IOSS) or in a postal consignment sold in distance sales",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.maxIntrinsicValue.amount",
+          "equals": 15000
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "goods which benefit from preferential measures"
+          ]
+        }
+      ]
+    },
+    "SE.lv.flatDuty.status": {
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028 where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to EUR 150, excluding imports VAT-exempt under Article 143(1)(ca) and goods benefiting from preferential measures, including customs union agreements). An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028, where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to €150, excluding Article 143(1)(ca) VAT-exempt imports and goods benefiting from preferential measures, including those in customs union agreements). An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.perItemDuty.amount",
+          "equals": 300
+        },
+        {
+          "path": "tariffs.EU.lowValuePolicy.effectiveFrom",
+          "equals": "2026-07-01"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 3 per item"],
+        ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"],
+        ["goods which benefit from preferential measures"],
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
+          "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
+        }
+      ]
+    },
+    "SE.lv.h7.name": {
+      "label": "A simplified customs declaration (H7 dataset) is available for some low-value consignments.",
+      "display": "Simplified customs declaration (H7 dataset)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["column H7"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        }
+      ]
+    },
+    "SE.lv.h7.status": {
+      "label": "From 1 July 2026, the H7 declaration may be used for goods in consignments with an intrinsic value up to EUR 150 sold in distance sales, if the goods are not subject to prohibitions and restrictions.",
+      "display": "Consignments with an intrinsic value up to €150 sold in distance sales, if not subject to prohibitions and restrictions (from 1 July 2026)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.simplifiedEntry.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.simplifiedEntry.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [["EUR 150"], ["not subject to prohibitions and restrictions"], ["1 July 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 2(2)",
+          "quote": "2. It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "SE.lv.fee.name": {
+      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales. Absence claim: neither the fee provision nor the definition of distance sales sets a value limit, and both already apply under the entry-into-force article.",
+      "display": "Union handling fee on goods sold in distance sales (no value limit)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Union handling fee of a fixed amount per item"],
+        ["sold in distance sales"],
+        ["‘distance sales’ means distance sales of goods imported from third countries"],
+        ["Article 5, points (15)"],
+        ["Article 20(2) shall apply from 10 days after the entry into force of the delegated act"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 20(2)",
+          "quote": "2. By way of derogation from paragraph 1, customs authorities shall collect a Union handling fee of a fixed amount per item for the services to be rendered for handling a request for placing goods under the release for free circulation procedure where those goods are sold in distance sales.",
+          "emphasis": ["Union handling fee of a fixed amount per item", "sold in distance sales"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 5(15)",
+          "quote": "(15) ‘distance sales’ means distance sales of goods imported from third countries or third territories as defined in Article 14(4), point (2), of Directive 2006/112/EC;",
+          "emphasis": [
+            "‘distance sales’ means distance sales of goods imported from third countries"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(3)",
+          "quote": "3. By way of derogation from paragraph 2 of this Article, the following provisions shall apply from the day of entry into force of this Regulation: (a) Article 5, points (15), (16), (44) and (78);",
+          "emphasis": ["Article 5, points (15)"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(4)",
+          "quote": "4. By way of derogation from paragraph 2 of this Article, Article 20(2) shall apply from 10 days after the entry into force of the delegated act adopted pursuant to Article 20(10).",
+          "emphasis": [
+            "Article 20(2) shall apply from 10 days after the entry into force of the delegated act"
+          ]
+        }
+      ]
+    },
+    "SE.lv.fee.status": {
+      "label": "The Union handling fee is EUR 2 per item from 1 November 2026.",
+      "display": "€2 per item from 1 November 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.handlingFeePolicy.perItemFee.amount",
+          "equals": 200
+        },
+        {
+          "path": "tariffs.EU.handlingFeePolicy.effectiveFrom",
+          "equals": "2026-11-01"
+        }
+      ],
+      "mustQuote": [["EUR 2 per item"], ["1 November 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 1",
+          "quote": "The amount of the Union handling fee laid down in Article 20(2) of Regulation (EU) 2026/2108 shall be EUR 2 per item.",
+          "emphasis": ["EUR 2 per item"]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 2",
+          "quote": "It shall apply from 1 November 2026.",
+          "emphasis": ["1 November 2026"]
+        }
+      ]
+    },
+    "SE.lv.vatRelief.name": {
+      "label": "EU law exempted from import VAT goods of a total value up to EUR 10 and let Member States extend the exemption up to EUR 22, except alcoholic products, perfumes and toilet waters, and tobacco; that Title of the Directive was deleted with effect from 1 July 2021.",
+      "display": "EU import VAT exemption for goods of a total value up to €10, or up to €22 where a Member State chose (except alcoholic products, perfumes and toilet waters, and tobacco)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["not exceeding EUR 10 shall be exempt"],
+        ["Member States may grant exemption"],
+        ["not exceeding EUR 22"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"],
+        ["With effect from 1 July 2021"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 23",
+          "quote": "Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
+          "emphasis": [
+            "not exceeding EUR 10 shall be exempt",
+            "Member States may grant exemption",
+            "not exceeding EUR 22"
+          ]
+        },
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 24",
+          "quote": "Article 24 Exemption shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        },
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        }
+      ]
+    },
+    "SE.lv.vatRelief.status": {
+      "label": "There is no low-value import VAT exemption in Sweden: the EU provision for it was deleted with effect from 1 July 2021, and Swedish law excludes consignments of negligible value from its import tax exemption. Other import VAT exemptions still apply.",
+      "display": "None. Title IV of Directive 2009/132/EC, which provided for it, was deleted with effect from 1 July 2021. Swedish law grants no exemption from tax on import for consignments of negligible value under Article 23 of Regulation (EC) No 1186/2009, in the wording of Lag (2020:1163), in force from 1 July 2021. Other exemptions still apply (see the standard-rate row above).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief",
+          "equals": null
+        }
+      ],
+      "mustQuote": [
+        ["1 July 2021"],
+        ["is deleted"],
+        ["föreligger inte"],
+        ["försändelser av ringa värde enligt artikel 23 i rådets förordning (EG) nr 1186/2009"],
+        ["Lag (2020:1163)"],
+        ["träder i kraft den 1 juli 2021"],
+        ["frihet från skatt enligt lagen (1994:1551)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        },
+        {
+          "sourceId": "se-lag-1994-1551",
+          "pinpoint": "2 kap. 3 §",
+          "quote": "Rätt till frihet från skatt vid import enligt 2 § föreligger inte om den importerade varan utgörs av",
+          "emphasis": ["Rätt till frihet från skatt vid import enligt 2 § föreligger inte"],
+          "translation": "There is no right to exemption from tax on import under section 2 where the imported goods consist of"
+        },
+        {
+          "sourceId": "se-lag-1994-1551",
+          "pinpoint": "2 kap. 3 §",
+          "quote": "6. försändelser av ringa värde enligt artikel 23 i rådets förordning (EG) nr 1186/2009 av den 16 november 2009 om upprättandet av ett gemenskapssystem för tullbefrielse (kodifierad version). Lag (2020:1163) .",
+          "emphasis": [
+            "försändelser av ringa värde enligt artikel 23 i rådets förordning (EG) nr 1186/2009",
+            "Lag (2020:1163)"
+          ],
+          "translation": "6. consignments of negligible value under Article 23 of Council Regulation (EC) No 1186/2009 of 16 November 2009 setting up a Community system of reliefs from customs duty (codified version). Act (2020:1163)."
+        },
+        {
+          "sourceId": "se-lag-1994-1551",
+          "pinpoint": "övergångsbestämmelser till SFS 2020:1163",
+          "quote": "2020:1163 1. Denna lag träder i kraft den 1 juli 2021.",
+          "emphasis": ["träder i kraft den 1 juli 2021"],
+          "translation": "2020:1163 1. This Act enters into force on 1 July 2021."
+        },
+        {
+          "sourceId": "se-ml-2023-200",
+          "pinpoint": "10 kap. 54 §",
+          "quote": "Från skatteplikt undantas sådan import av varor som medför frihet från skatt enligt lagen (1994:1551) om frihet från skatt vid import, m.m.",
+          "emphasis": ["Från skatteplikt undantas", "frihet från skatt enligt lagen (1994:1551)"],
+          "translation": "Imports of goods that qualify for exemption from tax under the Act (1994:1551) on exemption from tax on import, etc. are exempt from tax."
+        }
+      ]
+    },
+    "SE.buyer.vat.field": {
+      "label": "We ask B2B buyers for their EU VAT identification number.",
+      "display": "EU VAT ID (vat_number)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].label",
+          "equals": "EU VAT ID"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "SE.buyer.vat.appliesTo": {
+      "label": "We ask for the EU VAT ID from business buyers only.",
+      "display": "B2B",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].appliesTo",
+          "equals": "B2B"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "SE.buyer.vat.required": {
+      "label": "The EU VAT ID is optional at our checkout.",
+      "display": "Optional",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].required",
+          "equals": false
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "SE.buyer.vat.format": {
+      "label": "Our checkout and API accept the EU VAT ID only in the format \"SE\" followed by 12 digits.",
+      "display": "\"SE\" followed by 12 digits (pattern ^SE\\d{12}$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].pattern",
+          "equals": "^SE\\d{12}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "overlayValue": null,
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts."
+    }
+  ]
+}

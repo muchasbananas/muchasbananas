@@ -11,6 +11,7 @@ import ieClaims from "../../../../rules/evidence/claims/IE.json" with { type: "j
 import ilClaims from "../../../../rules/evidence/claims/IL.json" with { type: "json" };
 import ltClaims from "../../../../rules/evidence/claims/LT.json" with { type: "json" };
 import roClaims from "../../../../rules/evidence/claims/RO.json" with { type: "json" };
+import seClaims from "../../../../rules/evidence/claims/SE.json" with { type: "json" };
 import usFdaEyewearGuide from "../../../../rules/evidence/guides/us-fda-eyewear.json" with {
   type: "json",
 };
@@ -41,7 +42,7 @@ const SITE = "https://muchasbananas.com";
 
 /** Every file in rules/evidence/claims must be listed here (checked in test/evidence.test.ts). */
 export const COUNTRY_EVIDENCE: Record<string, CountryEvidence> = Object.fromEntries(
-  [atClaims, fiClaims, ieClaims, ilClaims, ltClaims, roClaims].map((json) => {
+  [atClaims, fiClaims, ieClaims, ilClaims, ltClaims, roClaims, seClaims].map((json) => {
     const doc = CountryEvidenceSchema.parse(json);
     return [doc.country, doc];
   }),

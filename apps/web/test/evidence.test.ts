@@ -345,6 +345,21 @@ const ROMANIAN_MONTHS = [
   "decembrie",
 ];
 
+const SWEDISH_MONTHS = [
+  "januari",
+  "februari",
+  "mars",
+  "april",
+  "maj",
+  "juni",
+  "juli",
+  "augusti",
+  "september",
+  "oktober",
+  "november",
+  "december",
+];
+
 /** Finnish months in the partitive, as statutes print dates ("1 päivänä syyskuuta 2024"). */
 const FINNISH_MONTHS = [
   "tammikuuta",
@@ -430,7 +445,8 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
   const german = `(?:${GERMAN_MONTHS[m] ?? "\u0000"})`;
   const hebrew = `ב?(?:${HEBREW_MONTHS[m] ?? "\u0000"})`;
   const romanian = `(?:${ROMANIAN_MONTHS[m] ?? "\u0000"})`;
-  const month = `(?:${name}|${abbr}|${german}|${hebrew}|${romanian})`;
+  const swedish = `(?:${SWEDISH_MONTHS[m] ?? "\u0000"})`;
+  const month = `(?:${name}|${abbr}|${german}|${hebrew}|${romanian}|${swedish})`;
   const mo = `0?${m + 1}`;
   const mm = String(m + 1).padStart(2, "0");
   if (d === null) {
@@ -1162,6 +1178,81 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(scope("IE.vat.r13_5.scope")).not.toMatch(/newspaper|e-book|electricity/i);
   });
 
+  it("locates Swedish quotes in the chapter and section their pinpoint names", () => {
+    const at = (id: string, pinpoint: string, quote: string) =>
+      quoteInPinpoint(visibleSnapshot(id), pinpoint, quote, undefined, "SE");
+    const food =
+      "Skatt tas ut med 6 procent av beskattningsunderlaget för leverans, unionsinternt förvärv och import av sådana livsmedel";
+    expect(at("se-ml-2023-200", "9 kap. 19 §", food)).toBe(true);
+    // The neighbouring section, the same section number in another chapter, and the future
+    // wording (9 kap. 3 §, 12% from 2028) do not contain it.
+    expect(at("se-ml-2023-200", "9 kap. 18 §", food)).toBe(false);
+    expect(at("se-ml-2023-200", "10 kap. 19 §", food)).toBe(false);
+    expect(at("se-ml-2023-200", "9 kap. 3 §", food)).toBe(false);
+    // A cross-reference ("enligt 10 kap. 28 §") does not open a section.
+    expect(
+      at(
+        "se-ml-2023-200",
+        "10 kap. 28 §",
+        "som inte undantas från skatteplikt enligt 10 kap. 29 §",
+      ),
+    ).toBe(false);
+    // Transitional provisions resolve to the amending act they name only.
+    const april = "Denna lag träder i kraft den 1 april 2026.";
+    expect(at("se-ml-2023-200", "övergångsbestämmelser till SFS 2026:118", april)).toBe(true);
+    expect(at("se-ml-2023-200", "övergångsbestämmelser till SFS 2026:119", april)).toBe(false);
+    expect(at("se-lag-1994-1551", "2 kap. 3 §", "6. försändelser av ringa värde")).toBe(true);
+    expect(at("se-lag-1994-1551", "2 kap. 5 §", "6. försändelser av ringa värde")).toBe(false);
+    // Unknown chapters and malformed pinpoints fail closed.
+    expect(at("se-ml-2023-200", "99 kap. 1 §", food)).toBe(null);
+    expect(at("se-ml-2023-200", "9 kap. 19", food)).toBe(null);
+    expect(at("se-ml-2023-200", "ch 9 s 19", food)).toBe(null);
+  });
+
+  it("rejects Sweden's former 12% food rate in the data or on the page", () => {
+    const doc = countries.find((c) => c.country === "SE");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const se = overlay.countries.SE;
+    const shownProblems = (id: string, from: string, to: string) => {
+      const claim = doc.claims[id] as Claim;
+      expect(claim.display, id).toContain(from);
+      const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+      return unquotedNumbers(`${claim.label} ${claim.display.replace(from, to)}`, quotes);
+    };
+    expect(shownProblems("SE.vat.r6.scope", "1 April 2026", "1 April 2027")).toEqual([
+      "1 April 2027",
+    ]);
+    expect(shownProblems("SE.vat.r6.scope", "1 January 2028", "1 January 2029")).toEqual([
+      "1 January 2029",
+    ]);
+    expect(shownProblems("SE.vat.r6.rate", "6%", "12%")).toEqual(["12%"]);
+    // The audit's finding: foodstuffs listed under 12% today. The 12% scope names them only from
+    // 1 January 2028, and the old scope breaks the claims bound to it.
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    expect(brokenClaims(se)).toEqual([]);
+    const [r12, r6] = se.reducedRates;
+    expect(
+      brokenClaims({
+        ...se,
+        reducedRates: [
+          { ...r12, scope: "Foodstuffs, restaurants, hotels" },
+          { ...r6, scope: "Books, newspapers, passenger transport, cultural events" },
+        ],
+      }),
+    ).toEqual(["SE.vat.r12.scope", "SE.vat.r6.scope"]);
+  });
+
   it("locates Finnish quotes in the section, subsection and item their pinpoint names, in the wording in force", () => {
     const avl = "fi-avl";
     const reduced = "maahantuonnista suoritettava vero on 13,5 prosenttia veron perusteesta:";
@@ -1724,6 +1815,18 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["RO.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
             ["RO.lv.vatRelief.status", "None.", "Up to €22."],
             ["RO.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+          ],
+          SE: [
+            ["SE.vat.r6.import", "Yes", "No"],
+            ["SE.vat.r12.import", "Yes", "No"],
+            ["SE.vat.r6.category", "Reduced", "Standard"],
+            ["SE.vat.standard.category", "Standard", "Reduced"],
+            ["SE.vat.standard.import", "Yes", "No"],
+            ["SE.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["SE.buyer.vat.required", "Optional", "Required by law"],
+            ["SE.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["SE.lv.vatRelief.status", "None.", "Up to €22."],
+            ["SE.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
           "ES:goods": [
             [
