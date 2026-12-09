@@ -564,6 +564,12 @@
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
     },
+    "lt-pvm-istatymas": {
+      "path": "rules/evidence/snapshots/lt-pvm-istatymas-5ae90000e38add71.html.gz",
+      "sha256": "5ae90000e38add71c40ba36e683d279cf43d39381c8f1f1b4c95e567b418252a",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.e-tar.lt/rs/actualedition/TAR.ED68997709F5/SyuwJSCZTS/"
+    },
     "pt-civa-18": {
       "path": "rules/evidence/snapshots/pt-civa-18-e273b8b2ecdc5c2f.html.gz",
       "sha256": "e273b8b2ecdc5c2f0a42361d934362ac7b42e8343a0447be7b37993ed9f4fa84",

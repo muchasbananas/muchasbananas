@@ -238,8 +238,54 @@ function ie(text: string, pinpoint: string): Span[] | null {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Lithuania: consolidated text in the Register of Legal Acts (e-tar.lt), cited in the Lithuanian
+// form "19 str. 4 d. 3 p." (article 19, paragraph 4, point 3); "34^1 str." is article 34¹. The
+// visible text prints a superscript as a separate number ("34 1 straipsnis."), a paragraph as
+// "4 . " and a point as "3 ) ". So a heading number never follows a standalone number of up to
+// three digits ("7 1 . " is paragraph 7¹, not paragraph 1), while it may follow an amendment
+// reference ("i. k. 2020-28971 3 . "). Cross-references read "19 straipsnio", "4 dalies".
+// "ch V" is a chapter, from its heading ("V SKYRIUS") to the next chapter heading.
+// ---------------------------------------------------------------------------
+const LT_NOT_SUPERSCRIPT = "(?<!(?:^|[^\\d-])\\d{1,3})";
+const LT_ANY_ARTICLE = new RegExp(`${LT_NOT_SUPERSCRIPT} \\d+(?: \\d+)? straipsnis\\. `);
+const LT_ANY_PARAGRAPH = new RegExp(`${LT_NOT_SUPERSCRIPT} \\d+(?: \\d+)? \\. (?=\\S)`);
+const LT_ANY_CHAPTER = / [IVXLC]+ SKYRIUS /;
+const LT_ANY_POINT = new RegExp(`${LT_NOT_SUPERSCRIPT} \\d+(?: \\d+)? \\) (?=\\S)`);
+/** "34^1" as the visible text prints it: "34 1". */
+const ltNumber = (n: string, sup?: string) => esc(sup ? `${n} ${sup}` : n);
+const ltHeading = (n: string, tail: string) =>
+  new RegExp(`(?:^|${LT_NOT_SUPERSCRIPT} )${n} ${tail}`, "g");
+
+function lt(text: string, pinpoint: string): Span[] | null {
+  const ch = /^ch ([IVXLC]+)$/.exec(pinpoint);
+  if (ch?.[1]) {
+    return between(text, all(text), new RegExp(`(?:^| )${ch[1]} SKYRIUS `, "g"), LT_ANY_CHAPTER);
+  }
+  const m = /^(\d+)(?:\^(\d+))? str\.(?: (\d+)(?:\^(\d+))? d\.)?(?: (\d+)(?:\^(\d+))? p\.)?$/.exec(
+    pinpoint,
+  );
+  if (!m?.[1]) return null;
+  const articles = between(
+    text,
+    all(text),
+    ltHeading(ltNumber(m[1], m[2]), "straipsnis\\. "),
+    LT_ANY_ARTICLE,
+  );
+  if (!m[3]) return m[5] ? null : articles;
+  const paragraphs = within(
+    text,
+    articles,
+    ltHeading(ltNumber(m[3], m[4]), "\\. (?=\\S)"),
+    LT_ANY_PARAGRAPH,
+  );
+  if (!m[5]) return paragraphs;
+  return within(text, paragraphs, ltHeading(ltNumber(m[5], m[6]), "\\) (?=\\S)"), LT_ANY_POINT);
+}
+
 const NATIONAL: Record<string, (text: string, pinpoint: string) => Span[] | null> = {
   ES: es,
+  LT: lt,
   PT: pt,
   GB: gb,
   IE: ie,
