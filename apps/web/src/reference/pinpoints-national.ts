@@ -210,7 +210,68 @@ function ie(text: string, pinpoint: string): Span[] | null {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Sweden: Svensk författningssamling full text (data.riksdagen.se), cited in the Swedish form.
+// "9 kap. 19 §" → section 19 of chapter 9; a trailing "första stycket" or point number is
+// accepted but resolves to the whole section. "övergångsbestämmelser till SFS 2026:118" → the
+// transitional provisions of that amending act. A chapter is located by its title as the table of
+// contents at the top of the page gives it, so a cross-reference ("enligt 10 kap. 28 §") never
+// opens one. A section starts at "N §" followed by a capital or by a "/Träder i kraft …/" style
+// marker; a section with two dated wordings yields a candidate span for each.
+// ---------------------------------------------------------------------------
+const SE_SECTION_HEAD = (n: string) =>
+  new RegExp(`(?<![\\d,–-] |kap\\. |och |eller )\\b${esc(n)} § (?=[A-ZÅÄÖ/])`, "g");
+const SE_ANY_SECTION = /(?<![\d,–-] |kap\. |och |eller )\b\d+(?: [a-z])? § (?=[A-ZÅÄÖ/])/;
+
+function seChapters(text: string, chapter: string): Span[] | null {
+  const tocStart = text.indexOf("Innehåll: 1 kap. ");
+  if (tocStart < 0) return null;
+  const from = tocStart + "Innehåll: ".length;
+  const tocEnd = text.indexOf(" 1 kap. ", from + 1);
+  if (tocEnd < 0) return null;
+  const toc = text.slice(from, tocEnd).replace(/ Övergångsbestämmelser$/, "");
+  const titles = new Map<string, string>();
+  for (const m of toc.matchAll(/(\d+) kap\. (.*?)(?= \d+ kap\. |$)/g)) {
+    if (m[1] && m[2]) titles.set(m[1], m[2]);
+  }
+  const title = titles.get(chapter);
+  if (!title) return null;
+  const nextTitle = titles.get(String(Number(chapter) + 1));
+  return between(
+    text,
+    [tocEnd, text.length],
+    new RegExp(`\\b${chapter} kap\\. ${esc(title)} `, "g"),
+    nextTitle
+      ? new RegExp(`\\b${Number(chapter) + 1} kap\\. ${esc(nextTitle)} `)
+      : / Övergångsbestämmelser /,
+  );
+}
+
+function se(text: string, pinpoint: string): Span[] | null {
+  const sec =
+    /^(\d+) kap\. (\d+(?: [a-z])?) §(?: (?:första|andra|tredje|fjärde|femte) stycket)?(?: \d+)?$/.exec(
+      pinpoint,
+    );
+  if (sec?.[1] && sec[2]) {
+    const chapters = seChapters(text, sec[1]);
+    return chapters && within(text, chapters, SE_SECTION_HEAD(sec[2]), SE_ANY_SECTION);
+  }
+  const trans = /^övergångsbestämmelser till SFS (\d{4}:\d+)$/.exec(pinpoint);
+  if (trans?.[1]) {
+    const at = text.lastIndexOf(" Övergångsbestämmelser ");
+    if (at < 0) return null;
+    return between(
+      text,
+      [at, text.length],
+      new RegExp(` ${esc(trans[1])} 1\\. `, "g"),
+      / \d{4}:\d+ 1\. /,
+    );
+  }
+  return null;
+}
+
 const NATIONAL: Record<string, (text: string, pinpoint: string) => Span[] | null> = {
+  SE: se,
   ES: es,
   PT: pt,
   GB: gb,

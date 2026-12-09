@@ -19,7 +19,7 @@
     },
     "apps/web": {
       "name": "@muchasbananas/web",
-      "version": "1.0.0-rc.13",
+      "version": "1.0.0-rc.16",
       "dependencies": {
         "@astrojs/react": "^4.2.0",
         "@tailwindcss/vite": "^4.1.0",
