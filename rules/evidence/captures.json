@@ -433,27 +433,39 @@
       "finalUrl": "https://www.legislation.gov.uk/ukpga/1994/23/schedule/8"
     },
     "ie-rev-optical": {
-      "path": "rules/evidence/snapshots/ie-rev-optical-f57dcf9b21cd3cda.html.gz",
-      "sha256": "f57dcf9b21cd3cdad78015bd0ab5a08dcc0dcb32f12dd0007c0f0400f4d7b998",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/ie-rev-optical-fd6b89dd369a32d1.html.gz",
+      "sha256": "fd6b89dd369a32d1fe111eac8677f62f239487a415f8d727fbbb4b85bdaf94d1",
+      "fetchedAt": "2026-12-09",
       "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/O/optical-goods.aspx"
     },
     "ie-rev-spectacles": {
-      "path": "rules/evidence/snapshots/ie-rev-spectacles-97c07b19dc0f777d.html.gz",
-      "sha256": "97c07b19dc0f777d328f1a64c17e053d774a353794a1fd44807fee5cb97a400c",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/ie-rev-spectacles-2b16d2b22e3bdb1e.html.gz",
+      "sha256": "2b16d2b22e3bdb1e32404dafd33f2795b605505391143bee64d12f7fd9fb2980",
+      "fetchedAt": "2026-12-09",
       "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/G/glasses-spectacles.aspx"
     },
     "ie-rev-sunglasses": {
-      "path": "rules/evidence/snapshots/ie-rev-sunglasses-376d629680a80331.html.gz",
-      "sha256": "376d629680a80331b458301c7807aa0ac74b0c3b16cd918e79aa06aadabbffb5",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/ie-rev-sunglasses-3c0f853ac8bae5d4.html.gz",
+      "sha256": "3c0f853ac8bae5d49ee49ffdff37a0c2f2781af76857961e4621cce6c3bfab11",
+      "fetchedAt": "2026-12-09",
       "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/S/sunglasses.aspx"
+    },
+    "ie-si-2012-267": {
+      "path": "rules/evidence/snapshots/ie-si-2012-267-46788e4787c4bba5.html.gz",
+      "sha256": "46788e4787c4bba5a7579fad4b24135ed480565927a1f1f341b2cd8628496180",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.irishstatutebook.ie/eli/2012/si/267/made/en/html"
+    },
+    "ie-si-2021-328": {
+      "path": "rules/evidence/snapshots/ie-si-2021-328-fdf92fde55b63e4a.html.gz",
+      "sha256": "fdf92fde55b63e4ae1711fd4d2bcd5971ab1c736b1268890eef77abd001d6410",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.irishstatutebook.ie/eli/2021/si/328/made/en/html"
     },
     "ie-vatca": {
       "path": "rules/evidence/snapshots/ie-vatca-51c0d73fd5ffcdd1.html.gz",
       "sha256": "51c0d73fd5ffcdd1d113210cf3df20d11c523a445229059225e64a9eb6af158d",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-09",
       "finalUrl": "https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html"
     },
     "il-ita-guide-ch3": {

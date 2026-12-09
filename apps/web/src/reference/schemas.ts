@@ -48,6 +48,8 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".boe.es",
   ".portaldasfinancas.gov.pt",
   ".lawreform.ie",
+  // Electronic Irish Statute Book (Office of the Attorney General): Irish Acts and statutory instruments
+  ".irishstatutebook.ie",
   ".revenue.ie",
 ];
 

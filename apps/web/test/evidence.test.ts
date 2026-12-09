@@ -281,7 +281,10 @@ function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
 
 /** "4.9" also as "4,9" or "4.90"; whole-number match only (no 150 inside 1500). */
 function numberAppearsIn(n: number, haystack: string): boolean {
-  return new RegExp(num(String(n))).test(haystack) || (n === 0 && /\bFree\b/.test(haystack));
+  return (
+    new RegExp(num(String(n))).test(haystack) ||
+    (n === 0 && /\bFree\b|\bzero per cent\b/.test(haystack))
+  );
 }
 
 const MONTHS = [
@@ -517,8 +520,8 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
     check(whole, [
       `${num(n)} ?%`,
       `${num(n)} (?:${PERCENT_WORDS})`,
-      // The HTS prints a zero rate as "Free".
-      ...(Number(n.replace(",", ".")) === 0 ? ['"general" : "Free"'] : []),
+      // The HTS prints a zero rate as "Free"; Irish statutes write it as "zero per cent".
+      ...(Number(n.replace(",", ".")) === 0 ? ['"general" : "Free"', "\\bzero per cent\\b"] : []),
     ]),
   );
   // HTS numbers ("9903.05.74", "9004.90.00.90"): whole, never part of a longer number.
@@ -745,6 +748,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       "1 August 2025",
     ]);
     expect(unquotedNumbers("21%", "iar nivelul acesteia este 19%.")).toEqual(["21%"]);
+    expect(unquotedNumbers("0%", "zero per cent of the amount")).toEqual([]);
+    expect(unquotedNumbers("0%", "13.5 per cent of the amount")).toEqual(["0%"]);
+    expect(unquotedNumbers("10%", "zero per cent of the amount")).toEqual(["10%"]);
     expect(unquotedNumbers("up to €150", "valoare intrinsecă de maximum 150 euro")).toEqual([]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
@@ -845,6 +851,34 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(at("ie-vatca", "s 46(1)", "23 per cent", "IE")).toBe(true);
     expect(at("ie-vatca", "s 46(2)", "23 per cent", "IE")).toBe(false);
     expect(at("ie-rev-sunglasses", 'entry "OPTICAL GOODS"', "Standard rate", "IE")).toBe(false);
+    // Sections with a letter, and Schedule paragraphs whose heading has no full stop before it.
+    const special = "the value-added tax rate specified in section 46(1)(a)";
+    expect(at("ie-vatca", "s 91H(5)", special, "IE")).toBe(true);
+    expect(at("ie-vatca", "s 91H(4)", special, "IE")).toBe(false);
+    expect(at("ie-vatca", "s 91I(5)", special, "IE")).toBe(false);
+    expect(at("ie-vatca", "sch 3 para 17(2)", "The supply of electricity", "IE")).toBe(true);
+    expect(at("ie-vatca", "sch 3 para 17(3)", "The supply of electricity", "IE")).toBe(false);
+    expect(at("ie-vatca", "sch 3 para 17(1)", "The supply of electricity", "IE")).toBe(false);
+    const supplements = "The supply of food supplements";
+    expect(at("ie-vatca", "sch 3 para 3A", supplements, "IE")).toBe(true);
+    expect(at("ie-vatca", "sch 3 para 3", supplements, "IE")).toBe(false);
+    expect(at("ie-vatca", "sch 2 para 3A", supplements, "IE")).toBe(false);
+    // "Act 1955. (3)" inside paragraph 12 does not end it.
+    const sowing = "of a kind used for sowing in order to produce food";
+    expect(at("ie-vatca", "sch 2 para 12(4)", sowing, "IE")).toBe(true);
+    expect(at("ie-vatca", "sch 2 para 12(3)", sowing, "IE")).toBe(false);
+    const ioss =
+      "The importation of goods where the value-added tax is declared under the special scheme";
+    expect(at("ie-vatca", "sch 2 para 2(3)", ioss, "IE")).toBe(true);
+    expect(at("ie-vatca", "sch 2 para 3(3)", ioss, "IE")).toBe(false);
+    expect(at("ie-vatca", "sch 3 para 2(3)", ioss, "IE")).toBe(false);
+    // Statutory instruments: a regulation, not the signature that names it.
+    const lvcr = "not exceeding a total value of €22";
+    expect(at("ie-si-2012-267", "reg 7", lvcr, "IE")).toBe(true);
+    expect(at("ie-si-2012-267", "reg 8", lvcr, "IE")).toBe(false);
+    const deletion = "are amended by the deletion of Regulation 7.";
+    expect(at("ie-si-2021-328", "reg 3", deletion, "IE")).toBe(true);
+    expect(at("ie-si-2021-328", "reg 2", deletion, "IE")).toBe(false);
     const note4 = "dentures, spectacles and contact lenses";
     expect(at("gb-vata-sch8", "sch 8 group 12 note (4)", note4, "GB")).toBe(true);
     expect(at("gb-vata-sch8", "sch 8 group 12 note (5)", note4, "GB")).toBe(false);
@@ -1062,6 +1096,43 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       "RO.vat.r11.scope",
       "RO.vat.r11.import",
     ]);
+  });
+
+  it("rejects Ireland's audited errors: 13.5% not on imports, and newspapers and e-books at 9%", () => {
+    const doc = countries.find((c) => c.country === "IE");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const ie = overlay.countries.IE;
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    expect(brokenClaims(ie)).toEqual([]);
+    const withRate = (ratePct: number, change: object) => ({
+      ...ie,
+      reducedRates: ie.reducedRates.map((r) => (r.ratePct === ratePct ? { ...r, ...change } : r)),
+    });
+    expect(brokenClaims(withRate(13.5, { appliesToImportGoods: false }))).toEqual([
+      "IE.vat.r13_5.import",
+    ]);
+    expect(brokenClaims(withRate(9, { scope: "Newspapers, e-books, sports facilities" }))).toEqual([
+      "IE.vat.r9.scope",
+    ]);
+    expect(
+      brokenClaims(withRate(13.5, { scope: "Energy, building services, hospitality" })),
+    ).toEqual(["IE.vat.r13_5.scope"]);
+    // Newspapers are shown in the zero-rate row only, and no row shows e-books as goods.
+    const scope = (id: string) => (doc.claims[id] as Claim).display;
+    expect(scope("IE.vat.r0.scope")).toContain("newspapers");
+    expect(scope("IE.vat.r9.scope")).not.toMatch(/newspaper|e-book/i);
+    expect(scope("IE.vat.r13_5.scope")).not.toMatch(/newspaper|e-book|electricity/i);
   });
 
   it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
@@ -1420,6 +1491,20 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["IL.lv.allTaxes.status", "USD 75", "USD 150"],
             ["IL.lv.allTaxes.status", "USD 75", "USD 130"],
             ["IL.lv.split.status", "72 hours", "96 hours"],
+          ],
+          IE: [
+            // The audit's finding: 13.5% was published as not applying to imports.
+            ["IE.vat.r13_5.import", "Yes", "No"],
+            ["IE.vat.r9.import", "Yes", "No"],
+            ["IE.vat.r0.import", "Yes", "No"],
+            ["IE.vat.r0.category", "Zero", "Reduced"],
+            ["IE.vat.r13_5.category", "Reduced", "Standard"],
+            ["IE.vat.standard.category", "Standard", "Reduced"],
+            ["IE.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["IE.buyer.vat.required", "Optional", "Required by law"],
+            ["IE.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["IE.lv.vatRelief.status", "None.", "Up to €22."],
+            ["IE.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
           RO: [
             ["RO.vat.r11.import", "Yes", "No"],

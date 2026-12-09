@@ -31,6 +31,7 @@ import {
   viewerPath,
 } from "../src/reference/evidence";
 import { COUNTRY_EVIDENCE } from "../src/reference/evidence-pack";
+import { GOODS_RATE_EVIDENCE } from "../src/reference/goods-rates";
 
 const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
@@ -717,6 +718,10 @@ export function claimMarkProblems(html: string, iso2: string, distDir?: string):
       ...doc.cards.map((c) => normalizeText(c.title)),
       ...doc.tables.map((t) => normalizeText(t.title)),
       ...doc.tables.flatMap((t) => t.columns.map((col) => normalizeText(col))),
+      // The link to the country's goods-rate page, itself an evidenced page; it states no value.
+      ...(GOODS_RATE_EVIDENCE[iso2]
+        ? [`${taxName} on imports of particular goods (eyewear), with sources`]
+        : []),
     ]);
 
     const ALLOWED_BODY_CONTAINERS = new Set([
