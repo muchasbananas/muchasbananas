@@ -164,28 +164,35 @@ function gb(text: string, pinpoint: string): Span[] | null {
 }
 
 // ---------------------------------------------------------------------------
-// Ireland: Revised Acts (Law Reform Commission) and Revenue's VAT rates database.
-// "s 46(1)" → section 46, subsection (1); "sch 2 para 11(3)" → that sub-paragraph of a Schedule;
-// `entry "OPTICAL GOODS"` → the rates-database entry of that name (one entry per page).
+// Ireland: Revised Acts (Law Reform Commission), the Irish Statute Book and Revenue's VAT rates
+// database. "s 46(1)", "s 91H(5)" → that subsection of a section; "sch 2 para 11(3)",
+// "sch 3 para 3A" → that paragraph (and sub-paragraph) of a Schedule; "reg 7" → that regulation
+// of a statutory instrument; `entry "OPTICAL GOODS"` → the rates-database entry of that name.
+// A heading is a number followed by text that starts a provision: a capital, "(" or an
+// amendment marker ("F442 ["); a cross-reference ("subparagraph (2) of", "section 46 (1)(b) .")
+// is followed by neither, so it neither opens nor closes a span. A year ("Act 1955. (3)") has four
+// digits, so it never ends a paragraph or regulation.
 // ---------------------------------------------------------------------------
+const IE_OPENS = "(?=[A-Z(]|F\\d+ \\[)";
+
 function ie(text: string, pinpoint: string): Span[] | null {
-  const sec = /^s (\d+)\((\d+)\)/.exec(pinpoint);
+  const sec = /^s (\d+[A-Z]*)\((\d+[A-Z]?)\)/.exec(pinpoint);
   if (sec?.[1] && sec[2]) {
+    // "Section 46 46 Rates of tax", or with an amendment marker "Section 91H F261 [ Special …".
     const sections = between(
       text,
       all(text),
-      new RegExp(`Section ${sec[1]} ${sec[1]} `, "g"),
-      / Section \d+[A-Z]? \d+[A-Z]? /,
+      new RegExp(`Section ${esc(sec[1])} (?=${esc(sec[1])} |F\\d+ \\[)`, "g"),
+      / Section \d+[A-Z]* (?=\d+[A-Z]* |F\d+ \[)/,
     );
-    // The next subsection starts with a capital ("(1A) Notwithstanding"); "subsection (1A) ," does not.
     return within(
       text,
       sections,
-      new RegExp(`[ —]\\(${sec[2]}\\) `, "g"),
-      / \(\d+[A-Z]?\) (?=[A-Z(])/,
+      new RegExp(`[ —]\\(${esc(sec[2])}\\) ${IE_OPENS}`, "g"),
+      new RegExp(` \\(\\d+[A-Z]?\\) ${IE_OPENS}`),
     );
   }
-  const para = /^sch (\d+) para (\d+)(?:\((\d+)\))?/.exec(pinpoint);
+  const para = /^sch (\d+) para (\d+[A-Z]?)(?:\((\d+[A-Z]?)\))?$/.exec(pinpoint);
   if (para?.[1] && para[2]) {
     const schedules = between(
       text,
@@ -193,10 +200,31 @@ function ie(text: string, pinpoint: string): Span[] | null {
       new RegExp(`SCHEDULE ${para[1]} `, "g"),
       new RegExp(`SCHEDULE ${Number(para[1]) + 1} `),
     );
-    const paras = within(text, schedules, new RegExp(` \\. ${para[2]}\\. `, "g"), / \. \d+\. /);
+    const paras = within(
+      text,
+      schedules,
+      new RegExp(` ${esc(para[2])}\\. ${IE_OPENS}`, "g"),
+      new RegExp(` \\d{1,3}[A-Z]?\\. ${IE_OPENS}`),
+    );
     const sub = para[3];
     if (!sub) return paras;
-    return within(text, paras, new RegExp(` \\(${sub}\\) `, "g"), / \(\d+\) /);
+    return within(
+      text,
+      paras,
+      new RegExp(` \\(${esc(sub)}\\) ${IE_OPENS}`, "g"),
+      new RegExp(` \\(\\d+[A-Z]?\\) ${IE_OPENS}`),
+    );
+  }
+  // Statutory instruments: "7. Tax shall not be charged …" up to "8. (1) …"; the signature
+  // ("Regulation 7. GIVEN under my Official Seal") does not start a regulation.
+  const reg = /^reg (\d+)$/.exec(pinpoint);
+  if (reg?.[1]) {
+    return between(
+      text,
+      all(text),
+      new RegExp(` ${reg[1]}\\. (?=[A-Z][a-z]|\\()`, "g"),
+      / \d{1,3}\. (?=[A-Z][a-z]|\()/,
+    );
   }
   const entry = /^entry "([^"]+)"$/.exec(pinpoint);
   if (entry?.[1]) {

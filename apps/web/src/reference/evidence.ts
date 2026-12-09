@@ -588,7 +588,13 @@ export function derivedDisplay(field: string, value: unknown): string | undefine
           ? value
           : undefined;
     case "category":
-      return value === "standard" ? "Standard" : value === "reduced" ? "Reduced" : undefined;
+      return value === "standard"
+        ? "Standard"
+        : value === "reduced"
+          ? "Reduced"
+          : value === "zero"
+            ? "Zero"
+            : undefined;
     case "kind":
       return value === "reduced"
         ? "Applies this rate to every import of these goods"
