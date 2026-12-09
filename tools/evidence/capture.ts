@@ -51,6 +51,7 @@ import {
   GuideEvidenceSchema,
   HIDDEN_CLASSES,
   HIDDEN_STYLE,
+  htmlHeadings,
   htmlToVisibleText,
   normalizeText,
   quoteInPinpoint,
