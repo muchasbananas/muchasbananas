@@ -988,52 +988,36 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^LT(\\d{9}|\\d{12})$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^LT(\\d{9}|\\d{12})$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/lt",
+      "readDate": "2026-12-09",
       "reducedRates": [
-        {
-          "ratePct": 9,
-          "category": "reduced",
-          "label": "Reduced (9%)",
-          "scope": "Books, accommodation, passenger transport",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
-        },
         {
           "ratePct": 5,
           "category": "reduced",
           "label": "Reduced (5%)",
-          "scope": "Prescription pharmaceuticals and reimbursed medical aids",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Medicines, medical aids and foods for special medical purposes whose purchase cost is fully or partly reimbursed under the Law on Health Insurance, and prescription medicines that are not reimbursed, except the cases set out in paragraph 5 of Article 19 of the VAT Law; technical aids for persons with disabilities; printed and electronic newspapers, magazines and other periodicals (including periodically updated electronic information documents of public information providers compiled like printed periodicals), except technical, bibliographic and similar databases, publications of an erotic or violent nature or not complying with professional ethics as recognised by the authorised institution, and publications in which paid advertising makes up more than 4/5 or which consist wholly or mainly of music or video content; printed and electronic books and non-periodical information publications (including textbooks, workbooks, encyclopaedias, dictionaries, reference books, information brochures, albums of photographs and reproductions, children's picture books, drawing and colouring books, printed or manuscript music, maps, diagrams and drawings), except calendars, notebooks and similar printed matter, and publications in which advertising makes up more than 4/5 or which consist wholly or mainly of music or video content. Goods imported under the special import VAT declaration and payment procedure (consignments up to €150) pay the standard rate instead.",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "LU": {
       "iso2": "LU",

@@ -1,0 +1,1122 @@
+{
+  "country": "LT",
+  "cards": [
+    {
+      "title": "Standard VAT rate",
+      "claim": "LT.vat.standard.rate"
+    },
+    {
+      "title": "Import VAT base",
+      "claim": "LT.vat.base"
+    },
+    {
+      "title": "Customs territory",
+      "claim": "LT.customs.territory"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "VAT rates on imported goods",
+      "columns": ["Rate", "Category", "Goods covered", "Applies to imports"],
+      "rows": [
+        [
+          "LT.vat.standard.rate",
+          "LT.vat.standard.category",
+          "LT.vat.standard.scope",
+          "LT.vat.standard.import"
+        ],
+        ["LT.vat.r5.rate", "LT.vat.r5.category", "LT.vat.r5.scope", "LT.vat.r5.import"]
+      ],
+      "notes": ["LT.vat.engineLimitation", "LT.vat.engineBase", "LT.vat.tableScope"]
+    },
+    {
+      "id": "low-value",
+      "title": "Low-value consignments: duty relief, flat duty, VAT relief, simplified entry and fees",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["LT.lv.dutyRelief.name", "LT.lv.dutyRelief.status"],
+        ["LT.lv.flatDuty.name", "LT.lv.flatDuty.status"],
+        ["LT.lv.vatRelief.name", "LT.lv.vatRelief.status"],
+        ["LT.lv.h7.name", "LT.lv.h7.status"],
+        ["LT.lv.fee.name", "LT.lv.fee.status"]
+      ],
+      "notes": []
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        [
+          "LT.buyer.vat.field",
+          "LT.buyer.vat.appliesTo",
+          "LT.buyer.vat.required",
+          "LT.buyer.vat.format"
+        ]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "LT.customs.territory": {
+      "label": "Lithuania is part of the EU customs territory, where import duty is based on the Common Customs Tariff.",
+      "display": "EU customs territory — Common Customs Tariff",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": "EU"
+        }
+      ],
+      "mustQuote": [
+        ["The customs territory of the Union shall comprise the following territories"],
+        ["the territory of the Republic of Lithuania"],
+        ["Common Customs Tariff"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "The customs territory of the Union shall comprise the following territories",
+          "emphasis": [
+            "The customs territory of the Union shall comprise the following territories"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "the territory of the Republic of Lithuania,",
+          "emphasis": ["the territory of the Republic of Lithuania"]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 56(1)",
+          "quote": "1. Import and export duty due shall be based on the Common Customs Tariff.",
+          "emphasis": ["based on the Common Customs Tariff"]
+        }
+      ]
+    },
+    "LT.vat.standard.rate": {
+      "label": "Lithuania's standard VAT rate is 21%.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 procento"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "2 str. 32 d.",
+          "quote": "Standartinis PVM tarifas – 21 procento PVM tarifas.",
+          "emphasis": ["21 procento PVM tarifas"],
+          "translation": "The standard VAT rate is the VAT rate of 21 per cent."
+        }
+      ]
+    },
+    "LT.vat.standard.category": {
+      "label": "21% is the standard VAT rate, which applies to imported goods not covered by a reduced rate or an import VAT exemption.",
+      "display": "Standard",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.category",
+          "equals": "standard"
+        }
+      ],
+      "mustQuote": [["Standartinis PVM tarifas"], ["taikomas standartinis PVM tarifas"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "2 str. 32 d.",
+          "quote": "Standartinis PVM tarifas – 21 procento PVM tarifas.",
+          "emphasis": ["Standartinis PVM tarifas"],
+          "translation": "The standard VAT rate is the VAT rate of 21 per cent."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["taikomas standartinis PVM tarifas"],
+          "translation": "The standard VAT rate applies to imported goods not specified in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article, or in Chapter V of this Law."
+        }
+      ]
+    },
+    "LT.vat.standard.scope": {
+      "label": "Taxable imports pay 21% unless the reduced rate below applies, and imports under the special import VAT procedure always pay 21%; exempt imports pay no import VAT.",
+      "display": "Imported goods not covered by the reduced rate below and not exempt from import VAT, and all goods imported under the special import VAT declaration and payment procedure (goods, other than excise goods, in consignments with an intrinsic value up to €150 to which the import scheme for distance sales of imported goods is not applied), whatever rate would otherwise apply. Exempt imports pay no import VAT; exemptions include imports of goods whose supply in Lithuania would in all cases be exempt or taxed at 0%, and goods whose VAT must be declared under that import scheme, if the separate VAT code allocated for the scheme to the supplier, or to the import intermediary acting on its behalf, is given to customs no later than when the import declaration is lodged.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+        ["taikomas standartinis PVM tarifas"],
+        ["IMPORTUOJAMOS PREKĖS NEAPMOKESTINAMOS IMPORTO PVM"],
+        ["Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas"],
+        ["specialią importo PVM procedūrą"],
+        ["150 eurų"],
+        ["akcizais apmokestinamas prekes"],
+        ["netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema"],
+        [
+          "nuotolinei prekybai iš trečiųjų teritorijų ar trečiųjų valstybių importuojamomis prekėmis"
+        ],
+        [
+          "būtų visais atvejais neapmokestinamas PVM arba būtų apmokestinamas taikant 0 procentų PVM tarifą"
+        ],
+        ["ne vėliau kaip pateikiant importo deklaraciją"],
+        ["atskiras PVM mokėtojo kodas"],
+        ["importo tarpininkui"],
+        ["21 procento"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "2 str. 32 d.",
+          "quote": "Standartinis PVM tarifas – 21 procento PVM tarifas.",
+          "emphasis": ["21 procento PVM tarifas"],
+          "translation": "The standard VAT rate is the VAT rate of 21 per cent."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse",
+            "šio Įstatymo V skyriuje",
+            "taikomas standartinis PVM tarifas"
+          ],
+          "translation": "The standard VAT rate applies to imported goods not specified in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article, or in Chapter V of this Law."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "ch V",
+          "quote": "ATVEJAI, KAI IMPORTUOJAMOS PREKĖS NEAPMOKESTINAMOS IMPORTO PVM",
+          "emphasis": ["IMPORTUOJAMOS PREKĖS NEAPMOKESTINAMOS IMPORTO PVM"],
+          "translation": "CASES WHERE IMPORTED GOODS ARE EXEMPT FROM IMPORT VAT"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas",
+            "specialią importo PVM procedūrą",
+            "taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, the standard VAT rate applies to goods imported under the special import VAT procedure."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": [
+            "akcizais apmokestinamas prekes",
+            "neviršija 150 eurų",
+            "netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema"
+          ],
+          "translation": "The provisions of this Section apply to imported goods (other than excise goods) sent in consignments whose intrinsic value (the value of the goods themselves) does not exceed 150 euro and to which the import scheme referred to in the seventh Section of this Chapter is not applied."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^11 str. 1 d.",
+          "quote": "Šio skirsnio nuostatos taikomos nuotolinei prekybai iš trečiųjų teritorijų ar trečiųjų valstybių importuojamomis prekėmis, kurios importuojamos siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų, išskyrus akcizais apmokestinamas prekes.",
+          "emphasis": [
+            "nuotolinei prekybai iš trečiųjų teritorijų ar trečiųjų valstybių importuojamomis prekėmis",
+            "neviršija 150 eurų"
+          ],
+          "translation": "The provisions of this Section apply to distance sales of goods imported from third territories or third countries in consignments whose intrinsic value (the value of the goods themselves) does not exceed 150 euro, other than excise goods."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "34 str.",
+          "quote": "Importo PVM neapmokestinamos importuojamos prekės, jeigu jų tiekimas šalies teritorijoje pagal šio Įstatymo nuostatas būtų visais atvejais neapmokestinamas PVM arba būtų apmokestinamas taikant 0 procentų PVM tarifą.",
+          "emphasis": [
+            "Importo PVM neapmokestinamos importuojamos prekės",
+            "būtų visais atvejais neapmokestinamas PVM arba būtų apmokestinamas taikant 0 procentų PVM tarifą"
+          ],
+          "translation": "Imported goods are exempt from import VAT if their supply within the country would under this Law in all cases be exempt from VAT or taxed at the VAT rate of 0 per cent."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "34^1 str.",
+          "quote": "Importo PVM neapmokestinamos importuojamos prekės, kurioms taikomas PVM turi būti deklaruotas pagal šio Įstatymo XII skyriaus septintajame skirsnyje nurodytą specialią schemą, jeigu muitinei ne vėliau kaip pateikiant importo deklaraciją nurodomas prekių tiekėjui arba jo vardu veikiančiam importo tarpininkui suteiktas atskiras PVM mokėtojo kodas, skirtas šiai specialiai schemai taikyti.",
+          "emphasis": [
+            "Importo PVM neapmokestinamos importuojamos prekės",
+            "ne vėliau kaip pateikiant importo deklaraciją",
+            "importo tarpininkui",
+            "atskiras PVM mokėtojo kodas"
+          ],
+          "translation": "Imported goods whose VAT must be declared under the special scheme referred to in the seventh Section of Chapter XII of this Law are exempt from import VAT if the separate VAT payer code allocated, for the application of that special scheme, to the supplier of the goods or to the import intermediary acting on its behalf is provided to customs no later than when the import declaration is lodged."
+        }
+      ]
+    },
+    "LT.vat.standard.import": {
+      "label": "Lithuania's 21% standard VAT rate applies to imported goods (import VAT is calculated at the rate the VAT Law sets for the goods).",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["importuojamas prekes PVM apskaičiuojamas taikant toms prekėms"],
+        ["Importuojamoms prekėms"],
+        ["taikomas standartinis PVM tarifas"],
+        ["21 procento"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "18 str.",
+          "quote": "Už tiekiamas bei įsigyjamas iš kitos valstybės narės prekes arba teikiamas paslaugas, taip pat importuojamas prekes PVM apskaičiuojamas taikant toms prekėms arba paslaugoms šiame Įstatyme nustatytą PVM tarifą, galiojantį prievolės apskaičiuoti PVM atsiradimo momentu.",
+          "emphasis": [
+            "importuojamas prekes PVM apskaičiuojamas taikant toms prekėms arba paslaugoms šiame Įstatyme nustatytą PVM tarifą"
+          ],
+          "translation": "For goods supplied or acquired from another Member State, services supplied, and imported goods, VAT is calculated at the VAT rate laid down in this Law for those goods or services, in force when the obligation to calculate VAT arises."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms", "taikomas standartinis PVM tarifas"],
+          "translation": "The standard VAT rate applies to imported goods not specified in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article, or in Chapter V of this Law."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "2 str. 32 d.",
+          "quote": "Standartinis PVM tarifas – 21 procento PVM tarifas.",
+          "emphasis": ["21 procento PVM tarifas"],
+          "translation": "The standard VAT rate is the VAT rate of 21 per cent."
+        }
+      ]
+    },
+    "LT.vat.r5.rate": {
+      "label": "A reduced VAT rate of 5% applies to the goods listed.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=5].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["Lengvatinis 5 procentų"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["Lengvatinis 5 procentų PVM tarifas"],
+          "translation": "The reduced VAT rate of 5 per cent applies to:"
+        }
+      ]
+    },
+    "LT.vat.r5.category": {
+      "label": "The 5% rate is a reduced rate.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=5].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [["Lengvatinis"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["Lengvatinis"],
+          "translation": "The reduced VAT rate of 5 per cent applies to:"
+        }
+      ]
+    },
+    "LT.vat.r5.scope": {
+      "label": "The 5% rate covers reimbursed medicines, medical aids and foods for special medical purposes, and non-reimbursed prescription medicines; technical aids for persons with disabilities; newspapers, magazines and other periodicals; and books and non-periodical information publications, each with the exclusions the law sets. Imports under the special import VAT procedure pay the standard rate instead.",
+      "display": "Medicines, medical aids and foods for special medical purposes whose purchase cost is fully or partly reimbursed under the Law on Health Insurance, and prescription medicines that are not reimbursed, except the cases set out in paragraph 5 of Article 19 of the VAT Law; technical aids for persons with disabilities; printed and electronic newspapers, magazines and other periodicals (including periodically updated electronic information documents of public information providers compiled like printed periodicals), except technical, bibliographic and similar databases, publications of an erotic or violent nature or not complying with professional ethics as recognised by the authorised institution, and publications in which paid advertising makes up more than 4/5 or which consist wholly or mainly of music or video content; printed and electronic books and non-periodical information publications (including textbooks, workbooks, encyclopaedias, dictionaries, reference books, information brochures, albums of photographs and reproductions, children's picture books, drawing and colouring books, printed or manuscript music, maps, diagrams and drawings), except calendars, notebooks and similar printed matter, and publications in which advertising makes up more than 4/5 or which consist wholly or mainly of music or video content. Goods imported under the special import VAT declaration and payment procedure (consignments up to €150) pay the standard rate instead.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=5].scope",
+          "equals": "Medicines, medical aids and foods for special medical purposes whose purchase cost is fully or partly reimbursed under the Law on Health Insurance, and prescription medicines that are not reimbursed, except the cases set out in paragraph 5 of Article 19 of the VAT Law; technical aids for persons with disabilities; printed and electronic newspapers, magazines and other periodicals (including periodically updated electronic information documents of public information providers compiled like printed periodicals), except technical, bibliographic and similar databases, publications of an erotic or violent nature or not complying with professional ethics as recognised by the authorised institution, and publications in which paid advertising makes up more than 4/5 or which consist wholly or mainly of music or video content; printed and electronic books and non-periodical information publications (including textbooks, workbooks, encyclopaedias, dictionaries, reference books, information brochures, albums of photographs and reproductions, children's picture books, drawing and colouring books, printed or manuscript music, maps, diagrams and drawings), except calendars, notebooks and similar printed matter, and publications in which advertising makes up more than 4/5 or which consist wholly or mainly of music or video content. Goods imported under the special import VAT declaration and payment procedure (consignments up to €150) pay the standard rate instead."
+        }
+      ],
+      "mustQuote": [
+        [
+          "vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams"
+        ],
+        ["kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka"],
+        ["nekompensuojamiesiems receptiniams vaistams"],
+        ["išskyrus šio straipsnio 5 dalyje nustatytus atvejus"],
+        ["asmenų su negalia techninės pagalbos priemonėms"],
+        ["laikraščiams, žurnalams ir kitiems periodiniams leidiniams"],
+        ["duomenų bazėms"],
+        ["profesinės etikos nesilaikantiems leidiniams"],
+        ["mokama reklama sudaro daugiau kaip 4/5 viso leidinio"],
+        ["muzikos ar vaizdo turinys"],
+        ["spausdintoms ir elektroninėms knygoms"],
+        ["neperiodiniams informaciniams leidiniams"],
+        ["išskyrus kalendorius, užrašų knygeles ir kitus panašaus pobūdžio spaudinius"],
+        ["Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas"],
+        ["150 eurų"],
+        ["Lengvatinis 5 procentų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["Lengvatinis 5 procentų PVM tarifas"],
+          "translation": "The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 1 p.",
+          "quote": "vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams, kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka, taip pat nekompensuojamiesiems receptiniams vaistams, išskyrus šio straipsnio 5 dalyje nustatytus atvejus;",
+          "emphasis": [
+            "vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams",
+            "kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka",
+            "nekompensuojamiesiems receptiniams vaistams",
+            "išskyrus šio straipsnio 5 dalyje nustatytus atvejus"
+          ],
+          "translation": "medicines, medical aids and foods for special medical purposes, where the cost of acquiring these goods is fully or partly reimbursed under the procedure laid down in the Law on Health Insurance of the Republic of Lithuania, and also non-reimbursed prescription medicines, except in the cases laid down in paragraph 5 of this Article;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 2 p.",
+          "quote": "asmenų su negalia techninės pagalbos priemonėms ir jų remontui;",
+          "emphasis": ["asmenų su negalia techninės pagalbos priemonėms"],
+          "translation": "technical aids for persons with disabilities and their repair;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 3 p.",
+          "quote": "spausdintiems ir (arba) elektroniniams laikraščiams, žurnalams ir kitiems periodiniams leidiniams (net jei jie skelbiami elektroniniais ryšiais), įskaitant viešosios informacijos skleidėjų redakcijų periodiškai atnaujinamus elektroninius informacinius dokumentus ir (arba) jų rinkinius, kurių turinys iš esmės būtų sudaromas analogiškai kaip spausdintų periodinių leidinių turinys (neatsižvelgiant į tai, ar yra leidžiamos šių elektroninių dokumentų ir (arba) jų rinkinių spausdintinės versijos, ar ne). Šio punkto nuostatos netaikomos techninėms, bibliografinėms ir panašaus pobūdžio duomenų bazėms, erotinio ir (ar) smurtinio pobūdžio arba profesinės etikos nesilaikantiems leidiniams, kuriuos tokiais pripažino teisės aktų įgaliota institucija, ir leidiniams, kuriuose mokama reklama sudaro daugiau kaip 4/5 viso leidinio arba kurių visą ar didžiąją dalį sudaro muzikos ar vaizdo turinys.",
+          "emphasis": [
+            "laikraščiams, žurnalams ir kitiems periodiniams leidiniams",
+            "duomenų bazėms",
+            "profesinės etikos nesilaikantiems leidiniams",
+            "mokama reklama sudaro daugiau kaip 4/5 viso leidinio",
+            "muzikos ar vaizdo turinys"
+          ],
+          "translation": "printed and/or electronic newspapers, magazines and other periodicals (even if published by electronic communications), including electronic information documents and/or collections of them periodically updated by the editorial offices of public information providers whose content would essentially be compiled in the same way as the content of printed periodicals (whether or not printed versions of these electronic documents and/or collections are published). This point does not apply to technical, bibliographic and similar databases, to publications of an erotic and/or violent nature or that do not comply with professional ethics, recognised as such by the institution authorised by law, and to publications in which paid advertising makes up more than 4/5 of the whole publication or which consist wholly or mainly of music or video content."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 4 p.",
+          "quote": "spausdintoms ir elektroninėms knygoms bei spausdintiems ir elektroniniams neperiodiniams informaciniams leidiniams (įskaitant vadovėlius, pratybų sąsiuvinius, enciklopedijas, žodynus, žinynus, informacines brošiūras, nuotraukų ir reprodukcijų albumus, vaikiškas knygeles su paveikslėliais, piešimo ir spalvinimo knygeles, spausdintas ar rankraštines natas, žemėlapius, schemas ir brėžinius, tačiau išskyrus kalendorius, užrašų knygeles ir kitus panašaus pobūdžio spaudinius). Šio punkto nuostatos netaikomos leidiniams, kuriuose reklama sudaro daugiau kaip 4/5 viso leidinio arba kurių visą ar didžiąją dalį sudaro muzikos ar vaizdo turinys .",
+          "emphasis": [
+            "spausdintoms ir elektroninėms knygoms",
+            "neperiodiniams informaciniams leidiniams",
+            "išskyrus kalendorius, užrašų knygeles ir kitus panašaus pobūdžio spaudinius",
+            "muzikos ar vaizdo turinys"
+          ],
+          "translation": "printed and electronic books and printed and electronic non-periodical information publications (including textbooks, workbooks, encyclopaedias, dictionaries, reference books, information brochures, albums of photographs and reproductions, children's picture books, drawing and colouring books, printed or manuscript music, maps, diagrams and drawings, but excluding calendars, notebooks and other printed matter of a similar kind). This point does not apply to publications in which advertising makes up more than 4/5 of the whole publication or which consist wholly or mainly of music or video content."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas",
+            "taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, the standard VAT rate applies to goods imported under the special import VAT procedure."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": ["neviršija 150 eurų"],
+          "translation": "The provisions of this Section apply to imported goods (other than excise goods) sent in consignments whose intrinsic value (the value of the goods themselves) does not exceed 150 euro and to which the import scheme referred to in the seventh Section of this Chapter is not applied."
+        }
+      ]
+    },
+    "LT.vat.r5.import": {
+      "label": "The 5% rate applies to imports of the goods listed: import VAT is calculated at the rate the VAT Law sets for the goods, and only imported goods not listed in the reduced-rate paragraphs pay the standard rate; imports under the special import VAT procedure are the exception and pay the standard rate.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=5].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["importuojamas prekes PVM apskaičiuojamas taikant toms prekėms"],
+        ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+        ["Lengvatinis 5 procentų"],
+        ["Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "18 str.",
+          "quote": "Už tiekiamas bei įsigyjamas iš kitos valstybės narės prekes arba teikiamas paslaugas, taip pat importuojamas prekes PVM apskaičiuojamas taikant toms prekėms arba paslaugoms šiame Įstatyme nustatytą PVM tarifą, galiojantį prievolės apskaičiuoti PVM atsiradimo momentu.",
+          "emphasis": [
+            "importuojamas prekes PVM apskaičiuojamas taikant toms prekėms arba paslaugoms šiame Įstatyme nustatytą PVM tarifą"
+          ],
+          "translation": "For goods supplied or acquired from another Member State, services supplied, and imported goods, VAT is calculated at the VAT rate laid down in this Law for those goods or services, in force when the obligation to calculate VAT arises."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+          "translation": "The standard VAT rate applies to imported goods not specified in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article, or in Chapter V of this Law."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["Lengvatinis 5 procentų PVM tarifas"],
+          "translation": "The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas",
+            "taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, the standard VAT rate applies to goods imported under the special import VAT procedure."
+        }
+      ]
+    },
+    "LT.vat.tableScope": {
+      "label": "This table lists only rates that can apply to imported goods.",
+      "display": "Rates that apply only to services or domestic supplies are not listed.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page: it covers imports of goods."
+    },
+    "LT.vat.engineLimitation": {
+      "label": "The Muchas Bananas quote API applies Lithuania's 21% standard rate and does not yet apply the 5% reduced rate or import VAT exemptions.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies the 21% standard rate unless a product vertical sets another rate (for IOSS shipments it estimates 21% VAT on the sale instead of import VAT). It does not yet map goods to the 5% rate above or apply import VAT exemptions, so its VAT estimate for those goods is too high.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "LT.vat.engineBase": {
+      "label": "Our quote API computes Lithuanian import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "LT.vat.base": {
+      "label": "The import VAT base is the customs value plus, if not already included, duties, taxes and charges due outside the EU or Lithuania, EU import duties and EU or Lithuanian taxes and charges (except the VAT itself), transport, insurance, commission and packing costs up to the first place of destination in Lithuania, and onward carriage to another EU destination known at the time of taxation; discounts known when import VAT becomes chargeable are excluded.",
+      "display": "The customs value of the goods, determined under the Union Customs Code and its implementing acts, plus, where not already included in it: duties, taxes and other charges paid or payable for the goods that are laid down outside the EU or outside Lithuania; import duties laid down in the EU for the goods, and taxes and other charges laid down in the EU or in Lithuania, except the VAT itself; transport (including ancillary transport services) and insurance costs, commission paid or payable for representation, and the value of packing, where these costs relate to bringing the goods to the first place of destination in Lithuania; and the value of those services for carriage from the first place of destination to another place of destination in the EU, if that place is known at the time of taxation. The first place of destination is the place of delivery stated in the transport documents or, if none is stated, the first place where the goods enter Lithuania. Discounts known when the obligation to calculate import VAT arises are not included. The rules on packaging for supplies of goods apply to the packaging of imported goods with the necessary changes.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "mustQuote": [
+        ["prie šių prekių muitinės vertės"],
+        ["Sąjungos muitinės kodeksu"],
+        ["jeigu jos nėra įtrauktos į šių prekių muitinę vertę"],
+        [
+          "ne Europos Sąjungoje ar ne Lietuvos Respublikoje nustatytus muitus, mokesčius ir kitas įmokas"
+        ],
+        ["Europos Sąjungoje už šias prekes nustatytus importo muitus"],
+        ["(išskyrus patį PVM)"],
+        ["prekių vežimu (įskaitant papildomas vežimo paslaugas) bei draudimu"],
+        ["komisinius už atstovavimą ir prekių pakavimo vertę"],
+        ["į pirmąją paskirties vietą šalies teritorijoje"],
+        ["vežimo dokumentuose nurodyta prekių pristatymo vieta"],
+        ["pirmoji jų įvežimo į šalies teritoriją vieta"],
+        ["į kitą paskirties vietą Europos Sąjungos teritorijoje"],
+        ["jeigu ši vieta yra žinoma apmokestinimo momentu"],
+        ["neįtraukiamos įvairios nuolaidos"],
+        ["Importuojamų prekių pakuotei mutatis mutandis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 15 d.",
+          "quote": "Importuojamų prekių apmokestinamoji vertė, nuo kurios skaičiuojamas importo PVM, apskaičiuojama prie šių prekių muitinės vertės, nustatytos vadovaujantis Sąjungos muitinės kodeksu ir jo taikymą reglamentuojančiais teisės aktais (o Europos Sąjungos prekių, kurių įvežimas į Europos Sąjungos teritoriją laikomas importu, atveju – prie prekių vertės, nustatytos pagal Sąjungos muitinės kodekso ir jo taikymą reglamentuojančių teisės aktų nuostatas dėl prekių muitinės vertės nustatymo), papildomai pridedant šias sumas (jeigu jos nėra įtrauktos į šių prekių muitinę vertę):",
+          "emphasis": [
+            "prie šių prekių muitinės vertės",
+            "Sąjungos muitinės kodeksu",
+            "jeigu jos nėra įtrauktos į šių prekių muitinę vertę"
+          ],
+          "translation": "The taxable amount of imported goods, on which import VAT is calculated, is calculated by adding to the customs value of those goods, determined under the Union Customs Code and the legal acts governing its application (or, for Union goods whose entry into the territory of the European Union is treated as an import, to the value of the goods determined under the provisions of the Union Customs Code and the legal acts governing its application on determining the customs value of goods), the following amounts (where they are not included in the customs value of those goods):"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 15 d. 1 p.",
+          "quote": "už šias prekes sumokėtus arba sumokėtinus ne Europos Sąjungoje ar ne Lietuvos Respublikoje nustatytus muitus, mokesčius ir kitas įmokas, taip pat Europos Sąjungoje už šias prekes nustatytus importo muitus, Europos Sąjungoje ar Lietuvos Respublikoje nustatytus mokesčius ir kitas įmokas (išskyrus patį PVM);",
+          "emphasis": [
+            "ne Europos Sąjungoje ar ne Lietuvos Respublikoje nustatytus muitus, mokesčius ir kitas įmokas",
+            "Europos Sąjungoje už šias prekes nustatytus importo muitus",
+            "(išskyrus patį PVM)"
+          ],
+          "translation": "duties, taxes and other charges laid down outside the European Union or outside the Republic of Lithuania that have been paid or are payable for these goods, and also import duties laid down in the European Union for these goods and taxes and other charges laid down in the European Union or in the Republic of Lithuania (except the VAT itself);"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 15 d. 2 p.",
+          "quote": "išlaidų, susijusių su prekių vežimu (įskaitant papildomas vežimo paslaugas) bei draudimu, dydį, taip pat sumokėtus ar sumokėtinus komisinius už atstovavimą ir prekių pakavimo vertę, jeigu visos nurodytosios išlaidos susijusios su prekių atgabenimu į pirmąją paskirties vietą šalies teritorijoje. Taikant šias nuostatas, pirmąja paskirties vieta šalies teritorijoje laikoma vežimo dokumentuose nurodyta prekių pristatymo vieta arba, jeigu prekių pristatymo vieta nenurodyta, pirmoji jų įvežimo į šalies teritoriją vieta;",
+          "emphasis": [
+            "prekių vežimu (įskaitant papildomas vežimo paslaugas) bei draudimu",
+            "komisinius už atstovavimą ir prekių pakavimo vertę",
+            "į pirmąją paskirties vietą šalies teritorijoje",
+            "vežimo dokumentuose nurodyta prekių pristatymo vieta",
+            "pirmoji jų įvežimo į šalies teritoriją vieta"
+          ],
+          "translation": "the amount of costs relating to the transport (including ancillary transport services) and insurance of the goods, and commission paid or payable for representation and the value of packing, where all these costs relate to bringing the goods to the first place of destination in the territory of the country. For these purposes, the first place of destination in the territory of the country is the place of delivery of the goods stated in the transport documents or, where no place of delivery is stated, the first place where the goods are brought into the territory of the country;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 15 d. 3 p.",
+          "quote": "šios dalies 2 punkte nurodytų paslaugų, susijusių su prekių gabenimu iš pirmosios paskirties vietos į kitą paskirties vietą Europos Sąjungos teritorijoje, jeigu ši vieta yra žinoma apmokestinimo momentu, vertę.",
+          "emphasis": [
+            "į kitą paskirties vietą Europos Sąjungos teritorijoje",
+            "jeigu ši vieta yra žinoma apmokestinimo momentu"
+          ],
+          "translation": "the value of the services referred to in point 2 of this paragraph relating to the carriage of the goods from the first place of destination to another place of destination in the territory of the European Union, if that place is known at the time of taxation."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 17 d.",
+          "quote": "Į importuojamų prekių apmokestinamąją vertę neįtraukiamos įvairios nuolaidos, žinomos prievolės apskaičiuoti importo PVM atsiradimo momentu.",
+          "emphasis": ["neįtraukiamos įvairios nuolaidos"],
+          "translation": "Discounts of any kind known at the time when the obligation to calculate import VAT arises are not included in the taxable amount of imported goods."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "15 str. 18 d.",
+          "quote": "Importuojamų prekių pakuotei mutatis mutandis taikomos šio straipsnio 8 dalies nuostatos.",
+          "emphasis": ["Importuojamų prekių pakuotei mutatis mutandis"],
+          "translation": "The provisions of paragraph 8 of this Article apply mutatis mutandis to the packaging of imported goods."
+        }
+      ]
+    },
+    "LT.lv.dutyRelief.name": {
+      "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",
+      "display": "Customs duty relief for consignments of negligible value (intrinsic value up to €150) dispatched direct from a third country, except alcoholic products, perfumes and toilet waters, and tobacco",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["dispatched direct from a third country"],
+        ["admitted free of import duties"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(1)",
+          "quote": "1. Subject to Article 24, any consignments made up of goods of negligible value dispatched direct from a third country to a consignee in the Community shall be admitted free of import duties.",
+          "emphasis": [
+            "Subject to Article 24",
+            "dispatched direct from a third country",
+            "admitted free of import duties"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(2)",
+          "quote": "2. For the purposes of paragraph 1, ‘goods of negligible value’ means goods the intrinsic value of which does not exceed a total of EUR 150 per consignment.",
+          "emphasis": ["intrinsic value", "EUR 150"]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 24",
+          "quote": "Article 24 The relief shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "shall not apply",
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        }
+      ]
+    },
+    "LT.lv.dutyRelief.status": {
+      "label": "The EUR 150 customs duty relief was deleted with effect from 1 July 2026.",
+      "display": "Abolished from 1 July 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.effectiveTo",
+          "equals": "2026-06-30"
+        }
+      ],
+      "mustQuote": [
+        ["is deleted"],
+        ["1 July 2026"],
+        ["instead of the relief eliminated pursuant to Article 1"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 1",
+          "quote": "Article 1 Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted.",
+          "emphasis": ["is deleted"]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 4",
+          "quote": "It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "LT.lv.flatDuty.name": {
+      "label": "A temporary flat customs duty applies to consignments with an intrinsic value up to EUR 150 where the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or the goods are in a qualifying postal consignment sold in distance sales of imported goods.",
+      "display": "Temporary flat customs duty on consignments with an intrinsic value up to €150 that are either VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC (IOSS) or in a postal consignment sold in distance sales",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.maxIntrinsicValue.amount",
+          "equals": 15000
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "goods which benefit from preferential measures"
+          ]
+        }
+      ]
+    },
+    "LT.lv.flatDuty.status": {
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028 where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to EUR 150, excluding imports VAT-exempt under Article 143(1)(ca) and goods benefiting from preferential measures, including customs union agreements). An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028, where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to €150, excluding Article 143(1)(ca) VAT-exempt imports and goods benefiting from preferential measures, including those in customs union agreements). An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.perItemDuty.amount",
+          "equals": 300
+        },
+        {
+          "path": "tariffs.EU.lowValuePolicy.effectiveFrom",
+          "equals": "2026-07-01"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 3 per item"],
+        ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"],
+        ["goods which benefit from preferential measures"],
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
+          "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
+        }
+      ]
+    },
+    "LT.lv.h7.name": {
+      "label": "A simplified customs declaration (H7 dataset) is available for some low-value consignments.",
+      "display": "Simplified customs declaration (H7 dataset)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["column H7"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        }
+      ]
+    },
+    "LT.lv.h7.status": {
+      "label": "From 1 July 2026, the H7 declaration may be used for goods in consignments with an intrinsic value up to EUR 150 sold in distance sales, if the goods are not subject to prohibitions and restrictions.",
+      "display": "Consignments with an intrinsic value up to €150 sold in distance sales, if not subject to prohibitions and restrictions (from 1 July 2026)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.simplifiedEntry.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.simplifiedEntry.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [["EUR 150"], ["not subject to prohibitions and restrictions"], ["1 July 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 2(2)",
+          "quote": "2. It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "LT.lv.fee.name": {
+      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales. Absence claim: neither the fee provision nor the definition of distance sales sets a value limit, and both already apply under the entry-into-force article.",
+      "display": "Union handling fee on goods sold in distance sales (no value limit)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Union handling fee of a fixed amount per item"],
+        ["sold in distance sales"],
+        ["‘distance sales’ means distance sales of goods imported from third countries"],
+        ["Article 5, points (15)"],
+        ["Article 20(2) shall apply from 10 days after the entry into force of the delegated act"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 20(2)",
+          "quote": "2. By way of derogation from paragraph 1, customs authorities shall collect a Union handling fee of a fixed amount per item for the services to be rendered for handling a request for placing goods under the release for free circulation procedure where those goods are sold in distance sales.",
+          "emphasis": ["Union handling fee of a fixed amount per item", "sold in distance sales"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 5(15)",
+          "quote": "(15) ‘distance sales’ means distance sales of goods imported from third countries or third territories as defined in Article 14(4), point (2), of Directive 2006/112/EC;",
+          "emphasis": [
+            "‘distance sales’ means distance sales of goods imported from third countries"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(3)",
+          "quote": "3. By way of derogation from paragraph 2 of this Article, the following provisions shall apply from the day of entry into force of this Regulation: (a) Article 5, points (15), (16), (44) and (78);",
+          "emphasis": ["Article 5, points (15)"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(4)",
+          "quote": "4. By way of derogation from paragraph 2 of this Article, Article 20(2) shall apply from 10 days after the entry into force of the delegated act adopted pursuant to Article 20(10).",
+          "emphasis": [
+            "Article 20(2) shall apply from 10 days after the entry into force of the delegated act"
+          ]
+        }
+      ]
+    },
+    "LT.lv.fee.status": {
+      "label": "The Union handling fee is EUR 2 per item from 1 November 2026.",
+      "display": "€2 per item from 1 November 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.handlingFeePolicy.perItemFee.amount",
+          "equals": 200
+        },
+        {
+          "path": "tariffs.EU.handlingFeePolicy.effectiveFrom",
+          "equals": "2026-11-01"
+        }
+      ],
+      "mustQuote": [["EUR 2 per item"], ["1 November 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 1",
+          "quote": "The amount of the Union handling fee laid down in Article 20(2) of Regulation (EU) 2026/2108 shall be EUR 2 per item.",
+          "emphasis": ["EUR 2 per item"]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 2",
+          "quote": "It shall apply from 1 November 2026.",
+          "emphasis": ["1 November 2026"]
+        }
+      ]
+    },
+    "LT.lv.vatRelief.name": {
+      "label": "EU law exempted from import VAT goods of a total value up to EUR 10 and let Member States extend the exemption up to EUR 22, except alcoholic products, perfumes and toilet waters, and tobacco; that Title of the Directive was deleted with effect from 1 July 2021.",
+      "display": "EU import VAT exemption for goods of a total value up to €10, or up to €22 where a Member State chose (except alcoholic products, perfumes and toilet waters, and tobacco)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["not exceeding EUR 10 shall be exempt"],
+        ["Member States may grant exemption"],
+        ["not exceeding EUR 22"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"],
+        ["With effect from 1 July 2021"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 23",
+          "quote": "Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
+          "emphasis": [
+            "not exceeding EUR 10 shall be exempt",
+            "Member States may grant exemption",
+            "not exceeding EUR 22"
+          ]
+        },
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 24",
+          "quote": "Article 24 Exemption shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        },
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        }
+      ]
+    },
+    "LT.lv.vatRelief.status": {
+      "label": "There is no low-value import VAT exemption for goods sold to buyers in Lithuania: the EU provision for it was deleted with effect from 1 July 2021. Lithuania's VAT Law exempts small non-commercial consignments sent free of charge by one natural person to another, up to EUR 45. Other import VAT exemptions still apply.",
+      "display": "None. Title IV of Directive 2009/132/EC, which provided for it, was deleted with effect from 1 July 2021. Lithuania exempts from import VAT small non-commercial consignments sent by a natural person, with a total value up to €45, only if the recipient is a natural person, the goods are obviously for the personal needs of the recipient or their family, the recipient receives the consignment free of charge, it contains no excise goods, and it holds no more than 500 g of coffee (200 g of coffee extracts and essences) and 100 g of tea (40 g of tea extracts and essences). Our reading: a sale is not free of charge, so this exemption does not cover goods sold to a buyer. Other exemptions still apply (see the standard-rate row above).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief",
+          "equals": null
+        }
+      ],
+      "mustQuote": [
+        ["1 July 2021"],
+        ["is deleted"],
+        ["nedidelės vertės nekomercinio pobūdžio siuntmenose"],
+        ["45 eurų"],
+        ["fizinis asmuo"],
+        ["asmeniniams poreikiams tenkinti"],
+        ["neatlygintinai"],
+        ["akcizų objektas"],
+        ["500 gramų"],
+        ["100 gramų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d.",
+          "quote": "Importo PVM neapmokestinamos prekės, fizinio asmens atsiunčiamos nedidelės vertės nekomercinio pobūdžio siuntmenose (dokumentų siuntose, pašto siuntose ar pašto siuntiniuose). Siuntmena laikoma nedidelės vertės, jeigu bendra jos vertė neviršija 45 eurų. Siuntmena laikoma nekomercinio pobūdžio, jeigu tenkinamos visos šios sąlygos:",
+          "emphasis": [
+            "Importo PVM neapmokestinamos prekės, fizinio asmens atsiunčiamos nedidelės vertės nekomercinio pobūdžio siuntmenose",
+            "neviršija 45 eurų",
+            "tenkinamos visos šios sąlygos"
+          ],
+          "translation": "Goods sent by a natural person in small non-commercial consignments (document consignments, postal items or postal parcels) are exempt from import VAT. A consignment is of small value if its total value does not exceed 45 euro. A consignment is of a non-commercial nature if all of the following conditions are met:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d. 1 p.",
+          "quote": "siuntmenos gavėjas – fizinis asmuo;",
+          "emphasis": ["fizinis asmuo"],
+          "translation": "the recipient of the consignment is a natural person;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d. 2 p.",
+          "quote": "siuntmeną sudarantys daiktai yra akivaizdžiai skirti gavėjo ar jo šeimos narių asmeniniams poreikiams tenkinti, t. y. nei prekių kiekis, nei jų pobūdis nesudaro prielaidos manyti, jog šie daiktai skirti ekonominei veiklai;",
+          "emphasis": ["asmeniniams poreikiams tenkinti"],
+          "translation": "the items in the consignment are obviously intended for the personal needs of the recipient or the members of the recipient's family, i.e. neither the quantity nor the nature of the goods gives reason to believe that they are intended for an economic activity;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d. 3 p.",
+          "quote": "siuntmenos gavėjas siuntmeną iš siuntėjo gauna neatlygintinai;",
+          "emphasis": ["neatlygintinai"],
+          "translation": "the recipient receives the consignment from the sender free of charge;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d. 4 p.",
+          "quote": "siuntmenoje nėra prekių, kurios pagal Lietuvos Respublikos akcizų įstatymą yra akcizų objektas;",
+          "emphasis": ["akcizų objektas"],
+          "translation": "the consignment contains no goods that are subject to excise duty under the Law on Excise Duties of the Republic of Lithuania;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "40 str. 4 d. 5 p.",
+          "quote": "siuntmenoje esančios kavos svoris neviršija 500 gramų (arba kavos ekstrakto ir esencijos – 200 gramų), arbatos svoris neviršija 100 gramų (arba arbatos ekstrakto ir esencijos – 40 gramų).",
+          "emphasis": ["kavos svoris neviršija 500 gramų", "arbatos svoris neviršija 100 gramų"],
+          "translation": "the weight of coffee in the consignment does not exceed 500 grams (or 200 grams of coffee extracts and essences), and the weight of tea does not exceed 100 grams (or 40 grams of tea extracts and essences)."
+        }
+      ]
+    },
+    "LT.buyer.vat.field": {
+      "label": "We ask B2B buyers for their EU VAT identification number.",
+      "display": "EU VAT ID (vat_number)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].label",
+          "equals": "EU VAT ID"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "LT.buyer.vat.appliesTo": {
+      "label": "We ask for the EU VAT ID from business buyers only.",
+      "display": "B2B",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].appliesTo",
+          "equals": "B2B"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "LT.buyer.vat.required": {
+      "label": "The EU VAT ID is optional at our checkout.",
+      "display": "Optional",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].required",
+          "equals": false
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "LT.buyer.vat.format": {
+      "label": "Our checkout and API accept the EU VAT ID only in the format \"LT\" followed by 9 or 12 digits.",
+      "display": "\"LT\" followed by 9 or 12 digits (pattern ^LT(\\d{9}|\\d{12})$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].pattern",
+          "equals": "^LT(\\d{9}|\\d{12})$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "overlayValue": null,
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts."
+    }
+  ]
+}

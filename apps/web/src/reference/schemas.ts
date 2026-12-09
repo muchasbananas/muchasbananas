@@ -22,6 +22,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".ris.bka.gv.at",
   ".legislatie.just.ro",
   ".anaf.ro",
+  ".e-tar.lt",
   ".gov.uk",
   ".usitc.gov",
   ".federalregister.gov",
