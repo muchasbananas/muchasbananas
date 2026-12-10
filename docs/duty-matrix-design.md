@@ -1,6 +1,6 @@
 # Duty matrix: sources, data model, evidence, and plan
 
-Status: design. Phase 0 (§4) is implemented in engine release 0.3.0: the model in `apps/api/src/customs/duty/`, the ingest Worker definition in `apps/ingest-worker/` (not deployed). The open decisions of issue #24 are settled in §7; those marked "proposed — owner to confirm" await the owner.
+Status: design. Phase 0 (§4) is implemented in engine release 0.3.0: the model in `apps/api/src/customs/duty/`, the ingest Worker in `apps/ingest-worker/`. The open decisions of issue #24 are settled in §7; the owner confirmed 7.1 and 7.4 on 2026-12-10. Phase 1 (issue #73) is in progress; §8 records the resources it created.
 Research date: 2026-12-05. All "observed" statements below come from requests made on that date with a generic User-Agent and no credentials. Items marked **UNVERIFIED** were not confirmed against a live source.
 
 ## 0. Findings in brief
@@ -503,11 +503,11 @@ Items 2, 3, 6 and 7 are settled or proposed in §7.
 
 ## 7. Decisions (2026-12-10)
 
-These settle the "Waiting on the data-volume analysis" list of issue #24, using the numbers in `docs/analysis/tariff-data-workload.md` ("the workload analysis"). A decision that turns on cost or licence risk is marked **proposed — owner to confirm**; phase 0 builds nothing that would be lost if the owner chooses differently.
+These settle the "Waiting on the data-volume analysis" list of issue #24, using the numbers in `docs/analysis/tariff-data-workload.md` ("the workload analysis"). The decisions that turn on cost or licence risk (7.1, 7.4) were confirmed by the owner on 2026-12-10.
 
 ### 7.1 Storage: D1 canonical store, R2 raw archive, no separate read copy yet
 
-**Proposed — owner to confirm** (running cost; it also replaces DESIGN.md's "Zero D1 on the hot path").
+**Confirmed by the owner, 2026-12-10** (running cost; it also replaces DESIGN.md's "Zero D1 on the hot path").
 
 - **Canonical store: one D1 database (`muchasbananas-duty`)**, row-level and source-level: measures attached where the source attaches them, conditions and provenance as their own rows, goods-tree ancestry resolved at read time (≤5 nodes). Schema: `apps/ingest-worker/migrations/0001_duty_matrix.sql`.
   - Fit: normalized data is ~0.33 GB in total, and normalized EU history grows 0.06–0.23 GB a year (workload §2.4, §3.3), far inside 10 GB per database. Expanded per-code records with conditions inlined (~4.9 GB, and 13.5–40 GB of EU history over 5 years) do not fit one database; that layout is rejected.
@@ -532,7 +532,7 @@ Decided, engineering. No batch of screenshots: the workload analysis prices 0.63
 
 ### 7.4 Public raw archive: public only where the licence allows it
 
-**Proposed — owner to confirm** (licence risk). Serve archived artifacts publicly, by hash, only for sources whose reuse licence is confirmed: GB (Open Government Licence v3.0), EU (Commission Decision 2011/833/EU; europa.eu content CC BY 4.0 "unless otherwise indicated") and JP (Public Data License 1.0) (§1.1). Keep US, CA, CH and SG private until their terms are confirmed (§1.1 marks them **UNVERIFIED**); for those, the viewer shows the archived cell or row at the locator (the quote, which a citation may reproduce), not the whole file. Confirming each remaining licence is a task for phase 1, per source.
+**Confirmed by the owner, 2026-12-10** (licence risk). Serve archived artifacts publicly, by hash, only for sources whose reuse licence is confirmed: GB (Open Government Licence v3.0), EU (Commission Decision 2011/833/EU; europa.eu content CC BY 4.0 "unless otherwise indicated") and JP (Public Data License 1.0) (§1.1). Keep US, CA, CH and SG private until their terms are confirmed (§1.1 marks them **UNVERIFIED**); for those, the viewer shows the archived cell or row at the locator (the quote, which a citation may reproduce), not the whole file. Confirming each remaining licence is a task for phase 1, per source.
 
 ### 7.5 A separate ingest Worker; Cron Triggers, and Workflows for long runs
 
@@ -542,11 +542,22 @@ Decided, engineering (proposed in issue #24, 2026-12-05). One Worker, `muchasban
 - **Schedules:** Cron Triggers per source rhythm (EU daily delta after 19:00 CET on weekdays, GB around 05:20 UTC, the edition-based sources checked daily and archived only when the bytes change).
 - **Long runs:** the full GB pull (~16.8k calls, ~22 min at 750 requests/min) and EU monthly reloads run as Cloudflare Workflows, one step per batch of codes, so each step stays inside a Worker invocation's limits (1,000 subrequests to bindings, CPU time) and retries on its own. Queues are not needed at this volume; they can fan out per-code work later if Workflows prove too slow.
 - **Failures:** every run writes an `ingest_runs` row (`ok`, `unchanged`, `error`). Alerting on errors and on staleness (a source older than its cadence plus grace) is issue #23.
-- **GitHub Actions** keeps build, test and deploy only. The deploy workflow does not deploy the ingest Worker yet.
+- **GitHub Actions** keeps build, test and deploy only. The "Deploy API" workflow applies pending D1 migrations and deploys the ingest Worker on every push to main (job `deploy-ingest`).
 
 ### 7.6 UK developer-portal key
 
-Done: the credentials are stored as Worker secrets on `muchasbananas-api` (issue #24, comment of 2026-12-05). They move to the ingest Worker under §7.5.
+The credentials are stored as Worker secrets on `muchasbananas-api` (issue #24, comment of 2026-12-05). They move to the ingest Worker under §7.5. Worker secrets cannot be read back or copied between Workers, so the move is an owner step: `wrangler secret put UK_TARIFF_CLIENT_ID --name muchasbananas-ingest`, the same for `UK_TARIFF_CLIENT_SECRET`, then `wrangler secret delete … --name muchasbananas-api` for both. GB ingest stays off until the ingest Worker has them.
+
+## 8. Phase 1 resources (created 2026-12-10)
+
+| Resource | Name | Id / address | Notes |
+|---|---|---|---|
+| D1 database | `muchasbananas-duty` | `c5fb81c4-7bb6-486e-a1ce-1e018f1916df` | Location hint WEUR; read replication `auto` (Sessions API). Migrations in `apps/ingest-worker/migrations/`, applied by the deploy workflow |
+| R2 bucket, private | `muchasbananas-raw-archive` | binding `RAW_ARCHIVE` | Every archived response, `raw/<sha256>` |
+| R2 bucket, public | `muchasbananas-raw-public` | `https://raw.muchasbananas.com/raw/<sha256>` | A copy of GB, EU and JP responses only (§7.4); written by the ingest Worker (`PUBLIC_ARCHIVE_JURISDICTIONS`) |
+| Worker | `muchasbananas-ingest` | Workflow `muchasbananas-ingest` (binding `INGEST_WORKFLOW`) | Each cron starts one Workflow instance per source; `wrangler workflows trigger muchasbananas-ingest '{"sourceId":"…"}'` starts one by hand |
+
+The UK Trade Tariff OAuth secrets stay on `muchasbananas-api` until the owner sets them on `muchasbananas-ingest` (§7.6): Worker secrets cannot be read back, and a Secrets Store binding would need the values to be entered again as well.
 
 ## Appendix A. Probe log (2026-12-05)
 

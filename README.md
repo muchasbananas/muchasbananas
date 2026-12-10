@@ -43,7 +43,7 @@ This repository holds everything: the quote engine behind the API, the website, 
 muchasbananas/
 ├── apps/
 │   ├── api/            # Cloudflare Worker: the quote engine, https://api.muchasbananas.com/v1/*
-│   ├── ingest-worker/  # Tariff ingest Worker (defined, not deployed yet)
+│   ├── ingest-worker/  # Tariff ingest Worker (D1 + R2 raw archive)
 │   └── web/            # Astro site, API docs and evidence viewer: https://muchasbananas.com
 ├── rules/              # Tariff, VAT, de minimis and goods-rate data, citations and evidence
 ├── tools/
