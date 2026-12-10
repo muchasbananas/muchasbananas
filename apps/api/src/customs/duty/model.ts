@@ -87,6 +87,17 @@ export const LocatorSchema = z.discriminatedUnion("kind", [
     from: z.number().int().positive(),
     to: z.number().int().positive(),
   }),
+  /**
+   * One worksheet row of an XLSX artifact, or of an XLSX inside a ZIP artifact (`entry`): the
+   * text of `cols` in that row, joined by " | " (xlsx.ts `rowText`).
+   */
+  z.object({
+    kind: z.literal("xlsx"),
+    entry: z.string().min(1).optional(),
+    sheet: z.string().min(1).default("xl/worksheets/sheet1.xml"),
+    row: z.number().int().positive(),
+    cols: z.array(z.string().regex(/^[A-Z]+$/)).min(1),
+  }),
   /** One cell of a delimited text artifact: 1-based row, 0-based column. */
   z.object({
     kind: z.literal("csvCell"),
@@ -145,6 +156,18 @@ export const MeasureKindSchema = z.enum([
   "countervailing",
   "safeguard",
   "additional",
+  /** Autonomous suspension replacing mfn (EU 112, 117, 119; preferential 141). */
+  "mfn_suspension",
+  /** Non-preferential tariff quota (EU 122, 123). */
+  "mfn_quota",
+  /** Preferential tariff quota (EU 143, 146, 147). */
+  "preferential_quota",
+  /** A rate that needs an end-use authorisation (EU 105, 115, 145). */
+  "end_use",
+  /** EU low-value consignment duty, EUR 3 per item (EU 107). */
+  "low_value_flat",
+  /** EU Union handling fee, EUR 2 per item (EU 800); not a duty. */
+  "handling_fee",
 ]);
 export type MeasureKind = z.infer<typeof MeasureKindSchema>;
 

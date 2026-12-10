@@ -26,7 +26,7 @@ function fakeStorage() {
   return { storage, archive, artifacts, runs };
 }
 
-const source = SOURCES[0];
+const source = SOURCES.find((s) => s.id === "us.hts.exportList");
 if (!source) throw new Error("no source");
 const respond = (body: string, status = 200) =>
   (async () =>

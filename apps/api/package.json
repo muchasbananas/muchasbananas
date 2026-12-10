@@ -1,6 +1,6 @@
 {
   "name": "@muchasbananas/api",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "hono": "^4.7.0",
     "zod": "^4.0.0"
   },

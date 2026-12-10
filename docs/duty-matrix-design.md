@@ -542,7 +542,7 @@ Decided, engineering (proposed in issue #24, 2026-12-05). One Worker, `muchasban
 - **Schedules:** Cron Triggers per source rhythm (EU daily delta after 19:00 CET on weekdays, GB around 05:20 UTC, the edition-based sources checked daily and archived only when the bytes change).
 - **Long runs:** the full GB pull (~16.8k calls, ~22 min at 750 requests/min) and EU monthly reloads run as Cloudflare Workflows, one step per batch of codes, so each step stays inside a Worker invocation's limits (1,000 subrequests to bindings, CPU time) and retries on its own. Queues are not needed at this volume; they can fan out per-code work later if Workflows prove too slow.
 - **Failures:** every run writes an `ingest_runs` row (`ok`, `unchanged`, `error`). Alerting on errors and on staleness (a source older than its cadence plus grace) is issue #23.
-- **GitHub Actions** keeps build, test and deploy only. The "Deploy API" workflow applies pending D1 migrations and deploys the ingest Worker on every push to main (job `deploy-ingest`).
+- **GitHub Actions** keeps build, test and deploy only. The "Deploy ingest" workflow applies pending D1 migrations and deploys the ingest Worker on every push to main.
 
 ### 7.6 UK developer-portal key
 
@@ -552,10 +552,29 @@ The credentials are stored as Worker secrets on `muchasbananas-api` (issue #24, 
 
 | Resource | Name | Id / address | Notes |
 |---|---|---|---|
-| D1 database | `muchasbananas-duty` | `c5fb81c4-7bb6-486e-a1ce-1e018f1916df` | Location hint WEUR; read replication `auto` (Sessions API). Migrations in `apps/ingest-worker/migrations/`, applied by the deploy workflow |
+| D1 database | `muchasbananas-duty` | `c5fb81c4-7bb6-486e-a1ce-1e018f1916df` | Location hint WEUR; read replication `auto` (Sessions API). Migrations in `apps/ingest-worker/migrations/`, applied by the "Deploy ingest" workflow |
 | R2 bucket, private | `muchasbananas-raw-archive` | binding `RAW_ARCHIVE` | Every archived response, `raw/<sha256>` |
 | R2 bucket, public | `muchasbananas-raw-public` | `https://raw.muchasbananas.com/raw/<sha256>` | A copy of GB, EU and JP responses only (§7.4); written by the ingest Worker (`PUBLIC_ARCHIVE_JURISDICTIONS`) |
 | Worker | `muchasbananas-ingest` | Workflow `muchasbananas-ingest` (binding `INGEST_WORKFLOW`) | Each cron starts one Workflow instance per source; `wrangler workflows trigger muchasbananas-ingest '{"sourceId":"…"}'` starts one by hand |
+
+### 8.1 EU TARIC ingest (issue #73)
+
+Observed 2026-12-10, replacing the **UNVERIFIED** monthly-file URLs of §1.2:
+
+- The CIRCABC library of the group is listable without a login: `GET https://circabc.europa.eu/service/circabc/spaces/<folder id>/children?guest=true` (the `nodes/…` path of the probe returned 404). The monthly extract is in "TARIC data/<year>/<NN - Month>"; for December 2026 that folder holds "Duties Import 01-99.xlsx" (9.3 MB, 171,642 measure rows, produced 2026-12-01T06:08:34Z), "Measure exclusions.xlsx", "Geographical areas composition.xlsx", "Nomenclature EN.xlsx" and 14 other files. Each downloads from `https://circabc.europa.eu/sd/a/<node id>/<file name>`.
+- The daily ZIP downloads from `taric_management.jsp?publicationDate=<YYYY-MM-DD HH:MM>&message=extract` after two redirects that set a session cookie. Its "Measures" sheet has columns GOODS CODE, ADD_CODE, ORD_NUMB, START_DATE, DESCR_START_DATE, END_DATE, RED_IND, REGULATION, DUTY, GEOGR_AREA, MEAS_TYP_ID, PUBLISH (INSERT, UPDATE, DELETE) and REC_SEQ_NUM. It carries no exclusions.
+- Neither extract carries a measure SID. A measure is identified by goods code, additional code, order number, origin code, measure type and start date (`nativeKey` in `apps/ingest-worker/src/eu/taric.ts`).
+
+The ingest (`apps/ingest-worker/src/eu/`), run by the `eu.taric` Workflow on the weekday 19:30 UTC cron:
+
+1. Finds the latest month folder. When its files differ from the loaded ones, archives the four files (private and public bucket), parses them from the archived bytes, replaces every TARIC row in D1, and verifies every row's quote against the archive (§7.3).
+2. Applies, oldest first, every daily delta published after the extract was produced and not yet applied, each archived and verified the same way.
+
+Scope: chapters 61, 85 and 90 (`TARIC_CHAPTERS`): the MVP's eyewear lines and the chapters of the other `rules/tariffs` entries. Group memberships are loaded for all groups. Of the December extract that is 6,258 measures (mfn 675, preferential 4,220, preferential quota 195, suspensions 668, quotas 34, end use 261, anti-dumping 138, countervailing 52, additional 9, low-value duty 3, handling fee 3), 2,000 goods codes and 3,013 group memberships. Measure types without a duty (controls, prohibitions, supplementary units, AD/CVD notices) are not loaded.
+
+Duty texts are parsed by `taric-duty.ts`: ad valorem, specific per kg, 100 kg, tonne, hl, l, item, pair and 1,000 items (net mass, or gross with qualifier G), sums, and MIN/MAX bounds. Conditional duties ("Cond: …"), agricultural components (EA, ADSZ, ADFM and their reduced forms), other units and qualifiers, and the flat per-item amounts of measure types 107 and 800 stay `unparsed` (unknown when quoted). The fixtures in `apps/ingest-worker/test/fixtures/taric/` are real archived files: one row per distinct duty-text shape of the December extract (85 shapes), the 2026-12-09 daily ZIP and the December group-membership workbook.
+
+The loaded rows are not yet served by the quote API (phase 1 step 4).
 
 The UK Trade Tariff OAuth secrets stay on `muchasbananas-api` until the owner sets them on `muchasbananas-ingest` (§7.6): Worker secrets cannot be read back, and a Secrets Store binding would need the values to be entered again as well.
 

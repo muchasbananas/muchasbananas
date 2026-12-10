@@ -10,6 +10,7 @@
  * Runs in a Worker and in Bun: hashing uses WebCrypto, decoding uses TextDecoder.
  */
 import type { Locator, Provenance, RawArtifact } from "./model.js";
+import { rowText, type XlsxRow, xlsxRows, zipEntry } from "./xlsx.js";
 
 export interface ArchiveStore {
   get(sha256: string): Promise<Uint8Array | null>;
@@ -127,8 +128,57 @@ export function parseDelimited(text: string, delimiter: string): string[][] {
   return rows;
 }
 
+/** The XLSX workbook a locator reads: the artifact itself, or an entry of a ZIP artifact. */
+function workbookOf(bytes: Uint8Array, entry: string | undefined): Uint8Array | null {
+  if (entry === undefined) return bytes;
+  try {
+    return zipEntry(bytes, entry);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The texts at many XLSX row locators of one artifact, read in one pass per workbook and sheet.
+ * Returns one entry per locator, in order; null where it does not resolve.
+ */
+export function extractXlsxRows(
+  bytes: Uint8Array,
+  locators: Extract<Locator, { kind: "xlsx" }>[],
+): (string | null)[] {
+  const groups = new Map<string, Extract<Locator, { kind: "xlsx" }>[]>();
+  for (const l of locators) {
+    const key = JSON.stringify([l.entry ?? null, l.sheet]);
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  const texts = new Map<Extract<Locator, { kind: "xlsx" }>, string | null>();
+  for (const group of groups.values()) {
+    const first = group[0];
+    if (!first) continue;
+    const book = workbookOf(bytes, first.entry);
+    let rows: Map<number, XlsxRow> | null = null;
+    if (book) {
+      try {
+        rows = xlsxRows(
+          book,
+          group.map((l) => l.row),
+          first.sheet,
+        );
+      } catch {
+        rows = null;
+      }
+    }
+    for (const l of group) {
+      const row = rows?.get(l.row);
+      texts.set(l, row ? rowText(row, l.cols) : null);
+    }
+  }
+  return locators.map((l) => texts.get(l) ?? null);
+}
+
 /** The text at `locator` in `bytes`, or null when the locator does not resolve. */
 export function extractAt(bytes: Uint8Array, locator: Locator): string | null {
+  if (locator.kind === "xlsx") return extractXlsxRows(bytes, [locator])[0] ?? null;
   let text: string;
   try {
     text = decode(bytes);

@@ -4,6 +4,7 @@
  * also be started by hand: `wrangler workflows trigger muchasbananas-ingest '{"sourceId":"..."}'`.
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import { runTaric } from "./eu/taric-run.js";
 import { d1Storage, type IngestEnv, runSource } from "./ingest.js";
 import { SOURCES, sourcesFor } from "./sources.js";
 
@@ -22,6 +23,24 @@ export class IngestWorkflow extends WorkflowEntrypoint<WorkerEnv, IngestParams> 
     const source = SOURCES.find((s) => s.id === event.payload.sourceId);
     if (!source) throw new Error(`Unknown source ${event.payload.sourceId}`);
     const cron = event.payload.cron ?? "manual";
+    if (source.run === "eu.taric") {
+      return runTaric(
+        this.env,
+        {
+          do: (name, fn) =>
+            step.do(
+              name,
+              {
+                timeout: "15 minutes",
+                retries: { limit: 2, delay: "1 minute", backoff: "exponential" },
+              },
+              // Step results are stored as JSON; the TARIC steps return plain data.
+              fn as () => Promise<never>,
+            ),
+        },
+        cron,
+      );
+    }
     // runSource records its own run (ok, unchanged or error) and does not throw on a source
     // error, so the error run stays the record the freshness check reads.
     return step.do("fetch and archive", { timeout: "10 minutes" }, async () => {
