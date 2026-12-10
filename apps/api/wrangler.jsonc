@@ -16,6 +16,15 @@
       "id": "85ae2189a5a1484293baebe55e56e441"
     }
   ],
+  // The duty store, written by the ingest Worker (apps/ingest-worker). The API reads it through
+  // D1 sessions (read replication is on), and falls back to the bundled data when it fails.
+  "d1_databases": [
+    {
+      "binding": "DUTY_DB",
+      "database_name": "muchasbananas-duty",
+      "database_id": "c5fb81c4-7bb6-486e-a1ce-1e018f1916df"
+    }
+  ],
   "ratelimits": [
     {
       "name": "RATE_LIMITER",

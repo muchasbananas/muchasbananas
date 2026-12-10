@@ -677,6 +677,19 @@ export const WARNINGS = {
     },
     since: "1.0.0-rc.10",
   },
+  TRADE_DEFENCE_MEASURE: {
+    output: "unknowns",
+    severity: "blocking",
+    audience: "merchant",
+    when: "An anti-dumping or countervailing measure of the destination tariff applies, or may apply, to a line's code and origin.",
+    message:
+      "{jurisdiction} {measures} for goods of {origin} under {codeText}. The duty depends on the exporter and the exact code, which the quote does not price.",
+    basis: {
+      kind: "engine",
+      note: "Trade-defence measures are read from the ingested tariff (EU TARIC) but not priced.",
+    },
+    since: "1.0.0-rc.25",
+  },
   NATIONAL_CODE_NOT_LOADED: {
     output: "unknowns",
     severity: "blocking",

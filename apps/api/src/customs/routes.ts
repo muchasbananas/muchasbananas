@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ZodError } from "zod";
 import type { AppVariables, Env } from "../env.js";
 import { checkAndTrackUniqueHs6 } from "../middleware/caller.js";
+import { TRADE_DEFENCE_SOURCE, type TradeDefenceData, tradeDefenceFromD1 } from "./duty/d1.js";
 import { lookupInputs } from "./duty/inputs.js";
 import { countryEvidenceResponse, linkResponseToClaims } from "./evidence-pack.js";
 import { MissingFxRateError } from "./money.js";
@@ -23,6 +24,7 @@ import {
   IsoDateSchema,
   QuoteRequestSchema,
   RequirementsRequestSchema,
+  type TariffJurisdiction,
   TariffJurisdictionSchema,
 } from "./schemas.js";
 import { listVerticalPacks } from "./verticals/index.js";
@@ -32,7 +34,46 @@ const FX_CACHE_TTL_MS = 60_000;
 
 let cachedKvFx: { snapshot: FxSnapshot; expiresAt: number } | null = null;
 
+const DUTY_CACHE_TTL_MS = 5 * 60_000;
+let cachedTradeDefence: {
+  data: Partial<Record<TariffJurisdiction, TradeDefenceData>>;
+  expiresAt: number;
+} | null = null;
+
+/**
+ * The trade-defence measures in D1 (duty/d1.ts), cached per isolate. Read through a D1 session
+ * (read replicas may serve it). Without the binding, or when D1 fails, the quote has none: the
+ * behaviour before D1, as the bundled rules give it.
+ */
+async function getTradeDefence(env?: Env) {
+  const db = env?.DUTY_DB;
+  if (!db) return undefined;
+  const now = Date.now();
+  if (cachedTradeDefence && now < cachedTradeDefence.expiresAt) return cachedTradeDefence.data;
+  try {
+    const session = db.withSession("first-unconstrained");
+    // Measures that end before yesterday can apply to no quote date the API accepts today.
+    const from = new Date(now - 86_400_000).toISOString().slice(0, 10);
+    const data: Partial<Record<TariffJurisdiction, TradeDefenceData>> = {};
+    for (const jur of Object.keys(TRADE_DEFENCE_SOURCE) as TariffJurisdiction[]) {
+      const d = await tradeDefenceFromD1(session, jur, from);
+      if (d) data[jur] = d;
+    }
+    cachedTradeDefence = { data, expiresAt: now + DUTY_CACHE_TTL_MS };
+    return data;
+  } catch (error) {
+    console.error("duty store read failed", error);
+    return cachedTradeDefence?.data;
+  }
+}
+
 async function getRuntimeRulePack(env?: Env): Promise<RulePack> {
+  const pack = await getFxRulePack(env);
+  const tradeDefence = await getTradeDefence(env);
+  return tradeDefence ? { ...pack, tradeDefence } : pack;
+}
+
+async function getFxRulePack(env?: Env): Promise<RulePack> {
   if (!env?.FX_KV) {
     return loadDefaultRulePack();
   }

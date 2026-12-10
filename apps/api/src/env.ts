@@ -9,6 +9,8 @@ export interface RateLimiterBinding {
 export interface Env {
   [SERVICE_BINDING_CALL]?: true;
   FX_KV?: KVNamespace;
+  /** The duty store (D1 `muchasbananas-duty`, written by the ingest Worker). */
+  DUTY_DB?: D1Database;
   RATE_LIMITER?: RateLimiterBinding;
   INTERNAL_API_KEY?: string;
 }
