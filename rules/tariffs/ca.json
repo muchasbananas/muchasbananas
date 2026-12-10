@@ -13,8 +13,7 @@
       "mfnRatePct": 5.0,
       "ftaRates": {
         "CH": { "ratePct": 0, "program": "Canada-EFTA FTA", "proofRequired": "origin_declaration" },
-        "DE": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
-        "IT": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
+        "EU": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
         "US": { "ratePct": 0, "program": "CUSMA", "proofRequired": "origin_certification" },
         "GB": { "ratePct": 0, "program": "Canada-UK TCA", "proofRequired": "origin_declaration" }
       },
@@ -30,7 +29,7 @@
       "mfnRatePct": 5.0,
       "ftaRates": {
         "CH": { "ratePct": 0, "program": "Canada-EFTA FTA", "proofRequired": "origin_declaration" },
-        "DE": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
+        "EU": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
         "US": { "ratePct": 0, "program": "CUSMA", "proofRequired": "origin_certification" }
       },
       "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/00/ch90-eng.html",
