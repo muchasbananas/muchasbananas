@@ -165,28 +165,35 @@ function gb(text: string, pinpoint: string): Span[] | null {
 }
 
 // ---------------------------------------------------------------------------
-// Ireland: Revised Acts (Law Reform Commission) and Revenue's VAT rates database.
-// "s 46(1)" → section 46, subsection (1); "sch 2 para 11(3)" → that sub-paragraph of a Schedule;
-// `entry "OPTICAL GOODS"` → the rates-database entry of that name (one entry per page).
+// Ireland: Revised Acts (Law Reform Commission), the Irish Statute Book and Revenue's VAT rates
+// database. "s 46(1)", "s 91H(5)" → that subsection of a section; "sch 2 para 11(3)",
+// "sch 3 para 3A" → that paragraph (and sub-paragraph) of a Schedule; "reg 7" → that regulation
+// of a statutory instrument; `entry "OPTICAL GOODS"` → the rates-database entry of that name.
+// A heading is a number followed by text that starts a provision: a capital, "(" or an
+// amendment marker ("F442 ["); a cross-reference ("subparagraph (2) of", "section 46 (1)(b) .")
+// is followed by neither, so it neither opens nor closes a span. A year ("Act 1955. (3)") has four
+// digits, so it never ends a paragraph or regulation.
 // ---------------------------------------------------------------------------
+const IE_OPENS = "(?=[A-Z(]|F\\d+ \\[)";
+
 function ie(text: string, pinpoint: string): Span[] | null {
-  const sec = /^s (\d+)\((\d+)\)/.exec(pinpoint);
+  const sec = /^s (\d+[A-Z]*)\((\d+[A-Z]?)\)/.exec(pinpoint);
   if (sec?.[1] && sec[2]) {
+    // "Section 46 46 Rates of tax", or with an amendment marker "Section 91H F261 [ Special …".
     const sections = between(
       text,
       all(text),
-      new RegExp(`Section ${sec[1]} ${sec[1]} `, "g"),
-      / Section \d+[A-Z]? \d+[A-Z]? /,
+      new RegExp(`Section ${esc(sec[1])} (?=${esc(sec[1])} |F\\d+ \\[)`, "g"),
+      / Section \d+[A-Z]* (?=\d+[A-Z]* |F\d+ \[)/,
     );
-    // The next subsection starts with a capital ("(1A) Notwithstanding"); "subsection (1A) ," does not.
     return within(
       text,
       sections,
-      new RegExp(`[ —]\\(${sec[2]}\\) `, "g"),
-      / \(\d+[A-Z]?\) (?=[A-Z(])/,
+      new RegExp(`[ —]\\(${esc(sec[2])}\\) ${IE_OPENS}`, "g"),
+      new RegExp(` \\(\\d+[A-Z]?\\) ${IE_OPENS}`),
     );
   }
-  const para = /^sch (\d+) para (\d+)(?:\((\d+)\))?/.exec(pinpoint);
+  const para = /^sch (\d+) para (\d+[A-Z]?)(?:\((\d+[A-Z]?)\))?$/.exec(pinpoint);
   if (para?.[1] && para[2]) {
     const schedules = between(
       text,
@@ -194,10 +201,31 @@ function ie(text: string, pinpoint: string): Span[] | null {
       new RegExp(`SCHEDULE ${para[1]} `, "g"),
       new RegExp(`SCHEDULE ${Number(para[1]) + 1} `),
     );
-    const paras = within(text, schedules, new RegExp(` \\. ${para[2]}\\. `, "g"), / \. \d+\. /);
+    const paras = within(
+      text,
+      schedules,
+      new RegExp(` ${esc(para[2])}\\. ${IE_OPENS}`, "g"),
+      new RegExp(` \\d{1,3}[A-Z]?\\. ${IE_OPENS}`),
+    );
     const sub = para[3];
     if (!sub) return paras;
-    return within(text, paras, new RegExp(` \\(${sub}\\) `, "g"), / \(\d+\) /);
+    return within(
+      text,
+      paras,
+      new RegExp(` \\(${esc(sub)}\\) ${IE_OPENS}`, "g"),
+      new RegExp(` \\(\\d+[A-Z]?\\) ${IE_OPENS}`),
+    );
+  }
+  // Statutory instruments: "7. Tax shall not be charged …" up to "8. (1) …"; the signature
+  // ("Regulation 7. GIVEN under my Official Seal") does not start a regulation.
+  const reg = /^reg (\d+)$/.exec(pinpoint);
+  if (reg?.[1]) {
+    return between(
+      text,
+      all(text),
+      new RegExp(` ${reg[1]}\\. (?=[A-Z][a-z]|\\()`, "g"),
+      / \d{1,3}\. (?=[A-Z][a-z]|\()/,
+    );
   }
   const entry = /^entry "([^"]+)"$/.exec(pinpoint);
   if (entry?.[1]) {
@@ -299,6 +327,66 @@ function ca(text: string, pinpoint: string, html?: string): Span[] | null | unde
 }
 
 // ---------------------------------------------------------------------------
+// Sweden: Svensk författningssamling full text (data.riksdagen.se), cited in the Swedish form.
+// "9 kap. 19 §" → section 19 of chapter 9; a trailing "första stycket" or point number is
+// accepted but resolves to the whole section. "övergångsbestämmelser till SFS 2026:118" → the
+// transitional provisions of that amending act. A chapter is located by its title as the table of
+// contents at the top of the page gives it, so a cross-reference ("enligt 10 kap. 28 §") never
+// opens one. A section starts at "N §" followed by a capital or by a "/Träder i kraft …/" style
+// marker; a section with two dated wordings yields a candidate span for each.
+// ---------------------------------------------------------------------------
+const SE_SECTION_HEAD = (n: string) =>
+  new RegExp(`(?<![\\d,–-] |kap\\. |och |eller )\\b${esc(n)} § (?=[A-ZÅÄÖ/])`, "g");
+const SE_ANY_SECTION = /(?<![\d,–-] |kap\. |och |eller )\b\d+(?: [a-z])? § (?=[A-ZÅÄÖ/])/;
+
+function seChapters(text: string, chapter: string): Span[] | null {
+  const tocStart = text.indexOf("Innehåll: 1 kap. ");
+  if (tocStart < 0) return null;
+  const from = tocStart + "Innehåll: ".length;
+  const tocEnd = text.indexOf(" 1 kap. ", from + 1);
+  if (tocEnd < 0) return null;
+  const toc = text.slice(from, tocEnd).replace(/ Övergångsbestämmelser$/, "");
+  const titles = new Map<string, string>();
+  for (const m of toc.matchAll(/(\d+) kap\. (.*?)(?= \d+ kap\. |$)/g)) {
+    if (m[1] && m[2]) titles.set(m[1], m[2]);
+  }
+  const title = titles.get(chapter);
+  if (!title) return null;
+  const nextTitle = titles.get(String(Number(chapter) + 1));
+  return between(
+    text,
+    [tocEnd, text.length],
+    new RegExp(`\\b${chapter} kap\\. ${esc(title)} `, "g"),
+    nextTitle
+      ? new RegExp(`\\b${Number(chapter) + 1} kap\\. ${esc(nextTitle)} `)
+      : / Övergångsbestämmelser /,
+  );
+}
+
+function se(text: string, pinpoint: string): Span[] | null {
+  const sec =
+    /^(\d+) kap\. (\d+(?: [a-z])?) §(?: (?:första|andra|tredje|fjärde|femte) stycket)?(?: \d+)?$/.exec(
+      pinpoint,
+    );
+  if (sec?.[1] && sec[2]) {
+    const chapters = seChapters(text, sec[1]);
+    return chapters && within(text, chapters, SE_SECTION_HEAD(sec[2]), SE_ANY_SECTION);
+  }
+  const trans = /^övergångsbestämmelser till SFS (\d{4}:\d+)$/.exec(pinpoint);
+  if (trans?.[1]) {
+    const at = text.lastIndexOf(" Övergångsbestämmelser ");
+    if (at < 0) return null;
+    return between(
+      text,
+      [at, text.length],
+      new RegExp(` ${esc(trans[1])} 1\\. `, "g"),
+      / \d{4}:\d+ 1\. /,
+    );
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Lithuania: consolidated text in the Register of Legal Acts (e-tar.lt), cited in the Lithuanian
 // form "19 str. 4 d. 3 p." (article 19, paragraph 4, point 3); "34^1 str." is article 34¹. The
 // visible text prints a superscript as a separate number ("34 1 straipsnis."), a paragraph as
@@ -347,6 +435,7 @@ const NATIONAL: Record<
   string,
   (text: string, pinpoint: string, html?: string) => Span[] | null | undefined
 > = {
+  SE: se,
   ES: es,
   LT: lt,
   PT: pt,

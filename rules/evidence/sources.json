@@ -920,6 +920,29 @@
       "versionInForce": "Entry published 4 August 2018",
       "versionQuote": "Ref Section: 46(1)(a) Published:"
     },
+    "ie-si-2012-267": {
+      "id": "ie-si-2012-267",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Office of the Attorney General (electronic Irish Statute Book)",
+      "oscola": "European Communities (Exemption from Value-Added Tax on the Permanent Importation of Certain Goods) Regulations 2012, SI 2012/267 (Ireland)",
+      "url": "https://www.irishstatutebook.ie/eli/2012/si/267/made/en/html",
+      "captureUrl": "https://www.irishstatutebook.ie/eli/2012/si/267/made/en/html",
+      "language": "en",
+      "versionInForce": "As made (2012). Regulation 7, cited here, was deleted with effect from 1 July 2021 by SI 2021/328; it is cited only for the relief that applied before that date",
+      "versionQuote": "S.I. No. 267/2012 - European Communities (Exemption from Value-Added Tax on the Permanent Importation of Certain Goods) Regulations 2012.",
+      "versionInUrl": "/made/"
+    },
+    "ie-si-2021-328": {
+      "id": "ie-si-2021-328",
+      "jurisdiction": "IE",
+      "authority": "Ireland — Office of the Attorney General (electronic Irish Statute Book)",
+      "oscola": "European Communities (Exemption from Value-Added Tax on the Permanent Importation of Certain Goods) (Amendment) Regulations 2021, SI 2021/328 (Ireland)",
+      "url": "https://www.irishstatutebook.ie/eli/2021/si/328/made/en/html",
+      "captureUrl": "https://www.irishstatutebook.ie/eli/2021/si/328/made/en/html",
+      "language": "en",
+      "versionInForce": "As made, in operation from 1 July 2021 (reg 2); an amending instrument whose only operative provision (reg 3) deletes Regulation 7 of SI 2012/267",
+      "versionQuote": "These Regulations come into operation on 1 July 2021."
+    },
     "ie-vatca": {
       "id": "ie-vatca",
       "jurisdiction": "IE",
@@ -1139,6 +1162,28 @@
       "language": "ro",
       "versionInForce": "Published in Monitorul Oficial nr 715 of 31 July 2025, in force from 1 August 2025 (art II)",
       "versionQuote": "HOTĂRÂRE Nr. 602 din 31 iulie 2025"
+    },
+    "se-lag-1994-1551": {
+      "id": "se-lag-1994-1551",
+      "jurisdiction": "SE",
+      "authority": "Sveriges riksdag (Swedish Parliament), Svensk författningssamling full text from Regeringskansliet",
+      "oscola": "Lag (1994:1551) om frihet från skatt vid import, m.m. (Sweden), SFS 1994:1551, as amended up to SFS 2024:494",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-19941551-om-frihet-fran-skatt-vid-import-m_sfs-1994-1551/",
+      "captureUrl": "https://data.riksdagen.se/dokument/sfs-1994-1551.html",
+      "language": "sv",
+      "versionInForce": "Consolidated text as amended up to SFS 2024:494. Ch 2 s 3 is in the wording of Lag (2020:1163), in force from 1 July 2021",
+      "versionQuote": "t.o.m. SFS 2024:494"
+    },
+    "se-ml-2023-200": {
+      "id": "se-ml-2023-200",
+      "jurisdiction": "SE",
+      "authority": "Sveriges riksdag (Swedish Parliament), Svensk författningssamling full text from Regeringskansliet",
+      "oscola": "Mervärdesskattelag (2023:200) (Sweden), SFS 2023:200, as amended up to SFS 2026:1918",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/",
+      "captureUrl": "https://data.riksdagen.se/dokument/sfs-2023-200.html",
+      "language": "sv",
+      "versionInForce": "Consolidated text as amended up to SFS 2026:1918. Ch 9 s 2 and s 19 are in the wording of Lag (2026:118), in force from 1 April 2026; that wording ceases to apply on 1 January 2028, when the wording of Lag (2026:119) enters into force (s 19 becomes s 3, and foodstuffs return to 12%)",
+      "versionQuote": "t.o.m. SFS 2026:1918"
     },
     "us-cfr19-10-151": {
       "id": "us-cfr19-10-151",

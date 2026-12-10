@@ -783,60 +783,50 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^IE\\d[A-Z0-9+*]\\d{5}[A-Z]{1,2}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^IE\\d[A-Z0-9+*]\\d{5}[A-Z]{1,2}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/ie",
+      "readDate": "2026-12-09",
       "reducedRates": [
         {
           "ratePct": 13.5,
           "category": "reduced",
           "label": "Reduced (13.5%)",
-          "scope": "Energy, building services, hospitality",
-          "appliesToImportGoods": false,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Goods of a kind specified in Schedule 3 to which the 9% rate does not apply, including: coal, peat and other solid substances offered for sale solely as fuel; hydrocarbon oil of a kind used for domestic or industrial heating, excluding gas oil other than gas oil which has been duly marked; food supplements of a kind used for human oral consumption; non-oral contraceptive products; children's car safety seats; printed brochures, leaflets and programmes, catalogues (including directories), maps and similar charts, and printed music other than in book or booklet form, excluding printed matter wholly or substantially devoted to advertising; live plants, trees, shrubs, bulbs and roots supplied as nursery or garden centre stock (other than those of a kind used for sowing in order to produce food), and cut flowers and ornamental foliage that are not artificial or dried. Goods imported under the special arrangements for VAT on import (consignments with an intrinsic value up to €150) pay the standard rate instead.",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 9,
           "category": "reduced",
           "label": "Second Reduced (9%)",
-          "scope": "Newspapers, e-books, sports facilities",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Goods of a kind specified in Schedule 3 that the 9% rate covers, including: printed periodicals, excluding printed matter wholly or substantially devoted to advertising; until 31 December 2030, electricity, and gas of a kind used for domestic or industrial heating or lighting, whether in gaseous or liquid form (excluding vehicle gas, liquefied petroleum gas used as a propellant, gas of a kind normally used for welding or cutting metal, and gas sold as lighter fuel). Goods imported under the special arrangements for VAT on import (consignments with an intrinsic value up to €150) pay the standard rate instead.",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 0,
           "category": "zero",
           "label": "Zero-Rated (0%)",
-          "scope": "Basic food, printed books, children's clothing & footwear, oral medicines",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Goods of a kind specified in Schedule 2, including: food and drink of a kind used for human consumption, other than, among other items, beverages chargeable with excise duty on spirits, beer, wine, cider or perry, ice cream, potato crisps, and chocolates, sweets, biscuits and other confectionery and bakery products other than bread; printed books and booklets, including atlases and newspapers, and audiobooks on physical means of support (excluding newspapers wholly or predominantly devoted to advertising, periodicals, brochures, catalogues, directories and programmes, books of stationery, diaries and planners whose pages are 25 per cent or more blank space, albums, and books of stamps, tickets or coupons); children's personal clothing and footwear in sizes up to those for children of average build or foot size of 10 years of age, if described, labelled, marked or marketed on the basis of age or size (clothing made wholly or partly of fur skin is excluded unless merely trimmed with fur skin covering no more than one-fifth of the outside material); medicine of a kind used for human oral consumption, or for hormone or nicotine replacement therapy; invalid carriages, orthopaedic appliances, deaf aids, artificial limbs and other artificial parts of the body (excluding artificial teeth, corrective spectacles and contact lenses), automated external defibrillators, walking frames and crutches; sanitary towels, sanitary tampons, menstrual cups, menstrual pants and menstrual sponges. Also zero-rated: goods imported where the VAT is declared under the import scheme (IOSS) and the scheme identification number of the supplier, or of the intermediary acting on its behalf, has been provided at the latest when the import declaration is lodged.",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "IT": {
       "iso2": "IT",
@@ -1565,52 +1555,43 @@
           "amount": 15000,
           "currency": "EUR",
           "basis": "intrinsic",
-          "effectiveTo": "2026-06-30",
-          "citationIds": ["eu-customs-deminimis"]
+          "effectiveTo": "2026-06-30"
         },
         "vatRelief": null,
         "simplifiedEntry": {
           "amount": 15000,
           "currency": "EUR",
-          "basis": "intrinsic",
-          "citationIds": ["eu-customs-deminimis"]
+          "basis": "intrinsic"
         }
       },
-      "originDeclarationThreshold": {
-        "amount": 600000,
-        "currency": "EUR"
-      },
+      "originDeclarationThreshold": null,
       "checkoutBuyerIds": [
         {
           "field": "vat_number",
           "label": "EU VAT ID",
           "appliesTo": "B2B",
           "required": false,
-          "pattern": "^SE\\d{12}$",
-          "citationIds": ["eu-vies-vat-eori"]
+          "pattern": "^SE\\d{12}$"
         }
       ],
-      "sourceUrl": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/vat-rates_en",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://muchasbananas.com/customs/countries/se",
+      "readDate": "2026-12-09",
       "reducedRates": [
         {
           "ratePct": 12,
           "category": "reduced",
           "label": "Reduced (12%)",
-          "scope": "Foodstuffs, restaurants, hotels",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Imports of works of art, collectors' items and antiques as referred to in chapter 20, sections 7–9 of the VAT Act. From 1 January 2028, also foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer (see the next row for their rate until then).",
+          "appliesToImportGoods": true
         },
         {
           "ratePct": 6,
           "category": "reduced",
           "label": "Reduced (6%)",
-          "scope": "Books, newspapers, passenger transport, cultural events",
-          "appliesToImportGoods": true,
-          "citationIds": ["eu-vat-rates-ec"]
+          "scope": "Imports of: books, brochures, leaflets and similar printed matter, including single sheets; newspapers and periodicals; children's picture, drawing and colouring books; sheet music; maps, including atlases, wall maps and topographical maps (unless chapter 10, sections 20 and 21 provide otherwise, and provided the goods are not wholly or mainly devoted to advertising); programmes and catalogues for the activities referred to in chapter 9, sections 14, 15 or 18, or in chapter 10, section 25, provided they are not wholly or mainly devoted to advertising; cassette newspapers (unless chapter 10, section 24 provides otherwise), and cassettes or any other technical medium reproducing a reading of the content of the printed matter above; goods that make text or other information accessible especially to persons with reading impairments by sign language, braille or another such special method (unless chapter 10, sections 6 and 9 provide otherwise); and, temporarily, foodstuffs as referred to in Article 2 of Regulation (EC) No 178/2002, except water covered by Article 6 of Directive (EU) 2020/2184 (water bottled or in containers intended for sale is included) and spirits, wine and strong beer. The 6% rate for foodstuffs applies from 1 April 2026 (Lag (2026:118)); that wording ceases to apply on 1 January 2028, when foodstuffs return to 12% (Lag (2026:119)).",
+          "appliesToImportGoods": true
         }
-      ],
-      "standardRateCitationIds": ["eu-vat-rates-ec"]
+      ]
     },
     "GB": {
       "iso2": "GB",

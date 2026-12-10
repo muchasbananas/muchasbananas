@@ -22,6 +22,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".ris.bka.gv.at",
   ".legislatie.just.ro",
   ".anaf.ro",
+  ".riksdagen.se",
   ".e-tar.lt",
   ".finlex.fi",
   ".vero.fi",
@@ -52,6 +53,8 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".boe.es",
   ".portaldasfinancas.gov.pt",
   ".lawreform.ie",
+  // Electronic Irish Statute Book (Office of the Attorney General): Irish Acts and statutory instruments
+  ".irishstatutebook.ie",
   ".revenue.ie",
 ];
 
