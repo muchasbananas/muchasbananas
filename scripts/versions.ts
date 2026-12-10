@@ -1,21 +1,30 @@
 /**
  * The version rules in VERSIONING.md, as pure functions. `check-versions.ts` feeds them from git.
  *
- * - The root and apps/web package.json carry the same release version.
- * - A change to served code bumps the release; a change under rules/ bumps rulesetVersion.
+ * - The root and apps/web package.json carry the website release; apps/api/package.json carries
+ *   the API release.
+ * - A change to code the website serves bumps the website release; a change to code the API
+ *   serves bumps the API release; a change under rules/ bumps rulesetVersion.
  * - A bumped version is later than the base's and later than main's: two parallel PRs that both
  *   claim the next number collide, and the second must take the one after.
  */
 
 export interface Versions {
-  /** `version` in the root and apps/web package.json. */
+  /** The website release: `version` in the root and apps/web package.json. */
   release: { root: string; web: string };
+  /** The API release: `version` in apps/api/package.json. Null in a tree without the API. */
+  api: string | null;
   /** `rulesetVersion` in rules/manifest.json. */
   data: string;
 }
 
-/** Paths whose change alters what the website serves: the release must move. */
-const SERVED = [/^apps\/web\/src\//, /^apps\/web\/public\//];
+/**
+ * Paths whose change alters what the website serves. The site renders the engine's evidence and
+ * warning modules (apps/api/src/customs), so a change there moves the website release too.
+ */
+const WEB_SERVED = [/^apps\/web\/src\//, /^apps\/web\/public\//, /^apps\/api\/src\/customs\//];
+/** Paths whose change alters what the API serves: the API release must move. */
+const API_SERVED = [/^apps\/api\/src\//, /^apps\/api\/wrangler\.jsonc$/];
 /** Paths whose change alters published data: rulesetVersion must move. */
 const DATA = [/^rules\/(?!manifest\.json$)/];
 
@@ -66,12 +75,15 @@ export function compareData(a: string, b: string): number {
   return compareKeys(ka, kb);
 }
 
-/** The two package.json versions agree and are well formed. */
+/** The website package.json versions agree, and every version is well formed. */
 export function agreementProblems(v: Versions): string[] {
   const problems: string[] = [];
   const { root, web } = v.release;
   if (!releaseKey(root)) problems.push(`root package.json version "${root}" is not SemVer`);
   if (web !== root) problems.push(`apps/web/package.json is ${web}, root is ${root}`);
+  if (v.api !== null && !releaseKey(v.api)) {
+    problems.push(`apps/api/package.json version "${v.api}" is not SemVer`);
+  }
   if (!dataKey(v.data)) problems.push(`rulesetVersion "${v.data}" is not CalVer`);
   return problems;
 }
@@ -87,40 +99,65 @@ export interface BumpInput {
   head: Versions;
 }
 
+interface Line {
+  /** The version's name in messages. */
+  name: string;
+  /** Paths whose change requires a bump. */
+  paths: RegExp[];
+  /** What those paths are, for the message. */
+  what: string;
+  version: (v: Versions) => string | null;
+  compare: (a: string, b: string) => number;
+}
+
+const LINES: Line[] = [
+  {
+    name: "the website release",
+    paths: WEB_SERVED,
+    what: "file(s) the website serves",
+    version: (v) => v.release.root,
+    compare: compareRelease,
+  },
+  {
+    name: "the API release",
+    paths: API_SERVED,
+    what: "file(s) the API serves",
+    version: (v) => v.api,
+    compare: compareRelease,
+  },
+  {
+    name: "rulesetVersion",
+    paths: DATA,
+    what: "file(s) under rules/",
+    version: (v) => v.data,
+    compare: compareData,
+  },
+];
+
 /** Changed paths that require a bump, and whether the head bumped past both base and main. */
 export function bumpProblems({ changed, base, main, head }: BumpInput): string[] {
   const problems = agreementProblems(head);
   if (problems.length > 0) return problems;
+  if (head.api === null) return ["apps/api/package.json has no version"];
 
-  const served = changed.filter((f) => SERVED.some((re) => re.test(f)));
-  if (served.length > 0) {
-    const why = `${served.length} served file(s) changed, e.g. ${served[0]}`;
-    if (compareRelease(head.release.root, base.release.root) <= 0) {
-      problems.push(`${why}, but the release is still ${head.release.root}: bump it`);
-    } else if (compareRelease(head.release.root, main.release.root) <= 0) {
-      problems.push(
-        `release ${head.release.root} is not after main's ${main.release.root}: another PR took it; take the next free one`,
-      );
+  for (const line of LINES) {
+    const h = line.version(head) as string;
+    const b = line.version(base);
+    const m = line.version(main);
+    // A version the base does not have yet (the API arriving in this tree) starts fresh.
+    if (b === null) continue;
+    const hits = changed.filter((f) => line.paths.some((re) => re.test(f)));
+    if (hits.length > 0) {
+      const why = `${hits.length} ${line.what} changed, e.g. ${hits[0]}`;
+      if (line.compare(h, b) <= 0) {
+        problems.push(`${why}, but ${line.name} is still ${h}: bump it`);
+      } else if (m !== null && line.compare(h, m) <= 0) {
+        problems.push(
+          `${line.name} ${h} is not after main's ${m}: another PR took it; take the next free one`,
+        );
+      }
     }
-  }
-
-  const data = changed.filter((f) => DATA.some((re) => re.test(f)));
-  if (data.length > 0) {
-    const why = `${data.length} file(s) under rules/ changed, e.g. ${data[0]}`;
-    if (compareData(head.data, base.data) <= 0) {
-      problems.push(`${why}, but rulesetVersion is still ${head.data}: bump it`);
-    } else if (compareData(head.data, main.data) <= 0) {
-      problems.push(
-        `rulesetVersion ${head.data} is not after main's ${main.data}: another PR took it; take the next free one`,
-      );
-    }
-  }
-
-  if (compareRelease(head.release.root, base.release.root) < 0) {
-    problems.push(`release ${head.release.root} is earlier than the base's ${base.release.root}`);
-  }
-  if (compareData(head.data, base.data) < 0) {
-    problems.push(`rulesetVersion ${head.data} is earlier than the base's ${base.data}`);
+    if (line.compare(h, b) < 0) problems.push(`${line.name} ${h} is earlier than the base's ${b}`);
   }
   return problems;
 }

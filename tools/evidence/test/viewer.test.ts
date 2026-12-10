@@ -22,13 +22,13 @@ import {
   normalizeText,
   quoteInPinpoint,
   type SourceIndex,
-} from "../../../apps/web/src/reference/evidence.ts";
+} from "../../../apps/api/src/customs/evidence.ts";
 import {
   COUNTRY_EVIDENCE,
   GUIDE_EVIDENCE,
   TARIFF_EVIDENCE,
-} from "../../../apps/web/src/reference/evidence-pack.ts";
-import { GOODS_RATE_EVIDENCE } from "../../../apps/web/src/reference/goods-rates.ts";
+} from "../../../apps/api/src/customs/evidence-pack.ts";
+import { GOODS_RATE_EVIDENCE } from "../../../apps/api/src/customs/goods-rates.ts";
 import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
 import sourcesJson from "../../../rules/evidence/sources.json" with { type: "json" };
 import { pdfQuotePage, pdfQuoteRects, pdfText } from "../pdf-text.ts";

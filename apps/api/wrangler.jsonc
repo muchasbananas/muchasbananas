@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "account_id": "7e717796355ed6d0649cc59f7c745fa4",
+  "name": "muchasbananas-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-25",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "FX_KV",
+      "id": "85ae2189a5a1484293baebe55e56e441"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": ["0 6 * * *"]
+  },
+  "routes": [
+    {
+      "pattern": "api.muchasbananas.com",
+      "custom_domain": true
+    }
+  ]
+}

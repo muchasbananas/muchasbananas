@@ -207,9 +207,9 @@ import {
   servedEvidence,
   type TariffEvidence,
   TariffEvidenceSchema,
-} from "../reference/evidence";
-import { CALCULATION_EVIDENCE } from "../reference/evidence-pack";
-import { GOODS_RATE_EVIDENCE } from "../reference/goods-rates";
+} from "../../../api/src/customs/evidence";
+import { CALCULATION_EVIDENCE } from "../../../api/src/customs/evidence-pack";
+import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(evidenceSourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),

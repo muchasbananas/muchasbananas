@@ -1,0 +1,103 @@
+/**
+ * Migration of the hand-verified tariff files (rules/tariffs/<jur>.json) into the duty model.
+ *
+ * The files stay the authored source of these entries: the tariff claims in
+ * rules/evidence/tariffs bind their paths, and the tariff pages render them. This compiler turns
+ * each entry into goods codes and measures, deterministically, so the engine reads one model for
+ * hand-verified and (from phase 1) ingested data. Each measure keeps the claim paths of the values
+ * it carries, so the trace links the same claims as before.
+ *
+ * Mapping:
+ * - every code under the entry (nationalCodes, or the legacy single nationalCode) → a declarable
+ *   GoodsCode in force over the entry's dates;
+ * - mfnRatePct → one "mfn" measure on the HS6 (applies to the codes below it), erga omnes;
+ * - each ftaRates[key] → one "preferential" measure for origin `key` (an ISO2 or a party key such
+ *   as "EU"), from its own effectiveFrom when it has one.
+ * - effectiveTo (inclusive last day) → validTo = the next day (exclusive).
+ */
+import type { TariffFile } from "../schemas.js";
+import { type DutyExpr, type DutySet, dayAfter, type GoodsCode, type Measure } from "./model.js";
+
+const pctExpr = (pct: number): DutyExpr =>
+  pct === 0 ? { op: "adValorem", pct: "0" } : { op: "adValorem", pct: decimalText(pct) };
+
+function decimalText(n: number): string {
+  const text = String(n);
+  if (!/^-?\d+(\.\d+)?$/.test(text)) throw new RangeError(`Rate ${text} is not a plain decimal`);
+  return text;
+}
+
+export function compileTariffFile(file: TariffFile): DutySet {
+  const jur = file.jurisdiction;
+  const goodsCodes: GoodsCode[] = [];
+  const measures: Measure[] = [];
+  for (const [hs6, entry] of Object.entries(file.entries)) {
+    const validTo = entry.effectiveTo === null ? null : dayAfter(entry.effectiveTo);
+    const codes =
+      entry.nationalCodes ??
+      (entry.nationalCode ? [{ code: entry.nationalCode, description: entry.description }] : []);
+    for (const c of codes) {
+      goodsCodes.push({
+        jurisdiction: jur,
+        code: c.code,
+        hs6,
+        parent: hs6,
+        declarable: true,
+        description: c.description,
+        validFrom: entry.effectiveFrom,
+        validTo,
+      });
+    }
+    const base = `tariff.entries.${hs6}`;
+    measures.push({
+      id: `${jur}:${hs6}:mfn`,
+      jurisdiction: jur,
+      goodsCode: hs6,
+      appliesToDescendants: true,
+      kind: "mfn",
+      geo: { include: ["*"], exclude: [] },
+      preference: null,
+      duty: pctExpr(entry.mfnRatePct),
+      validFrom: entry.effectiveFrom,
+      validTo,
+      provenance: [],
+      claimPaths: {
+        duty: [`${base}.mfnRatePct`],
+        validFrom: [`${base}.effectiveFrom`],
+      },
+      sourceUrl: entry.sourceUrl,
+    });
+    for (const [key, fta] of Object.entries(entry.ftaRates)) {
+      const fields = (["ratePct", "proofRequired", "shippedFrom", "effectiveFrom"] as const).filter(
+        (f) => fta[f] !== undefined,
+      );
+      measures.push({
+        id: `${jur}:${hs6}:pref:${key}`,
+        jurisdiction: jur,
+        goodsCode: hs6,
+        appliesToDescendants: true,
+        kind: "preferential",
+        geo: { include: [key], exclude: [] },
+        preference: {
+          agreement: fta.program,
+          proofRequired: fta.proofRequired ?? null,
+          shippedFrom: fta.shippedFrom ?? null,
+        },
+        duty: pctExpr(fta.ratePct),
+        // A preference starting before the entry is bounded by the entry's own dates.
+        validFrom:
+          fta.effectiveFrom && fta.effectiveFrom > entry.effectiveFrom
+            ? fta.effectiveFrom
+            : entry.effectiveFrom,
+        validTo,
+        provenance: [],
+        claimPaths: {
+          duty: fields.map((f) => `${base}.ftaRates.${key}.${f}`),
+          validFrom: [`${base}.effectiveFrom`],
+        },
+        sourceUrl: entry.sourceUrl,
+      });
+    }
+  }
+  return { jurisdiction: jur, currency: file.defaultCurrency, goodsCodes, measures };
+}

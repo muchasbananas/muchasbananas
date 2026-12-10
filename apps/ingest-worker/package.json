@@ -1,0 +1,16 @@
+{
+  "name": "@muchasbananas/ingest-worker",
+  "version": "0.3.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0"
+  }
+}

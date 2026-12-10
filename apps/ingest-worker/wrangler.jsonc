@@ -1,0 +1,36 @@
+// The tariff ingest Worker (docs/duty-matrix-design.md §7). Defined, NOT deployed: the D1
+// database and R2 bucket below do not exist yet, and the deploy workflow does not deploy this
+// Worker. Before the first deploy the owner creates them (`wrangler d1 create muchasbananas-duty`,
+// `wrangler r2 bucket create muchasbananas-raw-archive`), puts the database id here, applies
+// migrations/ (`wrangler d1 migrations apply muchasbananas-duty --remote`), and moves the UK
+// Trade Tariff secrets (UK_TARIFF_CLIENT_ID, UK_TARIFF_CLIENT_SECRET) from muchasbananas-api to
+// this Worker with `wrangler secret put`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "account_id": "7e717796355ed6d0649cc59f7c745fa4",
+  "name": "muchasbananas-ingest",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-25",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DUTY_DB",
+      "database_name": "muchasbananas-duty",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "RAW_ARCHIVE", "bucket_name": "muchasbananas-raw-archive" }],
+  // One cron per source rhythm (UTC). Each maps to sources in src/sources.ts.
+  "triggers": {
+    "crons": [
+      // EU TARIC daily delta: published Mon-Fri after 19:00 CET.
+      "30 19 * * 1-5",
+      // GB: CDS daily extract applied around 05:20 UTC.
+      "0 6 * * *",
+      // US HTS revisions, CA/JP/CH/SG editions: checked daily, archived when the bytes change.
+      "0 7 * * *"
+    ]
+  }
+}

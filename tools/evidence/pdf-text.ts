@@ -6,7 +6,7 @@
  * HTML.
  */
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { normalizeText, pinpointSpans } from "../../apps/web/src/reference/evidence.js";
+import { normalizeText, pinpointSpans } from "../../apps/api/src/customs/evidence.js";
 
 interface PositionedItem {
   x: number;

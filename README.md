@@ -37,14 +37,42 @@ Open cross-border commerce APIs — starting with **Customs, Landed Cost & Compl
 
 ## Repository Layout
 
-The public repository builds the documentation site and its evidence viewer. The hosted API serves the OpenAPI contract and shipment-specific quotes. The quote engine and ingestion tooling are maintained in a private repository.
+This repository holds everything: the quote engine behind the API, the website, the rule data and its evidence. Both https://api.muchasbananas.com and https://muchasbananas.com deploy from `main`.
 
-- `apps/web/` contains the Astro site, API documentation, and reference rendering code.
-- `rules/` contains the public tariff and tax reference data, citations, and evidence used by the site.
-- `tools/evidence/` contains evidence capture and viewer checks.
+```text
+muchasbananas/
+├── apps/
+│   ├── api/            # Cloudflare Worker: the quote engine, https://api.muchasbananas.com/v1/*
+│   ├── ingest-worker/  # Tariff ingest Worker (defined, not deployed yet)
+│   └── web/            # Astro site, API docs and evidence viewer: https://muchasbananas.com
+├── rules/              # Tariff, VAT, de minimis and goods-rate data, citations and evidence
+├── tools/
+│   ├── evidence/       # Evidence capture and the evidence viewer checks
+│   └── ingest/         # Government feed ingesters
+├── scripts/            # Version checks, quote regression, raw archive
+├── docs/               # Design, research, analysis and operations notes
+└── DESIGN.md           # Architecture, data sources and contracts
+```
 
-Run `bun install --frozen-lockfile` and `bun run --cwd apps/web build` to build the site. The warning catalogue, the evidence modules and the rule data are exported from the private engine with its `scripts/export-public.ts`, which records the engine release and data version in `apps/web/src/reference/api-snapshot.json`. `bun run check:api-snapshot` (part of the site build) fails while those differ from the live API's `/health`; export again after each API deploy.
+The website renders the engine's own modules (the warning registry and the evidence modules in `apps/api/src/customs`) and the same `rules/` the API serves, so the site and the API cannot drift apart.
+
+## Development
+
+```sh
+bun install --frozen-lockfile
+bun run test              # unit tests: API, ingest, scripts
+bun run typecheck
+bun run lint
+bun run check:evidence    # the evidence checks (AGENTS.md)
+bun run --cwd apps/web build
+bun run test:viewer       # after the build: evidence viewer in a browser
+bun run check:versions    # version bumps (VERSIONING.md)
+```
+
+## Contributing
+
+Report a wrong fact with the correction issue template, or send a pull request. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+[GNU Affero General Public License v3.0 only](./LICENSE) (`AGPL-3.0-only`). If you run a modified version of this software as a network service, the AGPL requires you to offer its users the corresponding source code. The rule data cites government sources; the archived source documents under `rules/evidence/snapshots` remain the publishers' works.
