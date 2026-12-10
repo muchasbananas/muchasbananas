@@ -2,7 +2,12 @@ import { Hono } from "hono";
 import type { ZodError } from "zod";
 import type { AppVariables, Env } from "../env.js";
 import { checkAndTrackUniqueHs6 } from "../middleware/caller.js";
-import { TRADE_DEFENCE_SOURCE, type TradeDefenceData, tradeDefenceFromD1 } from "./duty/d1.js";
+import {
+  isStale,
+  TRADE_DEFENCE_SOURCE,
+  type TradeDefenceData,
+  tradeDefenceFromD1,
+} from "./duty/d1.js";
 import { lookupInputs } from "./duty/inputs.js";
 import { countryEvidenceResponse, linkResponseToClaims } from "./evidence-pack.js";
 import { MissingFxRateError } from "./money.js";
@@ -57,7 +62,7 @@ async function getTradeDefence(env?: Env) {
     const data: Partial<Record<TariffJurisdiction, TradeDefenceData>> = {};
     for (const jur of Object.keys(TRADE_DEFENCE_SOURCE) as TariffJurisdiction[]) {
       const d = await tradeDefenceFromD1(session, jur, from);
-      if (d) data[jur] = d;
+      if (d) data[jur] = { ...d, stale: isStale(d, new Date(now)) };
     }
     cachedTradeDefence = { data, expiresAt: now + DUTY_CACHE_TTL_MS };
     return data;

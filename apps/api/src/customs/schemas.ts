@@ -829,6 +829,11 @@ export const QuoteResponseSchema = z.object({
   carrierBrokerage: CarrierBrokerageOutputSchema.optional(),
   trace: z.array(TraceStepSchema),
   unknowns: z.array(UnknownItemSchema),
+  /**
+   * Set when the quote read ingested duty data (duty_data_freshness in the trace): true when that
+   * source had not ingested successfully within its expected interval.
+   */
+  stale: z.boolean().optional(),
 });
 export type QuoteResponse = z.infer<typeof QuoteResponseSchema>;
 

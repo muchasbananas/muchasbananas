@@ -1,3 +1,4 @@
+import { TRADE_DEFENCE_SOURCE } from "./duty/d1.js";
 import {
   COUNTRY_EVIDENCE,
   calculationClaimLinks,
@@ -1253,6 +1254,27 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
     }
   }
 
+  // Ingested data the quote read: state its freshness (issue #73).
+  const ingested = jurisdiction ? pack.tradeDefence?.[jurisdiction] : undefined;
+  const source = jurisdiction ? TRADE_DEFENCE_SOURCE[jurisdiction] : undefined;
+  if (ingested && source && jurisdiction) {
+    trace.push({
+      step: "duty_data_freshness",
+      description: `${jurisdiction} anti-dumping and countervailing measures read from ${source.name} (${ingested.measures.length} in force or upcoming); last successful ingest ${ingested.lastSuccess ?? "never"}${ingested.stale ? `, older than the expected ${ingested.maxAgeHours} hours` : ""}.`,
+      sourceUrl: source.url,
+    });
+    if (ingested.stale) {
+      unknowns.push(
+        warn("DUTY_DATA_STALE", {
+          jurisdiction,
+          source: source.name,
+          lastSuccess: ingested.lastSuccess ?? "never",
+          hours: ingested.maxAgeHours,
+        }),
+      );
+    }
+  }
+
   return {
     basis: "estimate",
     rulesetVersion: pack.manifest.rulesetVersion,
@@ -1292,6 +1314,7 @@ export function quoteLandedCost(input: QuoteRequest, options?: QuoteOptions): Qu
         : { ...t, verification: "unverified" as const },
     ),
     unknowns,
+    ...(ingested && { stale: ingested.stale ?? false }),
   };
 }
 

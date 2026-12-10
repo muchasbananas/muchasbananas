@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { ingestHealth } from "./customs/duty/d1.js";
 import { customsRoutes } from "./customs/routes.js";
 import { loadDefaultRulePack } from "./customs/rulepack.js";
 import { FxSnapshotSchema } from "./customs/schemas.js";
@@ -51,7 +52,7 @@ app.get("/", (c) => {
   });
 });
 
-app.get("/health", (c) => {
+app.get("/health", async (c) => {
   const pack = loadDefaultRulePack();
   return c.json({
     status: "ok",
@@ -59,8 +60,20 @@ app.get("/health", (c) => {
     build: { time: BUILD_TIME, commit: GIT_SHA },
     rulesetVersion: pack.manifest.rulesetVersion,
     knownAt: pack.manifest.knownAt,
+    ingest: await ingestStatus(c.env),
   });
 });
+
+/** The ingest runs in the duty store (duty/d1.ts); null without the binding or when D1 fails. */
+async function ingestStatus(env: Env | undefined) {
+  if (!env?.DUTY_DB) return null;
+  try {
+    return await ingestHealth(env.DUTY_DB.withSession("first-unconstrained"), new Date());
+  } catch (error) {
+    console.error("ingest status read failed", error);
+    return null;
+  }
+}
 
 app.get("/v1/openapi.json", (c) => {
   c.header("Cache-Control", "public, s-maxage=3600, max-age=300");

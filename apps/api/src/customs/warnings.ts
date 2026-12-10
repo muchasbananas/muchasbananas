@@ -677,6 +677,16 @@ export const WARNINGS = {
     },
     since: "1.0.0-rc.10",
   },
+  DUTY_DATA_STALE: {
+    output: "unknowns",
+    severity: "warning",
+    audience: "us",
+    when: "The quote read ingested duty data whose source has not ingested successfully within its expected interval.",
+    message:
+      "The {jurisdiction} {source} data was last ingested successfully at {lastSuccess}, more than {hours} hours ago. Measures published since then are not reflected.",
+    basis: { kind: "engine", note: "Ingested duty data is refreshed by scheduled runs." },
+    since: "1.0.0-rc.26",
+  },
   TRADE_DEFENCE_MEASURE: {
     output: "unknowns",
     severity: "blocking",

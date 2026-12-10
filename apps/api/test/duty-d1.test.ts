@@ -5,6 +5,7 @@ import { SqliteD1 } from "../../../scripts/lib/sqlite-d1.js";
 import {
   bundledStatements,
   dutySetFromD1,
+  ingestHealth,
   isStale,
   RATE_SOURCE,
   type TradeDefenceData,
@@ -159,7 +160,10 @@ describe("trade-defence measures", () => {
       }),
     );
     // Another origin, and the same quote without D1 data, are unchanged.
-    expect(quote(data ?? undefined, "JP")).toEqual(quote(undefined, "JP"));
+    const [withData, without] = [quote(data ?? undefined, "JP"), quote(undefined, "JP")];
+    expect(withData.lines).toEqual(without.lines);
+    expect(withData.totals).toEqual(without.totals);
+    expect(withData.unknowns).toEqual(without.unknowns);
     // A group measure on the heading covers every code under it for the group's members.
     expect(tradeDefenceFor(data ?? undefined, "900490", null, "VN", "2026-12-10")).toHaveLength(1);
     expect(tradeDefenceFor(data ?? undefined, "900490", null, "CN", "2026-12-10")).toHaveLength(0);
@@ -167,5 +171,89 @@ describe("trade-defence measures", () => {
     expect(tradeDefenceFor(data ?? undefined, "851713", "8517130090", "CN", "2026-12-10")).toEqual(
       [],
     );
+  });
+});
+
+describe("freshness of ingested data", () => {
+  const data = (stale: boolean): TradeDefenceData => ({
+    sourceId: "eu.taric",
+    measures: [],
+    lastSuccess: "2026-12-01T19:31:00Z",
+    maxAgeHours: 96,
+    stale,
+  });
+  const quote = (d?: TradeDefenceData) =>
+    quoteLandedCost(
+      {
+        asOf: "2026-12-10",
+        origin: { country: "CH" },
+        destination: { country: "DE" },
+        incoterms: "DDP",
+        buyerType: "B2C",
+        currency: "EUR",
+        shipping: { amount: 2500, currency: "EUR" },
+        items: [
+          {
+            id: "rx",
+            hs6: "900490",
+            description: "Prescription spectacles",
+            originCountry: "CH",
+            quantity: 1,
+            taxMode: "net",
+            unitPrice: { amount: 19_000, currency: "EUR" },
+          },
+        ],
+      },
+      { rulePack: { ...pack, ...(d && { tradeDefence: { EU: d } }) } },
+    );
+
+  it("states the source's last successful ingest in the trace, and marks a stale quote", () => {
+    const fresh = quote(data(false));
+    expect(fresh.stale).toBe(false);
+    expect(fresh.trace.find((t) => t.step === "duty_data_freshness")?.description).toContain(
+      "last successful ingest 2026-12-01T19:31:00Z",
+    );
+    expect(fresh.unknowns.map((u) => u.code)).not.toContain("DUTY_DATA_STALE");
+    const stale = quote(data(true));
+    expect(stale.stale).toBe(true);
+    expect(stale.unknowns).toContainEqual(
+      expect.objectContaining({ code: "DUTY_DATA_STALE", severity: "warning" }),
+    );
+    // The amounts do not move.
+    expect(stale.totals).toEqual(fresh.totals);
+    expect(fresh.totals.duty.amount).toBe(624);
+    expect(fresh.totals.importTax.amount).toBe(4242);
+  });
+
+  it("leaves a quote without ingested data as before (no stale field)", () => {
+    expect(quote()).not.toHaveProperty("stale");
+  });
+
+  it("reports each ingest run's last status and staleness", async () => {
+    const db = seeded();
+    const run = (id: string, source: string, at: string, status: string, error: string | null) =>
+      db
+        .prepare(
+          "INSERT INTO ingest_runs (id, source_id, started_at, finished_at, status, error) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .bind(id, source, at, at, status, error)
+        .run();
+    await run("1", "eu.taric.daily", "2026-12-08T19:31:00Z", "ok", null);
+    await run("2", "eu.taric.daily", "2026-12-09T19:31:00Z", "error", "HTTP 503");
+    await run("3", "us.hts.exportList", "2026-12-01T07:00:00Z", "ok", null);
+    const health = await ingestHealth(db.asD1<D1Database>(), new Date("2026-12-10T08:00:00Z"));
+    expect(health.find((h) => h.source === "eu.taric.daily")).toEqual({
+      source: "eu.taric.daily",
+      lastRun: "2026-12-09T19:31:00Z",
+      lastStatus: "error",
+      lastError: "HTTP 503",
+      lastSuccess: "2026-12-08T19:31:00Z",
+      stale: false,
+    });
+    expect(health.find((h) => h.source === "us.hts.exportList")?.stale).toBe(true);
+    expect(health.find((h) => h.source === "us.hts.load")).toMatchObject({
+      lastRun: null,
+      stale: true,
+    });
   });
 });
