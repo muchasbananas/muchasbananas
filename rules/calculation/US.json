@@ -1,0 +1,26 @@
+{
+  "jurisdiction": "US",
+  "label": "US",
+  "appliesTo": { "tariffJurisdiction": "US" },
+  "rules": [
+    {
+      "type": "origin_surcharges",
+      "id": "us-ch99",
+      "overlay": "usCh99",
+      "scopeNotice": {
+        "warning": "US_CH99_SCOPE",
+        "params": { "list4aOrigin": "China" }
+      },
+      "proposals": [
+        {
+          "id": "us-section301-proposed-2026-12-03",
+          "basis": "Origins named in USTR's proposed Section 301 actions of 3 December 2026 (\"EU\" for any member state).",
+          "from": "2026-12-03",
+          "origins": ["CH", "EU", "CN", "JP", "KR", "TW", "TH", "VN", "IN"],
+          "warning": "US_SECTION301_PROPOSED",
+          "params": { "exampleOrigins": "Switzerland and the EU" }
+        }
+      ]
+    }
+  ]
+}

@@ -208,6 +208,7 @@ import {
   type TariffEvidence,
   TariffEvidenceSchema,
 } from "../reference/evidence";
+import { CALCULATION_EVIDENCE } from "../reference/evidence-pack";
 import { GOODS_RATE_EVIDENCE } from "../reference/goods-rates";
 
 export const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
@@ -263,6 +264,9 @@ export const GUIDE_LISTING: {
   ...COMPLIANCE_GUIDES.map((g) => ({ ...g, verified: false })),
 ];
 
+/** Calculation rules whose parameters carry claim-level evidence, keyed by jurisdiction. */
+export { CALCULATION_EVIDENCE };
+
 /** Every cited source with its archived snapshot, as served under /evidence/. */
 export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
   [
@@ -270,6 +274,7 @@ export const SERVED_EVIDENCE: Record<string, ServedSource> = servedEvidence(
     ...Object.values(TARIFF_EVIDENCE),
     ...EVIDENCE_GUIDES,
     ...Object.values(GOODS_RATE_EVIDENCE),
+    ...Object.values(CALCULATION_EVIDENCE),
   ],
   EVIDENCE_SOURCES,
   EVIDENCE_CAPTURES,

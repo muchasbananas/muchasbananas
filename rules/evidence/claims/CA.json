@@ -647,8 +647,8 @@
       "policyNote": "Editorial scope of this page: it covers imports of goods and the taxes under the Excise Tax Act."
     },
     "CA.vat.engineLimitation": {
-      "label": "Our quote API charges the 5% GST on every import to Canada and does not add HST or apply the 0% treatment.",
-      "display": "Product limitation: our quote API (/v1/customs/quote) charges the 5% GST on every imported line. It does not know the buyer's province, so it does not add the provincial part of the HST, and it does not apply the 0% treatment of prescription eyewear and other zero-rated goods: it warns that these rates may apply instead.",
+      "label": "How our quote API charges GST/HST on imports to Canada: by province for consumers, 0% for prescription eyeglasses.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) charges consumers the HST of the province given as destination.region in the table above, assuming the goods are not accounted for as commercial goods. It charges business buyers, buyers in other provinces and territories, and requests without a province the GST only, and warns where the province is missing or levies a separate provincial sales tax, which it does not compute. It charges no GST or HST on eyeglasses the request marks as prescription eyewear (isPrescription), and warns that other zero-rated goods may be non-taxable.",
       "kind": "policy",
       "binds": [],
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
@@ -1072,7 +1072,8 @@
         {
           "path": "country.deMinimis.vatRelief.excludedHsPrefixes",
           "equals": ["2203", "2204", "2205", "2206", "2208", "24", "854340"]
-        }
+        },
+        { "path": "country.deMinimis.vatRelief.excludedHsPrefixes.0", "equals": "2203" }
       ],
       "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
     },

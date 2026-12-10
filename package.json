@@ -1,6 +1,6 @@
 {
   "name": "muchasbananas",
-  "version": "1.0.0-rc.18",
+  "version": "1.0.0-rc.19",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -15,6 +15,7 @@
     "test:viewer": "vitest run --config tools/evidence/vitest.config.ts",
     "typecheck": "tsc --noEmit -p scripts/tsconfig.json",
     "check:versions": "bun scripts/check-versions.ts",
+    "check:api-snapshot": "bun scripts/check-api-snapshot.ts",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."

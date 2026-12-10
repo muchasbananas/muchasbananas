@@ -1,5 +1,16 @@
 {
   "sources": {
+    "ch-mwstg": {
+      "id": "ch-mwstg",
+      "jurisdiction": "CH",
+      "authority": "Swiss Confederation — Federal Chancellery (Fedlex)",
+      "oscola": "Bundesgesetz über die Mehrwertsteuer (Mehrwertsteuergesetz, MWSTG) vom 12. Juni 2009 (Switzerland), SR 641.20, consolidated version of 31 March 2025",
+      "url": "https://www.fedlex.admin.ch/eli/cc/2009/615/de",
+      "captureUrl": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2009/615/20250331/de/html/fedlex-data-admin-ch-eli-cc-2009-615-20250331-de-html-1.html",
+      "language": "de",
+      "versionInForce": "Consolidated version in force from 31 March 2025 (Stand am 31. März 2025), the latest Fedlex consolidation",
+      "versionQuote": "(Stand am 31. März 2025)"
+    },
     "at-bgbl-2026-i-37": {
       "id": "at-bgbl-2026-i-37",
       "jurisdiction": "AT",
@@ -1883,6 +1894,102 @@
       "fetchedVia": "browser",
       "versionInForce": "Consolidated version in force from 1 July 2026 to 31 December 2026, the version in force when fetched (last amended by Law No XV-984 of 4 June 2026)",
       "versionQuote": "Suvestinė redakcija nuo 2026-07-01 iki 2026-12-31"
+    },
+    "gb-hmrc-cds-apc-c": {
+      "id": "gb-hmrc-cds-apc-c",
+      "jurisdiction": "GB",
+      "authority": "HM Revenue & Customs (GOV.UK)",
+      "oscola": "HM Revenue & Customs, 'Additional Procedure Code C-series: Appendix 2A' (Customs Declaration Service, Data Element 1/11) (GOV.UK)",
+      "url": "https://www.gov.uk/government/publications/appendix-2-de-111-additional-procedure-codes-of-the-customs-declaration-service-cds/additional-procedure-code-c-series-appendix-2a",
+      "captureUrl": "https://www.gov.uk/government/publications/appendix-2-de-111-additional-procedure-codes-of-the-customs-declaration-service-cds/additional-procedure-code-c-series-appendix-2a",
+      "language": "en",
+      "versionInForce": "Page as updated on 6 October 2026",
+      "versionQuote": "Updated 6 October 2026"
+    },
+    "de-ustg": {
+      "id": "de-ustg",
+      "jurisdiction": "DE",
+      "authority": "Federal Republic of Germany — Federal Ministry of Justice (gesetze-im-internet.de)",
+      "oscola": "Umsatzsteuergesetz (Germany), as published on 21 February 2005 (BGBl I 386), as last amended by art 5 of the Act of 29 June 2026 (BGBl 2026 I Nr 197)",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html",
+      "captureUrl": "https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html",
+      "language": "de",
+      "versionInForce": "Consolidated text, last amended by Article 5 of the Act of 29 June 2026 (BGBl. 2026 I Nr. 197)",
+      "versionQuote": "zuletzt geändert durch Art. 5 G v. 29.6.2026 I Nr. 197"
+    },
+    "eu-xi-9001408000": {
+      "id": "eu-xi-9001408000",
+      "jurisdiction": "EU",
+      "authority": "HM Revenue & Customs, Northern Ireland Online Tariff (EU Combined Nomenclature and TARIC codes)",
+      "oscola": "HM Revenue & Customs, 'Northern Ireland Online Tariff: commodity 9001 40 80 00' (Trade Tariff API, as of 9 December 2026)",
+      "url": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001408000?as_of=2026-12-09",
+      "captureUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001408000?as_of=2026-12-09",
+      "language": "en",
+      "format": "json",
+      "versionInForce": "Commodity as valid on 9 December 2026 (as_of in the archived URL)",
+      "versionInUrl": "as_of=2026-12-09"
+    },
+    "eu-taric-9001408000": {
+      "id": "eu-taric-9001408000",
+      "jurisdiction": "EU",
+      "authority": "European Commission, Directorate-General for Taxation and Customs Union (TARIC)",
+      "oscola": "European Commission, 'TARIC Measures Information: goods nomenclature code 9001 40 80 00' (TARIC database, reference date 9 December 2026)",
+      "url": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261209&Taric=9001408000",
+      "captureUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261209&Taric=9001408000",
+      "language": "en",
+      "format": "html",
+      "frameUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp",
+      "versionInForce": "Measures in force on the reference date 9 December 2026 (SimDate in the archived URL)",
+      "versionInUrl": "SimDate=20261209"
+    },
+    "eu-xi-9001508090": {
+      "id": "eu-xi-9001508090",
+      "jurisdiction": "EU",
+      "authority": "HM Revenue & Customs, Northern Ireland Online Tariff (EU Combined Nomenclature and TARIC codes)",
+      "oscola": "HM Revenue & Customs, 'Northern Ireland Online Tariff: commodity 9001 50 80 90' (Trade Tariff API, as of 9 December 2026)",
+      "url": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001508090?as_of=2026-12-09",
+      "captureUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001508090?as_of=2026-12-09",
+      "language": "en",
+      "format": "json",
+      "versionInForce": "Commodity as valid on 9 December 2026 (as_of in the archived URL)",
+      "versionInUrl": "as_of=2026-12-09"
+    },
+    "eu-taric-9001508090": {
+      "id": "eu-taric-9001508090",
+      "jurisdiction": "EU",
+      "authority": "European Commission, Directorate-General for Taxation and Customs Union (TARIC)",
+      "oscola": "European Commission, 'TARIC Measures Information: goods nomenclature code 9001 50 80 90' (TARIC database, reference date 9 December 2026)",
+      "url": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261209&Taric=9001508090",
+      "captureUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=en&SimDate=20261209&Taric=9001508090",
+      "language": "en",
+      "format": "html",
+      "frameUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp",
+      "versionInForce": "Measures in force on the reference date 9 December 2026 (SimDate in the archived URL)",
+      "versionInUrl": "SimDate=20261209"
+    },
+    "gb-tariff-9001408000": {
+      "id": "gb-tariff-9001408000",
+      "jurisdiction": "GB",
+      "authority": "HM Revenue & Customs, UK Integrated Online Tariff",
+      "oscola": "HM Revenue & Customs, 'UK Integrated Online Tariff: commodity 9001 40 80 00' (Trade Tariff API, as of 9 December 2026)",
+      "url": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001408000?as_of=2026-12-09",
+      "captureUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001408000?as_of=2026-12-09",
+      "language": "en",
+      "format": "json",
+      "versionInForce": "Commodity and measures as in force on 9 December 2026 (as_of in the archived URL)",
+      "versionInUrl": "as_of=2026-12-09"
+    },
+    "gb-tariff-9001508090": {
+      "id": "gb-tariff-9001508090",
+      "jurisdiction": "GB",
+      "authority": "HM Revenue & Customs, UK Integrated Online Tariff",
+      "oscola": "HM Revenue & Customs, 'UK Integrated Online Tariff: commodity 9001 50 80 90' (Trade Tariff API, as of 9 December 2026)",
+      "url": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001508090?as_of=2026-12-09",
+      "captureUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001508090?as_of=2026-12-09",
+      "language": "en",
+      "format": "json",
+      "versionInForce": "Commodity and measures as in force on 9 December 2026 (as_of in the archived URL)",
+      "versionInUrl": "as_of=2026-12-09"
     }
   }
 }

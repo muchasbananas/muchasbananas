@@ -17,6 +17,7 @@ import capturesJson from "../../../rules/evidence/captures.json" with { type: "j
 import sourcesJson from "../../../rules/evidence/sources.json" with { type: "json" };
 import {
   archivePath,
+  CalculationEvidenceSchema,
   CapturesManifestSchema,
   CountryEvidenceSchema,
   type EvidenceDoc,
@@ -47,6 +48,7 @@ const docs: EvidenceDoc[] = [
   ...readDocs("rules/goods-rates").map((j) => CountryEvidenceSchema.parse(j)),
   ...readDocs("rules/evidence/tariffs").map((j) => TariffEvidenceSchema.parse(j)),
   ...readDocs("rules/evidence/guides").map((j) => GuideEvidenceSchema.parse(j)),
+  ...readDocs("rules/evidence/calculation").map((j) => CalculationEvidenceSchema.parse(j)),
 ];
 const served = servedEvidence(docs, sources, captures);
 

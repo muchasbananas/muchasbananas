@@ -1,0 +1,25 @@
+{
+  "jurisdiction": "CH",
+  "label": "CH",
+  "appliesTo": { "country": "CH" },
+  "rules": [
+    {
+      "type": "import_vat_related_costs",
+      "id": "ch-import-vat-related-costs",
+      "basis": "Mehrwertsteuergesetz (SR 641.20), Art. 54 Abs. 3 Bst. b",
+      "includes": "transport_and_related_services_to_destination",
+      "requestAmount": "carrierBrokerage.contractual",
+      "claimPaths": [
+        "calculation.rules[id=ch-import-vat-related-costs].includes",
+        "calculation.rules[id=ch-import-vat-related-costs].requestAmount"
+      ],
+      "trace": {
+        "step": "import_vat_related_costs",
+        "lead": "The import VAT base includes the costs of transport and all services related to it up to the place of destination in the country (MWSTG Art. 54 Abs. 3 Bst. b).",
+        "citation": "Mehrwertsteuergesetz (SR 641.20), Art. 54 Abs. 3 Bst. b",
+        "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/2009/615/de"
+      },
+      "warnings": { "unstated": "IMPORT_VAT_RELATED_COSTS_UNSTATED" }
+    }
+  ]
+}

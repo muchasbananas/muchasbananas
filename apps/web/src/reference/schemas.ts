@@ -51,6 +51,7 @@ export const OFFICIAL_GOV_DOMAIN_SUFFIXES: readonly string[] = [
   ".gov.il",
   // National statutes and tax-authority guidance cited on goods-rate pages
   ".boe.es",
+  ".gesetze-im-internet.de",
   ".portaldasfinancas.gov.pt",
   ".lawreform.ie",
   // Electronic Irish Statute Book (Office of the Attorney General): Irish Acts and statutory instruments

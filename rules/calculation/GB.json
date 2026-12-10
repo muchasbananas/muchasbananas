@@ -1,0 +1,63 @@
+{
+  "jurisdiction": "GB",
+  "label": "GB",
+  "appliesTo": { "country": "GB" },
+  "rules": [
+    {
+      "type": "sale_vat",
+      "id": "gb-low-value",
+      "name": "low-value",
+      "basis": "Value Added Tax Act 1994, ss 7(5B) and 37(A1), in force from 31 December 2020; HMRC applies them to sales from 1 January 2021",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": null,
+      "buyerTypes": ["B2C", "B2B"],
+      "maxIntrinsicValue": { "amount": 13500, "currency": "GBP" },
+      "excludedGoods": {
+        "hsPrefixes": ["22", "24"],
+        "scope": "consignment",
+        "note": "A consignment containing excise goods is outside the rule (s 7(5B)(d)(i)). No excise mapping exists, so HS chapters 22 and 24 stand in for excise goods."
+      },
+      "sellerRegistration": {
+        "requestField": "gbSellerVatRegistered",
+        "guidance": "HM Revenue & Customs, 'VAT and overseas goods sold directly to customers in the UK'",
+        "warnings": {
+          "notRegistered": "GB_SELLER_VAT_REGISTRATION_REQUIRED:not_registered",
+          "unstated": "GB_SELLER_VAT_REGISTRATION_REQUIRED:unstated"
+        }
+      },
+      "reverseCharge": {
+        "buyerTypes": ["B2B"],
+        "buyerIdField": "vat_number",
+        "summary": "reverse-charged by the customer under VATA 1994, s 7AA",
+        "trace": {
+          "step": "gb_low_value_reverse_charge",
+          "lead": "{label} consignment with an intrinsic value of {limit} or less, sold to a business customer that gave a VAT number in the {label} format: no VAT is chargeable on the importation (s 37(A1)), and if the customer is registered for UK VAT it accounts for the VAT on its own return by reverse charge (s 7AA). The quote checked only the number's format, not that it is registered; HMRC tells the seller to confirm it with the check a VAT number service.",
+          "citation": "Value Added Tax Act 1994, ss 7(5B), 7AA and 37(A1); HM Revenue & Customs, 'VAT and overseas goods sold directly to customers in the UK'; HM Revenue & Customs, 'Charging VAT on goods sold direct to customers in the UK'",
+          "sourceUrl": "https://www.legislation.gov.uk/ukpga/1994/23/section/7AA"
+        },
+        "warnings": {
+          "idMissing": "GB_B2B_VAT_NUMBER_NOT_PROVIDED",
+          "idInvalid": "GB_B2B_VAT_NUMBER_INVALID"
+        }
+      },
+      "base": {
+        "components": ["goods", "shipping"],
+        "atCheckoutUnderDdp": ["brokerage"]
+      },
+      "trace": {
+        "step": "gb_low_value_sales_vat",
+        "lead": "{label} consignment with an intrinsic value of {limit} or less: the supply is made in the UK (s 7(5B)) and no VAT is chargeable on the importation (s 37(A1))",
+        "collection": "UK VAT on the sale is reported as salesVat at the rate on the goods, charged by the seller at checkout and accounted for on its UK VAT return; it is never due on delivery.",
+        "atCheckoutNote": ", plus the contractual brokerage charged at checkout under DDP",
+        "notes": "The quote assumes the contract requires delivery to the customer, which makes the delivery charge part of a single supply of delivered goods (VAT Notice 700/24, s 2.2)",
+        "brokerageNote": "; including brokerage as part of the consideration (s 19(2)) has no UK source specific to it",
+        "citation": "Value Added Tax Act 1994, ss 7(5B), 19(2) and 37(A1) and Sch 1A; HM Revenue & Customs, 'VAT and overseas goods sold directly to customers in the UK'; HM Revenue & Customs, 'Postage, delivery and direct marketing (VAT Notice 700/24)', s 2.2",
+        "sourceUrl": "https://www.legislation.gov.uk/ukpga/1994/23/section/7"
+      },
+      "assumptions": "The {limit} test converts the consignment value with the rule pack's FX snapshot, not the rate HMRC would use, which no source fetched for this rule prescribes. It assumes a direct sale (no online marketplace, which would be the deemed supplier under s 5A), a destination in Great Britain (not Northern Ireland), and no overseas postal-operator agreement to pay the import VAT (s 7(5B)(d)(ii)).",
+      "warnings": {
+        "excludedGoods": "GB_LOW_VALUE_EXCISE_ASSUMED"
+      }
+    }
+  ]
+}

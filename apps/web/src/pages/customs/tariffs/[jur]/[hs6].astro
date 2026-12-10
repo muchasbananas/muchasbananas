@@ -61,11 +61,14 @@ function required<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 
-/** The claims about this entry: its own values, then the jurisdiction-wide ones (Chapter 99). */
+/**
+ * The claims about this entry: its own values, then the jurisdiction-wide ones (Chapter 99, and
+ * rules outside the entries such as the EU low-value duty and handling fee).
+ */
 const prefix = `tariff.entries.${entry.hs6}.`;
 const claimRows: [string, Claim][] = covered && doc
   ? (Object.entries(doc.claims) as [string, Claim][]).filter(([, c]) =>
-      c.binds.some((b) => b.path.startsWith(prefix) || b.path.startsWith("ch99.")),
+      c.binds.some((b) => b.path.startsWith(prefix) || !b.path.startsWith("tariff.entries.")),
     )
   : [];
 const omitted = covered && doc

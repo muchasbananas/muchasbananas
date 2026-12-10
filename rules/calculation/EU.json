@@ -1,0 +1,118 @@
+{
+  "jurisdiction": "EU",
+  "label": "EU",
+  "appliesTo": { "tariffJurisdiction": "EU" },
+  "internalMarket": true,
+  "rules": [
+    {
+      "type": "sale_vat",
+      "id": "eu-ioss",
+      "name": "IOSS",
+      "basis": "Directive 2006/112/EC, Arts. 143(1)(ca) and 369l; start: Directive (EU) 2017/2455, Art. 2, as amended by Council Decision (EU) 2020/1109, Art. 1",
+      "effectiveFrom": "2021-07-01",
+      "effectiveTo": null,
+      "buyerTypes": ["B2C"],
+      "maxIntrinsicValue": { "amount": 15000, "currency": "EUR" },
+      "excludedGoods": {
+        "hsPrefixes": ["22", "24"],
+        "scope": "line",
+        "note": "Products subject to excise duty are excluded (Art. 369l). No excise mapping exists, so HS chapters 22 (beverages, spirits) and 24 (tobacco) stand in for them."
+      },
+      "election": { "requestField": "euIossImport" },
+      "base": {
+        "components": ["goods", "shipping"],
+        "atCheckoutUnderDdp": ["duty", "handlingFee", "brokerage"]
+      },
+      "trace": {
+        "step": "eu_sales_vat",
+        "lead": "IOSS: the importation is exempt from VAT",
+        "collection": "VAT on the sale is reported as salesVat at the {iso2} rate, collected at checkout and declared in the IOSS VAT return; it is never due on delivery.",
+        "atCheckoutNote": ", plus the duty, the Union handling fee and any contractual brokerage charged at checkout. Brokerage is treated as an incidental expense charged by the supplier (Art. 78(b)); a repayment of expenditure incurred in the customer's name and entered in a suspense account is excluded (Art. 79(c)), which the request cannot show",
+        "citation": "Directive 2006/112/EC, Arts. 73, 78, 79(c), 143(1)(ca), 369l and 369n; European Commission guidance of 5 October 2026, section 9.2.1",
+        "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250414"
+      },
+      "dapAssumption": "Under IOSS the IOSS holder or its indirect representative declares the goods (Commission guidance of 5 October 2026, section 6.4), and the debtor of the customs debt pays the Union handling fee (Regulation (EU) 2026/2108, Art. 20(5)). The quote assumes, from the DAP Incoterm, that the duty and the fee are passed on to the buyer on delivery; the request does not establish who bears them or when. This statement is unverified.",
+      "warnings": {
+        "notAvailableDomestic": "EU_IOSS_NOT_AVAILABLE:domestic",
+        "notAvailableElsewhere": "EU_IOSS_NOT_AVAILABLE:non_eu",
+        "buyerType": "EU_IOSS_NOT_AVAILABLE:b2b",
+        "notInForce": "EU_IOSS_NOT_AVAILABLE:before_start",
+        "overLimit": "EU_IOSS_NOT_AVAILABLE:over_limit",
+        "excludedGoods": "EU_IOSS_EXCISE_ASSUMED",
+        "electionUnknownDuty": "EU_IOSS_STATUS_UNKNOWN:duty",
+        "electionUnknownDutyAndVat": "EU_IOSS_STATUS_UNKNOWN:duty_and_vat",
+        "electionUnknownVat": "EU_IOSS_STATUS_UNKNOWN:vat"
+      }
+    },
+    {
+      "type": "flat_item_duty",
+      "id": "eu-low-value-duty",
+      "parameters": "tariff.lowValuePolicy",
+      "claimPaths": [
+        "tariff.lowValuePolicy.perItemDuty.amount",
+        "tariff.lowValuePolicy.effectiveFrom",
+        "tariff.lowValuePolicy.maxIntrinsicValue.amount"
+      ],
+      "saleKind": "distance sale",
+      "dutyMethod": "eu_low_value_per_item",
+      "preferenceKeepsRateOutside": "eu-ioss",
+      "items": {
+        "keys": ["hs6", "description", "origin"],
+        "assumption": "H1 assumption",
+        "fewerWithout": "origin"
+      },
+      "endDateAmbiguousOn": "2028-07-01",
+      "trace": { "step": "eu_low_value_duty" },
+      "warnings": {
+        "fewerItems": "EU_ITEM_GROUPING_ASSUMED_H1",
+        "endDateAmbiguous": "EU_LOW_VALUE_END_DATE_AMBIGUOUS",
+        "missingTariffCell": "MISSING_TARIFF_CELL:eu_low_value"
+      }
+    },
+    {
+      "type": "handling_fee",
+      "id": "eu-union-handling-fee",
+      "parameters": "tariff.handlingFeePolicy",
+      "claimPaths": [
+        "tariff.handlingFeePolicy.perItemFee.amount",
+        "tariff.handlingFeePolicy.effectiveFrom"
+      ],
+      "name": "Union handling fee",
+      "saleKind": "distance sale",
+      "items": { "keys": ["hs6", "description", "origin"] },
+      "trace": { "step": "eu_union_handling_fee" },
+      "importVatBase": {
+        "step": "eu_union_handling_fee_vat",
+        "legalBasis": "Directive 2006/112/EC, Arts. 73, 78 first paragraph (b) and 86(1)(b)",
+        "citation": "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026), sections 9.2, 9.2.2 and 9.2.3",
+        "sourceUrl": "https://taxation-customs.ec.europa.eu/document/download/053e5b4e-f0be-4f20-9a23-3e3b659a6676_en?filename=Guidance_5_October_2026.pdf"
+      },
+      "underSaleVat": {
+        "rule": "eu-ioss",
+        "step": "eu_union_handling_fee_vat",
+        "lead": "IOSS import: the importation is exempt from VAT, so no import VAT is due on the Union handling fee. Where the fee is charged to the consumer at the moment of sale, it forms part of the taxable amount declared in the IOSS VAT return. Under IOSS the IOSS holder or its indirect representative declares the goods and pays the fee to customs (guidance section 6.4); the request does not say whether or when the fee is passed on to the consumer. The quote assumes it follows the Incoterm: ",
+        "ddp": "under DDP it is charged at checkout, so it is included in the IOSS sales VAT base",
+        "dap": "under DAP it is not charged at the moment of sale, so it is left out of the IOSS sales VAT base; if the seller charges it at checkout, it belongs in that base",
+        "citation": "European Commission, 'The temporary EUR 3 customs duty and the Union handling fee' (version of 5 October 2026), sections 6.4 and 9.2.1; Directive 2006/112/EC, Art. 143(1)(ca)",
+        "sourceUrl": "https://taxation-customs.ec.europa.eu/document/download/053e5b4e-f0be-4f20-9a23-3e3b659a6676_en?filename=Guidance_5_October_2026.pdf"
+      }
+    },
+    {
+      "type": "customs_value_transport",
+      "id": "eu-transport-to-entry",
+      "basis": "Regulation (EU) No 952/2013, Arts. 71(1)(e) and 72(a); Directive 2006/112/EC, Art. 86(1)(b)",
+      "dutyBase": "to_place_of_entry",
+      "importVatBase": "to_destination",
+      "claimPaths": [
+        "calculation.rules[id=eu-transport-to-entry].dutyBase",
+        "calculation.rules[id=eu-transport-to-entry].importVatBase"
+      ],
+      "trace": {
+        "step": "customs_value_transport",
+        "citation": "Regulation (EU) No 952/2013, Arts. 71(1)(e) and 72(a); Directive 2006/112/EC, Art. 86(1)(b)",
+        "sourceUrl": "https://eur-lex.europa.eu/eli/reg/2013/952/oj"
+      },
+      "warnings": { "unstated": "CUSTOMS_VALUE_TRANSPORT_UNSTATED" }
+    }
+  ]
+}

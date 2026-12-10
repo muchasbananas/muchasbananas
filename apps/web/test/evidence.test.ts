@@ -12,6 +12,8 @@ import { claimMarkProblems, expectedFootnotes } from "../scripts/check-claim-mar
 import {
   archivedText,
   archivePath,
+  type CalculationEvidence,
+  CalculationEvidenceSchema,
   type CapturesManifest,
   CapturesManifestSchema,
   type Claim,
@@ -50,6 +52,7 @@ import {
   viewerPath,
 } from "../src/reference/evidence.js";
 import {
+  CALCULATION_EVIDENCE,
   COUNTRY_EVIDENCE,
   claimsForOutput,
   countryPageUrl,
@@ -78,11 +81,17 @@ const tariffs = {
   US: readJson("rules/tariffs/us.json"),
 };
 const ch99 = readJson("rules/overlays/us-ch99.json");
+/** Calculation rule data (rules/calculation): the parameters that calculation evidence binds. */
+interface CalculationFile {
+  jurisdiction: string;
+  rules: { id: string; type: string; claimPaths?: string[] }[];
+}
 
 const jsonFiles = (rel: string) =>
   readdirSync(resolve(ROOT, rel))
     .filter((f) => f.endsWith(".json"))
     .map((f) => readJson(`${rel}/${f}`));
+const calculationFiles = jsonFiles("rules/calculation") as CalculationFile[];
 const countries: CountryEvidence[] = jsonFiles("rules/evidence/claims").map((j) =>
   CountryEvidenceSchema.parse(j),
 );
@@ -98,7 +107,11 @@ const isGoodsDoc = (doc: CountryEvidence): doc is GoodsRateEvidence => "rules" i
 const guides: GuideEvidence[] = jsonFiles("rules/evidence/guides").map((j) =>
   GuideEvidenceSchema.parse(j),
 );
-const allPages: EvidenceDoc[] = [...allDocs, ...tariffDocs, ...guides];
+/** Calculation rules whose parameters no page states (rules/evidence/calculation). */
+const calculationDocs: CalculationEvidence[] = jsonFiles("rules/evidence/calculation").map((j) =>
+  CalculationEvidenceSchema.parse(j),
+);
+const allPages: EvidenceDoc[] = [...allDocs, ...tariffDocs, ...guides, ...calculationDocs];
 const fdaEyewear = readJson("rules/overlays/fda-eyewear.json");
 
 /** Cloudflare Workers static assets: largest file served. */
@@ -935,6 +948,41 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(at("gb-hmrc-7017", "para 4.9", "are not relieved from VAT", "GB")).toBe(false);
     // An unknown form in a jurisdiction with national forms fails rather than passes.
     expect(at("gb-vata-s2", "section two", "20 per cent", "GB")).toBe(null);
+    const rate = "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent";
+    expect(at("de-ustg", "§ 12(1)", rate, "DE")).toBe(true);
+    expect(at("de-ustg", "§ 12(2)", rate, "DE")).toBe(false);
+    expect(at("de-ustg", "§ 13", rate, "DE")).toBe(false);
+    const annex =
+      "die Lieferungen, die Einfuhr und der innergemeinschaftliche Erwerb der in Anlage 2";
+    expect(at("de-ustg", "§ 12(2) Nr 1", annex, "DE")).toBe(true);
+    expect(at("de-ustg", "§ 12(2) Nr 2", annex, "DE")).toBe(false);
+    const imports = "die Einfuhr von Gegenständen im Inland";
+    expect(at("de-ustg", "§ 1(1) Nr 4", imports, "DE")).toBe(true);
+    expect(at("de-ustg", "§ 1(1) Nr 5", imports, "DE")).toBe(false);
+    const aids = "Körperersatzstücke, orthopädische Apparate";
+    expect(at("de-ustg", "Anlage 2 Nr 52", aids, "DE")).toBe(true);
+    expect(at("de-ustg", "Anlage 2 Nr 51", aids, "DE")).toBe(false);
+    expect(at("de-ustg", "Anlage 3 Nr 52", aids, "DE")).toBe(false);
+    expect(at("de-ustg", "Paragraph zwölf", rate, "DE")).toBe(null);
+    // A GOV.UK heading resolves before the national forms, and only to the section it names.
+    const page = "Description of procedure: Relief under s 19. Goods covered: Not exceeding £135.";
+    const pageHtml =
+      "<p><strong>Description of procedure:</strong></p><p>Relief under s 19.</p>" +
+      "<p><strong>Goods covered:</strong></p><p>Not exceeding £135.</p>";
+    const gov = (pinpoint: string, quote: string) =>
+      quoteInPinpoint(page, pinpoint, quote, pageHtml, "GB");
+    expect(gov("section ‘Goods covered:’", "Not exceeding £135.")).toBe(true);
+    expect(gov("section ‘Description of procedure:’", "Not exceeding £135.")).toBe(false);
+  });
+
+  it("locates a UK tariff measure, national (negative) ids included, only in its own objects", () => {
+    const text = visibleSnapshot("gb-tariff-9004101000");
+    const vat =
+      '{"id":"-1012545352-duty_expression","type":"duty_expression","attributes":{"base":"20.00 %"';
+    expect(quoteInPinpoint(text, "commodity 9004101000, measure -1012545352", vat)).toBe(true);
+    expect(quoteInPinpoint(text, "commodity 9004101000, measure 1012545352", vat)).toBe(false);
+    expect(quoteInPinpoint(text, "commodity 9004101000, measure -101254535", vat)).toBe(false);
+    expect(quoteInPinpoint(text, "commodity 9004101000", vat)).toBe(true);
   });
 
   it("resolves Canadian pinpoints (Justice Laws sections, schedules, CBSA paragraphs, canada.ca tables) and rejects wrong ones", () => {
@@ -1277,7 +1325,9 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(brokenClaims(ie)).toEqual([]);
     const withRate = (ratePct: number, change: object) => ({
       ...ie,
-      reducedRates: ie.reducedRates.map((r) => (r.ratePct === ratePct ? { ...r, ...change } : r)),
+      reducedRates: ie.reducedRates.map((r: { ratePct: number }) =>
+        r.ratePct === ratePct ? { ...r, ...change } : r,
+      ),
     });
     expect(brokenClaims(withRate(13.5, { appliesToImportGoods: false }))).toEqual([
       "IE.vat.r13_5.import",
@@ -1966,9 +2016,28 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["SE.lv.vatRelief.status", "None.", "Up to €22."],
             ["SE.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
+          "DE:goods": [
+            [
+              "DE.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
           "ES:goods": [
             [
               "ES.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "CA:goods": [
+            [
+              "CA.eyewear.rx.quote",
+              "Applies this rate to every import of these goods",
+              "Charges the standard rate",
+            ],
+            [
+              "CA.eyewear.spectacles.quote",
               "Charges the standard rate and warns that this rate may apply",
               "Applies this rate to every import of these goods",
             ],
@@ -2020,6 +2089,81 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     });
   }
 
+  describe("calculation rule parameters (rules/evidence/calculation and tariff evidence)", () => {
+    it("binds every claim path a calculation rule lists, in its jurisdiction's evidence", () => {
+      const missing: string[] = [];
+      for (const file of calculationFiles) {
+        const docs = [
+          ...calculationDocs.filter((d) => d.jurisdiction === file.jurisdiction),
+          ...tariffDocs.filter((d) => d.jurisdiction === file.jurisdiction),
+        ];
+        for (const rule of file.rules) {
+          if (rule.type !== "customs_value_transport" && rule.type !== "import_vat_related_costs")
+            continue;
+          for (const path of rule.claimPaths ?? []) {
+            const bound = docs.some((d) =>
+              Object.values(d.claims).some((c) => c.binds.some((b) => b.path === path)),
+            );
+            if (!bound) missing.push(`${rule.id} ${path}`);
+          }
+        }
+      }
+      expect(missing).toEqual([]);
+    });
+
+    for (const doc of calculationDocs) {
+      const context = {
+        calculation: calculationFiles.find((f) => f.jurisdiction === doc.jurisdiction),
+      };
+      describe(`calculation ${doc.jurisdiction}`, () => {
+        for (const [id, claim] of Object.entries(doc.claims)) {
+          it(`${id} is proven`, () =>
+            proveClaim(id, claim, context, `${doc.jurisdiction} (calculation)`));
+        }
+        it("fails the gate when the rule data drifts from a claim", () => {
+          const drifted = {
+            calculation: {
+              ...context.calculation,
+              rules: context.calculation?.rules.map((r) => ({ ...r, includes: "goods_only" })),
+            },
+          };
+          const fact = Object.entries(doc.claims).find(([, c]) => c.kind === "fact");
+          expect(fact).toBeDefined();
+          if (!fact) return;
+          expect(() => proveClaim(fact[0], fact[1], drifted, "")).toThrow();
+        });
+      });
+    }
+  });
+
+  it("loads every calculation evidence document", () => {
+    expect(Object.keys(CALCULATION_EVIDENCE).sort()).toEqual(
+      calculationDocs.map((d) => d.jurisdiction).sort(),
+    );
+  });
+
+  it("resolves Swiss Fedlex pinpoints to the article, paragraph and letter they name", () => {
+    const at = (pinpoint: string, quote: string) =>
+      quoteInPinpoint(
+        visibleSnapshot("ch-mwstg"),
+        pinpoint,
+        quote,
+        archived("ch-mwstg").html,
+        "CH",
+      );
+    const b = "die Kosten für das Befördern oder Versenden";
+    expect(at("Art. 54 Abs. 3 Bst. b", b)).toBe(true);
+    expect(at("Art. 54 Abs. 3", b)).toBe(true);
+    expect(at("Art. 54", b)).toBe(true);
+    expect(at("Art. 54 Abs. 3 Bst. a", b)).toBe(false);
+    expect(at("Art. 54 Abs. 2", b)).toBe(false);
+    expect(at("Art. 53", b)).toBe(false);
+    expect(
+      at("Art. 54 Abs. 3 Bst. a", "die ausserhalb des Inlands sowie aufgrund der Einfuhr"),
+    ).toBe(true);
+    expect(at("§ 54", b)).toBe(null);
+  });
+
   it("loads every tariff evidence document", () => {
     expect(Object.keys(TARIFF_EVIDENCE).sort()).toEqual(
       tariffDocs.map((d) => d.jurisdiction).sort(),
@@ -2027,9 +2171,14 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
   });
 
   for (const doc of tariffDocs) {
+    // A country's customs rules outside the tariff (its low-value duty relief) are claimed in its
+    // tariff evidence too, bound in the country rule of the same code.
     const context = {
       tariff: tariffs[doc.jurisdiction],
+      // Calculation rules of the jurisdiction (rules/calculation) whose parameters are customs law.
+      calculation: calculationFiles.find((f) => f.jurisdiction === doc.jurisdiction),
       ...(doc.jurisdiction === "US" && { ch99 }),
+      ...(overlay.countries[doc.jurisdiction] && { country: overlay.countries[doc.jurisdiction] }),
     };
     const entries = Object.entries(doc.claims) as [string, Claim][];
     describe(`tariff ${doc.jurisdiction}`, () => {

@@ -26,26 +26,28 @@
     "900490": {
       "hs6": "900490",
       "description": "Spectacles, goggles and the like, corrective, protective or other",
-      "nationalCode": "9004.90.90.00",
+      "nationalCode": "9004.90.90.90",
       "mfnRatePct": 5.0,
       "ftaRates": {
         "CH": { "ratePct": 0, "program": "Canada-EFTA FTA", "proofRequired": "origin_declaration" },
         "DE": { "ratePct": 0, "program": "CETA", "proofRequired": "origin_declaration" },
         "US": { "ratePct": 0, "program": "CUSMA", "proofRequired": "origin_certification" }
       },
-      "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/01-99/01-99-2026-3-eng.xlsx",
-      "readDate": "2026-12-05",
+      "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/00/ch90-eng.html",
+      "readDate": "2026-12-09",
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
     },
     "900150": {
       "hs6": "900150",
-      "description": "Spectacle lenses of materials other than glass",
-      "nationalCode": "9001.50.00.00",
-      "mfnRatePct": 0.0,
-      "ftaRates": {},
-      "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/01-99/01-99-2026-3-eng.xlsx",
-      "readDate": "2026-12-05",
+      "description": "Spectacle lenses of other materials, other than unfinished or for hazardous work (finished lenses)",
+      "nationalCode": "9001.50.90.00",
+      "mfnRatePct": 2.0,
+      "ftaRates": {
+        "CH": { "ratePct": 0, "program": "Canada-EFTA FTA", "proofRequired": "origin_declaration" }
+      },
+      "sourceUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/00/ch90-eng.html",
+      "readDate": "2026-12-09",
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
     },

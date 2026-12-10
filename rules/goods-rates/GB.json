@@ -18,6 +18,42 @@
       "claims": ["GB.eyewear.spectacles.goods", "GB.eyewear.spectacles.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
+    },
+    {
+      "id": "GB.eyewear.sunglasses",
+      "goods": "sunglasses, including prescription sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["GB.eyewear.sunglasses.goods", "GB.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "GB.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["GB.eyewear.optical.goods", "GB.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
     }
   ],
   "cards": [],
@@ -37,6 +73,18 @@
           "GB.eyewear.spectacles.rate",
           "GB.eyewear.spectacles.quote",
           "GB.eyewear.spectacles.match"
+        ],
+        [
+          "GB.eyewear.sunglasses.goods",
+          "GB.eyewear.sunglasses.rate",
+          "GB.eyewear.sunglasses.quote",
+          "GB.eyewear.sunglasses.match"
+        ],
+        [
+          "GB.eyewear.optical.goods",
+          "GB.eyewear.optical.rate",
+          "GB.eyewear.optical.quote",
+          "GB.eyewear.optical.match"
         ]
       ],
       "notes": ["GB.goods.scope"]
@@ -123,6 +171,312 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    },
+    "GB.eyewear.sunglasses.goods": {
+      "label": "In the UK Integrated Online Tariff, every commodity code the quote uses for sunglasses, including prescription sunglasses carries one VAT measure, at 20.00%, the standard rate: no reduced or zero rate is listed for them.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; the UK tariff lists one VAT measure, at 20.00%, on every commodity code the quote uses",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.sunglasses].goods",
+          "equals": "sunglasses, including prescription sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["\"vat\":true"],
+        ["\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"],
+        ["\"base\":\"20.00 %\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004101000",
+          "pinpoint": "commodity 9004101000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109100",
+          "pinpoint": "commodity 9004109100, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004109900",
+          "pinpoint": "commodity 9004109900, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004901000",
+          "pinpoint": "commodity 9004901000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9004909000",
+          "pinpoint": "commodity 9004909000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        }
+      ]
+    },
+    "GB.eyewear.sunglasses.rate": {
+      "label": "The UK charges VAT at 20% on the importation of goods.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.sunglasses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "VAT shall be charged at the rate of [ F3 20 per cent ] and shall be charged",
+          "emphasis": ["20 per cent"]
+        },
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "(c) on the importation of goods",
+          "emphasis": ["on the importation of goods"]
+        }
+      ]
+    },
+    "GB.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses, including prescription sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GB.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule GB.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GB.eyewear.optical.goods": {
+      "label": "In the UK Integrated Online Tariff, every commodity code the quote uses for spectacle frames and spectacle lenses carries one VAT measure, at 20.00%, the standard rate: no reduced or zero rate is listed for them.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; the UK tariff lists one VAT measure, at 20.00%, on every commodity code the quote uses",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["\"vat\":true"],
+        ["\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"],
+        ["\"base\":\"20.00 %\""]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-tariff-9003110000",
+          "pinpoint": "commodity 9003110000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003110000",
+          "pinpoint": "commodity 9003110000, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9003190040",
+          "pinpoint": "commodity 9003190040, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003190040",
+          "pinpoint": "commodity 9003190040, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9003190090",
+          "pinpoint": "commodity 9003190090, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9003190090",
+          "pinpoint": "commodity 9003190090, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504190",
+          "pinpoint": "commodity 9001504190, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001504990",
+          "pinpoint": "commodity 9001504990, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404100",
+          "pinpoint": "commodity 9001404100, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352\",\"type\":\"measure\",\"attributes\":{\"origin\":\"uk\",\"import\":true,\"export\":false,\"id\":-1012545352,\"effective_start_date\":\"2024-09-25T00:00:00.000Z\",\"effective_end_date\":null,\"excise\":false,\"vat\":true,\"reduction_indicator\":null,\"meursing\":false,\"resolved_duty_expression\":\"\",\"universal_waiver_applies\":false},\"relationships\":{\"duty_expression\":{\"data\":{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\"}},\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}",
+          "emphasis": [
+            "\"vat\":true",
+            "\"measure_type\":{\"data\":{\"id\":\"305\",\"type\":\"measure_type\"}}"
+          ]
+        },
+        {
+          "sourceId": "gb-tariff-9001404900",
+          "pinpoint": "commodity 9001404900, measure -1012545352",
+          "quote": "{\"id\":\"-1012545352-duty_expression\",\"type\":\"duty_expression\",\"attributes\":{\"base\":\"20.00 %\"",
+          "emphasis": ["\"base\":\"20.00 %\""]
+        }
+      ]
+    },
+    "GB.eyewear.optical.rate": {
+      "label": "The UK charges VAT at 20% on the importation of goods.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.optical].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "VAT shall be charged at the rate of [ F3 20 per cent ] and shall be charged",
+          "emphasis": ["20 per cent"]
+        },
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "(c) on the importation of goods",
+          "emphasis": ["on the importation of goods"]
+        }
+      ]
+    },
+    "GB.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GB.eyewear.optical.match": {
+      "label": "Which quote lines rule GB.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     }
   },
   "omitted": []

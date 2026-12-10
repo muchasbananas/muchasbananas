@@ -2,6 +2,73 @@
   "jurisdiction": "EU",
   "covers": ["900140", "900150", "900311", "900319", "900390", "900410", "900490"],
   "claims": {
+    "EU.valuation.transport": {
+      "label": "The customs value includes the cost of transport and insurance of the imported goods up to the place where they are brought into the customs territory of the Union, and not the cost of transport after their entry.",
+      "display": "Transport and insurance costs up to the place where the goods are brought into the customs territory of the Union are part of the customs value (duty base); transport after their entry is not",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "calculation.rules[id=eu-transport-to-entry].dutyBase",
+          "equals": "to_place_of_entry"
+        }
+      ],
+      "mustQuote": [
+        ["up to the place where goods are brought into the customs territory of the Union"],
+        ["the cost of transport and insurance of the imported goods"],
+        [
+          "the cost of transport of the imported goods after their entry into the customs territory of the Union"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 71(1)",
+          "quote": "(e) the following costs up to the place where goods are brought into the customs territory of the Union: (i) the cost of transport and insurance of the imported goods; and (ii) loading and handling charges associated with the transport of the imported goods.",
+          "emphasis": [
+            "up to the place where goods are brought into the customs territory of the Union",
+            "the cost of transport and insurance of the imported goods"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 72",
+          "quote": "In determining the customs value under Article 70, none of the following shall be included: (a) the cost of transport of the imported goods after their entry into the customs territory of the Union;",
+          "emphasis": [
+            "the cost of transport of the imported goods after their entry into the customs territory of the Union"
+          ]
+        }
+      ]
+    },
+    "EU.valuation.vatTransport": {
+      "label": "The taxable amount of an importation includes transport costs incurred up to the first place of destination in the Member State of importation, and to another place of destination within the Community if it is known when the chargeable event occurs.",
+      "display": "Import VAT base: includes transport costs up to the first place of destination in the Member State of importation, and to another place of destination in the Union if known when the import VAT becomes chargeable",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "calculation.rules[id=eu-transport-to-entry].importVatBase",
+          "equals": "to_destination"
+        }
+      ],
+      "mustQuote": [
+        [
+          "incurred up to the first place of destination within the territory of the Member State of importation"
+        ],
+        [
+          "transport to another place of destination within the Community, if that other place is known when the chargeable event occurs"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dir-2006-112",
+          "pinpoint": "art 86(1)",
+          "quote": "(b) incidental expenses, such as commission, packing, transport and insurance costs, incurred up to the first place of destination within the territory of the Member State of importation as well as those resulting from transport to another place of destination within the Community, if that other place is known when the chargeable event occurs.",
+          "emphasis": [
+            "incurred up to the first place of destination within the territory of the Member State of importation",
+            "transport to another place of destination within the Community, if that other place is known when the chargeable event occurs"
+          ]
+        }
+      ]
+    },
     "EU.CH.proof": {
       "label": "Proof of origin for the Switzerland tariff preference",
       "display": "A movement certificate EUR.1 or an origin declaration (revised PEM rules)",
@@ -102,7 +169,7 @@
     },
     "EU.900140.codes": {
       "label": "Declarable EU codes for spectacle lenses of glass",
-      "display": "9001402000, 9001404100, 9001404900",
+      "display": "9001402000, 9001404100, 9001404900, 9001408000",
       "kind": "fact",
       "binds": [
         {
@@ -116,9 +183,19 @@
         {
           "path": "tariff.entries.900140.nationalCodes[code=9001404900].code",
           "equals": "9001404900"
+        },
+        {
+          "path": "tariff.entries.900140.nationalCodes[code=9001408000].code",
+          "equals": "9001408000"
         }
       ],
-      "mustQuote": [["9001402000"], ["9001404100"], ["9001404900"], ["\"declarable\":true"]],
+      "mustQuote": [
+        ["9001402000"],
+        ["9001404100"],
+        ["9001404900"],
+        ["9001408000"],
+        ["\"declarable\":true"]
+      ],
       "evidence": [
         {
           "sourceId": "eu-xi-9001402000",
@@ -137,6 +214,12 @@
           "pinpoint": "commodity 9001404900",
           "quote": "\"goods_nomenclature_item_id\":\"9001404900\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
           "emphasis": ["\"goods_nomenclature_item_id\":\"9001404900\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001408000",
+          "pinpoint": "commodity 9001408000",
+          "quote": "\"goods_nomenclature_item_id\":\"9001408000\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"1991-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001408000\"", "\"declarable\":true"]
         }
       ]
     },
@@ -173,6 +256,12 @@
           "pinpoint": "goods code 9001404900",
           "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
           "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001408000",
+          "pinpoint": "goods code 9001408000",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
         }
       ]
     },
@@ -203,6 +292,12 @@
         {
           "sourceId": "eu-taric-9001404900",
           "pinpoint": "goods code 9001404900",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001408000",
+          "pinpoint": "goods code 9001408000",
           "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
           "emphasis": ["Switzerland (CH)", "0 %"]
         }
@@ -249,12 +344,18 @@
           "pinpoint": "goods code 9001404900",
           "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
           "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001408000",
+          "pinpoint": "goods code 9001408000",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
         }
       ]
     },
     "EU.900150.codes": {
       "label": "Declarable EU codes for spectacle lenses of other materials",
-      "display": "9001502000, 9001504190, 9001504990",
+      "display": "9001502000, 9001504190, 9001504990, 9001508090",
       "kind": "fact",
       "binds": [
         {
@@ -268,9 +369,19 @@
         {
           "path": "tariff.entries.900150.nationalCodes[code=9001504990].code",
           "equals": "9001504990"
+        },
+        {
+          "path": "tariff.entries.900150.nationalCodes[code=9001508090].code",
+          "equals": "9001508090"
         }
       ],
-      "mustQuote": [["9001502000"], ["9001504190"], ["9001504990"], ["\"declarable\":true"]],
+      "mustQuote": [
+        ["9001502000"],
+        ["9001504190"],
+        ["9001504990"],
+        ["9001508090"],
+        ["\"declarable\":true"]
+      ],
       "evidence": [
         {
           "sourceId": "eu-xi-9001502000",
@@ -289,6 +400,12 @@
           "pinpoint": "commodity 9001504990",
           "quote": "\"goods_nomenclature_item_id\":\"9001504990\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
           "emphasis": ["\"goods_nomenclature_item_id\":\"9001504990\"", "\"declarable\":true"]
+        },
+        {
+          "sourceId": "eu-xi-9001508090",
+          "pinpoint": "commodity 9001508090",
+          "quote": "\"goods_nomenclature_item_id\":\"9001508090\",\"bti_url\":\"https://www.gov.uk/guidance/check-what-youll-need-to-get-a-legally-binding-decision-on-a-commodity-code\",\"formatted_description\":\"Other\",\"description_plain\":\"Other\",\"consigned\":false,\"consigned_from\":null,\"basic_duty_rate\":\"\\u003cspan\\u003e2.90\\u003c/span\\u003e %\",\"meursing_code\":false,\"validity_start_date\":\"2015-01-01T00:00:00.000Z\",\"validity_end_date\":null,\"has_chemicals\":false,\"declarable\":true",
+          "emphasis": ["\"goods_nomenclature_item_id\":\"9001508090\"", "\"declarable\":true"]
         }
       ]
     },
@@ -325,6 +442,12 @@
           "pinpoint": "goods code 9001504990",
           "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
           "emphasis": ["2.90 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001508090",
+          "pinpoint": "goods code 9001508090",
+          "quote": "Third country duty (01-01-1999 - ) : 2.90 %",
+          "emphasis": ["2.90 %"]
         }
       ]
     },
@@ -355,6 +478,12 @@
         {
           "sourceId": "eu-taric-9001504990",
           "pinpoint": "goods code 9001504990",
+          "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
+          "emphasis": ["Switzerland (CH)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001508090",
+          "pinpoint": "goods code 9001508090",
           "quote": "Switzerland (CH) Tariff preference (20-12-1972 - ) : 0 %",
           "emphasis": ["Switzerland (CH)", "0 %"]
         }
@@ -399,6 +528,12 @@
         {
           "sourceId": "eu-taric-9001504990",
           "pinpoint": "goods code 9001504990",
+          "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
+          "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        },
+        {
+          "sourceId": "eu-taric-9001508090",
+          "pinpoint": "goods code 9001508090",
           "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
           "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
         }
@@ -993,6 +1128,139 @@
           "pinpoint": "goods code 9004909000",
           "quote": "EU-Switzerland agreement: re-imported goods (SWITZ 1007) Tariff preference (01-01-2007 - ) : 0 %",
           "emphasis": ["re-imported goods (SWITZ 1007)", "0 %"]
+        }
+      ]
+    },
+    "EU.lowValue.scope": {
+      "label": "A temporary flat customs duty applies to goods sold in distance sales in consignments with an intrinsic value up to EUR 150.",
+      "display": "Temporary flat customs duty on distance sales in consignments with an intrinsic value up to €150",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.lowValuePolicy.maxIntrinsicValue.amount",
+          "equals": 15000
+        }
+      ],
+      "mustQuote": [["EUR 150"], ["sold in distance sales of imported goods"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "goods which benefit from preferential measures"
+          ]
+        }
+      ]
+    },
+    "EU.lowValue.duty": {
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028. Where the import is not VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those in customs union agreements, are excluded. An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028. Where the import is not exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC, goods that benefit from preferential measures, including those provided for in customs union agreements, are excluded. An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.lowValuePolicy.perItemDuty.amount",
+          "equals": 300
+        },
+        {
+          "path": "tariff.lowValuePolicy.effectiveFrom",
+          "equals": "2026-07-01"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 3 per item"],
+        ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
+        ["goods which benefit from preferential measures"],
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
+          "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
+        }
+      ]
+    },
+    "EU.handlingFee.amount": {
+      "label": "The Union handling fee is EUR 2 per item from 1 November 2026.",
+      "display": "€2 per item from 1 November 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariff.handlingFeePolicy.perItemFee.amount",
+          "equals": 200
+        },
+        {
+          "path": "tariff.handlingFeePolicy.effectiveFrom",
+          "equals": "2026-11-01"
+        }
+      ],
+      "mustQuote": [["EUR 2 per item"], ["1 November 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 1",
+          "quote": "The amount of the Union handling fee laid down in Article 20(2) of Regulation (EU) 2026/2108 shall be EUR 2 per item.",
+          "emphasis": ["EUR 2 per item"]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 2",
+          "quote": "It shall apply from 1 November 2026.",
+          "emphasis": ["1 November 2026"]
         }
       ]
     }
