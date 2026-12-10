@@ -7,6 +7,7 @@
  * a step stays "unverified" unless every value it uses is bound by a fact claim.
  */
 
+import { tradeDefenceFor } from "./duty/d1.js";
 import {
   adValoremPct,
   type DutyInputs,
@@ -268,6 +269,31 @@ export function tariffDuty(
         ),
       );
     }
+    return out;
+  }
+  const defence = tradeDefenceFor(
+    ctx.pack.tradeDefence?.[ctx.jurisdiction],
+    hs6,
+    code,
+    line.originCountry ?? null,
+    ctx.effectiveAt,
+  );
+  if (defence.length > 0) {
+    const kinds = { anti_dumping: "anti-dumping duty", countervailing: "countervailing duty" };
+    out.unknowns.push({
+      ...warn("TRADE_DEFENCE_MEASURE", {
+        jurisdiction: ctx.jurisdiction,
+        measures: [
+          ...new Set(
+            defence.map((m) => `${kinds[m.kind]} (${m.legalAct ?? m.id}) on ${m.goodsCode}`),
+          ),
+        ].join("; "),
+        origin: line.originCountry ?? "",
+        codeText: code ?? `HS6 ${hs6}`,
+      }),
+      lineId: line.id,
+      field: "originCountry",
+    });
     return out;
   }
   const loaded = codesUnder(set, hs6, ctx.effectiveAt).map((g) => g.code);

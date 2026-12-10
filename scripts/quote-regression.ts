@@ -4,7 +4,7 @@
  * changes no output.
  *
  *   bun scripts/quote-regression.ts --baseline <checkout of the base commit>
- *     [--ignore <path>]... [--limit N] [--show N] [--coverage] [--causes]
+ *     [--ignore <path>]... [--limit N] [--show N] [--coverage] [--causes] [--d1]
  *
  * The baseline is another checkout of this repository (for example `git worktree add --detach
  * ../base origin/main`, with `node_modules` linked or installed). Both engines run in this process,
@@ -19,12 +19,16 @@
  * threshold (in its own currency, with and without shipping) x B2C/B2B x DDP/DAP x dates around
  * each rule change. IOSS status, GB VAT registration, buyer VAT numbers, origins and routes, proof
  * of origin, cart shapes, discounts, gross prices and brokerage vary across the cases.
+ *
+ * `--d1`: the candidate engine reads its duty data from a D1 database (the production migrations
+ * over SQLite) holding the bundled tariffs, through the API's D1 read path (duty/d1.ts), instead of
+ * compiling rules/tariffs in memory. With `--baseline .` this proves the D1 path changes no quote.
  */
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 interface Engine {
-  quoteLandedCost: (input: unknown) => unknown;
+  quoteLandedCost: (input: unknown, options?: { rulePack: unknown }) => unknown;
 }
 
 interface Countries {
@@ -60,6 +64,32 @@ const here = fileURLToPath(new URL("..", import.meta.url));
 const load = async (root: string): Promise<Engine> =>
   (await import(resolve(root, "apps/api/src/customs/quote.ts"))) as Engine;
 const candidate = await load(here);
+/** --d1: the rule pack whose duty sets are read from D1 (SQLite with the production migrations). */
+let candidatePack: unknown;
+if (args.includes("--d1")) {
+  // bun:sqlite (the harness runs under Bun); a variable specifier keeps tsc from resolving it.
+  const bunSqlite = "bun:sqlite";
+  const { Database } = (await import(bunSqlite)) as {
+    Database: new (path: string) => import("./lib/sqlite-d1.js").SyncSqlite;
+  };
+  const { SqliteD1 } = await import("./lib/sqlite-d1.js");
+  const d1 = await import(resolve(here, "apps/api/src/customs/duty/d1.ts"));
+  const { compileTariffFile } = await import(resolve(here, "apps/api/src/customs/duty/legacy.ts"));
+  const { loadDefaultRulePack } = await import(resolve(here, "apps/api/src/customs/rulepack.ts"));
+  const db = new SqliteD1(new Database(":memory:")).migrate(
+    resolve(here, "apps/ingest-worker/migrations"),
+  );
+  const pack = loadDefaultRulePack();
+  const dutySets: Record<string, unknown> = {};
+  for (const [jur, file] of Object.entries(pack.tariffs) as [
+    string,
+    { defaultCurrency: string },
+  ][]) {
+    await db.batch(d1.bundledStatements(db.asD1(), compileTariffFile(file)));
+    dutySets[jur] = await d1.dutySetFromD1(db.asD1(), jur, "bundled", file.defaultCurrency);
+  }
+  candidatePack = { ...pack, dutySets };
+}
 const baseline = await load(resolve(baselineRoot));
 const overlay = (await import(resolve(here, "rules/overlays/vat-and-deminimis.json"), {
   with: { type: "json" },
@@ -297,10 +327,11 @@ function* cases(): Generator<{ id: string; req: Record<string, unknown> }> {
   }
 }
 
-function run(engine: Engine, req: unknown): unknown {
+function run(engine: Engine, req: unknown, rulePack?: unknown): unknown {
   try {
+    const options = rulePack ? { rulePack } : undefined;
     // Compare what the API serialises: keys with undefined values drop out.
-    return JSON.parse(JSON.stringify(engine.quoteLandedCost(structuredClone(req))));
+    return JSON.parse(JSON.stringify(engine.quoteLandedCost(structuredClone(req), options)));
   } catch (e) {
     return { thrown: e instanceof Error ? `${e.name}: ${e.message}` : String(e) };
   }
@@ -372,7 +403,7 @@ for (const { id, req } of cases()) {
   if (total >= limit) break;
   total++;
   const want = run(baseline, req);
-  const got = run(candidate, req);
+  const got = run(candidate, req, candidatePack);
   if ((want as { thrown?: string }).thrown) thrown++;
   else {
     const res = want as {

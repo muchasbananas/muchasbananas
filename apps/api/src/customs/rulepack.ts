@@ -19,6 +19,7 @@ import jpTariffJson from "../../../../rules/tariffs/jp.json" with { type: "json"
 import sgTariffJson from "../../../../rules/tariffs/sg.json" with { type: "json" };
 import usTariffJson from "../../../../rules/tariffs/us.json" with { type: "json" };
 
+import type { TradeDefenceData } from "./duty/d1.js";
 import type { DutySet } from "./duty/model.js";
 import { GOODS_RATE_RULES } from "./goods-rates.js";
 import { type CalculationFile, CalculationFileSchema } from "./rules/catalogue.js";
@@ -58,6 +59,8 @@ export interface RulePack {
    * the default pack: the engine compiles rules/tariffs. Ingested data and tests set it.
    */
   dutySets?: Partial<Record<TariffJurisdiction, DutySet>>;
+  /** Anti-dumping and countervailing measures read from D1 (duty/d1.ts). Unset: none known. */
+  tradeDefence?: Partial<Record<TariffJurisdiction, TradeDefenceData>>;
   usCh99: UsCh99Overlay;
   vatAndDeMinimis: VatAndDeMinimisOverlay;
   fdaEyewear: FdaEyewearOverlay;

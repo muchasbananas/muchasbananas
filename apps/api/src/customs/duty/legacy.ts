@@ -14,6 +14,9 @@
  * - each ftaRates[key] → one "preferential" measure for origin `key` (an ISO2 or a party key such
  *   as "EU"), from its own effectiveFrom when it has one.
  * - effectiveTo (inclusive last day) → validTo = the next day (exclusive).
+ * - lowValuePolicy → a "low_value_flat" measure, handlingFeePolicy → a "handling_fee" measure,
+ *   both per item on every code (goodsCode "*"). Their conditions (value ceiling, buyer types)
+ *   stay in the policies, which the engine applies.
  */
 import type { TariffFile } from "../schemas.js";
 import { type DutyExpr, type DutySet, dayAfter, type GoodsCode, type Measure } from "./model.js";
@@ -25,6 +28,16 @@ function decimalText(n: number): string {
   const text = String(n);
   if (!/^-?\d+(\.\d+)?$/.test(text)) throw new RangeError(`Rate ${text} is not a plain decimal`);
   return text;
+}
+
+/** The goods code of a measure on every code of the tariff. */
+export const EVERY_CODE = "*";
+
+/** 300 (minor units, 2 decimals) -> "3". */
+function minorToDecimal(minor: number): string {
+  const sign = minor < 0 ? "-" : "";
+  const text = String(Math.abs(minor)).padStart(3, "0");
+  return `${sign}${text.slice(0, -2)}.${text.slice(-2)}`.replace(/\.?0+$/, "");
 }
 
 export function compileTariffFile(file: TariffFile): DutySet {
@@ -98,6 +111,43 @@ export function compileTariffFile(file: TariffFile): DutySet {
         sourceUrl: entry.sourceUrl,
       });
     }
+  }
+  const perItem = (
+    kind: "low_value_flat" | "handling_fee",
+    policy: { id: string; sourceUrl: string; effectiveFrom: string; effectiveTo: string | null },
+    money: { amount: number; currency: string },
+    path: string,
+  ): Measure => ({
+    id: `${jur}:${policy.id}`,
+    jurisdiction: jur,
+    goodsCode: EVERY_CODE,
+    appliesToDescendants: true,
+    kind,
+    geo: { include: ["*"], exclude: [] },
+    preference: null,
+    duty: {
+      op: "specific",
+      amount: minorToDecimal(money.amount),
+      currency: money.currency,
+      per: { measure: "count", unit: "item", qualifier: "none" },
+      perQuantity: "1",
+    },
+    validFrom: policy.effectiveFrom,
+    validTo: policy.effectiveTo === null ? null : dayAfter(policy.effectiveTo),
+    provenance: [],
+    claimPaths: {
+      duty: [`tariff.${path}.amount`],
+      validFrom: [`tariff.${path.split(".")[0]}.effectiveFrom`],
+    },
+    sourceUrl: policy.sourceUrl,
+  });
+  if (file.lowValuePolicy) {
+    const p = file.lowValuePolicy;
+    measures.push(perItem("low_value_flat", p, p.perItemDuty, "lowValuePolicy.perItemDuty"));
+  }
+  if (file.handlingFeePolicy) {
+    const p = file.handlingFeePolicy;
+    measures.push(perItem("handling_fee", p, p.perItemFee, "handlingFeePolicy.perItemFee"));
   }
   return { jurisdiction: jur, currency: file.defaultCurrency, goodsCodes, measures };
 }
