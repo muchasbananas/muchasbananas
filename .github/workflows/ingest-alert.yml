@@ -1,0 +1,54 @@
+# Opens (or updates) a GitHub issue when a duty-data ingest run failed or a source has not ingested
+# successfully within its expected interval (issue #73). It reads the ingest status the API reports
+# at /health (`ingest`, from the D1 duty store), so it needs no Cloudflare credentials.
+name: Ingest alert
+
+on:
+  schedule:
+    # After the US run (07:00 UTC) and the EU TARIC run (19:30 UTC, weekdays).
+    - cron: "30 8 * * *"
+    - cron: "15 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ingest-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check ingest status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          health=$(curl -fsS --retry 3 --retry-delay 10 https://api.muchasbananas.com/health)
+          if [ "$(echo "$health" | jq '.ingest == null')" = "true" ]; then
+            problems="- The API reports no ingest status: the D1 duty store is unbound or unreadable."
+          else
+            problems=$(echo "$health" | jq -r '.ingest[]
+              | select(.lastStatus == "error" or .stale)
+              | "- `\(.source)`: last run \(.lastRun // "never") \(.lastStatus // "")\(if .lastError then " (\(.lastError))" else "" end); last success \(.lastSuccess // "never")\(if .stale then ", **stale**" else "" end)"')
+          fi
+          title="Duty data ingest needs attention"
+          existing=$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number -q '.[0].number // empty')
+          if [ -z "$problems" ]; then
+            echo "All ingest runs are healthy."
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" -R "$REPO" --comment "All ingest runs are healthy again ($(date -u +%FT%TZ))."
+            fi
+            exit 0
+          fi
+          body=$(printf 'The scheduled check of %s found:\n\n%s\n\nRuns are recorded in the D1 table `ingest_runs` (see docs/duty-matrix-design.md §8). This issue closes itself when every run is healthy again.\n' "$(date -u +%FT%TZ)" "$problems")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" -R "$REPO" --body "$body"
+          else
+            gh issue create -R "$REPO" --title "$title" --body "$body"
+          fi
+          echo "$problems"

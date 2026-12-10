@@ -33,10 +33,19 @@ export const RATE_SOURCE: Record<TariffJurisdiction, string> = {
 
 /** The ingest source of each jurisdiction's trade-defence measures, and its expected interval. */
 export const TRADE_DEFENCE_SOURCE: Partial<
-  Record<TariffJurisdiction, { sourceId: string; runSource: string; maxAgeHours: number }>
+  Record<
+    TariffJurisdiction,
+    { sourceId: string; name: string; runSource: string; maxAgeHours: number; url: string }
+  >
 > = {
   // Weekday runs at 19:30 UTC: a Friday run is followed by Monday's, 72 hours later.
-  EU: { sourceId: "eu.taric", runSource: "eu.taric.daily", maxAgeHours: 4 * 24 },
+  EU: {
+    sourceId: "eu.taric",
+    name: "EU TARIC",
+    runSource: "eu.taric.daily",
+    maxAgeHours: 4 * 24,
+    url: "https://circabc.europa.eu/ui/group/0e5f18c2-4b2f-42e9-aed4-dfe50ae1263b/library/64db9d0f-e7c9-4084-afe9-f47e70e53c10",
+  },
 };
 
 interface MeasureRow {
@@ -220,6 +229,8 @@ export interface TradeDefenceData {
   /** When the source last ingested successfully (ingest_runs), null if never. */
   lastSuccess: string | null;
   maxAgeHours: number;
+  /** Set when read: whether `lastSuccess` was older than `maxAgeHours` then (`isStale`). */
+  stale?: boolean;
 }
 
 /** Trade-defence measures in force on or after `from`, and the source's last successful ingest. */
@@ -325,4 +336,58 @@ export function tradeDefenceFor(
 export function isStale(data: TradeDefenceData, now: Date): boolean {
   if (data.lastSuccess === null) return true;
   return now.getTime() - Date.parse(data.lastSuccess) > data.maxAgeHours * 3_600_000;
+}
+
+// ---------- ingest health ----------
+
+/**
+ * The runs the ingest Worker records (ingest_runs.source_id) and how old their last success may
+ * be. /health reports them; the "Ingest alert" workflow opens an issue when one fails or is stale.
+ */
+export const INGEST_RUNS: Record<string, { maxAgeHours: number }> = {
+  "eu.taric.monthly": { maxAgeHours: 4 * 24 },
+  "eu.taric.daily": { maxAgeHours: 4 * 24 },
+  "us.hts.exportList": { maxAgeHours: 2 * 24 },
+  "us.hts.load": { maxAgeHours: 2 * 24 },
+};
+
+export interface IngestHealth {
+  source: string;
+  lastRun: string | null;
+  lastStatus: string | null;
+  lastError: string | null;
+  lastSuccess: string | null;
+  stale: boolean;
+}
+
+export async function ingestHealth(db: DutyDb, now: Date): Promise<IngestHealth[]> {
+  const rows = await db
+    .prepare(
+      `SELECT source_id,
+         max(CASE WHEN status IN ('ok', 'unchanged') THEN finished_at END) AS last_success,
+         (SELECT r.started_at FROM ingest_runs r WHERE r.source_id = i.source_id ORDER BY r.started_at DESC LIMIT 1) AS last_run,
+         (SELECT r.status FROM ingest_runs r WHERE r.source_id = i.source_id ORDER BY r.started_at DESC LIMIT 1) AS last_status,
+         (SELECT r.error FROM ingest_runs r WHERE r.source_id = i.source_id ORDER BY r.started_at DESC LIMIT 1) AS last_error
+       FROM ingest_runs i GROUP BY source_id`,
+    )
+    .all<{
+      source_id: string;
+      last_success: string | null;
+      last_run: string | null;
+      last_status: string | null;
+      last_error: string | null;
+    }>();
+  const bySource = new Map(rows.results.map((r) => [r.source_id, r]));
+  return Object.entries(INGEST_RUNS).map(([source, { maxAgeHours }]) => {
+    const r = bySource.get(source);
+    const lastSuccess = r?.last_success ?? null;
+    return {
+      source,
+      lastRun: r?.last_run ?? null,
+      lastStatus: r?.last_status ?? null,
+      lastError: r?.last_error ?? null,
+      lastSuccess,
+      stale: isStale({ sourceId: source, measures: [], lastSuccess, maxAgeHours }, now),
+    };
+  });
 }
