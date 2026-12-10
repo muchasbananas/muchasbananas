@@ -176,6 +176,44 @@ export function extractXlsxRows(
   return locators.map((l) => texts.get(l) ?? null);
 }
 
+/**
+ * The texts at many locators of one artifact, reading the artifact once per kind: one JSON parse
+ * for all JSON pointers, one pass per workbook for XLSX rows. Null where a locator does not resolve.
+ */
+export function extractMany(bytes: Uint8Array, locators: Locator[]): (string | null)[] {
+  const out: (string | null)[] = locators.map(() => null);
+  const xlsx: { i: number; l: Extract<Locator, { kind: "xlsx" }> }[] = [];
+  const pointers: { i: number; l: Extract<Locator, { kind: "jsonPointer" }> }[] = [];
+  locators.forEach((l, i) => {
+    if (l.kind === "xlsx") xlsx.push({ i, l });
+    else if (l.kind === "jsonPointer") pointers.push({ i, l });
+    else out[i] = extractAt(bytes, l);
+  });
+  if (xlsx.length > 0) {
+    const texts = extractXlsxRows(
+      bytes,
+      xlsx.map((x) => x.l),
+    );
+    xlsx.forEach((x, k) => {
+      out[x.i] = texts[k] ?? null;
+    });
+  }
+  if (pointers.length > 0) {
+    let doc: unknown;
+    try {
+      doc = JSON.parse(decode(bytes));
+    } catch {
+      return out;
+    }
+    for (const p of pointers) {
+      const value = jsonPointer(doc, p.l.pointer);
+      out[p.i] =
+        value === undefined ? null : typeof value === "string" ? value : JSON.stringify(value);
+    }
+  }
+  return out;
+}
+
 /** The text at `locator` in `bytes`, or null when the locator does not resolve. */
 export function extractAt(bytes: Uint8Array, locator: Locator): string | null {
   if (locator.kind === "xlsx") return extractXlsxRows(bytes, [locator])[0] ?? null;
