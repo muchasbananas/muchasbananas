@@ -27,6 +27,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
+      # Vitest runs on Node; the D1 tests use node:sqlite (Node 22.5 or later).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
@@ -72,8 +76,16 @@ jobs:
           set -euo pipefail
           ruleset=$(jq -er '.rulesetVersion' rules/manifest.json)
           version=$(jq -er '.version' apps/api/package.json)
-          health=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 15 \
-            "https://api.muchasbananas.com/health?deploy=$GITHUB_SHA")
+          # A new version takes a few seconds to reach every location: wait up to 2 minutes for
+          # /health to report this commit, then require every field to match.
+          for attempt in $(seq 1 24); do
+            health=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 15 \
+              "https://api.muchasbananas.com/health?deploy=$GITHUB_SHA&attempt=$attempt")
+            if jq -e --arg commit "${GITHUB_SHA::7}" '.build.commit == $commit' <<< "$health" > /dev/null; then
+              break
+            fi
+            sleep 5
+          done
           jq -e --arg commit "${GITHUB_SHA::7}" --arg ruleset "$ruleset" --arg version "$version" \
             '.status == "ok" and .build.commit == $commit and .rulesetVersion == $ruleset and .version == $version' \
             <<< "$health"
@@ -98,27 +110,3 @@ jobs:
             -H 'content-type: application/json' --data "$request" \
             https://api.muchasbananas.com/v1/customs/quote)
           jq -e '.totals.duty.amount == 624 and .totals.importTax.amount == 4242' <<< "$quote"
-
-  # The tariff ingest Worker (apps/ingest-worker): applies pending D1 migrations to
-  # muchasbananas-duty, then deploys the Worker and its Workflow and crons.
-  deploy-ingest:
-    if: github.ref == 'refs/heads/main'
-    needs: verify
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
-      - run: bun install --frozen-lockfile
-      - name: Apply D1 migrations
-        working-directory: apps/ingest-worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: ../../node_modules/.bin/wrangler d1 migrations apply muchasbananas-duty --remote
-      - name: Deploy ingest Worker
-        working-directory: apps/ingest-worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: ../../node_modules/.bin/wrangler deploy

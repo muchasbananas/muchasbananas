@@ -1,5 +1,5 @@
-// The tariff ingest Worker (docs/duty-matrix-design.md §7). Deployed by the "Deploy API" workflow
-// on every push to main, after it applies migrations/ to the D1 database.
+// The tariff ingest Worker (docs/duty-matrix-design.md §7). Deployed by the "Deploy ingest"
+// workflow on every push to main, after it applies migrations/ to the D1 database.
 //
 // The UK Trade Tariff OAuth client (UK_TARIFF_CLIENT_ID, UK_TARIFF_CLIENT_SECRET) is still a secret
 // of muchasbananas-api only: Worker secrets cannot be read back or copied, so the owner sets them
@@ -13,6 +13,8 @@
   "compatibility_date": "2026-11-25",
   "workers_dev": false,
   "observability": { "enabled": true },
+  // Parsing the TARIC monthly duties sheet (~115 MB of XML) takes a few seconds of CPU.
+  "limits": { "cpu_ms": 300000 },
   "d1_databases": [
     {
       "binding": "DUTY_DB",

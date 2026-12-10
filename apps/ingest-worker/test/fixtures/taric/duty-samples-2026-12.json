@@ -1,0 +1,519 @@
+{
+  "artifact": "c9d46dd2086f3f2c87530014f14eb589c6f691df927d03570195fcf7692bb841",
+  "requestUrl": "https://circabc.europa.eu/sd/a/6cc18be1-469d-4c12-b945-5b55811c6004/Duties%20Import%2001-99.xlsx",
+  "retrievedAt": "2026-12-10",
+  "file": "Duties Import 01-99.xlsx (TARIC extract produced 2026-12-01)",
+  "note": "One row per distinct duty-text shape (numbers replaced by N), with its row number and the row text as the parser's locator reads it. Regenerate from the archived artifact.",
+  "samples": [
+    {
+      "row": 2,
+      "duty": "0.000 % ",
+      "extractedText": "0100000000 |  |  | 01-01-2021 |  |  | United Kingdom | Tariff preference | Decision 2253/20 | 0.000 %  | GB | 142",
+      "rowsWithThisShape": 121015
+    },
+    {
+      "row": 3,
+      "duty": "Cond:  B cert: C-644 (29):; B cert: Y-929 (29):; B (09):",
+      "extractedText": "0100000000 |  |  | 01-01-2022 |  |  | ERGA OMNES | Import control of organic products | Regulation 2306/21 | Cond:  B cert: C-644 (29):; B cert: Y-929 (29):; B (09): | 1011 | 750",
+      "rowsWithThisShape": 35555
+    },
+    {
+      "row": 153,
+      "duty": "10.200 % + 93.100 EUR DTN ",
+      "extractedText": "0102291000 |  |  | 01-01-2012 |  |  | ERGA OMNES | Third country duty | Regulation 1006/11 | 10.200 % + 93.100 EUR DTN  | 1011 | 103",
+      "rowsWithThisShape": 2477
+    },
+    {
+      "row": 922,
+      "duty": "30.900 EUR DTN ",
+      "extractedText": "0103911000 |  |  | 01-01-2026 | 31-12-2026 |  | Chile | Tariff preference | Decision 3016/24 | 30.900 EUR DTN  | CL | 142",
+      "rowsWithThisShape": 1529
+    },
+    {
+      "row": 2634,
+      "duty": "268.000 EUR TNE ",
+      "extractedText": "0203111000 |  | 090122 | 01-07-2026 | 30-06-2027 |  | All third countries | Non preferential tariff quota | Regulation 1988/20 | 268.000 EUR TNE  | 1008 | 122",
+      "rowsWithThisShape": 1445
+    },
+    {
+      "row": 12,
+      "duty": "NAR  ",
+      "extractedText": "0101000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | NAR   | 1011 | 109",
+      "rowsWithThisShape": 884
+    },
+    {
+      "row": 54890,
+      "duty": "27.000 EUR HLT ",
+      "extractedText": "2009619000 |  |  | 01-08-2013 |  |  | Central America | Tariff preference | Decision 0734/12 | 27.000 EUR HLT  | 2200 | 142",
+      "rowsWithThisShape": 835
+    },
+    {
+      "row": 5,
+      "duty": "2.000 EUR ",
+      "extractedText": "0100000000 |  |  | 01-11-2026 |  |  | ERGA OMNES | Union handling fee | Regulation 2108/26 | 2.000 EUR  | 1011 | 800",
+      "rowsWithThisShape": 525
+    },
+    {
+      "row": 44477,
+      "duty": "0.000 % + EA MAX 18.700 % +ADSZ ",
+      "extractedText": "1704905100 |  |  | 01-01-2006 |  | 1 | Türkiye | Customs Union Duty | Decision 0142/96 | 0.000 % + EA MAX 18.700 % +ADSZ  | TR | 106",
+      "rowsWithThisShape": 361
+    },
+    {
+      "row": 19872,
+      "duty": "7.600 % + EA ",
+      "extractedText": "0403204900 |  |  | 01-01-2022 |  | 1 | ERGA OMNES | Third country duty | Regulation 1832/21 | 7.600 % + EA  | 1011 | 103",
+      "rowsWithThisShape": 326
+    },
+    {
+      "row": 58211,
+      "duty": "NIHIL ",
+      "extractedText": "2106102090 | 89ZZ |  | 20-12-2025 |  |  | China | Definitive anti-dumping duty | Regulation 2589/25 | NIHIL  | CN | 552",
+      "rowsWithThisShape": 241
+    },
+    {
+      "row": 44483,
+      "duty": "0.000 % + EAR MAX 9.300 % +ADSZR ",
+      "extractedText": "1704905100 |  |  | 01-01-2026 | 31-12-2026 | 2 | Chile | Tariff preference | Decision 3016/24 | 0.000 % + EAR MAX 9.300 % +ADSZR  | CL | 142",
+      "rowsWithThisShape": 235
+    },
+    {
+      "row": 38730,
+      "duty": "172.200 EUR TNE I ",
+      "extractedText": "1516209821 | A941 |  | 03-08-2021 |  |  | United States | Definitive anti-dumping duty | Regulation 1266/21 | 172.200 EUR TNE I  | US | 552",
+      "rowsWithThisShape": 233
+    },
+    {
+      "row": 19881,
+      "duty": "KGM S ",
+      "extractedText": "0403204933 |  |  | 01-01-2022 |  |  | Central America | Supplementary unit import | Regulation 0924/13 | KGM S  | 2200 | 110",
+      "rowsWithThisShape": 214
+    },
+    {
+      "row": 19882,
+      "duty": "6.200 % + EAR ",
+      "extractedText": "0403204933 |  |  | 01-01-2027 | 31-12-2027 | 2 | Mercosur | Tariff preference | Decision 0183/26 | 6.200 % + EAR  | 5500 | 142",
+      "rowsWithThisShape": 208
+    },
+    {
+      "row": 25637,
+      "duty": "0.000 % + 6.580 EUR DTN E ",
+      "extractedText": "0710400000 |  | 091353 | 01-01-2026 | 31-12-2026 |  | Israel | Preferential tariff quota | Regulation 1154/09 | 0.000 % + 6.580 EUR DTN E  | IL | 143",
+      "rowsWithThisShape": 198
+    },
+    {
+      "row": 44352,
+      "duty": "0.000 % + 25.850 EUR DTN MAX 17.900 % ",
+      "extractedText": "1704101000 |  |  | 01-01-2008 |  |  | Iceland | Tariff preference | Regulation 1686/02 | 0.000 % + 25.850 EUR DTN MAX 17.900 %  | IS | 142",
+      "rowsWithThisShape": 191
+    },
+    {
+      "row": 44406,
+      "duty": "6.700 % MAX 35.150 EUR DTN ",
+      "extractedText": "1704901000 |  | 090799 | 01-01-2026 | 31-12-2026 |  | Iceland | Preferential tariff quota | Regulation 0052/08 | 6.700 % MAX 35.150 EUR DTN  | IS | 143",
+      "rowsWithThisShape": 144
+    },
+    {
+      "row": 90939,
+      "duty": "MTK  ",
+      "extractedText": "3701100000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | MTK   | 1011 | 109",
+      "rowsWithThisShape": 135
+    },
+    {
+      "row": 67219,
+      "duty": "18.400 % MIN 22.000 EUR DTN MAX 24.000 EUR DTN ",
+      "extractedText": "2401103510 |  |  | 01-01-2009 |  |  | ERGA OMNES | Third country duty | Regulation 1031/08 | 18.400 % MIN 22.000 EUR DTN MAX 24.000 EUR DTN  | 1011 | 103",
+      "rowsWithThisShape": 116
+    },
+    {
+      "row": 198,
+      "duty": "16.000 % + 582.000 EUR TNE ",
+      "extractedText": "0102291010 |  | 090113 | 01-07-2026 | 30-06-2027 |  | All third countries | Non preferential tariff quota under end-use | Regulation 1988/20 | 16.000 % + 582.000 EUR TNE  | 1008 | 123",
+      "rowsWithThisShape": 107
+    },
+    {
+      "row": 60344,
+      "duty": "1.750 EUR ASV X ",
+      "extractedText": "2204218595 |  |  | 01-01-2017 |  |  | ERGA OMNES | Third country duty | Regulation 1821/16 | 1.750 EUR ASV X  | 1011 | 103",
+      "rowsWithThisShape": 90
+    },
+    {
+      "row": 44443,
+      "duty": "0.000 % + 45.100 EUR DTN MAX 18.900 % + 16.500 EUR DTN ",
+      "extractedText": "1704903000 |  |  | 01-01-2006 |  |  | Türkiye | Customs Union Duty | Decision 0142/96 | 0.000 % + 45.100 EUR DTN MAX 18.900 % + 16.500 EUR DTN  | TR | 106",
+      "rowsWithThisShape": 83
+    },
+    {
+      "row": 75104,
+      "duty": "TCE  ",
+      "extractedText": "2903410000 |  |  | 11-03-2024 |  |  | ERGA OMNES | Supplementary unit import | Regulation 2364/23 | TCE   | 1011 | 110",
+      "rowsWithThisShape": 74
+    },
+    {
+      "row": 19567,
+      "duty": "0.230 EUR KGM P + 5.500 EUR DTN ",
+      "extractedText": "0402109100 |  | 094518 | 01-05-2024 |  |  | New Zealand | Preferential tariff quota | Regulation 1178/24 | 0.230 EUR KGM P + 5.500 EUR DTN  | NZ | 143",
+      "rowsWithThisShape": 71
+    },
+    {
+      "row": 47238,
+      "duty": "0.000 % + EA MAX 20.700 % +ADFM ",
+      "extractedText": "1905320500 |  |  | 01-01-2004 |  | 1 | Faroe Islands | Tariff preference | Decision 0126/97 | 0.000 % + EA MAX 20.700 % +ADFM  | FO | 142",
+      "rowsWithThisShape": 60
+    },
+    {
+      "row": 44474,
+      "duty": "4.500 % + EAR MAX 9.300 % +ADSZR MAX 35.150 EUR DTN ",
+      "extractedText": "1704905100 |  | 090799 | 01-01-2026 | 31-12-2026 | 1 | Iceland | Preferential tariff quota | Regulation 0052/08 | 4.500 % + EAR MAX 9.300 % +ADSZR MAX 35.150 EUR DTN  | IS | 143",
+      "rowsWithThisShape": 52
+    },
+    {
+      "row": 54910,
+      "duty": "0.000 % + 39.930 EUR HLT + 6.790 EUR DTN ",
+      "extractedText": "2009691100 |  | 090214 | 01-01-2026 | 31-12-2026 |  | Türkiye | Preferential tariff quota | Regulation 1712/06 | 0.000 % + 39.930 EUR HLT + 6.790 EUR DTN  | TR | 143",
+      "rowsWithThisShape": 52
+    },
+    {
+      "row": 1158,
+      "duty": "0.000 EUR MIL ",
+      "extractedText": "0105000000 |  |  | 01-07-2016 |  |  | Mexico | Tariff preference | Decision 0415/00 | 0.000 EUR MIL  | MX | 142",
+      "rowsWithThisShape": 49
+    },
+    {
+      "row": 43667,
+      "duty": "0.050 EUR DTN Z ",
+      "extractedText": "1702201000 |  |  | 01-01-2026 | 31-12-2026 |  | Viet Nam | Tariff preference | Decision 0753/20 | 0.050 EUR DTN Z  | VN | 142",
+      "rowsWithThisShape": 49
+    },
+    {
+      "row": 23411,
+      "duty": "0.000 % MIN 1.100 EUR DTN ",
+      "extractedText": "0704101000 |  |  | 01-01-2027 | 14-04-2027 |  | Armenia | Tariff preference | Regulation 2269/26 | 0.000 % MIN 1.100 EUR DTN  | AM | 142",
+      "rowsWithThisShape": 48
+    },
+    {
+      "row": 68869,
+      "duty": "MTQ  ",
+      "extractedText": "2710124100 |  |  | 01-01-2019 |  |  | ERGA OMNES | Supplementary unit | Regulation 1602/18 | MTQ   | 1011 | 109",
+      "rowsWithThisShape": 45
+    },
+    {
+      "row": 43735,
+      "duty": "25.350 EUR DTN M ",
+      "extractedText": "1702301000 |  | 090880 | 01-01-2027 | 31-12-2027 |  | Mercosur | Preferential tariff quota | Regulation 1988/20 | 25.350 EUR DTN M  | 5500 | 143",
+      "rowsWithThisShape": 35
+    },
+    {
+      "row": 101498,
+      "duty": "NPR  ",
+      "extractedText": "4015120000 |  |  | 01-01-2022 |  |  | ERGA OMNES | Supplementary unit | Regulation 1832/21 | NPR   | 1011 | 109",
+      "rowsWithThisShape": 33
+    },
+    {
+      "row": 54865,
+      "duty": "0.000 % + 8.910 EUR HLT ",
+      "extractedText": "2009619000 |  | 090214 | 01-01-2026 | 31-12-2026 |  | Türkiye | Preferential tariff quota | Regulation 1712/06 | 0.000 % + 8.910 EUR HLT  | TR | 143",
+      "rowsWithThisShape": 31
+    },
+    {
+      "row": 47252,
+      "duty": "6.700 % + EAR MAX 15.500 % +ADFMR ",
+      "extractedText": "1905320500 |  |  | 01-01-2027 | 31-12-2027 | 1 | Mercosur | Tariff preference | Decision 0183/26 | 6.700 % + EAR MAX 15.500 % +ADFMR  | 5500 | 142",
+      "rowsWithThisShape": 25
+    },
+    {
+      "row": 23527,
+      "duty": "0.000 % MIN 1.300 EUR DTN G ",
+      "extractedText": "0705110000 |  |  | 01-01-2027 | 31-03-2027 |  | Armenia | Tariff preference | Regulation 2269/26 | 0.000 % MIN 1.300 EUR DTN G  | AM | 142",
+      "rowsWithThisShape": 24
+    },
+    {
+      "row": 23247,
+      "duty": "52.470 EUC DTN ",
+      "extractedText": "0703101900 |  |  | 20-11-2026 | 03-12-2026 |  | ERGA OMNES | Unit price | Regulation 2447/15 | 52.470 EUC DTN  | 1011 | 488",
+      "rowsWithThisShape": 22
+    },
+    {
+      "row": 43844,
+      "duty": "8.000 % + 25.350 EUR DTN M ",
+      "extractedText": "1702500000 |  | 090880 | 01-01-2027 | 31-12-2027 |  | Mercosur | Preferential tariff quota | Regulation 1988/20 | 8.000 % + 25.350 EUR DTN M  | 5500 | 143",
+      "rowsWithThisShape": 21
+    },
+    {
+      "row": 63228,
+      "duty": "0.000 EUR ASV X + 4.400 EUR HLT ",
+      "extractedText": "2205109000 |  |  | 01-01-2015 | 31-12-2026 |  | GSP - General arrangements | Tariff preference | Regulation 0978/12 | 0.000 EUR ASV X + 4.400 EUR HLT  | 2020 | 142",
+      "rowsWithThisShape": 21
+    },
+    {
+      "row": 71773,
+      "duty": "KNI  ",
+      "extractedText": "2808000000 |  |  | 01-01-2027 |  |  | ERGA OMNES | Supplementary unit | Draft 0010/26 | KNI   | 1011 | 109",
+      "rowsWithThisShape": 21
+    },
+    {
+      "row": 74191,
+      "duty": "GRM  ",
+      "extractedText": "2843300000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | GRM   | 1011 | 109",
+      "rowsWithThisShape": 18
+    },
+    {
+      "row": 19568,
+      "duty": "0.950 EUR KGM + 22.000 EUR DTN ",
+      "extractedText": "0402109100 |  | 094930 | 01-01-2027 | 31-12-2027 |  | Mercosur | Preferential tariff quota | Regulation 0761/20 | 0.950 EUR KGM + 22.000 EUR DTN  | 5500 | 143",
+      "rowsWithThisShape": 16
+    },
+    {
+      "row": 64271,
+      "duty": "0.000 EUR KGM A ",
+      "extractedText": "2307001900 |  |  | 01-01-2014 | 31-12-2026 |  | GSP+ (incentive arrangement for sustainable development and good governance) | Tariff preference | Regulation 0978/12 | 0.000 EUR KGM A  | 2027 | 142",
+      "rowsWithThisShape": 16
+    },
+    {
+      "row": 25662,
+      "duty": "9.400 EUR DTN E ",
+      "extractedText": "0710400000 |  |  | 01-01-2017 |  |  | Ecuador | Tariff preference | Decision 2369/16 | 9.400 EUR DTN E  | EC | 142",
+      "rowsWithThisShape": 15
+    },
+    {
+      "row": 54811,
+      "duty": "LTR  ",
+      "extractedText": "2009610000 |  |  | 01-01-2020 |  |  | ERGA OMNES | Supplementary unit import | Regulation 1776/19 | LTR   | 1011 | 110",
+      "rowsWithThisShape": 14
+    },
+    {
+      "row": 25975,
+      "duty": "KGM E ",
+      "extractedText": "0711510000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2031/01 | KGM E  | 1011 | 109",
+      "rowsWithThisShape": 12
+    },
+    {
+      "row": 168623,
+      "duty": "5.000 % MIN 0.170 EUR NAR ",
+      "extractedText": "9108200000 |  |  | 01-01-1999 |  |  | ERGA OMNES | Third country duty | Regulation 2261/98 | 5.000 % MIN 0.170 EUR NAR  | 1011 | 103",
+      "rowsWithThisShape": 12
+    },
+    {
+      "row": 43407,
+      "duty": "16.950 EUR DTN R ",
+      "extractedText": "1701121000 |  |  | 01-01-2026 | 31-12-2026 |  | New Zealand | Preference under end-use | Decision 0244/24 | 16.950 EUR DTN R  | NZ | 145",
+      "rowsWithThisShape": 11
+    },
+    {
+      "row": 90975,
+      "duty": "MTR  ",
+      "extractedText": "3702319100 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 1734/96 | MTR   | 1011 | 109",
+      "rowsWithThisShape": 10
+    },
+    {
+      "row": 106405,
+      "duty": "KSD  ",
+      "extractedText": "4701000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KSD   | 1011 | 109",
+      "rowsWithThisShape": 10
+    },
+    {
+      "row": 72777,
+      "duty": "0.740 EUR KGM ",
+      "extractedText": "2823000010 | 8999 |  | 10-01-2025 |  |  | China | Definitive anti-dumping duty | Regulation 0004/25 | 0.740 EUR KGM  | CN | 552",
+      "rowsWithThisShape": 9
+    },
+    {
+      "row": 168699,
+      "duty": "0.500 EUR NAR MIN 2.700 % MAX 4.600 % ",
+      "extractedText": "9111000000 |  |  | 01-01-1999 |  |  | ERGA OMNES | Third country duty | Regulation 2086/97 | 0.500 EUR NAR MIN 2.700 % MAX 4.600 %  | 1011 | 103",
+      "rowsWithThisShape": 9
+    },
+    {
+      "row": 21214,
+      "duty": "MIL  ",
+      "extractedText": "0407210000 |  |  | 01-01-2012 |  |  | ERGA OMNES | Supplementary unit | Regulation 1006/11 | MIL   | 1011 | 109",
+      "rowsWithThisShape": 8
+    },
+    {
+      "row": 43439,
+      "duty": "98.000 EUR TNE + 1.372 EUR DAP ",
+      "extractedText": "1701131000 |  | 094317 | 01-10-2021 |  |  | Australia | Non preferential tariff quota under end-use | Regulation 0761/20 | 98.000 EUR TNE + 1.372 EUR DAP  | AU | 123",
+      "rowsWithThisShape": 8
+    },
+    {
+      "row": 58356,
+      "duty": "4.300 % MIN 0.250 EUR ASV X ",
+      "extractedText": "2106902000 |  | 099016 | 01-07-2026 |  |  | United States | Preferential tariff quota | Regulation 1455/26 | 4.300 % MIN 0.250 EUR ASV X  | US | 143",
+      "rowsWithThisShape": 8
+    },
+    {
+      "row": 91167,
+      "duty": "6.500 % MAX 5.000 EUR HMT ",
+      "extractedText": "3706109900 |  |  | 01-01-1999 |  |  | ERGA OMNES | Third country duty | Regulation 3115/94 | 6.500 % MAX 5.000 EUR HMT  | 1011 | 103",
+      "rowsWithThisShape": 6
+    },
+    {
+      "row": 110943,
+      "duty": "8.000 % MAX 2.800 EUR MTK ",
+      "extractedText": "5701109000 |  |  | 01-01-2005 |  |  | ERGA OMNES | Third country duty | Regulation 1810/04 | 8.000 % MAX 2.800 EUR MTK  | 1011 | 103",
+      "rowsWithThisShape": 6
+    },
+    {
+      "row": 168480,
+      "duty": "4.500 % MIN 0.300 EUR NAR MAX 0.800 EUR NAR ",
+      "extractedText": "9101000000 |  |  | 01-01-1999 |  |  | ERGA OMNES | Third country duty | Regulation 2261/98 | 4.500 % MIN 0.300 EUR NAR MAX 0.800 EUR NAR  | 1011 | 103",
+      "rowsWithThisShape": 5
+    },
+    {
+      "row": 57830,
+      "duty": "LPA  ",
+      "extractedText": "2103903000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | LPA   | 1011 | 109",
+      "rowsWithThisShape": 4
+    },
+    {
+      "row": 63542,
+      "duty": "0.360 EUR ASV + 1.920 EUR HLT ",
+      "extractedText": "2208401100 |  |  | 01-01-2027 | 31-12-2027 |  | Mercosur | Tariff preference | Decision 0183/26 | 0.360 EUR ASV + 1.920 EUR HLT  | 5500 | 142",
+      "rowsWithThisShape": 4
+    },
+    {
+      "row": 101225,
+      "duty": "4.480 EUR NAR ",
+      "extractedText": "4011209000 | C999 |  | 17-01-2025 |  |  | China | Definitive anti-dumping duty | Regulation 0058/25 | 4.480 EUR NAR  | CN | 552",
+      "rowsWithThisShape": 4
+    },
+    {
+      "row": 19572,
+      "duty": "0.000 EUR KGM P ",
+      "extractedText": "0402109100 |  |  | 01-01-2027 |  |  | Singapore | Tariff preference | Decision 1875/19 | 0.000 EUR KGM P  | SG | 142",
+      "rowsWithThisShape": 3
+    },
+    {
+      "row": 74227,
+      "duty": "GFI  ",
+      "extractedText": "2844200000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 3115/94 | GFI   | 1011 | 109",
+      "rowsWithThisShape": 3
+    },
+    {
+      "row": 166349,
+      "duty": "CCT  ",
+      "extractedText": "8901209000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | CCT   | 1011 | 109",
+      "rowsWithThisShape": 3
+    },
+    {
+      "row": 20468,
+      "duty": "0.040 EUR KGM T ",
+      "extractedText": "0404104800 |  |  | 01-01-2026 | 31-12-2026 |  | New Zealand | Tariff preference | Decision 0244/24 | 0.040 EUR KGM T  | NZ | 142",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 20492,
+      "duty": "0.040 EUR KGM T + 10.500 EUR DTN ",
+      "extractedText": "0404107200 |  |  | 01-01-2026 | 31-12-2026 |  | New Zealand | Tariff preference | Decision 0244/24 | 0.040 EUR KGM T + 10.500 EUR DTN  | NZ | 142",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 44440,
+      "duty": "4.500 % + 22.550 EUR DTN MAX 9.400 % + 8.250 EUR DTN MAX 35.150 EUR DTN ",
+      "extractedText": "1704903000 |  | 090799 | 01-01-2026 | 31-12-2026 |  | Iceland | Preferential tariff quota | Regulation 0052/08 | 4.500 % + 22.550 EUR DTN MAX 9.400 % + 8.250 EUR DTN MAX 35.150 EUR DTN  | IS | 143",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 47313,
+      "duty": "4.500 % + EAR MAX 10.300 % +ADFMR MAX 35.150 EUR DTN ",
+      "extractedText": "1905329100 |  | 090799 | 01-01-2026 | 31-12-2026 | 1 | Iceland | Preferential tariff quota | Regulation 0052/08 | 4.500 % + EAR MAX 10.300 % +ADFMR MAX 35.150 EUR DTN  | IS | 143",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 63309,
+      "duty": "0.320 EUR ASV X MIN 1.800 EUR HLT ",
+      "extractedText": "2206001000 |  |  | 01-01-2026 | 31-12-2026 |  | New Zealand | Tariff preference | Decision 0244/24 | 0.320 EUR ASV X MIN 1.800 EUR HLT  | NZ | 142",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 70867,
+      "duty": "TJO  ",
+      "extractedText": "2711110000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | TJO   | 1011 | 109",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 71792,
+      "duty": "KPP  ",
+      "extractedText": "2809000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KPP   | 1011 | 109",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 154542,
+      "duty": "0.192 ENC ENP ",
+      "extractedText": "8502310011 | C999 |  | 17-12-2021 | 17-12-2026 |  | China | Definitive anti-dumping duty | Regulation 2239/21 | 0.192 ENC ENP  | CN | 552",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 155303,
+      "duty": "NCL  ",
+      "extractedText": "8507200000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 1719/05 | NCL   | 1011 | 109",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 158608,
+      "duty": "KMT  ",
+      "extractedText": "8544700010 |  |  | 12-06-2025 |  |  | ERGA OMNES | Supplementary unit import | Regulation 1135/25 | KMT   | 1011 | 110",
+      "rowsWithThisShape": 2
+    },
+    {
+      "row": 68560,
+      "duty": "MTQ C ",
+      "extractedText": "2705000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | MTQ C  | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 71186,
+      "duty": "MWH  ",
+      "extractedText": "2716000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | MWH   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 72163,
+      "duty": "KSH  ",
+      "extractedText": "2815120000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KSH   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 72168,
+      "duty": "KPH  ",
+      "extractedText": "2815200000 |  |  | 01-01-2009 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KPH   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 74208,
+      "duty": "KUR  ",
+      "extractedText": "2844100000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KUR   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 74525,
+      "duty": "KNS  ",
+      "extractedText": "2847000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KNS   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 81421,
+      "duty": "KMA  ",
+      "extractedText": "2921110000 |  |  | 01-01-2009 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KMA   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 87506,
+      "duty": "KPO  ",
+      "extractedText": "3104000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | KPO   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 122456,
+      "duty": "CTM  ",
+      "extractedText": "7102000000 |  |  | 01-01-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | CTM   | 1011 | 109",
+      "rowsWithThisShape": 1
+    },
+    {
+      "row": 167696,
+      "duty": "CEN  ",
+      "extractedText": "9021210000 |  |  | 01-07-2008 |  |  | ERGA OMNES | Supplementary unit | Regulation 2658/87 | CEN   | 1011 | 109",
+      "rowsWithThisShape": 1
+    }
+  ]
+}
