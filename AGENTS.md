@@ -103,7 +103,7 @@ Readers report wrong facts through the "Suggest a correction" form (`.github/ISS
 
 1. On a verified page, follow "Updating pages": run the capture tool to archive the source, add the full evidence, run the tests. On an unverified page, follow the correction rule in "Verified and unverified pages".
 2. Open a pull request that links the issue (`Refs #123`) and lists the source, pinpoint, quote, version in force, and access date.
-3. Never merge. A human reviews and merges.
+3. Merge it yourself when it passes "Merging pull requests" below.
 
 ### Reply to the reporter
 
@@ -137,3 +137,14 @@ Reviews keep finding the same defects. The tests catch the ones a machine can ch
 10. **Claim no more verification in page and site copy than the page has.** Failure: a header said "each footnoted to a primary source", but two values rested on guidance only (#39).
 11. **Give a new pinpoint form a resolver and a mutation test that rejects a wrong section.** Failure: `section "No such section"` passed, because gov.il pinpoints resolved to the whole page (#39).
 12. **Take version numbers that are free after main and after every open PR.** Run `bun run check:versions` after each rebase. It compares with main only, not with other open PRs. Failure: #39, #43 and #44 all claimed release `1.0.0-rc.4`, and #39 and #44 both claimed data `2026.12.05.1`.
+
+## Merging pull requests
+
+Agents merge their own pull requests. No human review is required. CI runs only on pushes to main, so it cannot block a pull request; run the checks yourself before you merge.
+
+1. Bring the branch up to date with the current main (rebase, or merge main into it) and resolve any conflicts. Merge main into a branch that other branches are built on, so their commits are not rewritten.
+2. Take version numbers that are free after main (checklist item 12) and run `bun run check:versions`.
+3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
+4. Go through the checklist above.
+5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and bring the next one up to date with main after each merge.
+6. After the merge, check that the deploy workflow on main passed. If it failed, fix it or revert the merge.

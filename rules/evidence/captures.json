@@ -402,6 +402,18 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9004909000?as_of=2026-12-05"
     },
+    "fi-avl": {
+      "path": "rules/evidence/snapshots/fi-avl-9a49edafe18c0863.html.gz",
+      "sha256": "9a49edafe18c08638e1dbcfb41b1303905cf9bb8755000d2c3a1e3867077a145",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.finlex.fi/fi/lainsaadanto/1993/1501"
+    },
+    "fi-vero-alv-opas": {
+      "path": "rules/evidence/snapshots/fi-vero-alv-opas-24535ced97d2c194.html.gz",
+      "sha256": "24535ced97d2c194ee0534bf8fc44596e983fb75ab0cfc2efe18b351c33475d1",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/335806/arvonlis%C3%A4verovelvollisen-opas/"
+    },
     "gb-ch-origin-protocol": {
       "path": "rules/evidence/snapshots/gb-ch-origin-protocol-04829b55df866041.pdf.gz",
       "sha256": "04829b55df8660413b66e885cebcd37fcd8f30657def592a69e16b8d7779de4c",
@@ -623,6 +635,12 @@
       "sha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
+    },
+    "lt-pvm-istatymas": {
+      "path": "rules/evidence/snapshots/lt-pvm-istatymas-5ae90000e38add71.html.gz",
+      "sha256": "5ae90000e38add71c40ba36e683d279cf43d39381c8f1f1b4c95e567b418252a",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.e-tar.lt/rs/actualedition/TAR.ED68997709F5/SyuwJSCZTS/"
     },
     "pt-civa-18": {
       "path": "rules/evidence/snapshots/pt-civa-18-e273b8b2ecdc5c2f.html.gz",

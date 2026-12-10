@@ -1,0 +1,1152 @@
+{
+  "country": "FI",
+  "cards": [
+    {
+      "title": "Standard VAT rate",
+      "claim": "FI.vat.standard.rate"
+    },
+    {
+      "title": "Import VAT base",
+      "claim": "FI.vat.base"
+    },
+    {
+      "title": "Customs territory",
+      "claim": "FI.customs.territory"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "VAT rates on imported goods",
+      "columns": ["Rate", "Category", "Goods covered", "Applies to imports"],
+      "rows": [
+        [
+          "FI.vat.standard.rate",
+          "FI.vat.standard.category",
+          "FI.vat.standard.scope",
+          "FI.vat.standard.import"
+        ],
+        ["FI.vat.r13_5.rate", "FI.vat.r13_5.category", "FI.vat.r13_5.scope", "FI.vat.r13_5.import"],
+        ["FI.vat.r10.rate", "FI.vat.r10.category", "FI.vat.r10.scope", "FI.vat.r10.import"]
+      ],
+      "notes": ["FI.vat.engineLimitation", "FI.vat.engineBase", "FI.vat.tableScope"]
+    },
+    {
+      "id": "low-value",
+      "title": "Low-value consignments: duty relief, flat duty, VAT relief, simplified entry and fees",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["FI.lv.dutyRelief.name", "FI.lv.dutyRelief.status"],
+        ["FI.lv.flatDuty.name", "FI.lv.flatDuty.status"],
+        ["FI.lv.vatRelief.name", "FI.lv.vatRelief.status"],
+        ["FI.lv.h7.name", "FI.lv.h7.status"],
+        ["FI.lv.fee.name", "FI.lv.fee.status"]
+      ],
+      "notes": []
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        [
+          "FI.buyer.vat.field",
+          "FI.buyer.vat.appliesTo",
+          "FI.buyer.vat.required",
+          "FI.buyer.vat.format"
+        ]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "FI.customs.territory": {
+      "label": "Finland is part of the EU customs territory, where import duty is based on the Common Customs Tariff.",
+      "display": "EU customs territory — Common Customs Tariff",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": "EU"
+        }
+      ],
+      "mustQuote": [
+        ["The customs territory of the Union shall comprise the following territories"],
+        ["the territory of the Republic of Finland"],
+        ["Common Customs Tariff"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "The customs territory of the Union shall comprise the following territories",
+          "emphasis": [
+            "The customs territory of the Union shall comprise the following territories"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 4(1)",
+          "quote": "the territory of the Republic of Finland,",
+          "emphasis": ["the territory of the Republic of Finland"]
+        },
+        {
+          "sourceId": "eu-reg-2013-952",
+          "pinpoint": "art 56(1)",
+          "quote": "1. Import and export duty due shall be based on the Common Customs Tariff.",
+          "emphasis": ["based on the Common Customs Tariff"]
+        }
+      ]
+    },
+    "FI.vat.standard.rate": {
+      "label": "Finland's standard VAT rate is 25.5%, in the wording in force from 1 September 2024.",
+      "display": "25.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 25.5
+        }
+      ],
+      "mustQuote": [["25,5 prosenttia"], ["1 päivänä syyskuuta 2024"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["25,5 prosenttia", "5.7.2024/462"],
+          "translation": "Section 84 (5.7.2024/462): The tax payable is 25.5 per cent of the tax base, unless otherwise provided in section 85 or 85 a."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "entry into force, 5.7.2024/462",
+          "quote": "5.7.2024/462: Tämä laki tulee voimaan 1 päivänä syyskuuta 2024.",
+          "emphasis": ["1 päivänä syyskuuta 2024"],
+          "translation": "5.7.2024/462: This Act enters into force on 1 September 2024."
+        }
+      ]
+    },
+    "FI.vat.standard.category": {
+      "label": "25.5% is the general rate, which applies unless the VAT Act provides a reduced rate or an exemption.",
+      "display": "Standard",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.category",
+          "equals": "standard"
+        }
+      ],
+      "mustQuote": [["ellei 85 tai 85 a §:ssä toisin säädetä"], ["yleinen verokanta"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "The tax payable is 25.5 per cent of the tax base, unless otherwise provided in section 85 or 85 a."
+        },
+        {
+          "sourceId": "fi-vero-alv-opas",
+          "pinpoint": "section ‘5.1 Yleinen 25,5 prosentin verokanta’",
+          "quote": "Arvonlisäveron yleinen verokanta on 25,5 prosenttia Suomessa. Yleistä verokantaa sovelletaan, ellei myyntiä ole erikseen säädetty alennetun verokannan alaiseksi tai verottomaksi.",
+          "emphasis": [
+            "yleinen verokanta",
+            "ellei myyntiä ole erikseen säädetty alennetun verokannan alaiseksi tai verottomaksi"
+          ],
+          "translation": "The general rate of value added tax in Finland is 25.5 per cent. The general rate applies unless a sale has been specifically made subject to a reduced rate or exempt by law."
+        }
+      ]
+    },
+    "FI.vat.standard.scope": {
+      "label": "Taxable imports pay 25.5% unless a reduced rate below applies; returnable packaging and transport equipment always pay 25.5%; exempt imports pay no import VAT.",
+      "display": "Taxable imports of goods that no reduced rate below covers, and packaging and transport equipment that entitle to a refund when returned (these pay 25.5% even where the goods qualify for a reduced rate). Imports exempt under section 94 of the VAT Act pay no import VAT.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Suomessa tapahtuvasta tavaran maahantuonnista"],
+        ["ellei 85 tai 85 a §:ssä toisin säädetä"],
+        ["korvaukseen palautettaessa oikeuttavista pakkauksista ja kuljetustarvikkeista"],
+        ["Poiketen siitä, mitä 85 ja 85 a §:ssä säädetään"],
+        ["Verotonta on seuraavien tavaroiden maahantuonti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 1 mom",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään: 1) liiketoiminnan muodossa Suomessa tapahtuvasta tavaran ja palvelun myynnistä; 2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["Suomessa tapahtuvasta tavaran maahantuonnista"],
+          "translation": "Value added tax is payable to the State as provided in this Act: 1) on the sale of goods and services in Finland in the course of business; 2) on the importation of goods taking place in Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Section 84 (5.7.2024/462): The tax payable is 25.5 per cent of the tax base, unless otherwise provided in section 85 or 85 a."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 b §",
+          "quote": "85 b § (5.7.2024/462) Poiketen siitä, mitä 85 ja 85 a §:ssä säädetään, korvaukseen palautettaessa oikeuttavista pakkauksista ja kuljetustarvikkeista suoritettava vero on 25,5 prosenttia veron perusteesta.",
+          "emphasis": [
+            "Poiketen siitä, mitä 85 ja 85 a §:ssä säädetään",
+            "korvaukseen palautettaessa oikeuttavista pakkauksista ja kuljetustarvikkeista",
+            "25,5 prosenttia"
+          ],
+          "translation": "Section 85 b (5.7.2024/462): Notwithstanding sections 85 and 85 a, the tax payable on packaging and transport equipment that entitle to a refund when returned is 25.5 per cent of the tax base."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "94 §",
+          "quote": "94 § Verotonta on seuraavien tavaroiden maahantuonti:",
+          "emphasis": ["Verotonta on seuraavien tavaroiden maahantuonti"],
+          "translation": "Section 94: The importation of the following goods is exempt from tax:"
+        }
+      ]
+    },
+    "FI.vat.standard.import": {
+      "label": "Finland's 25.5% standard rate applies to taxable imports of goods: VAT is payable on the importation of goods into Finland, and the tax payable is 25.5% unless section 85 or 85 a provides otherwise.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["Suomessa tapahtuvasta tavaran maahantuonnista"],
+        ["Suoritettava vero on 25,5 prosenttia veron perusteesta"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 1 mom",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään: 1) liiketoiminnan muodossa Suomessa tapahtuvasta tavaran ja palvelun myynnistä; 2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["Suomessa tapahtuvasta tavaran maahantuonnista"],
+          "translation": "Value added tax is payable to the State as provided in this Act: 1) on the sale of goods and services in Finland in the course of business; 2) on the importation of goods taking place in Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["Suoritettava vero on 25,5 prosenttia veron perusteesta"],
+          "translation": "Section 84 (5.7.2024/462): The tax payable is 25.5 per cent of the tax base, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.vat.base": {
+      "label": "The import VAT base is the customs value determined by Finnish Customs under customs law, plus transport, loading, unloading, insurance and other import-related costs up to the first destination in Finland (or a further EU destination known when the tax becomes chargeable), plus the taxes, customs duties, import charges and other charges levied on import other than VAT, and taxes and other charges payable outside Finland.",
+      "display": "The customs value of the goods as determined by Finnish Customs under Articles 69–76 of the Union Customs Code and its delegated and implementing rules, unless the VAT Act provides otherwise; plus the costs of transport, loading, unloading and insurance and other costs linked to the import up to the first destination in Finland under the contract of carriage (or up to a further destination in the EU, if that is known when the tax becomes chargeable); plus the taxes, customs duties, import charges and other charges levied for the State or the EU at customs clearance by reason of the import, except VAT, and taxes and other charges payable outside Finland.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "mustQuote": [
+        ["määrittämä tullausarvo"],
+        ["tullikoodeksin 69–76 artiklan"],
+        ["ellei tässä laissa toisin säädetä"],
+        ["kuljetus-, lastaus-, purkaus- ja vakuutuskustannukset"],
+        ["muut maahantuontiin liittyvät kustannukset"],
+        ["kuljetussopimuksen mukaiseen ensimmäiseen Suomessa olevaan määräpaikkaan saakka"],
+        ["toiseen Yhteisön alueella sijaitsevaan määräpaikkaan"],
+        ["veron suorittamisvelvollisuuden syntyhetkellä on tiedossa"],
+        [
+          "valtiolle tai Yhteisölle kannettavat verot, tullit, tuontimaksut ja muut maksut lukuun ottamatta arvonlisäveroa"
+        ],
+        ["Suomen ulkopuolella maksettavat verot ja muut maksut"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "88 § 1 mom",
+          "quote": "Tavaran maahantuonnista suoritettavan veron peruste on Tullin tullikoodeksin 69–76 artiklan, Euroopan parlamentin ja neuvoston asetuksen (EU) N:o 952/2013 täydentämisestä tiettyjä unionin tullikoodeksin säännöksiä koskevien yksityiskohtaisten sääntöjen osalta annetun komission delegoidun asetuksen (EU) 2015/2446 71 artiklan ja unionin tullikoodeksista annetun Euroopan parlamentin ja neuvoston asetuksen (EU) N:o 952/2013 tiettyjen säännösten täytäntöönpanoa koskevista yksityiskohtaisista säännöistä annetun komission täytäntöönpanoasetuksen (EU) 2015/2447 127–146 artiklan mukaan määrittämä tullausarvo, ellei tässä laissa toisin säädetä.",
+          "emphasis": [
+            "määrittämä tullausarvo",
+            "tullikoodeksin 69–76 artiklan",
+            "ellei tässä laissa toisin säädetä"
+          ],
+          "translation": "The tax base for the importation of goods is the customs value determined by Customs under Articles 69 to 76 of the Customs Code, Article 71 of Commission Delegated Regulation (EU) 2015/2446 supplementing Regulation (EU) No 952/2013 of the European Parliament and of the Council as regards detailed rules concerning certain provisions of the Union Customs Code, and Articles 127 to 146 of Commission Implementing Regulation (EU) 2015/2447 laying down detailed rules for implementing certain provisions of Regulation (EU) No 952/2013 of the European Parliament and of the Council laying down the Union Customs Code, unless otherwise provided in this Act."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "91 §",
+          "quote": "Veron perusteeseen sisällytetään tavaran kuljetus-, lastaus-, purkaus- ja vakuutuskustannukset sekä muut maahantuontiin liittyvät kustannukset kuljetussopimuksen mukaiseen ensimmäiseen Suomessa olevaan määräpaikkaan saakka. Jos veron suorittamisvelvollisuuden syntyhetkellä on tiedossa, että tavara kuljetetaan toiseen Yhteisön alueella sijaitsevaan määräpaikkaan, kustannukset sisällytetään kuitenkin veron perusteeseen tähän määräpaikkaan saakka.",
+          "emphasis": [
+            "kuljetus-, lastaus-, purkaus- ja vakuutuskustannukset",
+            "muut maahantuontiin liittyvät kustannukset",
+            "ensimmäiseen Suomessa olevaan määräpaikkaan saakka",
+            "toiseen Yhteisön alueella sijaitsevaan määräpaikkaan"
+          ],
+          "translation": "The tax base includes the costs of transporting, loading, unloading and insuring the goods and other costs linked to the importation up to the first place of destination in Finland under the contract of carriage. If, when the tax becomes chargeable, it is known that the goods will be transported to another place of destination within the Community, the costs are included in the tax base up to that place of destination."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "93 § 1 mom",
+          "quote": "Veron perusteeseen sisällytetään tavaran maahantuonnin johdosta tullauksen yhteydessä valtiolle tai Yhteisölle kannettavat verot, tullit, tuontimaksut ja muut maksut lukuun ottamatta arvonlisäveroa. Veron perusteeseen sisällytetään myös Suomen ulkopuolella maksettavat verot ja muut maksut.",
+          "emphasis": [
+            "verot, tullit, tuontimaksut ja muut maksut lukuun ottamatta arvonlisäveroa",
+            "Suomen ulkopuolella maksettavat verot ja muut maksut"
+          ],
+          "translation": "The tax base includes the taxes, customs duties, import charges and other charges levied for the State or the Community at customs clearance by reason of the importation of the goods, except value added tax. The tax base also includes taxes and other charges payable outside Finland."
+        }
+      ]
+    },
+    "FI.vat.r13_5.rate": {
+      "label": "A reduced VAT rate of 13.5% applies to the goods listed, in the wording in force from 1 January 2026.",
+      "display": "13.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13.5].ratePct",
+          "equals": 13.5
+        }
+      ],
+      "mustQuote": [["13,5 prosenttia"], ["1.1.2026"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom",
+          "quote": "Seuraavien palvelujen myynnistä sekä seuraavien tavaroiden myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 13,5 prosenttia veron perusteesta:",
+          "emphasis": ["13,5 prosenttia"],
+          "translation": "On the sale of the following services and on the sale, intra-Community acquisition, removal from a warehousing procedure and importation of the following goods, the tax payable is 13.5 per cent of the tax base:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom, amendment note",
+          "quote": "L:lla 1358/2025 muutettu johdantokappale tuli voimaan 1.1.2026.",
+          "emphasis": ["1358/2025", "tuli voimaan 1.1.2026"],
+          "translation": "The introductory wording, as amended by Act 1358/2025, entered into force on 1.1.2026."
+        }
+      ]
+    },
+    "FI.vat.r13_5.category": {
+      "label": "The 13.5% rate is a reduced rate.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13.5].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [["13,5 prosenttia"], ["alennettua verokantaa"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom",
+          "quote": "Seuraavien palvelujen myynnistä sekä seuraavien tavaroiden myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 13,5 prosenttia veron perusteesta:",
+          "emphasis": ["13,5 prosenttia"],
+          "translation": "On the sale of the following services and on the sale, intra-Community acquisition, removal from a warehousing procedure and importation of the following goods, the tax payable is 13.5 per cent of the tax base:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 2 mom",
+          "quote": "Edellä 1 momentin 1 kohdan nojalla alennettua verokantaa ei sovelleta: 1) eläviin eläimiin; 2) vesijohtoveteen; 3) alkoholi- ja alkoholijuomaverolaissa tarkoitettuihin alkoholijuomiin ja tupakkavalmisteisiin; eikä 4) myrkkyihin.",
+          "emphasis": ["alennettua verokantaa"],
+          "translation": "The reduced rate under subsection 1, item 1 does not apply: 1) to live animals; 2) to tap water; 3) to alcoholic beverages within the meaning of the Alcohol and Alcoholic Beverages Tax Act and to tobacco products; nor 4) to poisons."
+        }
+      ]
+    },
+    "FI.vat.r13_5.scope": {
+      "label": "The 13.5% rate covers the foodstuffs, feed, medicinal products, hygiene products, books and works of art the VAT Act lists, with its exclusions; the Finnish Tax Administration applies the reimbursement condition only to clinical nutrition products, equivalent products and basic cream.",
+      "display": "Food: food, drink and other substances intended as such for human consumption, their raw materials, and the spices, preservatives, colourings and other additives used in making or preserving them, except live animals, tap water, alcoholic beverages within the meaning of the Alcohol and Alcoholic Beverages Tax Act, tobacco products and poisons; animal feed: feed and compound feed and the raw materials and additives for making them, industrial waste used as animal food, and feed fish; medicinal products within the meaning of the Medicines Act (395/1987); preparations under sections 22 and 22 a of the Medicines Act (traditional herbal and homeopathic preparations requiring registration) that a condition of their registration allows to be sold only from a pharmacy; clinical nutrition products, equivalent products and basic cream, if they qualify for reimbursement under the Health Insurance Act (1224/2004) (the Finnish Tax Administration applies this condition to these products only); menstrual protection, incontinence protection and children's nappies; books on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music; works of art within the meaning of section 79 c of the VAT Act (on import, without the conditions on the seller that apply to other sales).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13.5].scope",
+          "equals": "Food: food, drink and other substances intended as such for human consumption, their raw materials, and the spices, preservatives, colourings and other additives used in making or preserving them, except live animals, tap water, alcoholic beverages within the meaning of the Alcohol and Alcoholic Beverages Tax Act, tobacco products and poisons; animal feed: feed and compound feed and the raw materials and additives for making them, industrial waste used as animal food, and feed fish; medicinal products within the meaning of the Medicines Act (395/1987); preparations under sections 22 and 22 a of the Medicines Act (traditional herbal and homeopathic preparations requiring registration) that a condition of their registration allows to be sold only from a pharmacy; clinical nutrition products, equivalent products and basic cream, if they qualify for reimbursement under the Health Insurance Act (1224/2004) (the Finnish Tax Administration applies this condition to these products only); menstrual protection, incontinence protection and children's nappies; books on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music; works of art within the meaning of section 79 c of the VAT Act (on import, without the conditions on the seller that apply to other sales)."
+        }
+      ],
+      "mustQuote": [
+        ["ruokatavara, juoma ja muu sellaisenaan ihmisen nautittavaksi tarkoitettu aine"],
+        ["niiden raaka-aine"],
+        ["mauste, säilöntäaine, väri- ja muu lisäaine"],
+        ["eläviin eläimiin"],
+        ["vesijohtoveteen"],
+        [
+          "alkoholi- ja alkoholijuomaverolaissa tarkoitettuihin alkoholijuomiin ja tupakkavalmisteisiin"
+        ],
+        ["myrkkyihin"],
+        ["rehu ja rehuseos"],
+        ["eläinten ruokana käytettävät teollisuuden jäteaineet sekä rehukala"],
+        ["lääkelaissa (395/1987) tarkoitettu lääke"],
+        ["lääkelain 22 ja 22 a §:ssä tarkoitetut valmisteet"],
+        ["saadaan myydä ainoastaan apteekkiliikkeestä"],
+        ["perinteisiä kasvirohdosvalmisteita"],
+        ["homeopaattisia valmisteita"],
+        ["kliininen ravintovalmiste ja niitä vastaava tuote sekä perusvoide"],
+        ["sairausvakuutuslain (1224/2004)"],
+        [
+          "kliinisten ravintovalmisteiden ja niitä vastaavien tuotteiden sekä perusvoiteen myyntiin silloin, kun ne oikeuttavat korvaukseen"
+        ],
+        ["kuukautissuojat, inkontinenssisuojat ja lasten vaipat"],
+        ["fyysisellä alustalla oleva tai sähköisesti luovutettava kirja"],
+        ["pääasiallisesti mainoksia sisältävää julkaisua"],
+        ["pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua"],
+        ["79 c §:ssä tarkoitettu taide-esine"],
+        ["muun kuin maahantuonnin osalta kuitenkin vain"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom 1 kohta",
+          "quote": "1) ruokatavara, juoma ja muu sellaisenaan ihmisen nautittavaksi tarkoitettu aine sekä niiden raaka-aine ja niitä valmistettaessa tai säilöttäessä käytettävä mauste, säilöntäaine, väri- ja muu lisäaine ( elintarvike );",
+          "emphasis": [
+            "ruokatavara, juoma ja muu sellaisenaan ihmisen nautittavaksi tarkoitettu aine",
+            "niiden raaka-aine",
+            "mauste, säilöntäaine, väri- ja muu lisäaine"
+          ],
+          "translation": "1) food, drink and other substances intended as such for human consumption, their raw materials, and the spices, preservatives, colourings and other additives used in making or preserving them (foodstuffs);"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 2 mom",
+          "quote": "Edellä 1 momentin 1 kohdan nojalla alennettua verokantaa ei sovelleta: 1) eläviin eläimiin; 2) vesijohtoveteen; 3) alkoholi- ja alkoholijuomaverolaissa tarkoitettuihin alkoholijuomiin ja tupakkavalmisteisiin; eikä 4) myrkkyihin.",
+          "emphasis": [
+            "eläviin eläimiin",
+            "vesijohtoveteen",
+            "alkoholi- ja alkoholijuomaverolaissa tarkoitettuihin alkoholijuomiin ja tupakkavalmisteisiin",
+            "myrkkyihin"
+          ],
+          "translation": "The reduced rate under subsection 1, item 1 does not apply: 1) to live animals; 2) to tap water; 3) to alcoholic beverages within the meaning of the Alcohol and Alcoholic Beverages Tax Act and to tobacco products; nor 4) to poisons."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom 3 kohta",
+          "quote": "3) rehu ja rehuseos sekä niiden valmistuksessa käytettäväksi tarkoitettu raaka- ja lisäaine, eläinten ruokana käytettävät teollisuuden jäteaineet sekä rehukala ( rehuaine );",
+          "emphasis": [
+            "rehu ja rehuseos",
+            "eläinten ruokana käytettävät teollisuuden jäteaineet sekä rehukala"
+          ],
+          "translation": "3) feed and compound feed and the raw materials and additives intended for making them, industrial waste used as animal food, and feed fish (feedingstuffs);"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom 6 kohta",
+          "quote": "6) lääkelaissa (395/1987) tarkoitettu lääke, lääkelain 22 ja 22 a §:ssä tarkoitetut valmisteet, joita mainituissa lainkohdissa tarkoitettuun rekisteröintiin liitetyn ehdon mukaan saadaan myydä ainoastaan apteekkiliikkeestä, kliininen ravintovalmiste ja niitä vastaava tuote sekä perusvoide, jos ne oikeuttavat korvaukseen sairausvakuutuslain (1224/2004) perusteella sekä kuukautissuojat, inkontinenssisuojat ja lasten vaipat;",
+          "emphasis": [
+            "lääkelaissa (395/1987) tarkoitettu lääke",
+            "lääkelain 22 ja 22 a §:ssä tarkoitetut valmisteet",
+            "saadaan myydä ainoastaan apteekkiliikkeestä",
+            "kliininen ravintovalmiste ja niitä vastaava tuote sekä perusvoide",
+            "sairausvakuutuslain (1224/2004)",
+            "kuukautissuojat, inkontinenssisuojat ja lasten vaipat"
+          ],
+          "translation": "6) a medicinal product within the meaning of the Medicines Act (395/1987), preparations referred to in sections 22 and 22 a of the Medicines Act that, under a condition attached to their registration referred to in those provisions, may be sold only from a pharmacy, a clinical nutrition product and an equivalent product, and basic cream, if they qualify for reimbursement under the Health Insurance Act (1224/2004), and menstrual protection, incontinence protection and children's nappies;"
+        },
+        {
+          "sourceId": "fi-vero-alv-opas",
+          "pinpoint": "section ‘5.2.9 Lääkkeet’",
+          "quote": "Alennettua 13,5 prosentin verokantaa sovelletaan lääkelaissa tarkoitettujen lääkkeiden myyntiin sekä lääkelain 22 ja 22 a §:ssä tarkoitettujen valmisteiden myyntiin, joita lääkelain säännöksissä tarkoitettuun rekisteröintiin liitetyn ehdon mukaan saadaan myydä ainoastaan apteekkiliikkeestä. Näillä valmisteilla tarkoitetaan rekisteröintiä vaativia perinteisiä kasvirohdosvalmisteita ja rekisteröintiä vaativia homeopaattisia valmisteita. Alennettua verokantaa sovelletaan lisäksi kliinisten ravintovalmisteiden ja niitä vastaavien tuotteiden sekä perusvoiteen myyntiin silloin, kun ne oikeuttavat korvaukseen sairausvakuutuslain perusteella.",
+          "emphasis": [
+            "perinteisiä kasvirohdosvalmisteita",
+            "homeopaattisia valmisteita",
+            "kliinisten ravintovalmisteiden ja niitä vastaavien tuotteiden sekä perusvoiteen myyntiin silloin, kun ne oikeuttavat korvaukseen"
+          ],
+          "translation": "The reduced rate of 13.5 per cent applies to sales of medicinal products within the meaning of the Medicines Act and to sales of preparations referred to in sections 22 and 22 a of the Medicines Act that, under a condition attached to their registration under the Medicines Act, may be sold only from a pharmacy. These preparations are traditional herbal medicinal products requiring registration and homeopathic preparations requiring registration. The reduced rate also applies to sales of clinical nutrition products and equivalent products and of basic cream where they qualify for reimbursement under the Health Insurance Act."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom 7 kohta",
+          "quote": "7) fyysisellä alustalla oleva tai sähköisesti luovutettava kirja;",
+          "emphasis": ["fyysisellä alustalla oleva tai sähköisesti luovutettava kirja"],
+          "translation": "7) a book on a physical medium or supplied electronically;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 3 mom",
+          "quote": "Edellä 1 momentin 7 kohdassa tarkoitettuna kirjana ei pidetä: 1) pääasiallisesti mainoksia sisältävää julkaisua; tai 2) pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua.",
+          "emphasis": [
+            "pääasiallisesti mainoksia sisältävää julkaisua",
+            "pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua"
+          ],
+          "translation": "The following are not books within the meaning of subsection 1, item 7: 1) a publication consisting mainly of advertisements; or 2) a publication consisting mainly of video content or audible music."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom 11 kohta",
+          "quote": "11) 79 c §:ssä tarkoitettu taide-esine, muun kuin maahantuonnin osalta kuitenkin vain, jos myyjänä on tekijä tai hänen oikeudenomistajansa taikka satunnaisesti muu elinkeinonharjoittaja kuin 79 a §:n 3 momentissa tarkoitettu verovelvollinen jälleenmyyjä;",
+          "emphasis": [
+            "79 c §:ssä tarkoitettu taide-esine",
+            "muun kuin maahantuonnin osalta kuitenkin vain"
+          ],
+          "translation": "11) a work of art within the meaning of section 79 c, but, other than on importation, only if the seller is the creator or the creator's successor in title, or, occasionally, a trader other than a taxable dealer referred to in section 79 a(3);"
+        }
+      ]
+    },
+    "FI.vat.r13_5.import": {
+      "label": "The 13.5% rate applies to imports of the goods listed: the VAT Act sets it for their sale, intra-Community acquisition, removal from a warehousing procedure and importation.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13.5].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        [
+          "tavaroiden myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista"
+        ],
+        ["13,5 prosenttia"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 § 1 mom",
+          "quote": "Seuraavien palvelujen myynnistä sekä seuraavien tavaroiden myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 13,5 prosenttia veron perusteesta:",
+          "emphasis": ["maahantuonnista", "13,5 prosenttia"],
+          "translation": "On the sale of the following services and on the sale, intra-Community acquisition, removal from a warehousing procedure and importation of the following goods, the tax payable is 13.5 per cent of the tax base:"
+        }
+      ]
+    },
+    "FI.vat.r10.rate": {
+      "label": "A reduced VAT rate of 10% applies to newspapers and periodicals, in the wording in force from 1 January 2026.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=10].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 prosenttia"], ["1.1.2026"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 a §",
+          "quote": "85 a § (19.12.2024/921) Fyysisellä alustalla olevien tai sähköisesti luovutettavien sanoma- ja aikakauslehtien myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 10 prosenttia veron perusteesta.",
+          "emphasis": ["10 prosenttia"],
+          "translation": "Section 85 a (19.12.2024/921): On the sale, intra-Community acquisition, removal from a warehousing procedure and importation of newspapers and periodicals on a physical medium or supplied electronically, the tax payable is 10 per cent of the tax base."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 a §, amendment note",
+          "quote": "L:lla 921/2024 muutettu 85 a § tuli voimaan 1.1.2026.",
+          "emphasis": ["921/2024", "tuli voimaan 1.1.2026"],
+          "translation": "Section 85 a, as amended by Act 921/2024, entered into force on 1.1.2026."
+        }
+      ]
+    },
+    "FI.vat.r10.category": {
+      "label": "The 10% rate is a reduced rate: section 84 of the VAT Act sets 25.5% unless section 85 or 85 a provides otherwise, and the Finnish Tax Administration calls the 10% rate a reduced rate.",
+      "display": "Reduced",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=10].category",
+          "equals": "reduced"
+        }
+      ],
+      "mustQuote": [
+        ["ellei 85 tai 85 a §:ssä toisin säädetä"],
+        ["alennettu 10 prosentin verokanta"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Section 84 (5.7.2024/462): The tax payable is 25.5 per cent of the tax base, unless otherwise provided in section 85 or 85 a."
+        },
+        {
+          "sourceId": "fi-vero-alv-opas",
+          "pinpoint": "section ‘5.3 Alennettu 10 prosentin verokanta’",
+          "quote": "Alennetun 13,5 prosentin verokannan lisäksi Suomessa on käytössä alennettu 10 prosentin verokanta. Alennettua 10 prosentin verokantaa sovelletaan vain sanoma- ja aikakauslehtien myyntiin, yhteisöhankintaan, siirtoon varastointimenettelystä ja maahantuontiin.",
+          "emphasis": ["alennettu 10 prosentin verokanta"],
+          "translation": "In addition to the reduced rate of 13.5 per cent, a reduced rate of 10 per cent is used in Finland. The reduced rate of 10 per cent applies only to the sale, intra-Community acquisition, removal from a warehousing procedure and importation of newspapers and periodicals."
+        }
+      ]
+    },
+    "FI.vat.r10.scope": {
+      "label": "The 10% rate covers newspapers and periodicals, physical or electronic, except publications consisting mainly of advertisements or mainly of video content or audible music.",
+      "display": "Newspapers and periodicals on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=10].scope",
+          "equals": "Newspapers and periodicals on a physical medium or supplied electronically, except publications consisting mainly of advertisements or mainly of video content or audible music."
+        }
+      ],
+      "mustQuote": [
+        ["Fyysisellä alustalla olevien tai sähköisesti luovutettavien sanoma- ja aikakauslehtien"],
+        ["pääasiallisesti mainoksia sisältävää julkaisua"],
+        ["pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 a §",
+          "quote": "85 a § (19.12.2024/921) Fyysisellä alustalla olevien tai sähköisesti luovutettavien sanoma- ja aikakauslehtien myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 10 prosenttia veron perusteesta.",
+          "emphasis": [
+            "Fyysisellä alustalla olevien tai sähköisesti luovutettavien sanoma- ja aikakauslehtien"
+          ],
+          "translation": "Section 85 a (19.12.2024/921): On the sale, intra-Community acquisition, removal from a warehousing procedure and importation of newspapers and periodicals on a physical medium or supplied electronically, the tax payable is 10 per cent of the tax base."
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 a §",
+          "quote": "Edellä 1 momentissa tarkoitettuna julkaisuna ei pidetä: 1) pääasiallisesti mainoksia sisältävää julkaisua; tai 2) pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua.",
+          "emphasis": [
+            "pääasiallisesti mainoksia sisältävää julkaisua",
+            "pääasiallisesti videosisältöä tai kuunneltavaa musiikkia sisältävää julkaisua"
+          ],
+          "translation": "The following are not publications within the meaning of subsection 1: 1) a publication consisting mainly of advertisements; or 2) a publication consisting mainly of video content or audible music."
+        }
+      ]
+    },
+    "FI.vat.r10.import": {
+      "label": "The 10% rate applies to imports of newspapers and periodicals: section 85 a of the VAT Act sets it for their sale, intra-Community acquisition, removal from a warehousing procedure and importation.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=10].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [["maahantuonnista suoritettava vero on 10 prosenttia"]],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "85 a §",
+          "quote": "85 a § (19.12.2024/921) Fyysisellä alustalla olevien tai sähköisesti luovutettavien sanoma- ja aikakauslehtien myynnistä, yhteisöhankinnasta, siirrosta varastointimenettelystä ja maahantuonnista suoritettava vero on 10 prosenttia veron perusteesta.",
+          "emphasis": ["maahantuonnista suoritettava vero on 10 prosenttia"],
+          "translation": "Section 85 a (19.12.2024/921): On the sale, intra-Community acquisition, removal from a warehousing procedure and importation of newspapers and periodicals on a physical medium or supplied electronically, the tax payable is 10 per cent of the tax base."
+        }
+      ]
+    },
+    "FI.vat.tableScope": {
+      "label": "This table lists only rates that can apply to imported goods.",
+      "display": "Rates that apply only to services or domestic supplies are not listed.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page: it covers imports of goods."
+    },
+    "FI.vat.engineLimitation": {
+      "label": "The Muchas Bananas quote API does not yet apply Finland's reduced rates or import VAT exemptions.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies the 25.5% standard rate to every imported line unless a product vertical sets another rate (for IOSS shipments it estimates 25.5% VAT on the sale instead of import VAT). It does not yet map goods to the 13.5% or 10% rates above or apply import VAT exemptions, so its VAT estimate for those goods is too high.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "FI.vat.engineBase": {
+      "label": "Our quote API computes Finnish import VAT from net customs value, allocated shipping, any customs duty, and any applicable Union handling fee.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) computes import VAT on the net customs value of the goods plus allocated shipping, any customs duty, and any applicable Union handling fee. It has no separate insurance input and does not model other incidental expenses (such as commission or packing) or statutory exclusions unless already reflected in the net customs value or shipping; omitting applicable insurance or other incidental expenses can understate import VAT.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "cif_plus_duty"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "FI.lv.dutyRelief.name": {
+      "label": "Before its deletion, EU law admitted consignments of goods of negligible value (intrinsic value up to EUR 150 per consignment) dispatched direct from a third country to a consignee in the EU free of import duties, except alcoholic products, perfumes and toilet waters, and tobacco products.",
+      "display": "Customs duty relief for consignments of negligible value (intrinsic value up to €150) dispatched direct from a third country, except alcoholic products, perfumes and toilet waters, and tobacco",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["dispatched direct from a third country"],
+        ["admitted free of import duties"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(1)",
+          "quote": "1. Subject to Article 24, any consignments made up of goods of negligible value dispatched direct from a third country to a consignee in the Community shall be admitted free of import duties.",
+          "emphasis": [
+            "Subject to Article 24",
+            "dispatched direct from a third country",
+            "admitted free of import duties"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 23(2)",
+          "quote": "2. For the purposes of paragraph 1, ‘goods of negligible value’ means goods the intrinsic value of which does not exceed a total of EUR 150 per consignment.",
+          "emphasis": ["intrinsic value", "EUR 150"]
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 24",
+          "quote": "Article 24 The relief shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "shall not apply",
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        }
+      ]
+    },
+    "FI.lv.dutyRelief.status": {
+      "label": "The EUR 150 customs duty relief was deleted with effect from 1 July 2026.",
+      "display": "Abolished from 1 July 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.effectiveTo",
+          "equals": "2026-06-30"
+        }
+      ],
+      "mustQuote": [
+        ["is deleted"],
+        ["1 July 2026"],
+        ["instead of the relief eliminated pursuant to Article 1"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 1",
+          "quote": "Article 1 Chapter V of Title II of Regulation (EC) No 1186/2009 is deleted.",
+          "emphasis": ["is deleted"]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 4",
+          "quote": "It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "FI.lv.flatDuty.name": {
+      "label": "A temporary flat customs duty applies to consignments with an intrinsic value up to EUR 150 where the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or the goods are in a qualifying postal consignment sold in distance sales of imported goods.",
+      "display": "Temporary flat customs duty on consignments with an intrinsic value up to €150 that are either VAT-exempt under Article 143(1)(ca) of Directive 2006/112/EC (IOSS) or in a postal consignment sold in distance sales",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.maxIntrinsicValue.amount",
+          "equals": 15000
+        }
+      ],
+      "mustQuote": [
+        ["EUR 150"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "goods which benefit from preferential measures"
+          ]
+        }
+      ]
+    },
+    "FI.lv.flatDuty.status": {
+      "label": "The flat duty is EUR 3 per item from 1 July 2026 until 1 July 2028 where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to EUR 150, excluding imports VAT-exempt under Article 143(1)(ca) and goods benefiting from preferential measures, including customs union agreements). An item is goods sharing the same tariff classification and description and, where provided under the data requirements for the declaration or for other data made available to customs, origin; identical goods declared on separate lines each pay the duty.",
+      "display": "€3 per item, 1 July 2026 – 1 July 2028, where either (a) the import is exempt from VAT under Article 143(1)(ca) of Directive 2006/112/EC or (b) the goods are in a postal consignment (distance sales of imported goods up to €150, excluding Article 143(1)(ca) VAT-exempt imports and goods benefiting from preferential measures, including those in customs union agreements). An item is one or more goods in a consignment sharing the same tariff classification and description and, where origin is provided under the data requirements for the customs declaration or for other data provided or made available to customs, the same origin. Identical goods declared on separate lines of a declaration each pay the duty; they may be grouped on one line.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.lowValuePolicy.perItemDuty.amount",
+          "equals": 300
+        },
+        {
+          "path": "tariffs.EU.lowValuePolicy.effectiveFrom",
+          "equals": "2026-07-01"
+        }
+      ],
+      "mustQuote": [
+        ["EUR 3 per item"],
+        ["From 1 July 2026 until 1 July 2028"],
+        ["Article 143(1), point (ca)"],
+        ["in a postal consignment"],
+        ["sold in distance sales of imported goods"],
+        ["goods which benefit from preferential measures"],
+        ["customs union agreements"],
+        ["sharing the same tariff classification, description"],
+        ["if provided in accordance with the data requirements"],
+        ["declared on separate lines"],
+        ["allowed to group these identical items"],
+        ["or to the data to be provided or made available to the customs authorities"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-382",
+          "pinpoint": "art 2",
+          "quote": "Article 2 From 1 July 2026 until 1 July 2028, a customs duty of EUR 3 per item in a consignment the intrinsic value of which does not exceed a total of EUR 150 shall apply instead of the relief eliminated pursuant to Article 1 of this Regulation, where: (a) the importation of the goods is exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC; or (b) the goods are in a postal consignment as defined in Article 1, point (24), of Delegated Regulation (EU) 2015/2446.",
+          "emphasis": [
+            "From 1 July 2026 until 1 July 2028",
+            "EUR 3 per item",
+            "intrinsic value of which does not exceed a total of EUR 150",
+            "exempt from VAT in accordance with Article 143(1), point (ca), of Directive 2006/112/EC",
+            "in a postal consignment"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(a), inserting Delegated Regulation (EU) 2015/2446, art 1(24)",
+          "quote": "(24) ‘goods in postal consignment’ means goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca), of that Directive, and goods which benefit from preferential measures, including those provided for in customs union agreements;",
+          "emphasis": [
+            "sold in distance sales of imported goods",
+            "excluding goods the importation of which is exempt from VAT in accordance with Article 143(1), point (ca)",
+            "goods which benefit from preferential measures, including those provided for in customs union agreements"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(1)(b), inserting Delegated Regulation (EU) 2015/2446, art 1(61)",
+          "quote": "(61) ‘item’ means one or more goods in a consignment sharing the same tariff classification, description and, if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities, origin.",
+          "emphasis": [
+            "sharing the same tariff classification, description",
+            "if provided in accordance with the data requirements applicable to the relevant customs declaration or to the data to be provided or made available to the customs authorities",
+            "origin"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "recital 4",
+          "quote": "(4) It is necessary to establish a formal definition of ‘item’ in Delegated Regulation (EU) 2015/2446, to make sure that when goods are declared as separate items, the EUR 3 customs duty applies to each of the items. This also occurs when two or more identical items are declared on separate lines in a declaration, although it is allowed to group these identical items and declare them in one line.",
+          "emphasis": [
+            "the EUR 3 customs duty applies to each of the items",
+            "two or more identical items are declared on separate lines"
+          ]
+        }
+      ]
+    },
+    "FI.lv.h7.name": {
+      "label": "A simplified customs declaration (H7 dataset) is available for some low-value consignments.",
+      "display": "Simplified customs declaration (H7 dataset)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["column H7"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        }
+      ]
+    },
+    "FI.lv.h7.status": {
+      "label": "From 1 July 2026, the H7 declaration may be used for goods in consignments with an intrinsic value up to EUR 150 sold in distance sales, if the goods are not subject to prohibitions and restrictions.",
+      "display": "Consignments with an intrinsic value up to €150 sold in distance sales, if not subject to prohibitions and restrictions (from 1 July 2026)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.simplifiedEntry.amount",
+          "equals": 15000
+        },
+        {
+          "path": "country.deMinimis.simplifiedEntry.basis",
+          "equals": "intrinsic"
+        }
+      ],
+      "mustQuote": [["EUR 150"], ["not subject to prohibitions and restrictions"], ["1 July 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 1(10), replacing Delegated Regulation (EU) 2015/2446, art 143a",
+          "quote": "Goods in a consignment of an intrinsic value not exceeding EUR 150, sold in distance sales of imported goods as defined in Article 14(4), point (2), of Directive 2006/112/EC, may be declared for release for free circulation on the basis of the specific dataset referred to in column H7 of Annex B to this Regulation, on condition that the goods in that consignment are not subject to prohibitions and restrictions.",
+          "emphasis": [
+            "intrinsic value not exceeding EUR 150",
+            "sold in distance sales of imported goods",
+            "column H7",
+            "not subject to prohibitions and restrictions"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-1022",
+          "pinpoint": "art 2(2)",
+          "quote": "2. It shall apply from 1 July 2026.",
+          "emphasis": ["1 July 2026"]
+        }
+      ]
+    },
+    "FI.lv.fee.name": {
+      "label": "Customs authorities collect a Union handling fee per item on goods sold in distance sales. Absence claim: neither the fee provision nor the definition of distance sales sets a value limit, and both already apply under the entry-into-force article.",
+      "display": "Union handling fee on goods sold in distance sales (no value limit)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["Union handling fee of a fixed amount per item"],
+        ["sold in distance sales"],
+        ["‘distance sales’ means distance sales of goods imported from third countries"],
+        ["Article 5, points (15)"],
+        ["Article 20(2) shall apply from 10 days after the entry into force of the delegated act"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 20(2)",
+          "quote": "2. By way of derogation from paragraph 1, customs authorities shall collect a Union handling fee of a fixed amount per item for the services to be rendered for handling a request for placing goods under the release for free circulation procedure where those goods are sold in distance sales.",
+          "emphasis": ["Union handling fee of a fixed amount per item", "sold in distance sales"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 5(15)",
+          "quote": "(15) ‘distance sales’ means distance sales of goods imported from third countries or third territories as defined in Article 14(4), point (2), of Directive 2006/112/EC;",
+          "emphasis": [
+            "‘distance sales’ means distance sales of goods imported from third countries"
+          ]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(3)",
+          "quote": "3. By way of derogation from paragraph 2 of this Article, the following provisions shall apply from the day of entry into force of this Regulation: (a) Article 5, points (15), (16), (44) and (78);",
+          "emphasis": ["Article 5, points (15)"]
+        },
+        {
+          "sourceId": "eu-reg-2026-2108",
+          "pinpoint": "art 287(4)",
+          "quote": "4. By way of derogation from paragraph 2 of this Article, Article 20(2) shall apply from 10 days after the entry into force of the delegated act adopted pursuant to Article 20(10).",
+          "emphasis": [
+            "Article 20(2) shall apply from 10 days after the entry into force of the delegated act"
+          ]
+        }
+      ]
+    },
+    "FI.lv.fee.status": {
+      "label": "The Union handling fee is EUR 2 per item from 1 November 2026.",
+      "display": "€2 per item from 1 November 2026",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "tariffs.EU.handlingFeePolicy.perItemFee.amount",
+          "equals": 200
+        },
+        {
+          "path": "tariffs.EU.handlingFeePolicy.effectiveFrom",
+          "equals": "2026-11-01"
+        }
+      ],
+      "mustQuote": [["EUR 2 per item"], ["1 November 2026"]],
+      "evidence": [
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 1",
+          "quote": "The amount of the Union handling fee laid down in Article 20(2) of Regulation (EU) 2026/2108 shall be EUR 2 per item.",
+          "emphasis": ["EUR 2 per item"]
+        },
+        {
+          "sourceId": "eu-reg-del-2026-2152",
+          "pinpoint": "art 2",
+          "quote": "It shall apply from 1 November 2026.",
+          "emphasis": ["1 November 2026"]
+        }
+      ]
+    },
+    "FI.lv.vatRelief.name": {
+      "label": "EU law exempted from import VAT goods of a total value up to EUR 10 and let Member States extend the exemption up to EUR 22, except alcoholic products, perfumes and toilet waters, and tobacco; that Title of the Directive was deleted with effect from 1 July 2021.",
+      "display": "EU import VAT exemption for goods of a total value up to €10, or up to €22 where a Member State chose (except alcoholic products, perfumes and toilet waters, and tobacco)",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["not exceeding EUR 10 shall be exempt"],
+        ["Member States may grant exemption"],
+        ["not exceeding EUR 22"],
+        ["alcoholic products"],
+        ["perfumes and toilet waters"],
+        ["tobacco or tobacco products"],
+        ["With effect from 1 July 2021"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 23",
+          "quote": "Article 23 Goods of a total value not exceeding EUR 10 shall be exempt on admission. Member States may grant exemption for imported goods of a total value of more than EUR 10, but not exceeding EUR 22.",
+          "emphasis": [
+            "not exceeding EUR 10 shall be exempt",
+            "Member States may grant exemption",
+            "not exceeding EUR 22"
+          ]
+        },
+        {
+          "sourceId": "eu-dir-2009-132",
+          "pinpoint": "title IV, art 24",
+          "quote": "Article 24 Exemption shall not apply to the following: (a) alcoholic products; (b) perfumes and toilet waters; (c) tobacco or tobacco products.",
+          "emphasis": [
+            "alcoholic products",
+            "perfumes and toilet waters",
+            "tobacco or tobacco products"
+          ]
+        },
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        }
+      ]
+    },
+    "FI.lv.vatRelief.status": {
+      "label": "There is no low-value import VAT exemption in Finland: the EU provision for it was deleted with effect from 1 July 2021, and section 94 of Finland's VAT Act exempts imports by reference to listed EU duty reliefs. Other import VAT exemptions still apply.",
+      "display": "None. Title IV of Directive 2009/132/EC, which provided for it, was deleted with effect from 1 July 2021. Section 94 of Finland's VAT Act exempts imports of goods that are duty-free under Articles 3–22, 54–56, 59, 60, 74–103, 106, 112 and 113 of Regulation (EC) No 1186/2009 (the duty reliefs regulation), and goods sent by one private individual to another that are duty-free under its Articles 25–27, except tobacco products and alcohol and with limits on coffee and tea. Other exemptions still apply (see the standard-rate row above).",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief",
+          "equals": null
+        }
+      ],
+      "mustQuote": [
+        ["1 July 2021"],
+        ["is deleted"],
+        ["Verotonta on seuraavien tavaroiden maahantuonti"],
+        ["3–22, 54–56, 59, 60, 74–103, 106, 112 ja 113 artiklan"],
+        ["tullittomuusasetuksen 25–27 artiklan mukaan tullittomat tavarat"],
+        ["sent from a third country by a private individual to another private individual"],
+        ["alkoholia ja alkoholijuomia lukuun ottamatta"],
+        ["kahvia"],
+        ["teetä"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "eu-dec-2020-1109",
+          "pinpoint": "art 1(2), replacing Directive (EU) 2017/2455, art 3",
+          "quote": "With effect from 1 July 2021, Title IV of Directive 2009/132/EC is deleted.",
+          "emphasis": ["With effect from 1 July 2021", "is deleted"]
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "94 §",
+          "quote": "94 § Verotonta on seuraavien tavaroiden maahantuonti:",
+          "emphasis": ["Verotonta on seuraavien tavaroiden maahantuonti"],
+          "translation": "Section 94: The importation of the following goods is exempt from tax:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "94 § 1 mom 12 kohta",
+          "quote": "12) Yhteisön tullittomuusjärjestelmän luomisesta annetun neuvoston asetuksen (EY) N:o 1186/2009 ( tullittomuusasetus ) 3–22, 54–56, 59, 60, 74–103, 106, 112 ja 113 artiklan sekä II liitteen B kohdassa tarkoitetut 43 artiklan perusteella tullittomat tavarat;",
+          "emphasis": [
+            "(EY) N:o 1186/2009",
+            "3–22, 54–56, 59, 60, 74–103, 106, 112 ja 113 artiklan"
+          ],
+          "translation": "12) goods that are free of customs duty under Articles 3 to 22, 54 to 56, 59, 60, 74 to 103, 106, 112 and 113 of Council Regulation (EC) No 1186/2009 setting up a Community system of reliefs from customs duty (the duty reliefs regulation), and under Article 43 as referred to in point B of Annex II;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "94 § 1 mom 14 kohta",
+          "quote": "14) tullittomuusasetuksen 25–27 artiklan mukaan tullittomat tavarat, savukkeita, pikkusikareita, sikareita, piippu- ja savuketupakkaa, alkoholia ja alkoholijuomia lukuun ottamatta, seuraavin lisärajoituksin: a) enintään 500 grammaa kahvia tai 200 grammaa kahviuutetta ja esanssia; b) enintään 100 grammaa teetä tai 40 grammaa teeuutetta ja esanssia;",
+          "emphasis": [
+            "tullittomuusasetuksen 25–27 artiklan mukaan tullittomat tavarat",
+            "alkoholia ja alkoholijuomia lukuun ottamatta",
+            "kahvia",
+            "teetä"
+          ],
+          "translation": "14) goods that are free of customs duty under Articles 25 to 27 of the duty reliefs regulation, other than cigarettes, cigarillos, cigars, pipe and cigarette tobacco, alcohol and alcoholic beverages, with the following further limits: a) at most 500 grams of coffee or 200 grams of coffee extracts and essences; b) at most 100 grams of tea or 40 grams of tea extracts and essences;"
+        },
+        {
+          "sourceId": "eu-reg-2009-1186",
+          "pinpoint": "art 25(1)",
+          "quote": "1. Subject to Articles 26 and 27, goods contained in consignments sent from a third country by a private individual to another private individual living in the customs territory of the Community shall be admitted free of import duties, provided that such importations are not of a commercial nature.",
+          "emphasis": [
+            "sent from a third country by a private individual to another private individual"
+          ]
+        }
+      ]
+    },
+    "FI.buyer.vat.field": {
+      "label": "We ask B2B buyers for their EU VAT identification number.",
+      "display": "EU VAT ID (vat_number)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].label",
+          "equals": "EU VAT ID"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "FI.buyer.vat.appliesTo": {
+      "label": "We ask for the EU VAT ID from business buyers only.",
+      "display": "B2B",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].appliesTo",
+          "equals": "B2B"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "FI.buyer.vat.required": {
+      "label": "The EU VAT ID is optional at our checkout.",
+      "display": "Optional",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].required",
+          "equals": false
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "FI.buyer.vat.format": {
+      "label": "Our checkout and API accept the EU VAT ID only in the format \"FI\" followed by 8 digits.",
+      "display": "\"FI\" followed by 8 digits (pattern ^FI\\d{8}$). Enforced: /v1/customs/requirements returns a blocker if a provided ID does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=vat_number].pattern",
+          "equals": "^FI\\d{8}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid IDs; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "overlayValue": null,
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts."
+    }
+  ]
+}

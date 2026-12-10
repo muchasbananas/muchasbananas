@@ -352,6 +352,22 @@ const ROMANIAN_MONTHS = [
   "decembrie",
 ];
 
+/** Finnish months in the partitive, as statutes print dates ("1 päivänä syyskuuta 2024"). */
+const FINNISH_MONTHS = [
+  "tammikuuta",
+  "helmikuuta",
+  "maaliskuuta",
+  "huhtikuuta",
+  "toukokuuta",
+  "kesäkuuta",
+  "heinäkuuta",
+  "elokuuta",
+  "syyskuuta",
+  "lokakuuta",
+  "marraskuuta",
+  "joulukuuta",
+];
+
 /** Month abbreviations as the Federal Register and eCFR source notes print them. */
 const MONTH_ABBREVIATIONS = [
   "Jan",
@@ -434,6 +450,7 @@ function dateForms(y: string | null, m: number, d: string | null): string[] {
   }
   return [
     `(?<!\\d)0?${d}\\.? ${month},? ${y}\\b`,
+    `(?<!\\d)0?${d} päivänä ${FINNISH_MONTHS[m] ?? "\u0000"} ${y}\\b`,
     `\\b${month} 0?${d},? ${y}\\b`,
     `(?<![\\d.])${dd}\\.${mm}\\.${y}\\b`,
     `(?<![\\d.])0?${d}\\.${mo}\\.${y}\\b`,
@@ -458,6 +475,8 @@ const PERCENT_WORDS = [
   "százalék",
   "odstotk",
   "posto",
+  "prosenttia",
+  "prosentin",
 ].join("|");
 
 /**
@@ -480,7 +499,8 @@ const CURRENCY_AMOUNT = new RegExp(
 /**
  * Every value a reader sees in a claim (its label and its displayed text) must appear in the
  * claim's quotes with its unit:
- * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro" or "22 euro" ("Article 22" does not count);
+ * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro", "22 euro" or "22 eurų" (Lithuanian)
+ *   ("Article 22" does not count);
  *   "USD 75" needs "USD 75", "$75", "75$" or "75 דולר"; any other ISO currency code (and NIS)
  *   needs that code next to the number ("NIS 75" is not proven by "75$")
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
@@ -506,7 +526,7 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
   const amount = /(?:€|EUR) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:€|EUR\b|[Ee]uros?\b)/g;
   rest = rest.replace(amount, (whole, a?: string, b?: string) => {
     const n = num(a ?? b ?? "");
-    return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b)`]);
+    return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b|eurų)`]);
   });
   const usd =
     /(?:USD|\$) ?(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?)|(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?) ?(?:USD\b|\$)/g;
@@ -756,6 +776,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     ]);
     expect(unquotedNumbers("21%", "iar nivelul acesteia este 19%.")).toEqual(["21%"]);
     expect(unquotedNumbers("up to €150", "valoare intrinsecă de maximum 150 euro")).toEqual([]);
+    expect(unquotedNumbers("up to €150", "vertė neviršija 150 eurų")).toEqual([]);
+    expect(unquotedNumbers("up to €45", "vertė neviršija 150 eurų")).toEqual(["€45"]);
+    expect(unquotedNumbers("up to €150", "šio Įstatymo 150 straipsnio")).toEqual(["€150"]);
+    expect(unquotedNumbers("21%", "Standartinis PVM tarifas – 21 procento PVM tarifas.")).toEqual(
+      [],
+    );
+    expect(unquotedNumbers("9%", "Lengvatinis 5 procentų PVM tarifas taikomas:")).toEqual(["9%"]);
     expect(unquotedNumbers("CN 0808", "Positionen 0808 und 0809")).toEqual([]);
     expect(unquotedNumbers("€150", "EUR 1500")).toEqual(["€150"]);
     expect(unquotedNumbers("up to USD 75", "שערכם הכולל עד 75$ - פטור")).toEqual([]);
@@ -1184,6 +1211,85 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(numberAppearsIn(330, "CAD $3,300")).toBe(false);
   });
 
+  it("locates Finnish quotes in the section, subsection and item their pinpoint names, in the wording in force", () => {
+    const avl = "fi-avl";
+    const reduced = "maahantuonnista suoritettava vero on 13,5 prosenttia veron perusteesta:";
+    // Without the Finlex HTML, Finnish pinpoints fail closed.
+    expect(quoteInPinpoint(visibleSnapshot(avl), "85 § 1 mom", reduced)).toBe(null);
+    expect(inPinpoint(avl, "85 § 1 mom", reduced)).toBe(true);
+    expect(inPinpoint(avl, "85 § 2 mom", reduced)).toBe(false);
+    expect(inPinpoint(avl, "85 a §", reduced)).toBe(false);
+    expect(inPinpoint(avl, "84 §", reduced)).toBe(false);
+    // Finlex prints the former 14% wording in an amendment note; only a note pinpoint reaches it.
+    const former = "maahantuonnista suoritettava vero on 14 prosenttia veron perusteesta:";
+    expect(inPinpoint(avl, "85 § 1 mom", former)).toBe(false);
+    expect(inPinpoint(avl, "85 §", former)).toBe(false);
+    expect(inPinpoint(avl, "85 § 1 mom, amendment note", former)).toBe(true);
+    expect(inPinpoint(avl, "85 § 1 mom, amendment note", reduced)).toBe(false);
+    // Items: the quote must be in the item named.
+    const nappies = "kuukautissuojat, inkontinenssisuojat ja lasten vaipat";
+    expect(inPinpoint(avl, "85 § 1 mom 6 kohta", nappies)).toBe(true);
+    expect(inPinpoint(avl, "85 § 1 mom 7 kohta", nappies)).toBe(false);
+    expect(inPinpoint(avl, "85 § 1 mom 99 kohta", nappies)).toBe(false);
+    // A former wording printed after "Aiempi sanamuoto kuuluu:" is not the item in force.
+    const feed = "eläinten ruokana käytettävät teollisuuden jäteaineet sekä rehukala ( rehuaine )";
+    expect(inPinpoint(avl, "85 § 1 mom 3 kohta", `${feed};`)).toBe(true);
+    expect(inPinpoint(avl, "85 § 1 mom 3 kohta", `${feed}.`)).toBe(false);
+    const oldPoisons = "85 a §:n 1 momentin 6 kohdassa tarkoitettuihin tavaroihin ja myrkkyihin.";
+    expect(inPinpoint(avl, "85 § 2 mom 4 kohta", oldPoisons)).toBe(false);
+    expect(inPinpoint(avl, "85 § 2 mom 4 kohta", "myrkkyihin.")).toBe(true);
+    // The wordings of 85 a § before L 921/2024 follow the section; they are not 85 a §.
+    const yle = "Yleisradio Oy:n valtion televisio- ja radiorahastosta saama määrä";
+    expect(inPinpoint(avl, "85 a §", yle)).toBe(false);
+    // A section printed in a wording not yet in force fails closed (72 §, L 989/2026, 2027).
+    expect(inPinpoint(avl, "72 §", "Valtioneuvoston asetuksella")).toBe(null);
+    // An item printed in a wording not yet in force when consolidated is left out.
+    expect(inPinpoint(avl, "94 § 1 mom 27 kohta", "Puolustusyhteistyöstä")).toBe(false);
+    // Entry-into-force provisions: only the named act's.
+    const sept2024 = "Tämä laki tulee voimaan 1 päivänä syyskuuta 2024.";
+    expect(inPinpoint(avl, "entry into force, 5.7.2024/462", sept2024)).toBe(true);
+    expect(inPinpoint(avl, "entry into force, 22.12.2025/1358", sept2024)).toBe(false);
+    expect(inPinpoint(avl, "entry into force, 5.7.2024/463", sept2024)).toBe(null);
+    // Malformed or unknown pinpoints fail closed.
+    expect(inPinpoint(avl, "85 § 1 mom 6 kohta, amendment note", nappies)).toBe(null);
+    expect(inPinpoint(avl, "85 § 9 mom", nappies)).toBe(null);
+    expect(inPinpoint(avl, "999 §", nappies)).toBe(null);
+  });
+
+  it("rejects Finland's former 14% reduced rate and its legacy scope in the data or on the page", () => {
+    const doc = countries.find((c) => c.country === "FI");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const fi = overlay.countries.FI;
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const claim = doc.claims["FI.vat.r13_5.rate"] as Claim;
+    expect(claim.display).toBe("13.5%");
+    const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+    expect(unquotedNumbers(`${claim.label} 14%`, quotes)).toEqual(["14%"]);
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    const [r135, r10] = fi.reducedRates;
+    expect(brokenClaims(fi)).toEqual([]);
+    expect(brokenClaims({ ...fi, reducedRates: [{ ...r135, ratePct: 14 }, r10] })).toEqual([
+      "FI.vat.r13_5.rate",
+      "FI.vat.r13_5.category",
+      "FI.vat.r13_5.scope",
+      "FI.vat.r13_5.import",
+    ]);
+    const legacyScope = "Foodstuffs, animal feed, books, pharmaceuticals, sports/cultural services";
+    expect(brokenClaims({ ...fi, reducedRates: [{ ...r135, scope: legacyScope }, r10] })).toEqual([
+      "FI.vat.r13_5.scope",
+    ]);
+  });
+
   it("cites each corrigendum: verbatim, in its pinpoint, archived, served, and reflected in the citation", () => {
     const corrected = Object.values(sources).filter((s) => s.correctedBy.length > 0);
     expect(corrected.map((s) => s.id)).toContain("eu-reg-del-2026-1022");
@@ -1314,6 +1420,85 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
         snapshotPath({ id, format: sources[id]?.format ?? "html" }, snap.sha256),
       );
     }
+  });
+
+  it("locates Lithuanian quotes in the article, paragraph and point their pinpoint names", () => {
+    const law = visibleSnapshot("lt-pvm-istatymas");
+    const at = (pinpoint: string, quote: string) =>
+      quoteInPinpoint(law, pinpoint, quote, undefined, "LT");
+    const standard = "Standartinis PVM tarifas – 21 procento PVM tarifas.";
+    expect(at("2 str. 32 d.", standard)).toBe(true);
+    expect(at("2 str. 33 d.", standard)).toBe(false);
+    expect(at("3 str. 32 d.", standard)).toBe(false);
+    // Paragraph 3 (12%, services only) and paragraph 4 (5%) of article 19 are distinct.
+    const five = "Lengvatinis 5 procentų PVM tarifas taikomas:";
+    expect(at("19 str. 4 d.", five)).toBe(true);
+    expect(at("19 str. 3 d.", five)).toBe(false);
+    const books = "spausdintoms ir elektroninėms knygoms";
+    expect(at("19 str. 4 d. 4 p.", books)).toBe(true);
+    expect(at("19 str. 4 d. 3 p.", books)).toBe(false);
+    expect(at("19 str. 3 d. 4 p.", books)).toBe(false);
+    // A superscript article ("34 1 straipsnis.") is not article 34, nor article 1.
+    const ioss = "atskiras PVM mokėtojo kodas, skirtas šiai specialiai schemai taikyti";
+    expect(at("34^1 str.", ioss)).toBe(true);
+    expect(at("34 str.", ioss)).toBe(false);
+    expect(at("1 str.", ioss)).toBe(false);
+    // "115 19 straipsnis." is article 115^19, not article 19; "19 straipsnio" is a reference.
+    const special = "prekėms, kurios importuojamos taikant specialią importo PVM procedūrą";
+    expect(at("115^19 str.", special)).toBe(true);
+    expect(at("19 str.", special)).toBe(false);
+    // A paragraph that follows an amendment reference ("i. k. 2016-26861 20 . ") still resolves.
+    expect(at("40 str. 4 d. 3 p.", "gauna neatlygintinai")).toBe(true);
+    expect(at("40 str. 4 d. 2 p.", "gauna neatlygintinai")).toBe(false);
+    expect(at("ch V", "Importo PVM neapmokestinamos importuojamos prekės, jeigu")).toBe(true);
+    expect(at("ch IV", "Importo PVM neapmokestinamos importuojamos prekės, jeigu")).toBe(false);
+    // Malformed pinpoints fail closed.
+    expect(at("19 str 4 d.", five)).toBe(null);
+    expect(at("19 str. 4 d. 4 p", books)).toBe(null);
+    expect(at("art 19(4)", five)).toBe(null);
+  });
+
+  it("rejects Lithuania's former 9% reduced rate in the data or on the page", () => {
+    const doc = countries.find((c) => c.country === "LT");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const lt = overlay.countries.LT;
+    expect(lt.reducedRates.map((r: { ratePct: number }) => r.ratePct)).toEqual([5]);
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const shownProblems = (id: string, from: string, to: string) => {
+      const claim = doc.claims[id] as Claim;
+      expect(claim.display, id).toContain(from);
+      const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+      return unquotedNumbers(`${claim.label} ${claim.display.replace(from, to)}`, quotes);
+    };
+    expect(shownProblems("LT.vat.r5.rate", "5%", "9%")).toEqual(["9%"]);
+    expect(shownProblems("LT.vat.r5.rate", "5%", "12%")).toEqual(["12%"]);
+    expect(shownProblems("LT.vat.standard.rate", "21%", "9%")).toEqual(["9%"]);
+    expect(shownProblems("LT.lv.vatRelief.status", "€45", "€22")).toEqual(["€22"]);
+    expect(shownProblems("LT.vat.standard.scope", "€150", "€22")).toEqual(["€22"]);
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) => c.binds.some((b) => resolvePath(context(country), b.path) !== b.equals))
+        .map(([id]) => id);
+    expect(brokenClaims(lt)).toEqual([]);
+    // Restoring the old 9% row with the old 5% scope breaks every claim bound to the 5% row.
+    const old = [
+      { ...lt.reducedRates[0], ratePct: 9, scope: "Books, accommodation, passenger transport" },
+      { ...lt.reducedRates[0], scope: "Prescription pharmaceuticals and reimbursed medical aids" },
+    ];
+    expect(brokenClaims({ ...lt, reducedRates: old })).toEqual(["LT.vat.r5.scope"]);
+    expect(brokenClaims({ ...lt, reducedRates: [old[0]] })).toEqual([
+      "LT.vat.r5.rate",
+      "LT.vat.r5.category",
+      "LT.vat.r5.scope",
+      "LT.vat.r5.import",
+    ]);
   });
 
   it("keeps an evidenced country's overlay sourceUrl at the page; outputs link to their own claims", () => {
@@ -1540,6 +1725,29 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["IL.lv.allTaxes.status", "USD 75", "USD 150"],
             ["IL.lv.allTaxes.status", "USD 75", "USD 130"],
             ["IL.lv.split.status", "72 hours", "96 hours"],
+          ],
+          LT: [
+            ["LT.vat.r5.import", "Yes", "No"],
+            ["LT.vat.r5.category", "Reduced", "Standard"],
+            ["LT.vat.standard.category", "Standard", "Reduced"],
+            ["LT.vat.standard.import", "Yes", "No"],
+            ["LT.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["LT.buyer.vat.required", "Optional", "Required by law"],
+            ["LT.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["LT.lv.vatRelief.status", "None.", "Up to €45."],
+            ["LT.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+          ],
+          FI: [
+            ["FI.vat.r13_5.import", "Yes", "No"],
+            ["FI.vat.r13_5.category", "Reduced", "Standard"],
+            ["FI.vat.r10.import", "Yes", "No"],
+            ["FI.vat.standard.category", "Standard", "Reduced"],
+            ["FI.vat.standard.import", "Yes", "No"],
+            ["FI.buyer.vat.appliesTo", "B2B", "B2C"],
+            ["FI.buyer.vat.required", "Optional", "Required by law"],
+            ["FI.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
+            ["FI.lv.vatRelief.status", "None.", "Up to €22."],
+            ["FI.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
           RO: [
             ["RO.vat.r11.import", "Yes", "No"],

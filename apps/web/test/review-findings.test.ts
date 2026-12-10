@@ -95,7 +95,7 @@ const CURRENCIES: Record<string, { shown: string[]; quoted: string[] }> = {
     quoted: ["ILS", "NIS", 'ש"ח', "ש״ח", "שקלים", "שקל", "שקלים חדשים"],
   },
   pound: { shown: ["£", "pounds sterling", "pounds", "pound"], quoted: ["GBP"] },
-  euro: { shown: ["€", "euros", "euro"], quoted: ["EUR", "Euro"] },
+  euro: { shown: ["€", "euros", "euro"], quoted: ["EUR", "Euro", "eurų"] },
   yen: { shown: ["¥", "yen"], quoted: ["JPY", "円"] },
   franc: { shown: ["Swiss francs", "Swiss franc", "francs", "franc"], quoted: ["CHF", "Franken"] },
   rupee: { shown: ["₹", "rupees", "rupee"], quoted: ["INR"] },
@@ -219,6 +219,8 @@ describe("recurring review findings (docs/review-findings.md)", () => {
     it("fails a shekel amount proven only by a dollar amount", () => {
       const dollars = ["שערכם הכולל עד 75$ - פטור"];
       expect(unprovenCurrencyAmounts(["up to ₪75"], dollars)).toEqual(["shekel 75"]);
+      expect(unprovenCurrencyAmounts(["up to €45"], ["neviršija 45 eurų"])).toEqual([]);
+      expect(unprovenCurrencyAmounts(["up to €45"], ["neviršija 45 USD"])).toEqual(["euro 45"]);
       expect(unprovenCurrencyAmounts(["up to 75 shekels"], dollars)).toEqual(["shekel 75"]);
       expect(unprovenCurrencyAmounts(["up to $75"], dollars)).toEqual([]);
       expect(unprovenCurrencyAmounts(["up to 75 dollars"], ['עולה על 75 דולר ארה"ב'])).toEqual([]);

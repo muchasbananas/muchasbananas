@@ -638,6 +638,29 @@
       "versionInForce": "Commodity as valid on 5 December 2026 (as_of in the archived URL)",
       "versionInUrl": "as_of=2026-12-05"
     },
+    "fi-avl": {
+      "id": "fi-avl",
+      "jurisdiction": "FI",
+      "authority": "Finland — Ministry of Justice, Finlex (finlex.fi), consolidated legislation",
+      "oscola": "Arvonlisäverolaki 1501/1993 (Value Added Tax Act) (Finland), consolidated text as amended up to L 989/2026",
+      "url": "https://www.finlex.fi/fi/lainsaadanto/1993/1501",
+      "captureUrl": "https://www.finlex.fi/fi/lainsaadanto/1993/1501",
+      "language": "fi",
+      "fetchedVia": "browser",
+      "versionInForce": "Consolidated text (ajantasaistettu lainsäädäntö) including amendments up to L 989/2026 of 6 November 2026, which enters into force on 1 January 2027. The provisions cited are in the wording in force on the access date and carry no note of an amendment not yet in force: s 84 as amended by L 462/2024 (in force from 1 September 2024); s 85(1) introductory wording as amended by L 1358/2025 (in force from 1 January 2026), its items 3, 6, 7 and 11, s 85(2) item 4 and s 85(3) as amended or added by L 691/2024 (in force from 1 January 2025); s 85 a as amended by L 921/2024 (in force from 1 January 2026); s 94(1) item 12 as amended by L 935/2024 (in force from 1 January 2025)",
+      "versionQuote": "6.11.2026/989: Tämä laki tulee voimaan 1 päivänä tammikuuta 2027."
+    },
+    "fi-vero-alv-opas": {
+      "id": "fi-vero-alv-opas",
+      "jurisdiction": "FI",
+      "authority": "Finland — Finnish Tax Administration (Verohallinto, vero.fi), official guidance",
+      "oscola": "Verohallinto, 'Arvonlisäverovelvollisen opas' (Guide for persons liable to VAT) (syventävä vero-ohje VH/6955/00.01.00/2025, 1 January 2026)",
+      "url": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/335806/arvonlis%C3%A4verovelvollisen-opas/",
+      "captureUrl": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/335806/arvonlis%C3%A4verovelvollisen-opas/",
+      "language": "fi",
+      "versionInForce": "Guidance issued on 1 January 2026 (record VH/6955/00.01.00/2025), valid until further notice; it reflects the cut of the 14% reduced rate to 13.5% from 1 January 2026",
+      "versionQuote": "Antopäivä 1.1.2026 Versiohistoria Diaarinumero VH/6955/00.01.00/2025 Voimassaolo Toistaiseksi"
+    },
     "gb-ch-origin-protocol": {
       "id": "gb-ch-origin-protocol",
       "jurisdiction": "GB",
@@ -1803,6 +1826,18 @@
       "language": "en",
       "versionInForce": "Page as modified on 1 April 2025 (rates on or after 1 April 2025), the current version when fetched",
       "versionQuote": "Date modified: 2025-04-01"
+    },
+    "lt-pvm-istatymas": {
+      "id": "lt-pvm-istatymas",
+      "jurisdiction": "LT",
+      "authority": "Republic of Lithuania — Teisės aktų registras (Register of Legal Acts, e-tar.lt)",
+      "oscola": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas (Law on Value Added Tax of the Republic of Lithuania) of 5 March 2002, No IX-751, Valstybės žinios 2002, No 35-1271, as amended by Law No XV-984 of 4 June 2026 (consolidated version of 1 July 2026)",
+      "url": "https://www.e-tar.lt/portal/lt/legalAct/TAR.ED68997709F5/asr",
+      "captureUrl": "https://www.e-tar.lt/rs/actualedition/TAR.ED68997709F5/SyuwJSCZTS/",
+      "language": "lt",
+      "fetchedVia": "browser",
+      "versionInForce": "Consolidated version in force from 1 July 2026 to 31 December 2026, the version in force when fetched (last amended by Law No XV-984 of 4 June 2026)",
+      "versionQuote": "Suvestinė redakcija nuo 2026-07-01 iki 2026-12-31"
     }
   }
 }
