@@ -1,0 +1,232 @@
+---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  archivePath,
+  type CalculationEvidence,
+  type Claim,
+  type EvidenceRef,
+  evidenceKey,
+  viewerPath,
+} from "../../../reference/evidence";
+import SuggestCorrection from "../../../components/SuggestCorrection.astro";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  CALCULATION_EVIDENCE,
+  EVIDENCE_CAPTURES,
+  EVIDENCE_SOURCES,
+  SERVED_EVIDENCE,
+} from "../../../lib/rules";
+
+/**
+ * Calculation rules of one jurisdiction whose parameters no country or tariff page states
+ * (rules/evidence/calculation/<JUR>.json). API traces link the claims' anchors (`#claim-<id>`).
+ */
+export function getStaticPaths() {
+  return Object.values(CALCULATION_EVIDENCE).map((doc) => ({
+    params: { jur: doc.jurisdiction.toLowerCase() },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props as { doc: CalculationEvidence };
+const jur = doc.jurisdiction;
+const pageUrl = new URL(Astro.url.pathname, "https://muchasbananas.com").toString();
+
+function required<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) {
+    throw new Error(`${jur} calculation evidence page: ${what}. Run bun run check:evidence.`);
+  }
+  return value;
+}
+
+const claimRows = Object.entries(doc.claims) as [string, Claim][];
+
+interface Footnote {
+  num: number;
+  key: string;
+  ref: EvidenceRef;
+  claims: { id: string; label: string; display: string }[];
+}
+const footnotes: Footnote[] = [];
+const claimNotes = new Map<string, number[]>();
+for (const [id, claim] of claimRows) {
+  const nums: number[] = [];
+  for (const ref of claim.evidence) {
+    const key = evidenceKey(ref);
+    required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+    required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot for ${ref.sourceId}`);
+    let fn = footnotes.find((f) => f.key === key);
+    if (!fn) {
+      fn = { num: footnotes.length + 1, key, ref, claims: [] };
+      footnotes.push(fn);
+    }
+    fn.claims.push({ id, label: claim.label, display: claim.display });
+    nums.push(fn.num);
+  }
+  claimNotes.set(id, [...new Set(nums)].sort((a, b) => a - b));
+}
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+function quoteRuns(quote: string, emphasis: readonly string[]) {
+  const marks = new Array<boolean>(quote.length).fill(false);
+  for (const e of emphasis) {
+    const at = quote.indexOf(e);
+    if (at >= 0) for (let i = at; i < at + e.length; i++) marks[i] = true;
+  }
+  const runs: { text: string; em: boolean }[] = [];
+  for (let i = 0; i < quote.length; i++) {
+    const em = marks[i] ?? false;
+    const last = runs[runs.length - 1];
+    if (last && last.em === em) last.text += quote[i];
+    else runs.push({ text: quote[i] ?? "", em });
+  }
+  return runs;
+}
+
+const REPO_ROOT = resolve(process.cwd(), "../..");
+const viewerUrl = (ref: EvidenceRef) => {
+  const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+  if (!existsSync(resolve(REPO_ROOT, snap.path))) required(null, `snapshot file missing: ${snap.path}`);
+  required(SERVED_EVIDENCE[ref.sourceId]?.refs[evidenceKey(ref)], `${ref.sourceId} quote not served`);
+  return viewerPath(ref);
+};
+const screenshotUrl = (ref: EvidenceRef) => {
+  if (!EVIDENCE_SOURCES[ref.sourceId]?.screenshot) return null;
+  const rel = required(EVIDENCE_CAPTURES.images[evidenceKey(ref)], `no screenshot for ${ref.sourceId} ${ref.pinpoint}`).path;
+  if (!existsSync(resolve(REPO_ROOT, rel))) required(null, `screenshot file missing: ${rel}`);
+  return rel.replace(/^apps\/web\/public/, "");
+};
+---
+
+<Layout
+  title={`${jur} quote calculation rules and their sources — Muchas Bananas`}
+  description={`How the Muchas Bananas quote API computes ${jur} import charges where no country or tariff page states it. Every value footnoted to its official source or marked as policy.`}
+  activeNav="customs"
+>
+  <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 space-y-8">
+    <header>
+      <a href="/customs" class="inline-block mb-6 text-xs text-muted-foreground hover:text-foreground">
+        &larr; All Customs Coverage
+      </a>
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 pt-1">
+          <span class="rounded border px-2 py-0.5 text-xs font-mono font-semibold">{jur}</span>
+        </div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{jur}: quote calculation rules</h1>
+      </div>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight">Rules and their sources</h2>
+      <p class="text-xs text-muted-foreground">
+        Each value is quoted from its official source below, with the archived copy it was read from. A value marked policy is a Muchas Bananas reading, not law.
+      </p>
+      <div class="rounded-lg border overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/40 border-b text-xs text-muted-foreground">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">What</th>
+              <th class="px-4 py-2.5 text-left font-medium">Value</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y text-xs align-top">
+            {claimRows.map(([id, claim]) => (
+              <tr>
+                <td class="px-4 py-3 font-medium">{claim.label}</td>
+                <td id={`claim-${id}`} class="px-4 py-3 scroll-mt-20 text-muted-foreground">
+                  {claim.display}
+                  {claim.kind === "policy" ? (
+                    <span class="ml-1 rounded bg-secondary px-1 py-0.5 text-[10px] font-medium">Policy</span>
+                  ) : (
+                    (claimNotes.get(id) ?? []).map((n) => (
+                      <sup class="ml-0.5 font-mono text-[10px]">
+                        <a href={`#ref-${n}`} class="text-muted-foreground hover:text-foreground">[{n}]</a>
+                      </sup>
+                    ))
+                  )}
+                  {claim.kind === "policy" && claim.policyNote && (
+                    <p class="mt-1 text-[11px]">{claim.policyNote}</p>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="border-t pt-6 space-y-3" id="references">
+      <h2 class="text-base font-semibold tracking-tight">References</h2>
+      <p class="text-xs text-muted-foreground">
+        Citations follow OSCOLA. Highlighting in quotations is ours (emphasis added).
+      </p>
+      <ol class="space-y-4 text-xs">
+        {footnotes.map(({ num, ref, claims }) => {
+          const source = required(EVIDENCE_SOURCES[ref.sourceId], `unknown source ${ref.sourceId}`);
+          const snap = required(EVIDENCE_CAPTURES.snapshots[ref.sourceId], `no snapshot ${ref.sourceId}`);
+          const shot = screenshotUrl(ref);
+          return (
+            <li id={`ref-${num}`} class="rounded-md border p-4 space-y-2 scroll-mt-20">
+              <p class="leading-relaxed">
+                <span class="font-mono font-semibold">[{num}]</span>{" "}
+                {source.oscola}, {ref.pinpoint}{" "}
+                &lt;<a href={source.url} target="_blank" rel="noreferrer" class="underline underline-offset-2 break-all">{source.url}</a>&gt;
+                {` accessed ${longDate(snap.fetchedAt)}`}.
+              </p>
+              <p class="text-muted-foreground">Version: {source.versionInForce}.</p>
+              <blockquote class="border-l-2 pl-3 leading-relaxed break-all" lang={source.language}>
+                &ldquo;{quoteRuns(ref.quote, ref.emphasis).map((r) =>
+                  r.em ? <mark class="bg-yellow-200 px-0.5 font-semibold text-foreground">{r.text}</mark> : r.text,
+                )}&rdquo; <span class="text-muted-foreground">(emphasis added)</span>
+              </blockquote>
+              {ref.translation && (
+                <p class="pl-3 italic text-muted-foreground" lang="en">
+                  &ldquo;{ref.translation}&rdquo; (author's translation)
+                </p>
+              )}
+              <p class="space-x-3">
+                {source.format === "pdf" ? (
+                  <a href={required(shot, `pdf source ${ref.sourceId} requires screenshot`)} target="_blank" rel="noreferrer" class="underline underline-offset-2">
+                    View the highlighted excerpt from the archived PDF
+                  </a>
+                ) : (
+                  <a href={viewerUrl(ref)} class="underline underline-offset-2">
+                    View the quote highlighted in the archived copy
+                  </a>
+                )}
+                <span class="text-[11px] text-muted-foreground">
+                  fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
+                  <a href={archivePath(snap.sha256, source.format)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                </span>
+              </p>
+              {shot && source.format !== "pdf" && (
+                <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
+                  Screenshot of the highlighted quote
+                </a>
+              )}
+              <div class="space-y-1 border-t pt-2">
+                <p class="text-muted-foreground">Supports:</p>
+                <ul class="space-y-1">
+                  {claims.map((c) => (
+                    <li class="flex flex-wrap items-baseline justify-between gap-2">
+                      <span>{c.label}</span>
+                      <SuggestCorrection pageUrl={pageUrl} claimId={c.id} claimLabel={c.label} currentValue={c.display} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  </div>
+</Layout>

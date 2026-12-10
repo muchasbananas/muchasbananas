@@ -144,6 +144,18 @@
       "fetchedAt": "2026-12-09",
       "finalUrl": "https://laws-lois.justice.gc.ca/eng/regulations/SI-85-181/FullText.html"
     },
+    "ch-mwstg": {
+      "path": "rules/evidence/snapshots/ch-mwstg-e73cde1b1f57b656.html.gz",
+      "sha256": "e73cde1b1f57b6561c13a389d2b2a0fddb0a194fd096addff203f9208913ae30",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2009/615/20250331/de/html/fedlex-data-admin-ch-eli-cc-2009-615-20250331-de-html-1.html"
+    },
+    "de-ustg": {
+      "path": "rules/evidence/snapshots/de-ustg-2f5503ed0450e84f.html.gz",
+      "sha256": "2f5503ed0450e84fabb5df791e24bcbb662e5ec253f0438174e3a1d048d76c10",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html"
+    },
     "es-liva": {
       "path": "rules/evidence/snapshots/es-liva-78e939fdafe14af6.html.gz",
       "sha256": "78e939fdafe14af6521fff085bb44f240fb6071373126e1a609010d1bfb7c65d",
@@ -234,6 +246,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp?AdditionalCode=&MeasText=&DomainName=TARIC&Lang=en&PageName=TARIC+Measures+Information&Offset=0&Taric=9001404900&Area=&GoodsText=&LangDescr=&callbackuri=CBU-2&SimDate=20261205&ShowMatchingGoods=&Domain=TARIC&ExpandAll=&DomainNameLink=taric_consultation.jsp&Sid=eJwlkskVRCEIBBPywL7kn9gUf048sW0KUGcitF5YttkQeyfr2VSl23PZDXPyIzXFucNkXygvhPus9iG6uuo818qafqriKui3sqvRu0mdbnUvWksKefMIv3qJ%2fu5tpxxf816iiTZn5Br4uoE1%2brzMCm53QE2elqRZPFjs%2bMiPf3z4OXrvzMQPUNWEq1vON43ycrE6FM7d87vq7fi1lXEf9D3Xv4lX7rPVwgk9XS961e3BN0r96mhReG9ekMMdK9XoLSqDeYMbn98mAzs9%2bXhH35Hcu33zS1mEcOT4xyPr2d9%2bBB%2beU4b96IzA%2fY%2f6n7%2fl024W7KfP%2ffaYrFe%2biAVcjQ31jMXz%2fuqMEIHV3s%2bHL4BuMpibLqelT00ajuMjr3BEVds%2fLrw0bNcH81Ty7Fm2bl4p0sxrx4b%2f9QPtPn%2fR&FrameId=taric_9001404900_1796508299657&Lang=en"
     },
+    "eu-taric-9001408000": {
+      "path": "rules/evidence/snapshots/eu-taric-9001408000-ba2c2a5b27ab6b4e.html.gz",
+      "sha256": "ba2c2a5b27ab6b4e94791551b7b1ea7d207517ad7746ae44afaf5974a0da63ee",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp?AdditionalCode=&MeasText=&DomainName=TARIC&Lang=en&PageName=TARIC+Measures+Information&Offset=0&Taric=9001408000&Area=&GoodsText=&LangDescr=&callbackuri=CBU-0&SimDate=20261209&ShowMatchingGoods=&Domain=TARIC&ExpandAll=&DomainNameLink=taric_consultation.jsp&Sid=eJwlkskVRCEIBBPywL7kn9gUf048sW0KUGcitF5YttkQeyfr2VSl23PZDXPyIzXFucNkXygvhPus9iG6uuo818qafqriKui3sqvRu0mdbnUvWksKefMIv3qJ%2fu5tpxxf816iiTZn5Br4uoE1%2brzMCm53QE2elqRZPFjs%2bMiPf3z4OXrvzMQPUNWEq1vON43ycrE6FM7d87vq7fi1lXEf9D3Xv4lX7rPVwgk9XS961e3BN0r96mhReG9ekMMdK9XoLSoj8KPw57fJwE7%2f5Y%2b%2bI7l3%2b%2baXsgjhyPGPR9azv%2f1IMLdNyrAfnRG4%2f1H%2f87d82s2C%2ffS53x6T9coXsYCrsaGesXjeX50RIrDa%2b%2fnwBdBNBnPT5bT0qUnDcXzkFY6oavvHhZeG7fpgnkqePcvWzStFmnnt2PC%2ffusqf88%3d&FrameId=taric_9001408000_1796854402431&Lang=en"
+    },
     "eu-taric-9001502000": {
       "path": "rules/evidence/snapshots/eu-taric-9001502000-5e9a3d3d5994fbf7.html.gz",
       "sha256": "5e9a3d3d5994fbf7244f5f9328651ee5f39554740194c038d06dfdbc8f844f42",
@@ -251,6 +269,12 @@
       "sha256": "cded060ce6026c66565b7f4510bba0358ac2c4ecbcbf7a4960df579687bdac3e",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp?AdditionalCode=&MeasText=&DomainName=TARIC&Lang=en&PageName=TARIC+Measures+Information&Offset=0&Taric=9001504990&Area=&GoodsText=&LangDescr=&callbackuri=CBU-5&SimDate=20261205&ShowMatchingGoods=&Domain=TARIC&ExpandAll=&DomainNameLink=taric_consultation.jsp&Sid=eJwlkskRxDAIBBPSg%2fvIP7FtvC9K0nimAetMhPYLyzYbau9kPZuqdHsuu2HO%2fUhNce4w2RfKF8J7VvtQXV11nmtlTT9VcRX0W9mFv7pJnW51r1pLyuV6hF9eor932ynH17yXaqLNGbkGvm5gjT4vs1L8HVCTpyVpFg8WOz7uxz8%2b%2fBy9d2biB6hqwtUt55tGvFytDoVz9%2fwuvR2%2ftjLeg77n%2bjfxyn22Wjihp%2btFr7o9%2bEapX44WwXvzghzuWKlGb1EZ50fw57fJwE7Pfbyj70je3b75pSxCOHL845H17G8%2fEsxtkxj2ozMC97%2fqf%2f6WT7tZsJ8%2b99tjsl75KhZwNTbkGYvn%2b8sZoQKrvZ8PvwC6yWBuupyWPjVpOI6Pe4Ujqtr%2bdeGlYbs%2bmKdyz55l6%2baVIs28dmzo5wfpgH%2fO&FrameId=taric_9001504990_1796508311667&Lang=en"
+    },
+    "eu-taric-9001508090": {
+      "path": "rules/evidence/snapshots/eu-taric-9001508090-1f0abd6da0cb1ff8.html.gz",
+      "sha256": "1f0abd6da0cb1ff812748236ef4e8eda0e965ba7b8cd5e6a5a09a2c2ddcba1f6",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://ec.europa.eu/taxation_customs/dds2/taric/measures_details.jsp?AdditionalCode=&MeasText=&DomainName=TARIC&Lang=en&PageName=TARIC+Measures+Information&Offset=0&Taric=9001508090&Area=&GoodsText=&LangDescr=&callbackuri=CBU-0&SimDate=20261209&ShowMatchingGoods=&Domain=TARIC&ExpandAll=&DomainNameLink=taric_consultation.jsp&Sid=eJwlkskRxDAIBBPSg%2fvIP7FtvC9K0nimAetMhPYLyzYbau9kPZuqdHsuu2HO%2fUhNce4w2RfKF8J7VvtQXV11nmtlTT9VcRX0W9mFv7pJnW51r1pLyuV6hF9eor932ynH17yXaqLNGbkGvm5gjT4vs1L8HVCTpyVpFg8WOz7uxz8%2b%2fBy9d2biB6hqwtUt55tGvFytDoVz9%2fwuvR2%2ftjLeg77n%2bjfxyn22Wjihp%2btFr7o9%2bEapX44WwXvzghzuWKlGb3EN4Efw57fJwE5fGfGOviN5d%2fvml7II4cjxj0fWs7%2f9SDC3TWLYj84I3P%2bq%2f%2flbPu1mwX763G%2bPyXrlq1jA1diQZyye7y9nhAqs9n4%2b%2fALoJoO56XJa%2btSk4Tg%2b7hWOqGr714WXhu36YJ7KPXuWrZtXijTz2rGhnx%2fwxX%2fV&FrameId=taric_9001508090_1796854406794&Lang=en"
     },
     "eu-taric-9003110000": {
       "path": "rules/evidence/snapshots/eu-taric-9003110000-1d5704b1d831848e.html.gz",
@@ -330,6 +354,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001404900?as_of=2026-12-05"
     },
+    "eu-xi-9001408000": {
+      "path": "rules/evidence/snapshots/eu-xi-9001408000-a140e8a8177b1e96.json.gz",
+      "sha256": "a140e8a8177b1e963e721eacb5724e71a7619de91ba5d667ce64a9c30a0eb84f",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001408000?as_of=2026-12-09"
+    },
     "eu-xi-9001502000": {
       "path": "rules/evidence/snapshots/eu-xi-9001502000-e2351c994038d062.json.gz",
       "sha256": "e2351c994038d062d87351ed8c41c112d34b6c47e4589aebebac9807936ce70f",
@@ -347,6 +377,12 @@
       "sha256": "d3513d357e6aa3e6b2721b42dc6b318e6790dc5131f9f205a392d7bd7d18dcb5",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001504990?as_of=2026-12-05"
+    },
+    "eu-xi-9001508090": {
+      "path": "rules/evidence/snapshots/eu-xi-9001508090-c42359f18b41ae2f.json.gz",
+      "sha256": "c42359f18b41ae2fab2e901da382a2112a8e580dc9c3fbb5d3c3a7cbf796524a",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.trade-tariff.service.gov.uk/xi/api/commodities/9001508090?as_of=2026-12-09"
     },
     "eu-xi-9003110000": {
       "path": "rules/evidence/snapshots/eu-xi-9003110000-9ed0d2442c5fc246.json.gz",
@@ -426,6 +462,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.gov.uk/guidance/reliefs-from-vat-for-disabled-and-older-people-notice-7017"
     },
+    "gb-hmrc-cds-apc-c": {
+      "path": "rules/evidence/snapshots/gb-hmrc-cds-apc-c-8752d9447b1a614c.html.gz",
+      "sha256": "8752d9447b1a614cc510c756707e4452432a36e24d5826e15c9190be46878d08",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.gov.uk/government/publications/appendix-2-de-111-additional-procedure-codes-of-the-customs-declaration-service-cds/additional-procedure-code-c-series-appendix-2a"
+    },
     "gb-tariff-9001402000": {
       "path": "rules/evidence/snapshots/gb-tariff-9001402000-e8ff7dc41cabc627.json.gz",
       "sha256": "e8ff7dc41cabc62778f8a9fe302fffb12e52f6c5beee9b15a2efb5e9e4371f53",
@@ -444,6 +486,12 @@
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001404900?as_of=2026-12-05"
     },
+    "gb-tariff-9001408000": {
+      "path": "rules/evidence/snapshots/gb-tariff-9001408000-f2bfa691433096e7.json.gz",
+      "sha256": "f2bfa691433096e71ca692f88c7807d1659d5b564557f76fd58563dbc32a1b7d",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001408000?as_of=2026-12-09"
+    },
     "gb-tariff-9001502000": {
       "path": "rules/evidence/snapshots/gb-tariff-9001502000-2b70d810c91eb482.json.gz",
       "sha256": "2b70d810c91eb482eb92c5944e1d9f2f6785052eb1d72bbaf8b0f963b6d64b20",
@@ -461,6 +509,12 @@
       "sha256": "bcbf095ce458e4d17c856279c30c6e95731925e8339bacca60997cd47eced955",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001504990?as_of=2026-12-05"
+    },
+    "gb-tariff-9001508090": {
+      "path": "rules/evidence/snapshots/gb-tariff-9001508090-da3e30ed4adb7202.json.gz",
+      "sha256": "da3e30ed4adb72025da105e9c5a1d50adc11d9223efc1755d7d25e72af598b30",
+      "fetchedAt": "2026-12-09",
+      "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001508090?as_of=2026-12-09"
     },
     "gb-tariff-9003110000": {
       "path": "rules/evidence/snapshots/gb-tariff-9003110000-7649959e77b474a4.json.gz",

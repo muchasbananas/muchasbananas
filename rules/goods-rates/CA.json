@@ -1,0 +1,256 @@
+{
+  "country": "CA",
+  "rules": [
+    {
+      "id": "CA.eyewear.rx",
+      "goods": "eyeglasses supplied under the authority of a prescription",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 0,
+      "claims": ["CA.eyewear.rx.goods", "CA.eyewear.rx.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "CA.eyewear.spectacles",
+      "goods": "eyeglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 0,
+      "condition": "they are supplied under the authority of a prescription prepared, or an assessment record produced, by a person entitled under the laws of the province in which the person practises to prescribe eyeglasses, for the treatment or correction of a defect of vision of the consumer named in it",
+      "claims": ["CA.eyewear.spectacles.goods", "CA.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        ["CA.eyewear.rx.goods", "CA.eyewear.rx.rate", "CA.eyewear.rx.quote", "CA.eyewear.rx.match"],
+        [
+          "CA.eyewear.spectacles.goods",
+          "CA.eyewear.spectacles.rate",
+          "CA.eyewear.spectacles.quote",
+          "CA.eyewear.spectacles.match"
+        ]
+      ],
+      "notes": ["CA.goods.scope"]
+    }
+  ],
+  "claims": {
+    "CA.eyewear.rx.goods": {
+      "label": "Canada zero-rates the supply of eyeglasses supplied under the authority of a prescription.",
+      "display": "Eyeglasses supplied under the authority of a prescription",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.rx].goods",
+          "equals": "eyeglasses supplied under the authority of a prescription"
+        }
+      ],
+      "mustQuote": [
+        [
+          "A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-sch-vi",
+          "pinpoint": "Sch VI Pt II s 9",
+          "quote": "9 A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription prepared, or an assessment record produced, by a person for the treatment or correction of a defect of vision of a consumer named in the prescription or assessment record and the person is entitled under the laws of the province in which the person practises to prescribe eyeglasses or contact lenses, or to produce an assessment record to be used for the dispensing of eyeglasses or contact lenses, for the treatment or correction of the defect of vision of the consumer.",
+          "emphasis": [
+            "A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription"
+          ]
+        }
+      ]
+    },
+    "CA.eyewear.rx.rate": {
+      "label": "Importing goods whose supply is zero-rated under Part II of Schedule VI is non-taxable: no GST or HST is payable on them, and a zero-rated supply is taxed at 0%.",
+      "display": "0% (no GST or HST on import)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.rx].ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["is 0%"],
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"],
+        ["Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s165",
+          "pinpoint": "s 165(3)",
+          "quote": "(3) The tax rate in respect of a taxable supply that is a zero-rated supply is 0%.",
+          "emphasis": ["is 0%"]
+        },
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 6",
+          "quote": "6 Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule.",
+          "emphasis": [
+            "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"
+          ]
+        }
+      ]
+    },
+    "CA.eyewear.rx.quote": {
+      "label": "How the quote API treats eyeglasses supplied under a prescription.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.rx].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it takes isPrescription true from the merchant as saying that the eyeglasses are supplied under the authority of a prescription or assessment record of a person entitled to prescribe them."
+    },
+    "CA.eyewear.rx.match": {
+      "label": "Which quote lines rule CA.eyewear.rx covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or sunglasses and isPrescription true.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CA.eyewear.spectacles.goods": {
+      "label": "Canada zero-rates the supply of eyeglasses only if they are supplied under the authority of a prescription or assessment record of a person entitled to prescribe them.",
+      "display": "Eyeglasses, if supplied under the authority of a prescription prepared, or an assessment record produced, by a person entitled under provincial law to prescribe eyeglasses, for the treatment or correction of a defect of vision of the consumer named in it",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.spectacles].goods",
+          "equals": "eyeglasses"
+        },
+        {
+          "path": "rules[id=CA.eyewear.spectacles].condition",
+          "equals": "they are supplied under the authority of a prescription prepared, or an assessment record produced, by a person entitled under the laws of the province in which the person practises to prescribe eyeglasses, for the treatment or correction of a defect of vision of the consumer named in it"
+        }
+      ],
+      "mustQuote": [
+        ["A supply of eyeglasses"],
+        [
+          "supplied under the authority of a prescription prepared, or an assessment record produced"
+        ],
+        [
+          "entitled under the laws of the province in which the person practises to prescribe eyeglasses"
+        ],
+        [
+          "for the treatment or correction of a defect of vision of a consumer named in the prescription or assessment record"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-sch-vi",
+          "pinpoint": "Sch VI Pt II s 9",
+          "quote": "9 A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription prepared, or an assessment record produced, by a person for the treatment or correction of a defect of vision of a consumer named in the prescription or assessment record and the person is entitled under the laws of the province in which the person practises to prescribe eyeglasses or contact lenses, or to produce an assessment record to be used for the dispensing of eyeglasses or contact lenses, for the treatment or correction of the defect of vision of the consumer.",
+          "emphasis": [
+            "supplied under the authority of a prescription prepared, or an assessment record produced, by a person for the treatment or correction of a defect of vision of a consumer named in the prescription or assessment record and the person is entitled under the laws of the province in which the person practises to prescribe eyeglasses"
+          ]
+        }
+      ]
+    },
+    "CA.eyewear.spectacles.rate": {
+      "label": "Importing goods whose supply is zero-rated under Part II of Schedule VI is non-taxable: no GST or HST is payable on them, and a zero-rated supply is taxed at 0%.",
+      "display": "0% (no GST or HST on import)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.spectacles].ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["is 0%"],
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"],
+        ["Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s165",
+          "pinpoint": "s 165(3)",
+          "quote": "(3) The tax rate in respect of a taxable supply that is a zero-rated supply is 0%.",
+          "emphasis": ["is 0%"]
+        },
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 6",
+          "quote": "6 Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule.",
+          "emphasis": [
+            "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"
+          ]
+        }
+      ]
+    },
+    "CA.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles not stated to be supplied under a prescription.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CA.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: unless the line says isPrescription true, it cannot verify the condition, so it does not apply the lower rate."
+    },
+    "CA.eyewear.spectacles.match": {
+      "label": "Which quote lines rule CA.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CA.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the GST, or the HST of the buyer's province, by our quote API, which then warns that a lower rate may apply where Canada has one for imported goods. Contact lenses and unmounted lenses are not mapped.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  }
+}

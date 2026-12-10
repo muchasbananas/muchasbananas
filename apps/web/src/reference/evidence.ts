@@ -241,6 +241,18 @@ export const TariffEvidenceSchema = z.object({
 });
 export type TariffEvidence = z.infer<typeof TariffEvidenceSchema>;
 
+/**
+ * Claim-level evidence for the calculation rules of one jurisdiction whose parameters no country
+ * or tariff page states (rules/evidence/calculation/<JUR>.json). Claims bind paths in
+ * `{ calculation }`, the jurisdiction's rules/calculation file; every path a rule lists in its
+ * `claimPaths` must be bound (checked in test/evidence.test.ts).
+ */
+export const CalculationEvidenceSchema = z.object({
+  jurisdiction: z.string().regex(/^[A-Z]{2}$/),
+  claims: z.record(z.string(), ClaimSchema),
+});
+export type CalculationEvidence = z.infer<typeof CalculationEvidenceSchema>;
+
 /** Claim-level evidence for a country page, goods-rate page, guide, or tariff jurisdiction. */
 export type EvidenceDoc = { claims: Record<string, Claim> };
 
@@ -1134,6 +1146,9 @@ export function pinpointSpans(
     const chunks = htmlVisibleChunks(html);
     return finlex.map((s) => htmlSpanToVisibleSpan(chunks, s)).filter((s): s is Span => s !== null);
   }
+  // A web page heading works the same on every jurisdiction's pages (GOV.UK guidance included).
+  const heading = /^section [‘']([^’']+)[’']$/.exec(pinpoint);
+  if (heading?.[1]) return html ? headingSectionSpans(text, htmlHeadings(html), heading[1]) : null;
   // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
   const national = jurisdiction
     ? nationalPinpointSpans(text, pinpoint, jurisdiction, html)
@@ -1143,8 +1158,6 @@ export function pinpointSpans(
   if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");
   const frPage = /^(\d{3,6})$/.exec(pinpoint);
   if (frPage?.[1]) return federalRegisterPageSpans(text, Number(frPage[1]));
-  const heading = /^section [‘']([^’']+)[’']$/.exec(pinpoint);
-  if (heading?.[1]) return html ? headingSectionSpans(text, htmlHeadings(html), heading[1]) : null;
   if (/^corrigendum\b/.test(pinpoint)) {
     const start = text.search(/ On page \d+, /);
     const end = text.search(/ ELI: /);
@@ -1438,7 +1451,7 @@ function tariffPinpointSpans(text: string, pinpoint: string): Span[] | null | un
   if (/^goods code \d{10}$|^measure \d+, conditions$/.test(pinpoint)) {
     return [[0, text.length]];
   }
-  const uk = /^commodity \d{10}(?:, measure (\d+))?$/.exec(pinpoint);
+  const uk = /^commodity \d{10}(?:, measure (-?\d+))?$/.exec(pinpoint);
   if (uk) {
     const id = uk[1];
     if (!id) return [[0, text.length]];

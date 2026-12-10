@@ -1,0 +1,40 @@
+{
+  "jurisdiction": "CA",
+  "label": "CA",
+  "appliesTo": { "country": "CA" },
+  "rules": [
+    {
+      "type": "regional_rate",
+      "id": "ca-hst",
+      "basis": "Excise Tax Act, ss 212, 212.1(2)(b) and (3) and Sch VIII",
+      "regionName": "province",
+      "decidesCategory": "provincial",
+      "buyerTypes": ["B2C"],
+      "regions": [
+        { "codes": ["ON"], "reducedRatePct": 13 },
+        { "codes": ["NS"], "reducedRatePct": 14 },
+        { "codes": ["NB", "NL", "PE"], "reducedRatePct": 15 }
+      ],
+      "standardOnly": {
+        "codes": ["AB", "NT", "NU", "YT"],
+        "note": "not a participating province listed in Schedule VIII to the Excise Tax Act, so no provincial part of the HST is charged on import."
+      },
+      "separateTax": {
+        "codes": ["BC", "MB", "QC", "SK"],
+        "note": "not a participating province listed in Schedule VIII to the Excise Tax Act, so no provincial part of the HST is charged on import. A provincial sales tax of this province, separate from the GST, may be collected on import; the quote does not compute it, nor whether the goods are exempt from it.",
+        "warning": "REGIONAL_TAX_NOT_EVALUATED"
+      },
+      "otherBuyers": "the provincial part of the HST is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act (Excise Tax Act, s 212.1(3)); the quote assumes a business buyer's goods are accounted for as commercial goods and charges the GST only. The importer may owe the provincial part on its own return.",
+      "trace": {
+        "step": "regional_rate",
+        "assumption": "The quote assumes the buyer is resident in the province of the delivery address and that goods sold to a consumer are not accounted for as commercial goods.",
+        "citation": "Excise Tax Act, RSC 1985, c E-15, ss 212, 212.1(2) and (3) and Sch VIII",
+        "sourceUrl": "https://laws-lois.justice.gc.ca/eng/acts/E-15/section-212.1.html"
+      },
+      "warnings": {
+        "regionMissing": "REGIONAL_RATE_REGION_MISSING",
+        "regionUnknown": "REGIONAL_RATE_REGION_UNKNOWN"
+      }
+    }
+  ]
+}

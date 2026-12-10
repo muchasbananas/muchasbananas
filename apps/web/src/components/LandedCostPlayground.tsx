@@ -54,6 +54,7 @@ interface QuoteApiResponse {
     dutyRatePct: number | null;
     dutyMethod: string;
     duty: MoneyOut;
+    dutyRange?: { min: MoneyOut; max: MoneyOut } | null;
     importTaxRatePct: number;
     importTax: MoneyOut;
     salesVat?: MoneyOut;
@@ -96,6 +97,16 @@ function fmt(m: MoneyOut): string {
     maximumFractionDigits: m.decimals,
   }).format(value);
 }
+
+/** Eyewear product attributes per HS option, so the quote can apply goods-specific VAT rates. */
+const EYEWEAR_ATTRS: Record<string, Record<string, unknown>> = {
+  "900490": { category: "rx_spectacles", isPrescription: true },
+  "900410": { category: "sunglasses", isPrescription: false },
+  "900150": { category: "rx_lenses", isPrescription: true },
+  "900311": { category: "frames_only" },
+};
+
+const EU_DESTINATIONS = new Set(["DE", "FR"]);
 
 const PRESETS = [
   {
@@ -153,6 +164,10 @@ export function LandedCostPlayground() {
   const [buyerType, setBuyerType] = useState("B2C");
   const [gbSellerVatRegistered, setGbSellerVatRegistered] = useState("unknown");
   const [buyerVatNumber, setBuyerVatNumber] = useState("");
+  const [originProof, setOriginProof] = useState("unknown");
+  const [region, setRegion] = useState("");
+  const [shippingToEntry, setShippingToEntry] = useState("");
+  const [carrierCharges, setCarrierCharges] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,10 +177,12 @@ export function LandedCostPlayground() {
   const zeroDec = currency === "JPY" || currency === "KRW";
   const mult = zeroDec ? 1 : 100;
 
+  const money = (value: string) => ({ amount: Math.round(Number(value) * mult), currency });
+  const eyewearAttrs = EYEWEAR_ATTRS[hs6];
+
   const requestPayload = {
-    asOf: "2026-12-05",
     origin: { country: origin, ...(origin === "CH" ? { originVatRate: 8.1 } : {}) },
-    destination: { country: destination, region: null },
+    destination: { country: destination, region: destination === "CA" && region ? region : null },
     incoterms,
     buyerType,
     currency,
@@ -178,9 +195,14 @@ export function LandedCostPlayground() {
     ...(Number(discount) > 0
       ? { discount: { amount: Math.round(Number(discount) * mult), currency } }
       : {}),
-    ...(Number(shipping) > 0
-      ? { shipping: { amount: Math.round(Number(shipping) * mult), currency } }
+    ...(Number(shipping) > 0 ? { shipping: money(shipping) } : {}),
+    ...(EU_DESTINATIONS.has(destination) && Number(shipping) > 0 && shippingToEntry.trim() !== ""
+      ? { shippingToEntry: money(shippingToEntry) }
       : {}),
+    ...(destination === "CH" && Number(carrierCharges) > 0
+      ? { carrierBrokerage: { contractual: money(carrierCharges) } }
+      : {}),
+    ...(originProof !== "unknown" ? { preferentialOriginProof: originProof === "yes" } : {}),
     items: [
       {
         id: "line_1",
@@ -189,6 +211,7 @@ export function LandedCostPlayground() {
         quantity: 1,
         unitPrice: { amount: Math.round(Number(unitPrice || 0) * mult), currency },
         taxMode,
+        ...(eyewearAttrs ? { vertical: "eyewear", verticalAttrs: eyewearAttrs } : {}),
       },
     ],
   };
@@ -385,6 +408,75 @@ export function LandedCostPlayground() {
           )}
 
           <div className="space-y-1.5">
+            <Label htmlFor="originProof">Proof of preferential origin</Label>
+            <Select value={originProof} onValueChange={setOriginProof}>
+              <SelectTrigger id="originProof">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unknown">Not stated</SelectItem>
+                <SelectItem value="yes">Travels with the goods</SelectItem>
+                <SelectItem value="no">None</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {destination === "CA" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="region">Province</Label>
+              <Select
+                value={region || "none"}
+                onValueChange={(v) => setRegion(v === "none" ? "" : v)}
+              >
+                <SelectTrigger id="region">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Not stated</SelectItem>
+                  <SelectItem value="AB">Alberta (AB)</SelectItem>
+                  <SelectItem value="BC">British Columbia (BC)</SelectItem>
+                  <SelectItem value="NB">New Brunswick (NB)</SelectItem>
+                  <SelectItem value="NL">Newfoundland and Labrador (NL)</SelectItem>
+                  <SelectItem value="NS">Nova Scotia (NS)</SelectItem>
+                  <SelectItem value="ON">Ontario (ON)</SelectItem>
+                  <SelectItem value="PE">Prince Edward Island (PE)</SelectItem>
+                  <SelectItem value="QC">Quebec (QC)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {EU_DESTINATIONS.has(destination) && (
+            <div className="space-y-1.5">
+              <Label htmlFor="shippingToEntry">Shipping to EU entry ({currency})</Label>
+              <Input
+                id="shippingToEntry"
+                type="number"
+                min="0"
+                step="any"
+                value={shippingToEntry}
+                placeholder="shippingToEntry"
+                onChange={(e) => setShippingToEntry(e.target.value)}
+              />
+            </div>
+          )}
+
+          {destination === "CH" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="carrierCharges">Carrier charges ({currency})</Label>
+              <Input
+                id="carrierCharges"
+                type="number"
+                min="0"
+                step="any"
+                value={carrierCharges}
+                placeholder="carrierBrokerage.contractual"
+                onChange={(e) => setCarrierCharges(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="space-y-1.5">
             <Label htmlFor="currency">Currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
               <SelectTrigger id="currency">
@@ -500,8 +592,9 @@ export function LandedCostPlayground() {
                   <AlertDescription>
                     <ul className="list-disc pl-4 space-y-1 text-xs mt-1">
                       {result.unknowns.map((u) => (
-                        <li key={u.code}>
-                          <span className="font-mono font-medium">{u.code}</span>: {u.message}
+                        <li key={`${u.code}-${u.message}`}>
+                          <span className="font-mono font-medium">{u.code}</span>
+                          {u.severity === "blocking" ? " (blocking)" : ""}: {u.message}
                         </li>
                       ))}
                     </ul>
@@ -516,6 +609,12 @@ export function LandedCostPlayground() {
                   <p className="text-[11px] text-muted-foreground font-mono">
                     {result.lines[0]?.dutyMethod}
                   </p>
+                  {result.lines[0]?.dutyRange && (
+                    <p className="text-[11px] text-muted-foreground font-mono">
+                      range {fmt(result.lines[0].dutyRange.min)} to{" "}
+                      {fmt(result.lines[0].dutyRange.max)}
+                    </p>
+                  )}
                 </div>
                 <div className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">VAT / GST</p>

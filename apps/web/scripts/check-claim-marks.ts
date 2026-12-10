@@ -715,6 +715,8 @@ export function claimMarkProblems(html: string, iso2: string, distDir?: string):
     const allowedChrome = new Set<string>([
       PAGE_LEGEND,
       "Query via API",
+      // The link to the country's goods-rate page, which carries its own evidence.
+      `${taxName} on imports of particular goods (eyewear), with sources`,
       ...doc.cards.map((c) => normalizeText(c.title)),
       ...doc.tables.map((t) => normalizeText(t.title)),
       ...doc.tables.flatMap((t) => t.columns.map((col) => normalizeText(col))),

@@ -1,6 +1,6 @@
 {
-  "rulesetVersion": "2026.12.09.4",
-  "knownAt": "2026-12-05T00:00:00Z",
+  "rulesetVersion": "2026.12.10",
+  "knownAt": "2026-12-10T00:00:00Z",
   "jurisdictions": ["EU", "GB", "US", "JP", "CA", "SG", "CH"],
   "verticals": ["eyewear"]
 }

@@ -144,7 +144,7 @@ Agents merge their own pull requests. No human review is required. CI runs only 
 
 1. Bring the branch up to date with the current main (rebase, or merge main into it) and resolve any conflicts. Merge main into a branch that other branches are built on, so their commits are not rewritten.
 2. Take version numbers that are free after main (checklist item 12) and run `bun run check:versions`.
-3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
+3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible. The site build runs `bun run check:api-snapshot`, which fails while the engine snapshot (`apps/web/src/reference/api-snapshot.json`, the warning catalogue, the evidence modules and the rule data exported beside it) is not from the live API's release. Fix it by exporting again from the engine (`bun scripts/export-public.ts <this checkout>`), never by editing the snapshot by hand.
 4. Go through the checklist above.
 5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and bring the next one up to date with main after each merge.
 6. After the merge, check that the deploy workflow on main passed. If it failed, fix it or revert the merge.

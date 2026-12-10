@@ -504,6 +504,24 @@
         "output": "unknowns",
         "severity": "warning",
         "audience": "merchant",
+        "when": "Tax is charged at the rate for the buyer's region and the destination has other reduced rates for imported goods.",
+        "message": "Lines {lines} were charged the {iso2} rate for the buyer's region ({ratePct}%). {iso2} also has reduced rates for imported goods that the quote does not evaluate: {reducedRates}. Check whether one applies to these goods.",
+        "basis": {
+          "kind": "law",
+          "claimPaths": [
+            "country.reducedRates[ratePct=*].ratePct",
+            "country.reducedRates[ratePct=*].scope",
+            "country.reducedRates[ratePct=*].appliesToImportGoods"
+          ]
+        },
+        "since": "0.4.0",
+        "key": "REDUCED_VAT_RATE_NOT_EVALUATED:regional",
+        "variant": "regional"
+      },
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
         "when": "The destination has reduced VAT rates for imported goods, and the quote date is earlier than the loaded ruleset snapshot.",
         "message": "Lines {lines} were charged {taxName} at the {iso2} standard rate ({standardRatePct}%). Historical reduced-rate scopes in force on {effectiveAt} are not modelled (this ruleset snapshot is from {readDate}); check official {iso2} reduced rates in force on {effectiveAt}.",
         "basis": {
@@ -1049,6 +1067,76 @@
     ]
   },
   {
+    "code": "INPUT_REQUIRED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "A line's duty depends on a quantity input the request does not give, and the duty is bounded without it.",
+        "message": "Line {line}: the {jurisdiction} duty on {codeText} depends on {fields}, which the request does not give. The duty is between {min} and {max} {currency} minor units; the quote charges the upper bound. Pass {fields} on the line for an exact duty.",
+        "basis": {
+          "kind": "engine",
+          "note": "Specific and compound duties are charged per quantity (mass, volume, units); GET /v1/customs/inputs lists the inputs a code needs."
+        },
+        "since": "0.3.0",
+        "key": "INPUT_REQUIRED:range",
+        "variant": "range"
+      },
+      {
+        "output": "unknowns",
+        "severity": "blocking",
+        "audience": "merchant",
+        "when": "A line's duty depends on a quantity input the request does not give, and the duty has no upper bound without it.",
+        "message": "Line {line}: the {jurisdiction} duty on {codeText} depends on {fields}, which the request does not give, so the duty is unknown. Pass {fields} on the line.",
+        "basis": {
+          "kind": "engine",
+          "note": "Specific and compound duties are charged per quantity (mass, volume, units); GET /v1/customs/inputs lists the inputs a code needs."
+        },
+        "since": "0.3.0",
+        "key": "INPUT_REQUIRED:unknown",
+        "variant": "unknown"
+      },
+      {
+        "output": "unknowns",
+        "severity": "blocking",
+        "audience": "merchant",
+        "when": "The duty differs between the national codes under the line's HS6, and the line gives only the HS6.",
+        "message": "Line {line}: {jurisdiction} measures under HS6 {hs6} are attached to national codes ({codes}), so the duty depends on the code. Pass nationalCode on the line.",
+        "basis": {
+          "kind": "engine",
+          "note": "Duties are set per national code (CN8/TARIC10, UK10, HTS10, ...); an HS6 alone does not identify them."
+        },
+        "since": "0.3.0",
+        "key": "INPUT_REQUIRED:national_code",
+        "variant": "national_code"
+      }
+    ]
+  },
+  {
+    "code": "DUTY_NOT_EVALUATED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "blocking",
+        "audience": "us",
+        "when": "A duty measure the engine cannot evaluate applies to the line: an unparsed duty text, a currency missing from the FX table, or preferences that cannot be compared without evaluating them.",
+        "message": "Line {line}: the {jurisdiction} duty on {codeText} is unknown. {reason}",
+        "basis": {
+          "kind": "engine",
+          "note": "The evaluator never approximates a duty it cannot represent exactly; it returns unknown."
+        },
+        "since": "0.3.0",
+        "key": "DUTY_NOT_EVALUATED",
+        "variant": null
+      }
+    ]
+  },
+  {
     "code": "CLASSIFICATION_UNCLEAR",
     "pattern": null,
     "outputs": ["unknowns"],
@@ -1107,6 +1195,146 @@
         },
         "since": "1.0.0-rc.10",
         "key": "PREFERENCE_NOT_CLAIMED",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "PREFERENCE_PROOF_UNKNOWN",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The origin qualifies for a preferential tariff rate, and the request does not set preferentialOriginProof.",
+        "message": "Origin {origin} qualifies for {program} at {ratePct}% on {codeText} only if a proof of origin is presented. The request does not say whether one travels with the goods (preferentialOriginProof is not set), and carriers clear without the preference when it is missing, so the quote charges the MFN rate {mfnRatePct}% and returns the range down to {ratePct}% (dutyRange). Set preferentialOriginProof to true only if the proof travels with the goods, for example the origin declaration on the commercial invoice.{proofNote}",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "PREFERENCE_PROOF_UNKNOWN",
+        "variant": null
+      },
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "A line charged a flat duty per item would keep its preferential rate if the request stated the proof of origin.",
+        "message": "Origin {origin} qualifies for {program} at {ratePct}% on {codeText} only if a proof of origin is presented. A line with that preference keeps its rate instead of the flat duty per item, but the request does not say whether the proof travels with the goods (preferentialOriginProof is not set), so the quote charges the flat duty. Set preferentialOriginProof to true only if the proof travels with the goods.{proofNote}",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "PREFERENCE_PROOF_UNKNOWN:flat_item_duty",
+        "variant": "flat_item_duty"
+      }
+    ]
+  },
+  {
+    "code": "REGIONAL_RATE_REGION_MISSING",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The destination's rate on import depends on the buyer's region, and the request has no destination.region.",
+        "message": "The {iso2} rate on import depends on the buyer's {regionName}: {options}. The request has no destination.region, so the quote charges the {standardRatePct}% {taxName} only. Pass the {regionName} code (ISO 3166-2, for example ON).",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "REGIONAL_RATE_REGION_MISSING",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "REGIONAL_RATE_REGION_UNKNOWN",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "destination.region is not a region the destination's regional rate rule knows.",
+        "message": "destination.region {region} is not an {iso2} {regionName} code the rule data knows ({known}), so the quote charges the {standardRatePct}% {taxName} only.",
+        "basis": {
+          "kind": "engine",
+          "note": "The rule data lists every region code it accepts."
+        },
+        "since": "0.4.0",
+        "key": "REGIONAL_RATE_REGION_UNKNOWN",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "REGIONAL_TAX_NOT_EVALUATED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "A separate regional tax that the quote does not compute may be due in the buyer's region.",
+        "message": "{regionName} {region}: {note}",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "REGIONAL_TAX_NOT_EVALUATED",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "CUSTOMS_VALUE_TRANSPORT_UNSTATED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The destination's customs value includes transport only up to the place of entry, and the request does not state that part of the shipping charge.",
+        "message": "The customs value includes transport costs only up to the place where the goods enter the customs territory; transport after entry is not part of it. The request does not state that part of the shipping charge (shippingToEntry), so the duty is charged on the whole shipping charge, an upper bound. The import VAT base includes transport to the destination either way.",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "CUSTOMS_VALUE_TRANSPORT_UNSTATED",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "IMPORT_VAT_RELATED_COSTS_UNSTATED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The destination's import VAT base includes costs related to the transport, and the request states no carrier charges.",
+        "message": "{lead} The request states no carrier charges (carrierBrokerage.contractual), such as the carrier's clearance fee, so the import VAT base leaves them out and the import VAT may be understated.",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.4.0",
+        "key": "IMPORT_VAT_RELATED_COSTS_UNSTATED",
         "variant": null
       }
     ]

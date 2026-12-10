@@ -240,6 +240,56 @@ function ie(text: string, pinpoint: string): Span[] | null {
 }
 
 // ---------------------------------------------------------------------------
+// Germany: gesetze-im-internet.de, a whole Act on one page. Each provision of the body starts
+// with "Nichtamtliches Inhaltsverzeichnis" (the table of contents at the top has no such marker).
+// "§ 12(2) Nr 1" → § 12, Absatz (2), Nummer 1; "Anlage 2" → Annex 2; "Anlage 2 Nr 52" → its entry 52.
+// ---------------------------------------------------------------------------
+const DE_PROVISION = "Nichtamtliches Inhaltsverzeichnis ";
+
+function de(text: string, pinpoint: string): Span[] | null {
+  const sec = /^§ (\d+[a-z]?)(?:\((\d+[a-z]?)\))?(?: Nr (\d+))?$/.exec(pinpoint);
+  if (sec?.[1]) {
+    const sections = between(
+      text,
+      all(text),
+      new RegExp(`${DE_PROVISION}§ ${sec[1]} `, "g"),
+      new RegExp(DE_PROVISION),
+    );
+    if (!sec[2]) return sections;
+    const subsections = within(
+      text,
+      sections,
+      new RegExp(` \\(${sec[2]}\\) `, "g"),
+      / \(\d+[a-z]?\) (?=[A-ZÄÖÜ])/,
+    );
+    if (!sec[3]) return subsections;
+    return within(
+      text,
+      subsections,
+      new RegExp(` ${sec[3]}\\. `, "g"),
+      / \d+[a-z]?\. (?=[a-zäöü(])/,
+    );
+  }
+  const entry = /^Anlage (\d+)(?: Nr (\d+))?$/.exec(pinpoint);
+  if (entry?.[1]) {
+    const annex = between(
+      text,
+      all(text),
+      new RegExp(`${DE_PROVISION}Anlage ${entry[1]} `, "g"),
+      new RegExp(DE_PROVISION),
+    );
+    if (!entry[2]) return annex;
+    return within(
+      text,
+      annex,
+      new RegExp(` ${entry[2]} (?=[A-ZÄÖÜ])`, "g"),
+      / \d{1,2} (?=[A-ZÄÖÜ„])/,
+    );
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Canada: Justice Laws (consolidated Acts and regulations), CBSA memoranda and canada.ca tables.
 // "s 212.1(2)" → section 212.1, subsection (2); "Sch VII s 7.01" → that section of Schedule VII;
 // "Sch VI Pt II s 9" → section 9 of Part II of Schedule VI; "Sch VIII item 1" → that numbered item;
@@ -324,6 +374,34 @@ function ca(text: string, pinpoint: string, html?: string): Span[] | null | unde
   }
   const n = sec ?? item;
   return n ? caProvision(text, spans, n, sub) : null;
+}
+
+// ---------------------------------------------------------------------------
+// Switzerland: Fedlex consolidated texts (the filestore HTML of a version). Each article is an
+// `<article id="art_N">` element. "Art. 54 Abs. 3 Bst. b" → Article 54, paragraph 3, letter b
+// (needs the page's HTML). A paragraph starts with its number before a capital letter; a letter
+// with "b. " and ends at the next letter or paragraph.
+// ---------------------------------------------------------------------------
+
+function chArticle(text: string, html: string, n: string): Span[] {
+  const m = new RegExp(`<article id="art_${esc(n)}">([\\s\\S]*?)</article>`).exec(html);
+  if (!m?.[0]) return [];
+  const visible = htmlToVisibleText(m[0]);
+  const at = text.indexOf(visible);
+  return at >= 0 ? [[at, at + visible.length]] : [];
+}
+
+function ch(text: string, pinpoint: string, html?: string): Span[] | null {
+  const m = /^Art\. (\d+[a-z]?)(?: Abs\. (\d+))?(?: Bst\. ([a-z]))?$/.exec(pinpoint);
+  if (!m?.[1] || html === undefined) return null;
+  let spans = chArticle(text, html, m[1]);
+  if (m[2]) {
+    spans = within(text, spans, new RegExp(`(?<= )${m[2]} (?=[A-ZÄÖÜ])`, "g"), / \d+ (?=[A-ZÄÖÜ])/);
+  }
+  if (m[3]) {
+    spans = within(text, spans, new RegExp(`(?<= )${m[3]}\\. `, "g"), / [a-z]\. (?=\S)/);
+  }
+  return spans.length > 0 ? spans : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -435,6 +513,7 @@ const NATIONAL: Record<
   string,
   (text: string, pinpoint: string, html?: string) => Span[] | null | undefined
 > = {
+  DE: de,
   SE: se,
   ES: es,
   LT: lt,
@@ -442,6 +521,7 @@ const NATIONAL: Record<
   GB: gb,
   IE: ie,
   CA: ca,
+  CH: ch,
 };
 
 /**

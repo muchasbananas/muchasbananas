@@ -1,0 +1,52 @@
+{
+  "jurisdiction": "CH",
+  "claims": {
+    "CH.importVat.relatedCosts": {
+      "label": "The Swiss import VAT base includes, if not already included, the costs of transport or dispatch and all services related to it up to the place of destination in Switzerland.",
+      "display": "Import VAT base: includes the costs of transport or dispatch and all services related to it up to the place of destination in Switzerland",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "calculation.rules[id=ch-import-vat-related-costs].includes",
+          "equals": "transport_and_related_services_to_destination"
+        }
+      ],
+      "mustQuote": [
+        ["In die Bemessungsgrundlage sind einzubeziehen"],
+        [
+          "die Kosten für das Befördern oder Versenden und alle damit zusammenhängenden Leistungen bis zum Bestimmungsort im Inland"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ch-mwstg",
+          "pinpoint": "Art. 54 Abs. 3",
+          "quote": "In die Bemessungsgrundlage sind einzubeziehen, soweit nicht bereits darin enthalten:",
+          "emphasis": ["In die Bemessungsgrundlage sind einzubeziehen"],
+          "translation": "The following shall be included in the taxable amount, if not already included in it:"
+        },
+        {
+          "sourceId": "ch-mwstg",
+          "pinpoint": "Art. 54 Abs. 3 Bst. b",
+          "quote": "die Kosten für das Befördern oder Versenden und alle damit zusammenhängenden Leistungen bis zum Bestimmungsort im Inland, an den die Gegenstände zum Zeitpunkt der Entstehung der Einfuhrsteuerschuld nach Artikel 56 zu befördern sind;",
+          "emphasis": [
+            "die Kosten für das Befördern oder Versenden und alle damit zusammenhängenden Leistungen bis zum Bestimmungsort im Inland"
+          ],
+          "translation": "the costs of transport or dispatch and all services related to it up to the place of destination in Switzerland to which the goods are to be transported at the time the import tax debt arises under Article 56;"
+        }
+      ]
+    },
+    "CH.importVat.carrierCharges": {
+      "label": "Which request amount the quote API adds to the Swiss import VAT base as services related to the transport.",
+      "display": "The quote API adds the carrier charges the merchant states as carrierBrokerage.contractual (for example a clearance fee) to the import VAT base",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "calculation.rules[id=ch-import-vat-related-costs].requestAmount",
+          "equals": "carrierBrokerage.contractual"
+        }
+      ],
+      "policyNote": "Muchas Bananas reading, not a statement of law: the quote treats the carrier charges the merchant states as services related to the transport up to the destination. Which charges the Federal Office for Customs and Border Security counts as such is not evidenced here."
+    }
+  }
+}

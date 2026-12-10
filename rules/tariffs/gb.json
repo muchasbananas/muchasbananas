@@ -54,6 +54,10 @@
         {
           "code": "9001404900",
           "description": "Spectacle lenses of glass for the correction of vision, both sides finished, other than single focal"
+        },
+        {
+          "code": "9001408000",
+          "description": "Spectacle lenses of glass for the correction of vision, not finished on both sides"
         }
       ],
       "mfnRatePct": 2.0,
@@ -88,6 +92,10 @@
         {
           "code": "9001504990",
           "description": "Spectacle lenses of other materials for the correction of vision, both sides finished, other than single focal, other"
+        },
+        {
+          "code": "9001508090",
+          "description": "Spectacle lenses of other materials for the correction of vision, not finished on both sides, other"
         }
       ],
       "mfnRatePct": 2.0,

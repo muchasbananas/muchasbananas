@@ -4,6 +4,9 @@
  * (enforced in test/grounding.test.ts), so the API and the country page cite the same proof.
  */
 
+import chCalculationClaims from "../../../../rules/evidence/calculation/CH.json" with {
+  type: "json",
+};
 import capturesJson from "../../../../rules/evidence/captures.json" with { type: "json" };
 import atClaims from "../../../../rules/evidence/claims/AT.json" with { type: "json" };
 import caClaims from "../../../../rules/evidence/claims/CA.json" with { type: "json" };
@@ -23,6 +26,8 @@ import usTariffClaims from "../../../../rules/evidence/tariffs/US.json" with { t
 import overlayJson from "../../../../rules/overlays/vat-and-deminimis.json" with { type: "json" };
 import {
   archivePath,
+  type CalculationEvidence,
+  CalculationEvidenceSchema,
   CapturesManifestSchema,
   type CountryEvidence,
   CountryEvidenceSchema,
@@ -56,6 +61,49 @@ export const TARIFF_EVIDENCE: Record<string, TariffEvidence> = Object.fromEntrie
     return [doc.jurisdiction, doc];
   }),
 );
+
+/** Every file in rules/evidence/calculation must be listed here (checked in test/evidence.test.ts). */
+export const CALCULATION_EVIDENCE: Record<string, CalculationEvidence> = Object.fromEntries(
+  [chCalculationClaims].map((json) => {
+    const doc = CalculationEvidenceSchema.parse(json);
+    return [doc.jurisdiction, doc];
+  }),
+);
+
+/** The calculation-rules page of one jurisdiction; its claims are anchored `#claim-<id>`. */
+export function calculationPageUrl(jurisdiction: string): string {
+  return `${SITE}/customs/calculation/${jurisdiction.toLowerCase()}`;
+}
+
+/**
+ * The calculation claims that bind `paths` (paths in `{ calculation }`), linked on the
+ * jurisdiction's calculation-rules page. `complete` as in tariffClaimLinks.
+ */
+export function calculationClaimLinks(
+  jurisdiction: string,
+  paths: readonly string[],
+): { claims: ClaimLink[]; complete: boolean } {
+  const doc = CALCULATION_EVIDENCE[jurisdiction];
+  if (!doc) return { claims: [], complete: false };
+  const claims: ClaimLink[] = [];
+  let complete = true;
+  for (const path of paths) {
+    const bound = Object.entries(doc.claims).filter(([, c]) =>
+      c.binds.some((b) => b.path === path),
+    );
+    if (bound.length === 0) complete = false;
+    for (const [id, claim] of bound) {
+      if (claim.kind !== "fact") complete = false;
+      if (claims.some((c) => c.id === id)) continue;
+      claims.push({
+        id,
+        kind: claim.kind,
+        url: `${calculationPageUrl(jurisdiction)}#claim-${encodeURIComponent(id)}`,
+      });
+    }
+  }
+  return { claims, complete: complete && claims.length > 0 };
+}
 
 const sources = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
@@ -119,6 +167,36 @@ export function tariffClaimLinks(
 
 export function countryPageUrl(iso2: string): string {
   return `${SITE}/customs/countries/${iso2.toLowerCase()}`;
+}
+
+/**
+ * The claims of an evidenced country page that bind `paths` (paths in `{ country }`), linked on
+ * that page. `complete` is true when every path is bound and every claim found is a fact.
+ */
+export function countryClaimLinks(
+  iso2: string,
+  paths: readonly string[],
+): { claims: ClaimLink[]; complete: boolean } {
+  const doc = COUNTRY_EVIDENCE[iso2.toUpperCase()];
+  if (!doc) return { claims: [], complete: false };
+  const claims: ClaimLink[] = [];
+  let complete = true;
+  for (const path of paths) {
+    const bound = Object.entries(doc.claims).filter(([, c]) =>
+      c.binds.some((b) => b.path === path),
+    );
+    if (bound.length === 0) complete = false;
+    for (const [id, claim] of bound) {
+      if (claim.kind !== "fact") complete = false;
+      if (claims.some((c) => c.id === id)) continue;
+      claims.push({
+        id,
+        kind: claim.kind,
+        url: `${countryPageUrl(doc.country)}#claim-${encodeURIComponent(id)}`,
+      });
+    }
+  }
+  return { claims, complete: complete && claims.length > 0 };
 }
 
 /** Every file in rules/evidence/guides must be listed here (checked in test/evidence.test.ts). */
@@ -202,6 +280,12 @@ export function countryEvidenceResponse(iso2: string) {
 }
 
 /**
+ * How the destination tax summary names a quote with no import (same country, or within a tariff
+ * jurisdiction that is an internal market). Such a summary does not rest on the import VAT base.
+ */
+export const DOMESTIC_SUMMARY = "domestic/intra-EU";
+
+/**
  * Which data each engine output relies on, by trace step or blocker code. The claims that bind
  * those paths are the proof for that output; anything not listed links to the country page.
  */
@@ -275,7 +359,7 @@ export function claimsForOutput(
   const seen = new Set<string>();
   const links: ClaimLink[] = [];
   const isDomesticSummary =
-    stepOrCode === "destination_tax_summary" && Boolean(description?.includes("domestic/intra-EU"));
+    stepOrCode === "destination_tax_summary" && Boolean(description?.includes(DOMESTIC_SUMMARY));
   for (const path of outputPaths(stepOrCode, description) ?? []) {
     for (const [id, claim] of Object.entries(doc.claims)) {
       if (seen.has(id)) continue;
@@ -353,7 +437,7 @@ export function linkOutputToClaims<T extends Linkable>(item: T): T & { claims?: 
     item.description?.includes("VAT on the sale") ||
     item.description?.includes("reverse-charged") ||
     item.description?.includes("no import VAT") ||
-    item.description?.includes("domestic/intra-EU");
+    item.description?.includes(DOMESTIC_SUMMARY);
   if (
     claims.every((c) => c.kind === "fact") &&
     unclaimedOutputPaths(iso2, key, item.description).length === 0 &&

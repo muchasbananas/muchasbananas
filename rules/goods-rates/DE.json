@@ -1,0 +1,364 @@
+{
+  "country": "DE",
+  "rules": [
+    {
+      "id": "DE.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 19,
+      "claims": ["DE.eyewear.spectacles.goods", "DE.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "DE.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 19,
+      "claims": ["DE.eyewear.sunglasses.goods", "DE.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "DE.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 19,
+      "claims": ["DE.eyewear.optical.goods", "DE.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "DE.eyewear.spectacles.goods",
+          "DE.eyewear.spectacles.rate",
+          "DE.eyewear.spectacles.quote",
+          "DE.eyewear.spectacles.match"
+        ],
+        [
+          "DE.eyewear.sunglasses.goods",
+          "DE.eyewear.sunglasses.rate",
+          "DE.eyewear.sunglasses.quote",
+          "DE.eyewear.sunglasses.match"
+        ],
+        [
+          "DE.eyewear.optical.goods",
+          "DE.eyewear.optical.rate",
+          "DE.eyewear.optical.quote",
+          "DE.eyewear.optical.match"
+        ]
+      ],
+      "notes": ["DE.goods.scope"]
+    }
+  ],
+  "claims": {
+    "DE.eyewear.spectacles.goods": {
+      "label": "In Germany, the reduced rate on import applies only to the goods listed in Annex 2 of the VAT Act. Corrective spectacles are not listed there, so the standard rate applies.",
+      "display": "Corrective spectacles: standard rate; not among the goods listed in Annex 2 for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["in Anlage 2 bezeichneten Gegenstände"],
+        ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"]
+      ],
+      "absences": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "from": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "to": "Nichtamtliches Inhaltsverzeichnis Anlage 3",
+          "values": ["9001", "9003", "9004", "Brille"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(2) Nr 1",
+          "quote": "die Lieferungen, die Einfuhr und der innergemeinschaftliche Erwerb der in Anlage 2 bezeichneten Gegenstände;",
+          "emphasis": ["der in Anlage 2 bezeichneten Gegenstände"],
+          "translation": "the supplies, the import and the intra-Community acquisition of the goods listed in Annex 2;"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "quote": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "emphasis": ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the reduced tax rate (source: BGBl. I 2006"
+        }
+      ]
+    },
+    "DE.eyewear.spectacles.rate": {
+      "label": "Germany charges VAT at 19% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "19%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.spectacles].ratePct",
+          "equals": 19
+        }
+      ],
+      "mustQuote": [["19 Prozent"], ["die Einfuhr von Gegenständen im Inland"]],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 1(1) Nr 4",
+          "quote": "die Einfuhr von Gegenständen im Inland oder in den österreichischen Gebieten Jungholz und Mittelberg (Einfuhrumsatzsteuer);",
+          "emphasis": ["die Einfuhr von Gegenständen im Inland"],
+          "translation": "the import of goods into the country or into the Austrian areas of Jungholz and Mittelberg (import VAT);"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "emphasis": ["19 Prozent"],
+          "translation": "The tax on every taxable turnover is 19 per cent of the taxable amount"
+        }
+      ]
+    },
+    "DE.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DE.eyewear.spectacles.match": {
+      "label": "Which quote lines rule DE.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DE.eyewear.sunglasses.goods": {
+      "label": "In Germany, the reduced rate on import applies only to the goods listed in Annex 2 of the VAT Act. Sunglasses are not listed there, so the standard rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed in Annex 2 for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["in Anlage 2 bezeichneten Gegenstände"],
+        ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"]
+      ],
+      "absences": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "from": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "to": "Nichtamtliches Inhaltsverzeichnis Anlage 3",
+          "values": ["9001", "9003", "9004", "Brille"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(2) Nr 1",
+          "quote": "die Lieferungen, die Einfuhr und der innergemeinschaftliche Erwerb der in Anlage 2 bezeichneten Gegenstände;",
+          "emphasis": ["der in Anlage 2 bezeichneten Gegenstände"],
+          "translation": "the supplies, the import and the intra-Community acquisition of the goods listed in Annex 2;"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "quote": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "emphasis": ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the reduced tax rate (source: BGBl. I 2006"
+        }
+      ]
+    },
+    "DE.eyewear.sunglasses.rate": {
+      "label": "Germany charges VAT at 19% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "19%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.sunglasses].ratePct",
+          "equals": 19
+        }
+      ],
+      "mustQuote": [["19 Prozent"], ["die Einfuhr von Gegenständen im Inland"]],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 1(1) Nr 4",
+          "quote": "die Einfuhr von Gegenständen im Inland oder in den österreichischen Gebieten Jungholz und Mittelberg (Einfuhrumsatzsteuer);",
+          "emphasis": ["die Einfuhr von Gegenständen im Inland"],
+          "translation": "the import of goods into the country or into the Austrian areas of Jungholz and Mittelberg (import VAT);"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "emphasis": ["19 Prozent"],
+          "translation": "The tax on every taxable turnover is 19 per cent of the taxable amount"
+        }
+      ]
+    },
+    "DE.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DE.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule DE.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DE.eyewear.optical.goods": {
+      "label": "In Germany, the reduced rate on import applies only to the goods listed in Annex 2 of the VAT Act. Spectacle frames and spectacle lenses are not listed there, so the standard rate applies.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods listed in Annex 2 for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["in Anlage 2 bezeichneten Gegenstände"],
+        ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"]
+      ],
+      "absences": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "from": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "to": "Nichtamtliches Inhaltsverzeichnis Anlage 3",
+          "values": ["9001", "9003", "9004", "Brille"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(2) Nr 1",
+          "quote": "die Lieferungen, die Einfuhr und der innergemeinschaftliche Erwerb der in Anlage 2 bezeichneten Gegenstände;",
+          "emphasis": ["der in Anlage 2 bezeichneten Gegenstände"],
+          "translation": "the supplies, the import and the intra-Community acquisition of the goods listed in Annex 2;"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "quote": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "emphasis": ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the reduced tax rate (source: BGBl. I 2006"
+        }
+      ]
+    },
+    "DE.eyewear.optical.rate": {
+      "label": "Germany charges VAT at 19% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "19%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.optical].ratePct",
+          "equals": 19
+        }
+      ],
+      "mustQuote": [["19 Prozent"], ["die Einfuhr von Gegenständen im Inland"]],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 1(1) Nr 4",
+          "quote": "die Einfuhr von Gegenständen im Inland oder in den österreichischen Gebieten Jungholz und Mittelberg (Einfuhrumsatzsteuer);",
+          "emphasis": ["die Einfuhr von Gegenständen im Inland"],
+          "translation": "the import of goods into the country or into the Austrian areas of Jungholz and Mittelberg (import VAT);"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "emphasis": ["19 Prozent"],
+          "translation": "The tax on every taxable turnover is 19 per cent of the taxable amount"
+        }
+      ]
+    },
+    "DE.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DE.eyewear.optical.match": {
+      "label": "Which quote lines rule DE.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DE.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}
