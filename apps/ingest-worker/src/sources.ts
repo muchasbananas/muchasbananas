@@ -11,9 +11,10 @@ export interface IngestSource {
   id: string;
   /**
    * How a run works: "archive" fetches `url` and archives it (phase 0); "eu.taric" runs the TARIC
-   * ingest (eu/taric-run.ts), which archives, parses and loads into D1.
+   * ingest (eu/taric-run.ts), which archives, parses and loads into D1; "us.hts" archives `url`
+   * and loads the export into D1 (us/hts-run.ts).
    */
-  run?: "archive" | "eu.taric";
+  run?: "archive" | "eu.taric" | "us.hts";
   jurisdiction: "EU" | "GB" | "US" | "JP" | "CA" | "SG" | "CH";
   cron: string;
   url: string;
@@ -34,6 +35,7 @@ export const SOURCES: IngestSource[] = [
   },
   {
     id: "us.hts.exportList",
+    run: "us.hts",
     jurisdiction: "US",
     cron: "0 7 * * *",
     url: "https://hts.usitc.gov/reststop/exportList?from=0101&to=9999&format=JSON&styles=false",

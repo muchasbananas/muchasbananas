@@ -5,14 +5,20 @@
  */
 import {
   type ArchiveStore,
-  extractXlsxRows,
+  extractMany,
   sha256Hex,
 } from "../../../api/src/customs/duty/archive.js";
 import type { Locator } from "../../../api/src/customs/duty/model.js";
 import type { TaricGeoMember, TaricGoodsCode, TaricMeasure } from "./taric.js";
 
 export const TARIC_SOURCE = "eu.taric";
-const JUR = "EU";
+
+/** Which rows a load replaces: one source's rows in one jurisdiction. */
+export interface SourceScope {
+  jurisdiction: "EU" | "GB" | "US" | "CA" | "JP" | "CH" | "SG";
+  sourceId: string;
+}
+export const TARIC_SCOPE: SourceScope = { jurisdiction: "EU", sourceId: TARIC_SOURCE };
 /** Statements per D1 batch call. */
 const CHUNK = 200;
 
@@ -22,9 +28,15 @@ async function batched(db: D1Database, statements: D1PreparedStatement[]) {
   }
 }
 
-const hs6Of = (code: string) => code.slice(0, 6);
+const hs6Of = (code: string) => code.slice(0, 6).padEnd(6, "0");
 
-function measureStatements(db: D1Database, m: TaricMeasure, sourceUrl: string, ord: number) {
+function measureStatements(
+  db: D1Database,
+  m: TaricMeasure,
+  sourceUrl: string,
+  ord: number,
+  scope: SourceScope,
+) {
   return [
     db
       .prepare(
@@ -35,8 +47,8 @@ function measureStatements(db: D1Database, m: TaricMeasure, sourceUrl: string, o
       )
       .bind(
         m.id,
-        JUR,
-        TARIC_SOURCE,
+        scope.jurisdiction,
+        scope.sourceId,
         m.nativeKey,
         m.nativeType,
         hs6Of(m.goodsCode),
@@ -77,7 +89,7 @@ const deleteMeasure = (db: D1Database, id: string) => [
   db.prepare("DELETE FROM measures WHERE id = ?").bind(id),
 ];
 
-/** Replaces every TARIC row (measures, goods codes, group memberships) with a monthly load. */
+/** Replaces every row of a source (measures, goods codes, group memberships) with a full load. */
 export async function replaceMonthly(
   db: D1Database,
   load: {
@@ -86,26 +98,27 @@ export async function replaceMonthly(
     geo: TaricGeoMember[];
     sourceUrl: string;
   },
+  scope: SourceScope = TARIC_SCOPE,
 ) {
   await db.batch([
     db
       .prepare(
         `DELETE FROM provenance WHERE measure_id IN (SELECT id FROM measures WHERE jurisdiction = ? AND source_id = ?)`,
       )
-      .bind(JUR, TARIC_SOURCE),
+      .bind(scope.jurisdiction, scope.sourceId),
     db
       .prepare("DELETE FROM measures WHERE jurisdiction = ? AND source_id = ?")
-      .bind(JUR, TARIC_SOURCE),
+      .bind(scope.jurisdiction, scope.sourceId),
     db
       .prepare("DELETE FROM goods_codes WHERE jurisdiction = ? AND source_id = ?")
-      .bind(JUR, TARIC_SOURCE),
+      .bind(scope.jurisdiction, scope.sourceId),
     db
       .prepare("DELETE FROM geo_groups WHERE jurisdiction = ? AND source_id = ?")
-      .bind(JUR, TARIC_SOURCE),
+      .bind(scope.jurisdiction, scope.sourceId),
   ]);
   const statements: D1PreparedStatement[] = [];
   load.measures.forEach((m, i) => {
-    statements.push(...measureStatements(db, m, load.sourceUrl, i));
+    statements.push(...measureStatements(db, m, load.sourceUrl, i, scope));
   });
   load.goods
     .filter((g) => g.suffix === "80")
@@ -118,8 +131,8 @@ export async function replaceMonthly(
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
-            JUR,
-            TARIC_SOURCE,
+            scope.jurisdiction,
+            scope.sourceId,
             g.code,
             g.validFrom,
             g.validTo,
@@ -142,12 +155,12 @@ export async function replaceMonthly(
             artifact, locator, extracted_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
-          JUR,
+          scope.jurisdiction,
           g.groupId,
           g.member,
           g.validFrom,
           g.validTo,
-          TARIC_SOURCE,
+          scope.sourceId,
           g.provenance.artifact,
           JSON.stringify(g.provenance.locator),
           g.provenance.extractedText,
@@ -166,6 +179,7 @@ export async function applyDelta(
   db: D1Database,
   ops: { op: "INSERT" | "UPDATE" | "DELETE"; measure: TaricMeasure }[],
   sourceUrl: string,
+  scope: SourceScope = TARIC_SCOPE,
 ): Promise<{ inserted: number; updated: number; deleted: number }> {
   const counts = { inserted: 0, updated: 0, deleted: 0 };
   const statements: D1PreparedStatement[] = [];
@@ -173,7 +187,7 @@ export async function applyDelta(
     (
       await db
         .prepare("SELECT MAX(ord) AS o FROM measures WHERE jurisdiction = ? AND source_id = ?")
-        .bind(JUR, TARIC_SOURCE)
+        .bind(scope.jurisdiction, scope.sourceId)
         .first<{ o: number | null }>()
     )?.o ?? 0;
   let ord = maxOrd + 1;
@@ -188,15 +202,15 @@ export async function applyDelta(
       continue;
     }
     const keep = existing ? (JSON.parse(existing.geo_exclude) as string[]) : [];
-    statements.push(...measureStatements(db, { ...measure, geoExclude: keep }, sourceUrl, ord++));
+    statements.push(
+      ...measureStatements(db, { ...measure, geoExclude: keep }, sourceUrl, ord++, scope),
+    );
     if (existing) counts.updated++;
     else counts.inserted++;
   }
   await batched(db, statements);
   return counts;
 }
-
-type XlsxLocator = Extract<Locator, { kind: "xlsx" }>;
 
 /**
  * Verifies the unverified provenance of TARIC rows read from `artifact`: re-reads the archived
@@ -239,8 +253,8 @@ export async function verifyArtifactRows(
       .bind(artifact)
       .all<{ rid: number; locator: string; extracted_text: string }>();
     if (results.length === 0) continue;
-    const locators = results.map((r) => JSON.parse(r.locator) as XlsxLocator);
-    const texts = extractXlsxRows(bytes, locators);
+    const locators = results.map((r) => JSON.parse(r.locator) as Locator);
+    const texts = extractMany(bytes, locators);
     const updates: D1PreparedStatement[] = [];
     results.forEach((r, i) => {
       if (texts[i] === r.extracted_text) {

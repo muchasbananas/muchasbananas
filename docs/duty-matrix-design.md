@@ -576,6 +576,12 @@ Duty texts are parsed by `taric-duty.ts`: ad valorem, specific per kg, 100 kg, t
 
 The loaded rows are not yet served by the quote API (phase 1 step 4).
 
+### 8.2 US HTS ingest and GB
+
+**US.** The daily 07:00 UTC run archives the USITC export (`us.hts.exportList`, private bucket: the US licence is unconfirmed, §7.4) and, when the archived bytes changed since the last load, loads it into D1 as source `us.hts` (`apps/ingest-worker/src/us/`): for chapters 61, 85 and 90, every coded line becomes a goods code (10-digit lines declarable), and each rate column a measure on that line: `general` as `mfn` (erga omnes), `other` as `non_mfn_base` for the group `US:GN3b` (General Note 3(b); its membership is not loaded yet), and each "rate (programs)" group of `special` as a `preferential` measure for the program indicators (`US:SPI:<code>`, not yet resolved to countries). Each measure's quote is the rate cell, located by JSON pointer and verified against the archive. Rates parsed: ad valorem, Free, ¢ or $ per kg, t, liter, each, dozen or pair, and sums; the rest stays `unparsed`. The export names neither a revision nor dates, so a loaded measure is valid from the day its artifact was retrieved. Chapter 99 stays in the hand-verified overlay; AD/CVD is not in the HTS (§1.4).
+
+**GB.** Not ingested yet: the UK Trade Tariff OAuth client is a secret of `muchasbananas-api` only (§7.6).
+
 The UK Trade Tariff OAuth secrets stay on `muchasbananas-api` until the owner sets them on `muchasbananas-ingest` (§7.6): Worker secrets cannot be read back, and a Secrets Store binding would need the values to be entered again as well.
 
 ## Appendix A. Probe log (2026-12-05)
