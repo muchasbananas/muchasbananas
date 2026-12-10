@@ -1,0 +1,638 @@
+{
+  "country": "NL",
+  "rules": [
+    {
+      "id": "NL.eyewear.spectacles",
+      "goods": "telescope and prism magnifier spectacles, and magnifier systems mounted on or in spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted",
+      "claims": ["NL.eyewear.spectacles.goods", "NL.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NL.eyewear.sunglasses",
+      "goods": "filter glasses intended for a selective absorption of short-wavelength light of more than 400 nm",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted",
+      "claims": ["NL.eyewear.sunglasses.goods", "NL.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NL.eyewear.lenses",
+      "goods": "magnifying and loupe glasses to be fitted in spectacle frames or lenses, and filter lenses and filter glasses",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted",
+      "claims": ["NL.eyewear.lenses.goods", "NL.eyewear.lenses.rate"],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NL.eyewear.contact-lenses",
+      "goods": "filter lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted",
+      "claims": ["NL.eyewear.contact-lenses.goods", "NL.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NL.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 21,
+      "claims": ["NL.eyewear.frames.goods", "NL.eyewear.frames.rate"],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "NL.eyewear.spectacles.goods",
+          "NL.eyewear.spectacles.rate",
+          "NL.eyewear.spectacles.quote",
+          "NL.eyewear.spectacles.match"
+        ],
+        [
+          "NL.eyewear.sunglasses.goods",
+          "NL.eyewear.sunglasses.rate",
+          "NL.eyewear.sunglasses.quote",
+          "NL.eyewear.sunglasses.match"
+        ],
+        [
+          "NL.eyewear.lenses.goods",
+          "NL.eyewear.lenses.rate",
+          "NL.eyewear.lenses.quote",
+          "NL.eyewear.lenses.match"
+        ],
+        [
+          "NL.eyewear.contact-lenses.goods",
+          "NL.eyewear.contact-lenses.rate",
+          "NL.eyewear.contact-lenses.quote",
+          "NL.eyewear.contact-lenses.match"
+        ],
+        [
+          "NL.eyewear.frames.goods",
+          "NL.eyewear.frames.rate",
+          "NL.eyewear.frames.quote",
+          "NL.eyewear.frames.match"
+        ]
+      ],
+      "notes": ["NL.goods.scope"]
+    }
+  ],
+  "claims": {
+    "NL.eyewear.spectacles.goods": {
+      "label": "In the Netherlands, the only spectacles at the reduced rate are the special visual aids for the partially sighted: telescope and prism magnifier spectacles and magnifier systems mounted on or in spectacles. The reduced rate covers only the special visual aids for the partially sighted that the implementing order designates under Table I item 31, and only if usually prescribed by a doctor or an optometrist and individually fitted.",
+      "display": "Telescope and prism magnifier spectacles, and magnifier systems mounted on or in spectacles, for the exclusive and personal use of blind and partially sighted persons, if usually prescribed by a doctor or an optometrist and individually fitted",
+      "kind": "fact",
+      "mustQuote": [
+        ["telescoop- en prismaloepbrillen"],
+        ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+        ["worden aangewezen"],
+        ["voorgeschreven en individueel worden aangemeten"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I, onderdeel a, post 31",
+          "quote": "andere bij ministeriële regeling aan te wijzen hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden;",
+          "emphasis": ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+          "translation": "other aids, to be designated by ministerial regulation, that are specially designed or intended for the exclusive and personal use of blind and partially sighted persons;"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34",
+          "quote": "Als hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden als bedoeld in de bij de wet behorende tabel I, onderdeel a, post 31, worden aangewezen:",
+          "emphasis": ["worden aangewezen"],
+          "translation": "The following are designated as aids specially designed or intended for the exclusive and personal use of blind and partially sighted persons within the meaning of Table I, part a, item 31, annexed to the Act:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "f. de volgende bijzondere gezichtshulpmiddelen voor slechtzienden, mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten:",
+          "emphasis": [
+            "mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten"
+          ],
+          "translation": "(f) the following special visual aids for the partially sighted, provided that they are usually prescribed by a doctor or an optometrist and individually fitted:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "op of in een bril gemonteerde kijkerloepsystemen; telescoop- en prismaloepbrillen, de daarbij behorende opsteeklenzen daaronder begrepen;",
+          "emphasis": [
+            "telescoop- en prismaloepbrillen",
+            "op of in een bril gemonteerde kijkerloepsystemen"
+          ],
+          "translation": "telescopic magnifier systems mounted on or in spectacles; telescope and prism magnifier spectacles, including the clip-on lenses that go with them;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.spectacles].goods",
+          "equals": "telescope and prism magnifier spectacles, and magnifier systems mounted on or in spectacles"
+        },
+        {
+          "path": "rules[id=NL.eyewear.spectacles].condition",
+          "equals": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted"
+        }
+      ]
+    },
+    "NL.eyewear.spectacles.rate": {
+      "label": "The Netherlands charges VAT at 9% on imports of the goods in Table I, part a.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.spectacles].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 percent"], ["invoer van goederen"]],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(2)(a)",
+          "quote": "a. 9 percent voor de invoer van goederen, genoemd in de bij deze wet behorende tabel I , onderdeel a ;",
+          "emphasis": ["9 percent voor de invoer van goederen"],
+          "translation": "(a) 9 per cent for the import of goods listed in Table I, part a, annexed to this Act;"
+        }
+      ]
+    },
+    "NL.eyewear.spectacles.quote": {
+      "label": "How the quote API treats telescope and prism magnifier spectacles, and magnifier systems mounted on or in spectacles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "NL.eyewear.spectacles.match": {
+      "label": "Which quote lines rule NL.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NL.eyewear.sunglasses.goods": {
+      "label": "In the Netherlands, tinted spectacles are at the reduced rate only as special visual aids for the partially sighted: filter glasses intended for a selective absorption of short-wavelength light of more than 400 nm. The reduced rate covers only the special visual aids for the partially sighted that the implementing order designates under Table I item 31, and only if usually prescribed by a doctor or an optometrist and individually fitted.",
+      "display": "Filter glasses intended for a selective absorption of short-wavelength light of more than 400 nm, for the exclusive and personal use of blind and partially sighted persons, if usually prescribed by a doctor or an optometrist and individually fitted",
+      "kind": "fact",
+      "mustQuote": [
+        ["filterglazen"],
+        ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+        ["worden aangewezen"],
+        ["voorgeschreven en individueel worden aangemeten"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I, onderdeel a, post 31",
+          "quote": "andere bij ministeriële regeling aan te wijzen hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden;",
+          "emphasis": ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+          "translation": "other aids, to be designated by ministerial regulation, that are specially designed or intended for the exclusive and personal use of blind and partially sighted persons;"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34",
+          "quote": "Als hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden als bedoeld in de bij de wet behorende tabel I, onderdeel a, post 31, worden aangewezen:",
+          "emphasis": ["worden aangewezen"],
+          "translation": "The following are designated as aids specially designed or intended for the exclusive and personal use of blind and partially sighted persons within the meaning of Table I, part a, item 31, annexed to the Act:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "f. de volgende bijzondere gezichtshulpmiddelen voor slechtzienden, mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten:",
+          "emphasis": [
+            "mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten"
+          ],
+          "translation": "(f) the following special visual aids for the partially sighted, provided that they are usually prescribed by a doctor or an optometrist and individually fitted:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "filterlenzen en -toepassingen en filterglazen bestemd voor een selectieve absorptie van meer dan 400 nm. van het licht met korte golflengte;",
+          "emphasis": [
+            "filterglazen bestemd voor een selectieve absorptie van meer dan 400 nm. van het licht met korte golflengte"
+          ],
+          "translation": "filter lenses and applications and filter glasses intended for a selective absorption of more than 400 nm. of short-wavelength light;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.sunglasses].goods",
+          "equals": "filter glasses intended for a selective absorption of short-wavelength light of more than 400 nm"
+        },
+        {
+          "path": "rules[id=NL.eyewear.sunglasses].condition",
+          "equals": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted"
+        }
+      ]
+    },
+    "NL.eyewear.sunglasses.rate": {
+      "label": "The Netherlands charges VAT at 9% on imports of the goods in Table I, part a.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.sunglasses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 percent"], ["invoer van goederen"]],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(2)(a)",
+          "quote": "a. 9 percent voor de invoer van goederen, genoemd in de bij deze wet behorende tabel I , onderdeel a ;",
+          "emphasis": ["9 percent voor de invoer van goederen"],
+          "translation": "(a) 9 per cent for the import of goods listed in Table I, part a, annexed to this Act;"
+        }
+      ]
+    },
+    "NL.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats filter glasses intended for a selective absorption of short-wavelength light of more than 400 nm.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "NL.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule NL.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NL.eyewear.lenses.goods": {
+      "label": "In the Netherlands, spectacle lenses are at the reduced rate only as special visual aids for the partially sighted: magnifying and loupe glasses to be fitted in a spectacle frame or in spectacle lenses, and filter lenses and filter glasses. The reduced rate covers only the special visual aids for the partially sighted that the implementing order designates under Table I item 31, and only if usually prescribed by a doctor or an optometrist and individually fitted.",
+      "display": "Magnifying and loupe glasses to be fitted in spectacle frames or lenses, and filter lenses and filter glasses, for the exclusive and personal use of blind and partially sighted persons, if usually prescribed by a doctor or an optometrist and individually fitted",
+      "kind": "fact",
+      "mustQuote": [
+        ["vergroot- en loepglazen"],
+        ["filterlenzen"],
+        ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+        ["worden aangewezen"],
+        ["voorgeschreven en individueel worden aangemeten"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I, onderdeel a, post 31",
+          "quote": "andere bij ministeriële regeling aan te wijzen hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden;",
+          "emphasis": ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+          "translation": "other aids, to be designated by ministerial regulation, that are specially designed or intended for the exclusive and personal use of blind and partially sighted persons;"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34",
+          "quote": "Als hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden als bedoeld in de bij de wet behorende tabel I, onderdeel a, post 31, worden aangewezen:",
+          "emphasis": ["worden aangewezen"],
+          "translation": "The following are designated as aids specially designed or intended for the exclusive and personal use of blind and partially sighted persons within the meaning of Table I, part a, item 31, annexed to the Act:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "f. de volgende bijzondere gezichtshulpmiddelen voor slechtzienden, mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten:",
+          "emphasis": [
+            "mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten"
+          ],
+          "translation": "(f) the following special visual aids for the partially sighted, provided that they are usually prescribed by a doctor or an optometrist and individually fitted:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "in een brilmontuur of brilglazen aan te brengen vergroot- en loepglazen; filterlenzen en -toepassingen en filterglazen bestemd voor een selectieve absorptie van meer dan 400 nm. van het licht met korte golflengte;",
+          "emphasis": [
+            "in een brilmontuur of brilglazen aan te brengen vergroot- en loepglazen",
+            "filterlenzen en -toepassingen en filterglazen"
+          ],
+          "translation": "magnifying and loupe glasses to be fitted in a spectacle frame or in spectacle lenses; filter lenses and applications and filter glasses intended for a selective absorption of more than 400 nm. of short-wavelength light;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.lenses].goods",
+          "equals": "magnifying and loupe glasses to be fitted in spectacle frames or lenses, and filter lenses and filter glasses"
+        },
+        {
+          "path": "rules[id=NL.eyewear.lenses].condition",
+          "equals": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted"
+        }
+      ]
+    },
+    "NL.eyewear.lenses.rate": {
+      "label": "The Netherlands charges VAT at 9% on imports of the goods in Table I, part a.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.lenses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 percent"], ["invoer van goederen"]],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(2)(a)",
+          "quote": "a. 9 percent voor de invoer van goederen, genoemd in de bij deze wet behorende tabel I , onderdeel a ;",
+          "emphasis": ["9 percent voor de invoer van goederen"],
+          "translation": "(a) 9 per cent for the import of goods listed in Table I, part a, annexed to this Act;"
+        }
+      ]
+    },
+    "NL.eyewear.lenses.quote": {
+      "label": "How the quote API treats magnifying and loupe glasses to be fitted in spectacle frames or lenses, and filter lenses and filter glasses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "NL.eyewear.lenses.match": {
+      "label": "Which quote lines rule NL.eyewear.lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NL.eyewear.contact-lenses.goods": {
+      "label": "In the Netherlands, lenses are at the reduced rate only as special visual aids for the partially sighted. The list names filter lenses (\"filterlenzen\") without saying whether contact lenses are included (author's reading). The reduced rate covers only the special visual aids for the partially sighted that the implementing order designates under Table I item 31, and only if usually prescribed by a doctor or an optometrist and individually fitted.",
+      "display": "Filter lenses, if contact lenses are among them (author's reading), for the exclusive and personal use of blind and partially sighted persons, if usually prescribed by a doctor or an optometrist and individually fitted",
+      "kind": "fact",
+      "mustQuote": [
+        ["filterlenzen"],
+        ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+        ["worden aangewezen"],
+        ["voorgeschreven en individueel worden aangemeten"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I, onderdeel a, post 31",
+          "quote": "andere bij ministeriële regeling aan te wijzen hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden;",
+          "emphasis": ["exclusieve en persoonlijke gebruik door blinden en slechtzienden"],
+          "translation": "other aids, to be designated by ministerial regulation, that are specially designed or intended for the exclusive and personal use of blind and partially sighted persons;"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34",
+          "quote": "Als hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden als bedoeld in de bij de wet behorende tabel I, onderdeel a, post 31, worden aangewezen:",
+          "emphasis": ["worden aangewezen"],
+          "translation": "The following are designated as aids specially designed or intended for the exclusive and personal use of blind and partially sighted persons within the meaning of Table I, part a, item 31, annexed to the Act:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "f. de volgende bijzondere gezichtshulpmiddelen voor slechtzienden, mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten:",
+          "emphasis": [
+            "mits die gewoonlijk door een arts of een optometrist worden voorgeschreven en individueel worden aangemeten"
+          ],
+          "translation": "(f) the following special visual aids for the partially sighted, provided that they are usually prescribed by a doctor or an optometrist and individually fitted:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "filterlenzen en -toepassingen en filterglazen bestemd voor een selectieve absorptie van meer dan 400 nm. van het licht met korte golflengte;",
+          "emphasis": ["filterlenzen"],
+          "translation": "filter lenses and applications and filter glasses intended for a selective absorption of more than 400 nm. of short-wavelength light;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.contact-lenses].goods",
+          "equals": "filter lenses"
+        },
+        {
+          "path": "rules[id=NL.eyewear.contact-lenses].condition",
+          "equals": "they are special visual aids for the partially sighted, designed or intended for the exclusive and personal use of blind and partially sighted persons, and usually prescribed by a doctor or an optometrist and individually fitted"
+        }
+      ]
+    },
+    "NL.eyewear.contact-lenses.rate": {
+      "label": "The Netherlands charges VAT at 9% on imports of the goods in Table I, part a.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.contact-lenses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 percent"], ["invoer van goederen"]],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(2)(a)",
+          "quote": "a. 9 percent voor de invoer van goederen, genoemd in de bij deze wet behorende tabel I , onderdeel a ;",
+          "emphasis": ["9 percent voor de invoer van goederen"],
+          "translation": "(a) 9 per cent for the import of goods listed in Table I, part a, annexed to this Act;"
+        }
+      ]
+    },
+    "NL.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats filter lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "NL.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule NL.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NL.eyewear.frames.goods": {
+      "label": "In the Netherlands, the reduced rate on import applies only to the goods in Table I, part a, of the VAT Act. Table I names no spectacle frames. Its item 31 extends to aids for the partially sighted designated by ministerial regulation, and the implementing order designates magnifying glasses to be fitted in a spectacle frame, not the frame itself (author's reading). Frames are therefore charged at the standard rate.",
+      "display": "Spectacle frames: standard rate; Table I names no frames, and the aids designated under its item 31 include glasses to be fitted in a frame, not the frame (author's reading)",
+      "kind": "fact",
+      "mustQuote": [
+        ["tabel I , onderdeel a"],
+        ["Tabel I. behorende bij de Wet op de omzetbelasting 1968"],
+        ["worden aangewezen"],
+        ["in een brilmontuur of brilglazen aan te brengen"]
+      ],
+      "absences": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I",
+          "from": "Tabel I. behorende bij de Wet op de omzetbelasting 1968",
+          "to": "Tabel II. behorende bij de Wet op de omzetbelasting 1968",
+          "values": ["9001", "9003", "9004", "bril", "montuur", "monturen", "lenzen", "glazen"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(2)(a)",
+          "quote": "a. 9 percent voor de invoer van goederen, genoemd in de bij deze wet behorende tabel I , onderdeel a ;",
+          "emphasis": ["9 percent voor de invoer van goederen"],
+          "translation": "(a) 9 per cent for the import of goods listed in Table I, part a, annexed to this Act;"
+        },
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "tabel I",
+          "quote": "Tabel I. behorende bij de Wet op de omzetbelasting 1968",
+          "emphasis": ["Tabel I. behorende bij de Wet op de omzetbelasting 1968"],
+          "translation": "Table I. annexed to the Turnover Tax Act 1968"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34",
+          "quote": "Als hulpmiddelen die speciaal zijn ontworpen dan wel bestemd voor het exclusieve en persoonlijke gebruik door blinden en slechtzienden als bedoeld in de bij de wet behorende tabel I, onderdeel a, post 31, worden aangewezen:",
+          "emphasis": ["worden aangewezen"],
+          "translation": "The following are designated as aids specially designed or intended for the exclusive and personal use of blind and partially sighted persons within the meaning of Table I, part a, item 31, annexed to the Act:"
+        },
+        {
+          "sourceId": "nl-ubob",
+          "pinpoint": "art 34, onderdeel f",
+          "quote": "in een brilmontuur of brilglazen aan te brengen vergroot- en loepglazen; filterlenzen en -toepassingen en filterglazen bestemd voor een selectieve absorptie van meer dan 400 nm. van het licht met korte golflengte;",
+          "emphasis": ["in een brilmontuur of brilglazen aan te brengen vergroot- en loepglazen"],
+          "translation": "magnifying and loupe glasses to be fitted in a spectacle frame or in spectacle lenses; filter lenses and applications and filter glasses intended for a selective absorption of more than 400 nm. of short-wavelength light;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        }
+      ]
+    },
+    "NL.eyewear.frames.rate": {
+      "label": "The Netherlands charges VAT on the import of goods, at 21% unless a lower rate applies.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.frames].ratePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 percent"], ["invoer van goederen"], ["belasting geheven ter zake van"]],
+      "evidence": [
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 1",
+          "quote": "Onder de naam 'omzetbelasting' wordt een belasting geheven ter zake van:",
+          "emphasis": ["belasting geheven ter zake van"],
+          "translation": "Under the name 'turnover tax', a tax is levied on:"
+        },
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 1, onderdeel d",
+          "quote": "d. invoer van goederen.",
+          "emphasis": ["invoer van goederen"],
+          "translation": "(d) the import of goods."
+        },
+        {
+          "sourceId": "nl-wob",
+          "pinpoint": "art 20(1)",
+          "quote": "De belasting bedraagt 21 percent.",
+          "emphasis": ["21 percent"],
+          "translation": "The tax is 21 per cent."
+        }
+      ]
+    },
+    "NL.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NL.eyewear.frames].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "NL.eyewear.frames.match": {
+      "label": "Which quote lines rule NL.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NL.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

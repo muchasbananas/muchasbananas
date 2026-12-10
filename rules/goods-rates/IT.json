@@ -1,0 +1,432 @@
+{
+  "country": "IT",
+  "rules": [
+    {
+      "id": "IT.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          },
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 4,
+      "condition": "they are aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti) and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)",
+      "claims": ["IT.eyewear.spectacles.goods", "IT.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31"
+    },
+    {
+      "id": "IT.eyewear.rx-lenses",
+      "goods": "graduated ophthalmic (corrective spectacle) lenses",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 4,
+      "condition": "they are aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti) and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)",
+      "claims": ["IT.eyewear.rx-lenses.goods", "IT.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31"
+    },
+    {
+      "id": "IT.eyewear.contact-lenses",
+      "goods": "corrective contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 4,
+      "condition": "they are corrective contact lenses, which the Agenzia delle Entrate treats as aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)",
+      "claims": ["IT.eyewear.contact-lenses.goods", "IT.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31"
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "IT.eyewear.spectacles.goods",
+          "IT.eyewear.spectacles.rate",
+          "IT.eyewear.spectacles.quote",
+          "IT.eyewear.spectacles.match"
+        ],
+        [
+          "IT.eyewear.rx-lenses.goods",
+          "IT.eyewear.rx-lenses.rate",
+          "IT.eyewear.rx-lenses.quote",
+          "IT.eyewear.rx-lenses.match"
+        ],
+        [
+          "IT.eyewear.contact-lenses.goods",
+          "IT.eyewear.contact-lenses.rate",
+          "IT.eyewear.contact-lenses.quote",
+          "IT.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["IT.goods.scope"]
+    }
+  ],
+  "claims": {
+    "IT.eyewear.spectacles.goods": {
+      "label": "Italy's 4% list includes prostheses and aids for permanent functional impairments; the Agenzia delle Entrate treats corrective spectacles as such aids; imports under the special arrangements for consignments up to EUR 150 pay the ordinary rate.",
+      "display": "Corrective spectacles (occhiali da vista), including prescription sunglasses, if they are aids for permanent functional impairments; not if imported under the special arrangements for import VAT on consignments up to EUR 150, which charge the ordinary rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        },
+        {
+          "path": "rules[id=IT.eyewear.spectacles].condition",
+          "equals": "they are aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti) and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti", "41- quater"],
+        ["occhiali da vista"],
+        ["non superiore a 150 euro"],
+        ["aliquota IVA ordinaria"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-tab-a",
+          "pinpoint": "Tabella A, parte II, n. 41-quater",
+          "quote": "41-quater) protesi e ausili inerenti a menomazioni di tipo funzionale permanenti.",
+          "emphasis": ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti"],
+          "translation": "41-quater) prostheses and aids relating to permanent functional impairments."
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 4",
+          "quote": "con la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990, è stato chiarito che le lenti a contatto, le lenti oftalmiche graduate e gli occhiali da vista \"[...] essendo destinati a sopperire a menomazioni visive permanenti, sono da considerare quali ausili e pertanto alle relative cessioni e importazioni torna applicabile l'IVA nella misura del 4 per cento [...]\".",
+          "emphasis": [
+            "le lenti oftalmiche graduate e gli occhiali da vista",
+            "sono da considerare quali ausili"
+          ],
+          "translation": "Ministry of Finance circular no. 50 of 18 July 1990 clarified that contact lenses, graduated ophthalmic lenses and spectacles \"[...] being intended to make up for permanent visual impairments, are to be considered aids, and therefore VAT at 4 per cent applies to their supplies and imports [...]\"."
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 1",
+          "quote": "per le importazioni di beni, esclusi i prodotti soggetti ad accisa, la cui spedizione o il cui trasporto si concludono nello Stato, in spedizioni di valore intrinseco non superiore a 150 euro, per le quali non è applicato il regime speciale di cui all'articolo 74-sexies.1.",
+          "emphasis": ["in spedizioni di valore intrinseco non superiore a 150 euro"],
+          "translation": "for imports of goods, other than products subject to excise duty, whose dispatch or transport ends in the State, in consignments of an intrinsic value not exceeding 150 euro, for which the special scheme in Article 74-sexies.1 is not applied."
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 7",
+          "quote": "I beni importati nell'ambito del presente regime speciale sono assoggettati all'aliquota IVA ordinaria di cui all'articolo 16, primo comma.",
+          "emphasis": ["sono assoggettati all'aliquota IVA ordinaria"],
+          "translation": "Goods imported under this special arrangement are subject to the ordinary VAT rate in Article 16, first paragraph."
+        }
+      ]
+    },
+    "IT.eyewear.spectacles.rate": {
+      "label": "Italy charges VAT at 4% on the goods in Part II of Table A, and charges import VAT at the rates of Article 16.",
+      "display": "4%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.spectacles].ratePct",
+          "equals": 4
+        }
+      ],
+      "mustQuote": [["4 per cento"], ["al quattro"], ["con le aliquote indicate nell'articolo 16"]],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-art16",
+          "pinpoint": "art 16",
+          "quote": "L'aliquota è ridotta al quattro, al cinque e al dieci per cento per le operazioni che hanno per oggetto i beni e i servizi elencati, rispettivamente, nella parte II, nella parte II-bis e nella parte III dell'allegata tabella A",
+          "emphasis": ["ridotta al quattro", "nella parte II"],
+          "translation": "The rate is reduced to four, five and ten per cent for transactions concerning the goods and services listed, respectively, in Part II, Part II-bis and Part III of the annexed Table A"
+        },
+        {
+          "sourceId": "it-dpr633-art69",
+          "pinpoint": "art 69",
+          "quote": "L'imposta è commisurata, con le aliquote indicate nell'articolo 16, al valore dei beni importati",
+          "emphasis": ["con le aliquote indicate nell'articolo 16", "beni importati"],
+          "translation": "The tax is charged, at the rates set out in Article 16, on the value of the imported goods"
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 4",
+          "quote": "con la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990, è stato chiarito che le lenti a contatto, le lenti oftalmiche graduate e gli occhiali da vista \"[...] essendo destinati a sopperire a menomazioni visive permanenti, sono da considerare quali ausili e pertanto alle relative cessioni e importazioni torna applicabile l'IVA nella misura del 4 per cento [...]\".",
+          "emphasis": [
+            "le lenti oftalmiche graduate e gli occhiali da vista",
+            "sono da considerare quali ausili"
+          ],
+          "translation": "Ministry of Finance circular no. 50 of 18 July 1990 clarified that contact lenses, graduated ophthalmic lenses and spectacles \"[...] being intended to make up for permanent visual impairments, are to be considered aids, and therefore VAT at 4 per cent applies to their supplies and imports [...]\"."
+        }
+      ]
+    },
+    "IT.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "IT.eyewear.spectacles.match": {
+      "label": "Which quote lines rule IT.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses, or with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IT.eyewear.rx-lenses.goods": {
+      "label": "Italy's 4% list includes prostheses and aids for permanent functional impairments; the Agenzia delle Entrate treats graduated ophthalmic lenses as such aids; imports under the special arrangements for consignments up to EUR 150 pay the ordinary rate.",
+      "display": "Graduated ophthalmic lenses (lenti oftalmiche graduate), if they are aids for permanent functional impairments; not if imported under the special arrangements for import VAT on consignments up to EUR 150, which charge the ordinary rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.rx-lenses].goods",
+          "equals": "graduated ophthalmic (corrective spectacle) lenses"
+        },
+        {
+          "path": "rules[id=IT.eyewear.rx-lenses].condition",
+          "equals": "they are aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti) and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti", "41- quater"],
+        ["lenti oftalmiche graduate"],
+        ["non superiore a 150 euro"],
+        ["aliquota IVA ordinaria"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-tab-a",
+          "pinpoint": "Tabella A, parte II, n. 41-quater",
+          "quote": "41-quater) protesi e ausili inerenti a menomazioni di tipo funzionale permanenti.",
+          "emphasis": ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti"],
+          "translation": "41-quater) prostheses and aids relating to permanent functional impairments."
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 4",
+          "quote": "con la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990, è stato chiarito che le lenti a contatto, le lenti oftalmiche graduate e gli occhiali da vista \"[...] essendo destinati a sopperire a menomazioni visive permanenti, sono da considerare quali ausili e pertanto alle relative cessioni e importazioni torna applicabile l'IVA nella misura del 4 per cento [...]\".",
+          "emphasis": [
+            "le lenti oftalmiche graduate e gli occhiali da vista",
+            "sono da considerare quali ausili"
+          ],
+          "translation": "Ministry of Finance circular no. 50 of 18 July 1990 clarified that contact lenses, graduated ophthalmic lenses and spectacles \"[...] being intended to make up for permanent visual impairments, are to be considered aids, and therefore VAT at 4 per cent applies to their supplies and imports [...]\"."
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 1",
+          "quote": "per le importazioni di beni, esclusi i prodotti soggetti ad accisa, la cui spedizione o il cui trasporto si concludono nello Stato, in spedizioni di valore intrinseco non superiore a 150 euro, per le quali non è applicato il regime speciale di cui all'articolo 74-sexies.1.",
+          "emphasis": ["in spedizioni di valore intrinseco non superiore a 150 euro"],
+          "translation": "for imports of goods, other than products subject to excise duty, whose dispatch or transport ends in the State, in consignments of an intrinsic value not exceeding 150 euro, for which the special scheme in Article 74-sexies.1 is not applied."
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 7",
+          "quote": "I beni importati nell'ambito del presente regime speciale sono assoggettati all'aliquota IVA ordinaria di cui all'articolo 16, primo comma.",
+          "emphasis": ["sono assoggettati all'aliquota IVA ordinaria"],
+          "translation": "Goods imported under this special arrangement are subject to the ordinary VAT rate in Article 16, first paragraph."
+        }
+      ]
+    },
+    "IT.eyewear.rx-lenses.rate": {
+      "label": "Italy charges VAT at 4% on the goods in Part II of Table A, and charges import VAT at the rates of Article 16.",
+      "display": "4%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.rx-lenses].ratePct",
+          "equals": 4
+        }
+      ],
+      "mustQuote": [["4 per cento"], ["al quattro"], ["con le aliquote indicate nell'articolo 16"]],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-art16",
+          "pinpoint": "art 16",
+          "quote": "L'aliquota è ridotta al quattro, al cinque e al dieci per cento per le operazioni che hanno per oggetto i beni e i servizi elencati, rispettivamente, nella parte II, nella parte II-bis e nella parte III dell'allegata tabella A",
+          "emphasis": ["ridotta al quattro", "nella parte II"],
+          "translation": "The rate is reduced to four, five and ten per cent for transactions concerning the goods and services listed, respectively, in Part II, Part II-bis and Part III of the annexed Table A"
+        },
+        {
+          "sourceId": "it-dpr633-art69",
+          "pinpoint": "art 69",
+          "quote": "L'imposta è commisurata, con le aliquote indicate nell'articolo 16, al valore dei beni importati",
+          "emphasis": ["con le aliquote indicate nell'articolo 16", "beni importati"],
+          "translation": "The tax is charged, at the rates set out in Article 16, on the value of the imported goods"
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 4",
+          "quote": "con la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990, è stato chiarito che le lenti a contatto, le lenti oftalmiche graduate e gli occhiali da vista \"[...] essendo destinati a sopperire a menomazioni visive permanenti, sono da considerare quali ausili e pertanto alle relative cessioni e importazioni torna applicabile l'IVA nella misura del 4 per cento [...]\".",
+          "emphasis": [
+            "le lenti oftalmiche graduate e gli occhiali da vista",
+            "sono da considerare quali ausili"
+          ],
+          "translation": "Ministry of Finance circular no. 50 of 18 July 1990 clarified that contact lenses, graduated ophthalmic lenses and spectacles \"[...] being intended to make up for permanent visual impairments, are to be considered aids, and therefore VAT at 4 per cent applies to their supplies and imports [...]\"."
+        }
+      ]
+    },
+    "IT.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats graduated ophthalmic (corrective spectacle) lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.rx-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "IT.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule IT.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IT.eyewear.contact-lenses.goods": {
+      "label": "Italy's 4% list includes prostheses and aids for permanent functional impairments; the Agenzia delle Entrate treats all corrective contact lenses as such aids; imports under the special arrangements for consignments up to EUR 150 pay the ordinary rate.",
+      "display": "Corrective contact lenses (lenti a contatto correttive), as aids for permanent functional impairments; not if imported under the special arrangements for import VAT on consignments up to EUR 150, which charge the ordinary rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.contact-lenses].goods",
+          "equals": "corrective contact lenses"
+        },
+        {
+          "path": "rules[id=IT.eyewear.contact-lenses].condition",
+          "equals": "they are corrective contact lenses, which the Agenzia delle Entrate treats as aids for permanent functional impairments (protesi e ausili inerenti a menomazioni di tipo funzionale permanenti), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments of an intrinsic value not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti", "41- quater"],
+        ["lenti a contatto correttive"],
+        ["non superiore a 150 euro"],
+        ["aliquota IVA ordinaria"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-tab-a",
+          "pinpoint": "Tabella A, parte II, n. 41-quater",
+          "quote": "41-quater) protesi e ausili inerenti a menomazioni di tipo funzionale permanenti.",
+          "emphasis": ["protesi e ausili inerenti a menomazioni di tipo funzionale permanenti"],
+          "translation": "41-quater) prostheses and aids relating to permanent functional impairments."
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 5",
+          "quote": "a tutte le lenti a contatto correttive, in quanto destinate a sopperire a menomazioni visive permanenti, deve comunque ritenersi applicabile la medesima aliquota del 4 per cento, ai sensi del n. 41- quater della Tabella A, parte II, allegata al Decreto IVA",
+          "emphasis": ["a tutte le lenti a contatto correttive"],
+          "translation": "the same rate of 4 per cent must in any event be held to apply to all corrective contact lenses, as they are intended to make up for permanent visual impairments, under no. 41-quater of Table A, Part II, annexed to the VAT Decree"
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 1",
+          "quote": "per le importazioni di beni, esclusi i prodotti soggetti ad accisa, la cui spedizione o il cui trasporto si concludono nello Stato, in spedizioni di valore intrinseco non superiore a 150 euro, per le quali non è applicato il regime speciale di cui all'articolo 74-sexies.1.",
+          "emphasis": ["in spedizioni di valore intrinseco non superiore a 150 euro"],
+          "translation": "for imports of goods, other than products subject to excise duty, whose dispatch or transport ends in the State, in consignments of an intrinsic value not exceeding 150 euro, for which the special scheme in Article 74-sexies.1 is not applied."
+        },
+        {
+          "sourceId": "it-dpr633-art70-1",
+          "pinpoint": "art 70.1, comma 7",
+          "quote": "I beni importati nell'ambito del presente regime speciale sono assoggettati all'aliquota IVA ordinaria di cui all'articolo 16, primo comma.",
+          "emphasis": ["sono assoggettati all'aliquota IVA ordinaria"],
+          "translation": "Goods imported under this special arrangement are subject to the ordinary VAT rate in Article 16, first paragraph."
+        }
+      ]
+    },
+    "IT.eyewear.contact-lenses.rate": {
+      "label": "Italy charges VAT at 4% on the goods in Part II of Table A, and charges import VAT at the rates of Article 16.",
+      "display": "4%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.contact-lenses].ratePct",
+          "equals": 4
+        }
+      ],
+      "mustQuote": [["4 per cento"], ["al quattro"], ["con le aliquote indicate nell'articolo 16"]],
+      "evidence": [
+        {
+          "sourceId": "it-dpr633-art16",
+          "pinpoint": "art 16",
+          "quote": "L'aliquota è ridotta al quattro, al cinque e al dieci per cento per le operazioni che hanno per oggetto i beni e i servizi elencati, rispettivamente, nella parte II, nella parte II-bis e nella parte III dell'allegata tabella A",
+          "emphasis": ["ridotta al quattro", "nella parte II"],
+          "translation": "The rate is reduced to four, five and ten per cent for transactions concerning the goods and services listed, respectively, in Part II, Part II-bis and Part III of the annexed Table A"
+        },
+        {
+          "sourceId": "it-dpr633-art69",
+          "pinpoint": "art 69",
+          "quote": "L'imposta è commisurata, con le aliquote indicate nell'articolo 16, al valore dei beni importati",
+          "emphasis": ["con le aliquote indicate nell'articolo 16", "beni importati"],
+          "translation": "The tax is charged, at the rates set out in Article 16, on the value of the imported goods"
+        },
+        {
+          "sourceId": "it-ade-risposta-264-2022",
+          "pinpoint": "p 4",
+          "quote": "con la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990, è stato chiarito che le lenti a contatto, le lenti oftalmiche graduate e gli occhiali da vista \"[...] essendo destinati a sopperire a menomazioni visive permanenti, sono da considerare quali ausili e pertanto alle relative cessioni e importazioni torna applicabile l'IVA nella misura del 4 per cento [...]\".",
+          "emphasis": [
+            "le lenti oftalmiche graduate e gli occhiali da vista",
+            "sono da considerare quali ausili"
+          ],
+          "translation": "Ministry of Finance circular no. 50 of 18 July 1990 clarified that contact lenses, graduated ophthalmic lenses and spectacles \"[...] being intended to make up for permanent visual impairments, are to be considered aids, and therefore VAT at 4 per cent applies to their supplies and imports [...]\"."
+        }
+      ]
+    },
+    "IT.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats corrective contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IT.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "IT.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule IT.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "IT.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

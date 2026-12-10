@@ -1,0 +1,651 @@
+{
+  "country": "GR",
+  "rules": [
+    {
+      "id": "GR.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 24,
+      "claims": ["GR.eyewear.spectacles.goods", "GR.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "GR.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 24,
+      "claims": ["GR.eyewear.sunglasses.goods", "GR.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "GR.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 24,
+      "claims": ["GR.eyewear.optical.goods", "GR.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "GR.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 24,
+      "claims": ["GR.eyewear.contact-lenses.goods", "GR.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "GR.eyewear.spectacles.goods",
+          "GR.eyewear.spectacles.rate",
+          "GR.eyewear.spectacles.quote",
+          "GR.eyewear.spectacles.match"
+        ],
+        [
+          "GR.eyewear.sunglasses.goods",
+          "GR.eyewear.sunglasses.rate",
+          "GR.eyewear.sunglasses.quote",
+          "GR.eyewear.sunglasses.match"
+        ],
+        [
+          "GR.eyewear.optical.goods",
+          "GR.eyewear.optical.rate",
+          "GR.eyewear.optical.quote",
+          "GR.eyewear.optical.match"
+        ],
+        [
+          "GR.eyewear.contact-lenses.goods",
+          "GR.eyewear.contact-lenses.rate",
+          "GR.eyewear.contact-lenses.quote",
+          "GR.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["GR.goods.scope"]
+    }
+  ],
+  "claims": {
+    "GR.eyewear.spectacles.goods": {
+      "label": "In Greece, the reduced rates apply only to the goods listed in Annex III of the VAT Code, and goods whose inclusion is in doubt take the standard rate. Corrective spectacles are not listed there. The only item on appliances worn to compensate for a defect or disability is limited to the goods it names within CN heading EX 9021; the author reads it as not covering eyewear, which the Combined Nomenclature classifies in other headings.",
+      "display": "Corrective spectacles and reading glasses: standard rate; not among the goods listed in Annex III for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["Παράρτημα III"],
+        ["ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+        ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+        ["Δ.Κ. ΕΧ 9021"],
+        ["υπάγονται στον κανονικό συντελεστή"]
+      ],
+      "absences": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III",
+          "from": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "to": "ΠΑΡΑΡΤΗΜΑ IV ΠΙΝΑΚΑΣ ΑΓΡΟΤΙΚΩΝ ΠΡΟΪΟΝΤΩΝ",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "γυαλιά",
+            "Γυαλιά",
+            "φακοί",
+            "Φακοί",
+            "φακών",
+            "οράσεως",
+            "επαφής"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Για τα αγαθά και τις υπηρεσίες που περιλαμβάνονται στο Παράρτημα III του παρόντος Κώδικα, ο συντελεστής του φόρου ορίζεται σε δεκατρία τοις εκατό (13%).",
+          "emphasis": ["που περιλαμβάνονται στο Παράρτημα III"],
+          "translation": "For the goods and services included in Annex III of this Code, the tax rate is set at thirteen per cent (13%)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III (p 127)",
+          "quote": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "emphasis": ["ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+          "translation": "ANNEX III GOODS AND SERVICES SUBJECT TO A REDUCED RATE (para. 1 of Article 26)"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A (p 127)",
+          "quote": "Όπου πριν από μια δασμολογική κλάση του παρόντος Παραρτήματος υπάρχει η ένδειξη ΕΧ, στον εφαρμοστέο συντελεστή Φ.Π.Α. υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά στη συγκεκριμένη παράγραφο του Παραρτήματος και όχι το σύνολο των προϊόντων που έχουν καταταγεί στην εν λόγω δασμολογική κλάση",
+          "emphasis": ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+          "translation": "Where a tariff heading in this Annex is preceded by the indication EX, only the products expressly named in the paragraph of the Annex concerned, and not all the products classified in that tariff heading, are subject to the applicable VAT rate"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A point 44 (p 131)",
+          "quote": "Συσκευές για τη διευκόλυνση της ακοής στους κωφούς και άλλες συσκευές που κρατιούνται με το χέρι, φέρονται από τα πρόσωπα ή εισάγονται στον ανθρώπινο οργανισμό, με σκοπό την αναπλήρωση μιας έλλειψης ή τη θεραπεία μιας αναπηρίας. Εξαιρούνται τα μέρη και εξαρτήματα των παραπάνω αγαθών (Δ.Κ. ΕΧ 9021).",
+          "emphasis": ["(Δ.Κ. ΕΧ 9021)"],
+          "translation": "Appliances for facilitating hearing by the deaf and other appliances which are carried in the hand, worn by persons or implanted in the human body, to compensate for a defect or treat a disability. Parts and accessories of the above goods are excluded (CN EX 9021)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part C (p 133)",
+          "quote": "Αγαθά και υπηρεσίες που δεν εντάσσονται στο Παράρτημα αυτό ή για τα οποία υπάρχει οποιαδήποτε αμφιβολία ως προς την ένταξή τους στον πίνακα αυτόν, συνεπεία του είδους, του προορισμού, της σύνθεσης ή για οποιονδήποτε άλλο λόγο, υπάγονται στον κανονικό συντελεστή Φ.Π.Α.",
+          "emphasis": ["υπάγονται στον κανονικό συντελεστή Φ.Π.Α."],
+          "translation": "Goods and services not included in this Annex, or about whose inclusion in this table there is any doubt, by reason of their kind, purpose, composition or for any other reason, are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "GR.eyewear.spectacles.rate": {
+      "label": "Greece charges VAT at 24% on the taxable amount, the import of goods is subject to VAT, and imported goods take the rate that applies to the supply of the same goods in Greece.",
+      "display": "24%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.spectacles].ratePct",
+          "equals": 24
+        }
+      ],
+      "mustQuote": [
+        ["24%"],
+        ["η εισαγωγή αγαθών στο εσωτερικό της χώρας"],
+        ["στα εισαγόμενα αγαθά"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 2(1)(β) (p 7)",
+          "quote": "η εισαγωγή αγαθών στο εσωτερικό της χώρας,",
+          "emphasis": ["η εισαγωγή αγαθών"],
+          "translation": "the import of goods into the country,"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Ο συντελεστής του Φ.Π.Α. ορίζεται σε είκοσι τέσσερα τοις εκατό (24%) στη φορολογητέα αξία.",
+          "emphasis": ["(24%)"],
+          "translation": "The VAT rate is set at twenty-four per cent (24%) of the taxable amount."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(3) (p 40)",
+          "quote": "Ο συντελεστής που εφαρμόζεται στα εισαγόμενα αγαθά είναι ο συντελεστής που ισχύει στο εσωτερικό της χώρας για την παράδοση του ίδιου αγαθού.",
+          "emphasis": ["στα εισαγόμενα αγαθά"],
+          "translation": "The rate applied to imported goods is the rate that applies in the country to the supply of the same goods."
+        }
+      ]
+    },
+    "GR.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GR.eyewear.spectacles.match": {
+      "label": "Which quote lines rule GR.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GR.eyewear.sunglasses.goods": {
+      "label": "In Greece, the reduced rates apply only to the goods listed in Annex III of the VAT Code, and goods whose inclusion is in doubt take the standard rate. Sunglasses are not listed there. The only item on appliances worn to compensate for a defect or disability is limited to the goods it names within CN heading EX 9021; the author reads it as not covering eyewear, which the Combined Nomenclature classifies in other headings.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed in Annex III for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["Παράρτημα III"],
+        ["ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+        ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+        ["Δ.Κ. ΕΧ 9021"],
+        ["υπάγονται στον κανονικό συντελεστή"]
+      ],
+      "absences": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III",
+          "from": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "to": "ΠΑΡΑΡΤΗΜΑ IV ΠΙΝΑΚΑΣ ΑΓΡΟΤΙΚΩΝ ΠΡΟΪΟΝΤΩΝ",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "γυαλιά",
+            "Γυαλιά",
+            "φακοί",
+            "Φακοί",
+            "φακών",
+            "οράσεως",
+            "επαφής"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Για τα αγαθά και τις υπηρεσίες που περιλαμβάνονται στο Παράρτημα III του παρόντος Κώδικα, ο συντελεστής του φόρου ορίζεται σε δεκατρία τοις εκατό (13%).",
+          "emphasis": ["που περιλαμβάνονται στο Παράρτημα III"],
+          "translation": "For the goods and services included in Annex III of this Code, the tax rate is set at thirteen per cent (13%)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III (p 127)",
+          "quote": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "emphasis": ["ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+          "translation": "ANNEX III GOODS AND SERVICES SUBJECT TO A REDUCED RATE (para. 1 of Article 26)"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A (p 127)",
+          "quote": "Όπου πριν από μια δασμολογική κλάση του παρόντος Παραρτήματος υπάρχει η ένδειξη ΕΧ, στον εφαρμοστέο συντελεστή Φ.Π.Α. υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά στη συγκεκριμένη παράγραφο του Παραρτήματος και όχι το σύνολο των προϊόντων που έχουν καταταγεί στην εν λόγω δασμολογική κλάση",
+          "emphasis": ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+          "translation": "Where a tariff heading in this Annex is preceded by the indication EX, only the products expressly named in the paragraph of the Annex concerned, and not all the products classified in that tariff heading, are subject to the applicable VAT rate"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A point 44 (p 131)",
+          "quote": "Συσκευές για τη διευκόλυνση της ακοής στους κωφούς και άλλες συσκευές που κρατιούνται με το χέρι, φέρονται από τα πρόσωπα ή εισάγονται στον ανθρώπινο οργανισμό, με σκοπό την αναπλήρωση μιας έλλειψης ή τη θεραπεία μιας αναπηρίας. Εξαιρούνται τα μέρη και εξαρτήματα των παραπάνω αγαθών (Δ.Κ. ΕΧ 9021).",
+          "emphasis": ["(Δ.Κ. ΕΧ 9021)"],
+          "translation": "Appliances for facilitating hearing by the deaf and other appliances which are carried in the hand, worn by persons or implanted in the human body, to compensate for a defect or treat a disability. Parts and accessories of the above goods are excluded (CN EX 9021)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part C (p 133)",
+          "quote": "Αγαθά και υπηρεσίες που δεν εντάσσονται στο Παράρτημα αυτό ή για τα οποία υπάρχει οποιαδήποτε αμφιβολία ως προς την ένταξή τους στον πίνακα αυτόν, συνεπεία του είδους, του προορισμού, της σύνθεσης ή για οποιονδήποτε άλλο λόγο, υπάγονται στον κανονικό συντελεστή Φ.Π.Α.",
+          "emphasis": ["υπάγονται στον κανονικό συντελεστή Φ.Π.Α."],
+          "translation": "Goods and services not included in this Annex, or about whose inclusion in this table there is any doubt, by reason of their kind, purpose, composition or for any other reason, are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "GR.eyewear.sunglasses.rate": {
+      "label": "Greece charges VAT at 24% on the taxable amount, the import of goods is subject to VAT, and imported goods take the rate that applies to the supply of the same goods in Greece.",
+      "display": "24%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.sunglasses].ratePct",
+          "equals": 24
+        }
+      ],
+      "mustQuote": [
+        ["24%"],
+        ["η εισαγωγή αγαθών στο εσωτερικό της χώρας"],
+        ["στα εισαγόμενα αγαθά"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 2(1)(β) (p 7)",
+          "quote": "η εισαγωγή αγαθών στο εσωτερικό της χώρας,",
+          "emphasis": ["η εισαγωγή αγαθών"],
+          "translation": "the import of goods into the country,"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Ο συντελεστής του Φ.Π.Α. ορίζεται σε είκοσι τέσσερα τοις εκατό (24%) στη φορολογητέα αξία.",
+          "emphasis": ["(24%)"],
+          "translation": "The VAT rate is set at twenty-four per cent (24%) of the taxable amount."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(3) (p 40)",
+          "quote": "Ο συντελεστής που εφαρμόζεται στα εισαγόμενα αγαθά είναι ο συντελεστής που ισχύει στο εσωτερικό της χώρας για την παράδοση του ίδιου αγαθού.",
+          "emphasis": ["στα εισαγόμενα αγαθά"],
+          "translation": "The rate applied to imported goods is the rate that applies in the country to the supply of the same goods."
+        }
+      ]
+    },
+    "GR.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GR.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule GR.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GR.eyewear.optical.goods": {
+      "label": "In Greece, the reduced rates apply only to the goods listed in Annex III of the VAT Code, and goods whose inclusion is in doubt take the standard rate. Spectacle frames and spectacle lenses are not listed there. The only item on appliances worn to compensate for a defect or disability is limited to the goods it names within CN heading EX 9021; the author reads it as not covering eyewear, which the Combined Nomenclature classifies in other headings.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods listed in Annex III for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["Παράρτημα III"],
+        ["ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+        ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+        ["Δ.Κ. ΕΧ 9021"],
+        ["υπάγονται στον κανονικό συντελεστή"]
+      ],
+      "absences": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III",
+          "from": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "to": "ΠΑΡΑΡΤΗΜΑ IV ΠΙΝΑΚΑΣ ΑΓΡΟΤΙΚΩΝ ΠΡΟΪΟΝΤΩΝ",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "γυαλιά",
+            "Γυαλιά",
+            "φακοί",
+            "Φακοί",
+            "φακών",
+            "οράσεως",
+            "επαφής"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Για τα αγαθά και τις υπηρεσίες που περιλαμβάνονται στο Παράρτημα III του παρόντος Κώδικα, ο συντελεστής του φόρου ορίζεται σε δεκατρία τοις εκατό (13%).",
+          "emphasis": ["που περιλαμβάνονται στο Παράρτημα III"],
+          "translation": "For the goods and services included in Annex III of this Code, the tax rate is set at thirteen per cent (13%)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III (p 127)",
+          "quote": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "emphasis": ["ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+          "translation": "ANNEX III GOODS AND SERVICES SUBJECT TO A REDUCED RATE (para. 1 of Article 26)"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A (p 127)",
+          "quote": "Όπου πριν από μια δασμολογική κλάση του παρόντος Παραρτήματος υπάρχει η ένδειξη ΕΧ, στον εφαρμοστέο συντελεστή Φ.Π.Α. υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά στη συγκεκριμένη παράγραφο του Παραρτήματος και όχι το σύνολο των προϊόντων που έχουν καταταγεί στην εν λόγω δασμολογική κλάση",
+          "emphasis": ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+          "translation": "Where a tariff heading in this Annex is preceded by the indication EX, only the products expressly named in the paragraph of the Annex concerned, and not all the products classified in that tariff heading, are subject to the applicable VAT rate"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A point 44 (p 131)",
+          "quote": "Συσκευές για τη διευκόλυνση της ακοής στους κωφούς και άλλες συσκευές που κρατιούνται με το χέρι, φέρονται από τα πρόσωπα ή εισάγονται στον ανθρώπινο οργανισμό, με σκοπό την αναπλήρωση μιας έλλειψης ή τη θεραπεία μιας αναπηρίας. Εξαιρούνται τα μέρη και εξαρτήματα των παραπάνω αγαθών (Δ.Κ. ΕΧ 9021).",
+          "emphasis": ["(Δ.Κ. ΕΧ 9021)"],
+          "translation": "Appliances for facilitating hearing by the deaf and other appliances which are carried in the hand, worn by persons or implanted in the human body, to compensate for a defect or treat a disability. Parts and accessories of the above goods are excluded (CN EX 9021)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part C (p 133)",
+          "quote": "Αγαθά και υπηρεσίες που δεν εντάσσονται στο Παράρτημα αυτό ή για τα οποία υπάρχει οποιαδήποτε αμφιβολία ως προς την ένταξή τους στον πίνακα αυτόν, συνεπεία του είδους, του προορισμού, της σύνθεσης ή για οποιονδήποτε άλλο λόγο, υπάγονται στον κανονικό συντελεστή Φ.Π.Α.",
+          "emphasis": ["υπάγονται στον κανονικό συντελεστή Φ.Π.Α."],
+          "translation": "Goods and services not included in this Annex, or about whose inclusion in this table there is any doubt, by reason of their kind, purpose, composition or for any other reason, are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "GR.eyewear.optical.rate": {
+      "label": "Greece charges VAT at 24% on the taxable amount, the import of goods is subject to VAT, and imported goods take the rate that applies to the supply of the same goods in Greece.",
+      "display": "24%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.optical].ratePct",
+          "equals": 24
+        }
+      ],
+      "mustQuote": [
+        ["24%"],
+        ["η εισαγωγή αγαθών στο εσωτερικό της χώρας"],
+        ["στα εισαγόμενα αγαθά"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 2(1)(β) (p 7)",
+          "quote": "η εισαγωγή αγαθών στο εσωτερικό της χώρας,",
+          "emphasis": ["η εισαγωγή αγαθών"],
+          "translation": "the import of goods into the country,"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Ο συντελεστής του Φ.Π.Α. ορίζεται σε είκοσι τέσσερα τοις εκατό (24%) στη φορολογητέα αξία.",
+          "emphasis": ["(24%)"],
+          "translation": "The VAT rate is set at twenty-four per cent (24%) of the taxable amount."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(3) (p 40)",
+          "quote": "Ο συντελεστής που εφαρμόζεται στα εισαγόμενα αγαθά είναι ο συντελεστής που ισχύει στο εσωτερικό της χώρας για την παράδοση του ίδιου αγαθού.",
+          "emphasis": ["στα εισαγόμενα αγαθά"],
+          "translation": "The rate applied to imported goods is the rate that applies in the country to the supply of the same goods."
+        }
+      ]
+    },
+    "GR.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GR.eyewear.optical.match": {
+      "label": "Which quote lines rule GR.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GR.eyewear.contact-lenses.goods": {
+      "label": "In Greece, the reduced rates apply only to the goods listed in Annex III of the VAT Code, and goods whose inclusion is in doubt take the standard rate. Contact lenses are not listed there. The only item on appliances worn to compensate for a defect or disability is limited to the goods it names within CN heading EX 9021; the author reads it as not covering eyewear, which the Combined Nomenclature classifies in other headings.",
+      "display": "Contact lenses: standard rate; not among the goods listed in Annex III for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [
+        ["Παράρτημα III"],
+        ["ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+        ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+        ["Δ.Κ. ΕΧ 9021"],
+        ["υπάγονται στον κανονικό συντελεστή"]
+      ],
+      "absences": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III",
+          "from": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "to": "ΠΑΡΑΡΤΗΜΑ IV ΠΙΝΑΚΑΣ ΑΓΡΟΤΙΚΩΝ ΠΡΟΪΟΝΤΩΝ",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "γυαλιά",
+            "Γυαλιά",
+            "φακοί",
+            "Φακοί",
+            "φακών",
+            "οράσεως",
+            "επαφής"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Για τα αγαθά και τις υπηρεσίες που περιλαμβάνονται στο Παράρτημα III του παρόντος Κώδικα, ο συντελεστής του φόρου ορίζεται σε δεκατρία τοις εκατό (13%).",
+          "emphasis": ["που περιλαμβάνονται στο Παράρτημα III"],
+          "translation": "For the goods and services included in Annex III of this Code, the tax rate is set at thirteen per cent (13%)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III (p 127)",
+          "quote": "ΠΑΡΑΡΤΗΜΑ III ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ (παρ. 1 του άρθρου 26)",
+          "emphasis": ["ΑΓΑΘΑ ΚΑΙ ΥΠΗΡΕΣΙΕΣ ΠΟΥ ΥΠΑΓΟΝΤΑΙ ΣΕ ΜΕΙΩΜΕΝΟ ΣΥΝΤΕΛΕΣΤΗ"],
+          "translation": "ANNEX III GOODS AND SERVICES SUBJECT TO A REDUCED RATE (para. 1 of Article 26)"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A (p 127)",
+          "quote": "Όπου πριν από μια δασμολογική κλάση του παρόντος Παραρτήματος υπάρχει η ένδειξη ΕΧ, στον εφαρμοστέο συντελεστή Φ.Π.Α. υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά στη συγκεκριμένη παράγραφο του Παραρτήματος και όχι το σύνολο των προϊόντων που έχουν καταταγεί στην εν λόγω δασμολογική κλάση",
+          "emphasis": ["υπάγονται μόνο τα προϊόντα που κατονομάζονται ρητά"],
+          "translation": "Where a tariff heading in this Annex is preceded by the indication EX, only the products expressly named in the paragraph of the Annex concerned, and not all the products classified in that tariff heading, are subject to the applicable VAT rate"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part A point 44 (p 131)",
+          "quote": "Συσκευές για τη διευκόλυνση της ακοής στους κωφούς και άλλες συσκευές που κρατιούνται με το χέρι, φέρονται από τα πρόσωπα ή εισάγονται στον ανθρώπινο οργανισμό, με σκοπό την αναπλήρωση μιας έλλειψης ή τη θεραπεία μιας αναπηρίας. Εξαιρούνται τα μέρη και εξαρτήματα των παραπάνω αγαθών (Δ.Κ. ΕΧ 9021).",
+          "emphasis": ["(Δ.Κ. ΕΧ 9021)"],
+          "translation": "Appliances for facilitating hearing by the deaf and other appliances which are carried in the hand, worn by persons or implanted in the human body, to compensate for a defect or treat a disability. Parts and accessories of the above goods are excluded (CN EX 9021)."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "annex III part C (p 133)",
+          "quote": "Αγαθά και υπηρεσίες που δεν εντάσσονται στο Παράρτημα αυτό ή για τα οποία υπάρχει οποιαδήποτε αμφιβολία ως προς την ένταξή τους στον πίνακα αυτόν, συνεπεία του είδους, του προορισμού, της σύνθεσης ή για οποιονδήποτε άλλο λόγο, υπάγονται στον κανονικό συντελεστή Φ.Π.Α.",
+          "emphasis": ["υπάγονται στον κανονικό συντελεστή Φ.Π.Α."],
+          "translation": "Goods and services not included in this Annex, or about whose inclusion in this table there is any doubt, by reason of their kind, purpose, composition or for any other reason, are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "GR.eyewear.contact-lenses.rate": {
+      "label": "Greece charges VAT at 24% on the taxable amount, the import of goods is subject to VAT, and imported goods take the rate that applies to the supply of the same goods in Greece.",
+      "display": "24%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.contact-lenses].ratePct",
+          "equals": 24
+        }
+      ],
+      "mustQuote": [
+        ["24%"],
+        ["η εισαγωγή αγαθών στο εσωτερικό της χώρας"],
+        ["στα εισαγόμενα αγαθά"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 2(1)(β) (p 7)",
+          "quote": "η εισαγωγή αγαθών στο εσωτερικό της χώρας,",
+          "emphasis": ["η εισαγωγή αγαθών"],
+          "translation": "the import of goods into the country,"
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(1) (p 40)",
+          "quote": "Ο συντελεστής του Φ.Π.Α. ορίζεται σε είκοσι τέσσερα τοις εκατό (24%) στη φορολογητέα αξία.",
+          "emphasis": ["(24%)"],
+          "translation": "The VAT rate is set at twenty-four per cent (24%) of the taxable amount."
+        },
+        {
+          "sourceId": "gr-kfpa",
+          "pinpoint": "art 26(3) (p 40)",
+          "quote": "Ο συντελεστής που εφαρμόζεται στα εισαγόμενα αγαθά είναι ο συντελεστής που ισχύει στο εσωτερικό της χώρας για την παράδοση του ίδιου αγαθού.",
+          "emphasis": ["στα εισαγόμενα αγαθά"],
+          "translation": "The rate applied to imported goods is the rate that applies in the country to the supply of the same goods."
+        }
+      ]
+    },
+    "GR.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GR.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GR.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule GR.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GR.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

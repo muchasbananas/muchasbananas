@@ -1,0 +1,427 @@
+{
+  "country": "BG",
+  "rules": [
+    {
+      "id": "BG.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["BG.eyewear.spectacles.goods", "BG.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BG.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["BG.eyewear.sunglasses.goods", "BG.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BG.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["BG.eyewear.optical.goods", "BG.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BG.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["BG.eyewear.contact-lenses.goods", "BG.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "BG.eyewear.spectacles.goods",
+          "BG.eyewear.spectacles.rate",
+          "BG.eyewear.spectacles.quote",
+          "BG.eyewear.spectacles.match"
+        ],
+        [
+          "BG.eyewear.sunglasses.goods",
+          "BG.eyewear.sunglasses.rate",
+          "BG.eyewear.sunglasses.quote",
+          "BG.eyewear.sunglasses.match"
+        ],
+        [
+          "BG.eyewear.optical.goods",
+          "BG.eyewear.optical.rate",
+          "BG.eyewear.optical.quote",
+          "BG.eyewear.optical.match"
+        ],
+        [
+          "BG.eyewear.contact-lenses.goods",
+          "BG.eyewear.contact-lenses.rate",
+          "BG.eyewear.contact-lenses.quote",
+          "BG.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["BG.goods.scope"]
+    }
+  ],
+  "claims": {
+    "BG.eyewear.spectacles.goods": {
+      "label": "The National Revenue Agency lists the goods and services taxed at the reduced rate under art. 66a of the VAT Act: accommodation, books and periodicals, and food for babies and young children, nappies and similar baby hygiene articles listed in Annex No. 4. Corrective spectacles are not among them.",
+      "display": "Corrective spectacles and reading glasses: standard rate; not among the goods the National Revenue Agency lists for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [["се прилага за:"], ["по приложение № 4 към ЗДДС"]],
+      "absences": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "from": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "to": "3. Нулева ставка на данъка (по чл. 66б от ЗДДС)",
+          "values": ["9001", "9003", "9004", "очила", "Очила", "лещи", "Лещи", "медицински"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "emphasis": ["се прилага за:"],
+          "translation": "Reduced tax rate - 9% (under art. 66a of the VAT Act) applies to:"
+        },
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "доставки на храни, подходящи за бебета или за малки деца, бебешки пелени и подобни бебешки хигиенни артикули по приложение № 4 към ЗДДС.",
+          "emphasis": ["по приложение № 4 към ЗДДС"],
+          "translation": "supplies of food suitable for babies or young children, baby nappies and similar baby hygiene articles under Annex No. 4 to the VAT Act."
+        }
+      ]
+    },
+    "BG.eyewear.spectacles.rate": {
+      "label": "The National Revenue Agency states that the standard rate of 20% under art. 66 of the VAT Act applies to taxable supplies, imports of goods and intra-Community acquisitions.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.spectacles].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20%"], ["внос на стоки"]],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Стандартна ставка на данъка - 20% (по чл. 66 от ЗДДС) се прилага за облагаеми доставки в страната, внос на стоки и вътреобщностни придобивания.",
+          "emphasis": ["20%", "внос на стоки"],
+          "translation": "Standard tax rate - 20% (under art. 66 of the VAT Act) applies to taxable supplies in the country, imports of goods and intra-Community acquisitions."
+        }
+      ]
+    },
+    "BG.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BG.eyewear.spectacles.match": {
+      "label": "Which quote lines rule BG.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BG.eyewear.sunglasses.goods": {
+      "label": "The National Revenue Agency lists the goods and services taxed at the reduced rate under art. 66a of the VAT Act: accommodation, books and periodicals, and food for babies and young children, nappies and similar baby hygiene articles listed in Annex No. 4. Sunglasses are not among them.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods the National Revenue Agency lists for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [["се прилага за:"], ["по приложение № 4 към ЗДДС"]],
+      "absences": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "from": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "to": "3. Нулева ставка на данъка (по чл. 66б от ЗДДС)",
+          "values": ["9001", "9003", "9004", "очила", "Очила", "лещи", "Лещи", "медицински"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "emphasis": ["се прилага за:"],
+          "translation": "Reduced tax rate - 9% (under art. 66a of the VAT Act) applies to:"
+        },
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "доставки на храни, подходящи за бебета или за малки деца, бебешки пелени и подобни бебешки хигиенни артикули по приложение № 4 към ЗДДС.",
+          "emphasis": ["по приложение № 4 към ЗДДС"],
+          "translation": "supplies of food suitable for babies or young children, baby nappies and similar baby hygiene articles under Annex No. 4 to the VAT Act."
+        }
+      ]
+    },
+    "BG.eyewear.sunglasses.rate": {
+      "label": "The National Revenue Agency states that the standard rate of 20% under art. 66 of the VAT Act applies to taxable supplies, imports of goods and intra-Community acquisitions.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.sunglasses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20%"], ["внос на стоки"]],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Стандартна ставка на данъка - 20% (по чл. 66 от ЗДДС) се прилага за облагаеми доставки в страната, внос на стоки и вътреобщностни придобивания.",
+          "emphasis": ["20%", "внос на стоки"],
+          "translation": "Standard tax rate - 20% (under art. 66 of the VAT Act) applies to taxable supplies in the country, imports of goods and intra-Community acquisitions."
+        }
+      ]
+    },
+    "BG.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BG.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule BG.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BG.eyewear.optical.goods": {
+      "label": "The National Revenue Agency lists the goods and services taxed at the reduced rate under art. 66a of the VAT Act: accommodation, books and periodicals, and food for babies and young children, nappies and similar baby hygiene articles listed in Annex No. 4. Spectacle frames and spectacle lenses are not among them.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods the National Revenue Agency lists for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [["се прилага за:"], ["по приложение № 4 към ЗДДС"]],
+      "absences": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "from": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "to": "3. Нулева ставка на данъка (по чл. 66б от ЗДДС)",
+          "values": ["9001", "9003", "9004", "очила", "Очила", "лещи", "Лещи", "медицински"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "emphasis": ["се прилага за:"],
+          "translation": "Reduced tax rate - 9% (under art. 66a of the VAT Act) applies to:"
+        },
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "доставки на храни, подходящи за бебета или за малки деца, бебешки пелени и подобни бебешки хигиенни артикули по приложение № 4 към ЗДДС.",
+          "emphasis": ["по приложение № 4 към ЗДДС"],
+          "translation": "supplies of food suitable for babies or young children, baby nappies and similar baby hygiene articles under Annex No. 4 to the VAT Act."
+        }
+      ]
+    },
+    "BG.eyewear.optical.rate": {
+      "label": "The National Revenue Agency states that the standard rate of 20% under art. 66 of the VAT Act applies to taxable supplies, imports of goods and intra-Community acquisitions.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.optical].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20%"], ["внос на стоки"]],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Стандартна ставка на данъка - 20% (по чл. 66 от ЗДДС) се прилага за облагаеми доставки в страната, внос на стоки и вътреобщностни придобивания.",
+          "emphasis": ["20%", "внос на стоки"],
+          "translation": "Standard tax rate - 20% (under art. 66 of the VAT Act) applies to taxable supplies in the country, imports of goods and intra-Community acquisitions."
+        }
+      ]
+    },
+    "BG.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BG.eyewear.optical.match": {
+      "label": "Which quote lines rule BG.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BG.eyewear.contact-lenses.goods": {
+      "label": "The National Revenue Agency lists the goods and services taxed at the reduced rate under art. 66a of the VAT Act: accommodation, books and periodicals, and food for babies and young children, nappies and similar baby hygiene articles listed in Annex No. 4. Contact lenses are not among them.",
+      "display": "Contact lenses: standard rate; not among the goods the National Revenue Agency lists for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [["се прилага за:"], ["по приложение № 4 към ЗДДС"]],
+      "absences": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "from": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "to": "3. Нулева ставка на данъка (по чл. 66б от ЗДДС)",
+          "values": ["9001", "9003", "9004", "очила", "Очила", "лещи", "Лещи", "медицински"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Намалена ставка на данъка - 9% (по чл. 66а от ЗДДС) се прилага за:",
+          "emphasis": ["се прилага за:"],
+          "translation": "Reduced tax rate - 9% (under art. 66a of the VAT Act) applies to:"
+        },
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "доставки на храни, подходящи за бебета или за малки деца, бебешки пелени и подобни бебешки хигиенни артикули по приложение № 4 към ЗДДС.",
+          "emphasis": ["по приложение № 4 към ЗДДС"],
+          "translation": "supplies of food suitable for babies or young children, baby nappies and similar baby hygiene articles under Annex No. 4 to the VAT Act."
+        }
+      ]
+    },
+    "BG.eyewear.contact-lenses.rate": {
+      "label": "The National Revenue Agency states that the standard rate of 20% under art. 66 of the VAT Act applies to taxable supplies, imports of goods and intra-Community acquisitions.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.contact-lenses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20%"], ["внос на стоки"]],
+      "evidence": [
+        {
+          "sourceId": "bg-nra-dds",
+          "pinpoint": "section ‘Размер на данъка’",
+          "quote": "Стандартна ставка на данъка - 20% (по чл. 66 от ЗДДС) се прилага за облагаеми доставки в страната, внос на стоки и вътреобщностни придобивания.",
+          "emphasis": ["20%", "внос на стоки"],
+          "translation": "Standard tax rate - 20% (under art. 66 of the VAT Act) applies to taxable supplies in the country, imports of goods and intra-Community acquisitions."
+        }
+      ]
+    },
+    "BG.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BG.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BG.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule BG.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BG.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

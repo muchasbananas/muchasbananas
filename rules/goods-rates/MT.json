@@ -1,0 +1,726 @@
+{
+  "country": "MT",
+  "rules": [
+    {
+      "id": "MT.eyewear.spectacles",
+      "goods": "spectacles of CN 9004.90.10 and 9004.90.90",
+      "hsPrefixes": ["900490"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 5,
+      "claims": ["MT.eyewear.spectacles.goods", "MT.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "MT.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are classified under CN code 9004.90.10 or 9004.90.90 (spectacles other than sunglasses), not under CN 9004 10 (sunglasses)",
+      "claims": ["MT.eyewear.rx-sunglasses.goods", "MT.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "MT.eyewear.rx-lenses",
+      "goods": "corrective spectacle lenses",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 5,
+      "claims": ["MT.eyewear.rx-lenses.goods", "MT.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "MT.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "reduced",
+      "ratePct": 5,
+      "claims": ["MT.eyewear.contact-lenses.goods", "MT.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "MT.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["900410"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 18,
+      "claims": ["MT.eyewear.sunglasses.goods", "MT.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "MT.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 18,
+      "claims": ["MT.eyewear.frames.goods", "MT.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "MT.eyewear.spectacles.goods",
+          "MT.eyewear.spectacles.rate",
+          "MT.eyewear.spectacles.quote",
+          "MT.eyewear.spectacles.match"
+        ],
+        [
+          "MT.eyewear.rx-sunglasses.goods",
+          "MT.eyewear.rx-sunglasses.rate",
+          "MT.eyewear.rx-sunglasses.quote",
+          "MT.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "MT.eyewear.rx-lenses.goods",
+          "MT.eyewear.rx-lenses.rate",
+          "MT.eyewear.rx-lenses.quote",
+          "MT.eyewear.rx-lenses.match"
+        ],
+        [
+          "MT.eyewear.contact-lenses.goods",
+          "MT.eyewear.contact-lenses.rate",
+          "MT.eyewear.contact-lenses.quote",
+          "MT.eyewear.contact-lenses.match"
+        ],
+        [
+          "MT.eyewear.sunglasses.goods",
+          "MT.eyewear.sunglasses.rate",
+          "MT.eyewear.sunglasses.quote",
+          "MT.eyewear.sunglasses.match"
+        ],
+        [
+          "MT.eyewear.frames.goods",
+          "MT.eyewear.frames.rate",
+          "MT.eyewear.frames.quote",
+          "MT.eyewear.frames.match"
+        ]
+      ],
+      "notes": ["MT.goods.scope"]
+    }
+  ],
+  "claims": {
+    "MT.eyewear.spectacles.goods": {
+      "label": "Malta's Eighth Schedule lists goods of CN 9004.90.10 and 9004.90.90 (spectacles other than sunglasses) among the medical accessories at 5%.",
+      "display": "Spectacles of CN 9004.90.10 and 9004.90.90, which include corrective spectacles and reading glasses: medical accessories in item 4 of the Eighth Schedule",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.spectacles].goods",
+          "equals": "spectacles of CN 9004.90.10 and 9004.90.90"
+        }
+      ],
+      "mustQuote": [["9004.90.10"], ["9004.90.90"], ["Medical accessories"]],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4(h)",
+          "quote": "( h ) 9001.30.00; 9001.40.41; 9001.40.49; 9001.40.80; 9001.50.41; 9001.50.49; 9001.50.80; 9004.90.10; 9004.90.90; 9021.21.10 and 9021.21.90;",
+          "emphasis": ["9004.90.10", "9004.90.90"]
+        }
+      ]
+    },
+    "MT.eyewear.spectacles.rate": {
+      "label": "Malta's VAT Act charges importations specified in the Eighth Schedule at the rate that Schedule sets, which is 5% for item 4; the customs tariff applies 5% import VAT to these goods.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.spectacles].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [
+        ["5%", "5 %"],
+        ["every taxable importation"],
+        ["specified in the Eighth Schedule"],
+        ["Value added tax: 5 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "(5) The tax chargeable on every taxable importation as may be",
+          "emphasis": ["every taxable importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "specified in the Eighth Schedule shall be at such rate or rates, not being higher than eighteen per cent or lower than five per cent of the taxable value of the importation, as may specified in that Schedule.",
+          "emphasis": ["specified in the Eighth Schedule"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-tariff-9004909000",
+          "pinpoint": "measures for 9004 90 90 00, National Taxes",
+          "quote": "Value added tax: 5 %",
+          "emphasis": ["5 %"]
+        }
+      ]
+    },
+    "MT.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles of CN 9004.90.10 and 9004.90.90.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.spectacles].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "MT.eyewear.spectacles.match": {
+      "label": "Which quote lines rule MT.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 900490 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.eyewear.rx-sunglasses.goods": {
+      "label": "Malta's Eighth Schedule lists goods of CN 9004.90.10 and 9004.90.90 at 5%, but not sunglasses; prescription sunglasses are at 5% only if classified under those codes.",
+      "display": "Prescription sunglasses, if classified under CN 9004.90.10 or 9004.90.90 (listed in item 4 of the Eighth Schedule) rather than as sunglasses",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses"
+        },
+        {
+          "path": "rules[id=MT.eyewear.rx-sunglasses].condition",
+          "equals": "they are classified under CN code 9004.90.10 or 9004.90.90 (spectacles other than sunglasses), not under CN 9004 10 (sunglasses)"
+        }
+      ],
+      "mustQuote": [["9004.90.10"], ["9004.90.90"], ["Medical accessories"]],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4(h)",
+          "quote": "( h ) 9001.30.00; 9001.40.41; 9001.40.49; 9001.40.80; 9001.50.41; 9001.50.49; 9001.50.80; 9004.90.10; 9004.90.90; 9021.21.10 and 9021.21.90;",
+          "emphasis": ["9004.90.10", "9004.90.90"]
+        }
+      ]
+    },
+    "MT.eyewear.rx-sunglasses.rate": {
+      "label": "Malta's VAT Act charges importations specified in the Eighth Schedule at the rate that Schedule sets, which is 5% for item 4; the customs tariff applies 5% import VAT to these goods.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-sunglasses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [
+        ["5%", "5 %"],
+        ["every taxable importation"],
+        ["specified in the Eighth Schedule"],
+        ["Value added tax: 5 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "(5) The tax chargeable on every taxable importation as may be",
+          "emphasis": ["every taxable importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "specified in the Eighth Schedule shall be at such rate or rates, not being higher than eighteen per cent or lower than five per cent of the taxable value of the importation, as may specified in that Schedule.",
+          "emphasis": ["specified in the Eighth Schedule"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-tariff-9004909000",
+          "pinpoint": "measures for 9004 90 90 00, National Taxes",
+          "quote": "Value added tax: 5 %",
+          "emphasis": ["5 %"]
+        }
+      ]
+    },
+    "MT.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "MT.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule MT.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.eyewear.rx-lenses.goods": {
+      "label": "Malta's Eighth Schedule lists corrective spectacle lenses of CN 9001.40.41, 9001.40.49, 9001.40.80, 9001.50.41, 9001.50.49 and 9001.50.80 among the medical accessories at 5%.",
+      "display": "Corrective spectacle lenses of CN 9001.40.41, 9001.40.49, 9001.40.80, 9001.50.41, 9001.50.49 and 9001.50.80: medical accessories in item 4 of the Eighth Schedule",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-lenses].goods",
+          "equals": "corrective spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["9001.40.41"],
+        ["9001.40.49"],
+        ["9001.40.80"],
+        ["9001.50.41"],
+        ["9001.50.49"],
+        ["9001.50.80"],
+        ["Medical accessories"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4(h)",
+          "quote": "( h ) 9001.30.00; 9001.40.41; 9001.40.49; 9001.40.80; 9001.50.41; 9001.50.49; 9001.50.80; 9004.90.10; 9004.90.90; 9021.21.10 and 9021.21.90;",
+          "emphasis": [
+            "9001.40.41",
+            "9001.40.49",
+            "9001.40.80",
+            "9001.50.41",
+            "9001.50.49",
+            "9001.50.80"
+          ]
+        }
+      ]
+    },
+    "MT.eyewear.rx-lenses.rate": {
+      "label": "Malta's VAT Act charges importations specified in the Eighth Schedule at the rate that Schedule sets, which is 5% for item 4; the customs tariff applies 5% import VAT to these goods.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-lenses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [
+        ["5%", "5 %"],
+        ["every taxable importation"],
+        ["specified in the Eighth Schedule"],
+        ["Value added tax: 5 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "(5) The tax chargeable on every taxable importation as may be",
+          "emphasis": ["every taxable importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "specified in the Eighth Schedule shall be at such rate or rates, not being higher than eighteen per cent or lower than five per cent of the taxable value of the importation, as may specified in that Schedule.",
+          "emphasis": ["specified in the Eighth Schedule"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-tariff-9001504190",
+          "pinpoint": "measures for 9001 50 41 90, National Taxes",
+          "quote": "Value added tax: 5 %",
+          "emphasis": ["5 %"]
+        },
+        {
+          "sourceId": "mt-tariff-9001404100",
+          "pinpoint": "measures for 9001 40 41 00, National Taxes",
+          "quote": "Value added tax: 5 %",
+          "emphasis": ["5 %"]
+        }
+      ]
+    },
+    "MT.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats corrective spectacle lenses.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.rx-lenses].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "MT.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule MT.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.eyewear.contact-lenses.goods": {
+      "label": "Malta's Eighth Schedule lists contact lenses of CN 9001.30.00 among the medical accessories at 5%.",
+      "display": "Contact lenses of CN 9001.30.00: medical accessories in item 4 of the Eighth Schedule",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [["9001.30.00"], ["Medical accessories"]],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4(h)",
+          "quote": "( h ) 9001.30.00; 9001.40.41; 9001.40.49; 9001.40.80; 9001.50.41; 9001.50.49; 9001.50.80; 9004.90.10; 9004.90.90; 9021.21.10 and 9021.21.90;",
+          "emphasis": ["9001.30.00"]
+        }
+      ]
+    },
+    "MT.eyewear.contact-lenses.rate": {
+      "label": "Malta's VAT Act charges importations specified in the Eighth Schedule at the rate that Schedule sets, which is 5% for item 4; the customs tariff applies 5% import VAT to these goods.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.contact-lenses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [
+        ["5%", "5 %"],
+        ["every taxable importation"],
+        ["specified in the Eighth Schedule"],
+        ["Value added tax: 5 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "(5) The tax chargeable on every taxable importation as may be",
+          "emphasis": ["every taxable importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(5)",
+          "quote": "specified in the Eighth Schedule shall be at such rate or rates, not being higher than eighteen per cent or lower than five per cent of the taxable value of the importation, as may specified in that Schedule.",
+          "emphasis": ["specified in the Eighth Schedule"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 item 4",
+          "quote": "4. Medical accessories The goods falling under CN code in the Common Customs Tariff: 5%",
+          "emphasis": ["5%"]
+        },
+        {
+          "sourceId": "mt-tariff-9001300000",
+          "pinpoint": "measures for 9001 30 00 00, National Taxes",
+          "quote": "Value added tax: 5 %",
+          "emphasis": ["5 %"]
+        }
+      ]
+    },
+    "MT.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.contact-lenses].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "MT.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule MT.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.eyewear.sunglasses.goods": {
+      "label": "In Malta, imports are charged at the standard rate unless the Eighth Schedule specifies them; sunglasses are not listed there.",
+      "display": "Sunglasses: standard rate; not listed in the Eighth Schedule",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        [
+          "The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5)"
+        ],
+        [
+          "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7"
+        ]
+      ],
+      "absences": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8",
+          "from": "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7",
+          "to": "NINTH SCHEDULE Substituted by",
+          "values": ["9004.10", "9004 10", "sunglass", "Sunglass"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(4)",
+          "quote": "(4) The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5), shall be at the rate of eighteen per cent of the taxable value of the importation.",
+          "emphasis": ["eighteen per cent of the taxable value of the importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 opening words",
+          "quote": "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7, described in the first column of the Table in this Schedule shall be at the rate specified in the second column of that Table.",
+          "emphasis": ["supplies or importations in the case of item 7"]
+        }
+      ]
+    },
+    "MT.eyewear.sunglasses.rate": {
+      "label": "Malta charges VAT at 18% on every taxable importation other than one specified in the Eighth Schedule; the customs tariff applies 18% import VAT to these goods.",
+      "display": "18%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.sunglasses].ratePct",
+          "equals": 18
+        }
+      ],
+      "mustQuote": [
+        ["eighteen per cent of the taxable value of the importation"],
+        ["Value added tax: 18 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(4)",
+          "quote": "(4) The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5), shall be at the rate of eighteen per cent of the taxable value of the importation.",
+          "emphasis": ["eighteen per cent of the taxable value of the importation"]
+        },
+        {
+          "sourceId": "mt-tariff-9004101000",
+          "pinpoint": "measures for 9004 10 10 00, National Taxes",
+          "quote": "Value added tax: 18 %",
+          "emphasis": ["18 %"]
+        }
+      ]
+    },
+    "MT.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "MT.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule MT.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 900410 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.eyewear.frames.goods": {
+      "label": "In Malta, imports are charged at the standard rate unless the Eighth Schedule specifies them; spectacle frames are not listed there.",
+      "display": "Spectacle frames: standard rate; not listed in the Eighth Schedule",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        }
+      ],
+      "mustQuote": [
+        [
+          "The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5)"
+        ],
+        [
+          "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7"
+        ]
+      ],
+      "absences": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8",
+          "from": "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7",
+          "to": "NINTH SCHEDULE Substituted by",
+          "values": ["9003", "spectacle frame", "Spectacle frame"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(4)",
+          "quote": "(4) The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5), shall be at the rate of eighteen per cent of the taxable value of the importation.",
+          "emphasis": ["eighteen per cent of the taxable value of the importation"]
+        },
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "sch 8 opening words",
+          "quote": "The tax chargeable under this Act on the taxable value of the supplies or importations in the case of item 7, described in the first column of the Table in this Schedule shall be at the rate specified in the second column of that Table.",
+          "emphasis": ["supplies or importations in the case of item 7"]
+        }
+      ]
+    },
+    "MT.eyewear.frames.rate": {
+      "label": "Malta charges VAT at 18% on every taxable importation other than one specified in the Eighth Schedule; the customs tariff applies 18% import VAT to these goods.",
+      "display": "18%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.frames].ratePct",
+          "equals": 18
+        }
+      ],
+      "mustQuote": [
+        ["eighteen per cent of the taxable value of the importation"],
+        ["Value added tax: 18 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "mt-vat-act",
+          "pinpoint": "art 19(4)",
+          "quote": "(4) The tax chargeable on every taxable importation, other than an importation referred to in sub-article (5), shall be at the rate of eighteen per cent of the taxable value of the importation.",
+          "emphasis": ["eighteen per cent of the taxable value of the importation"]
+        },
+        {
+          "sourceId": "mt-tariff-9003110000",
+          "pinpoint": "measures for 9003 11 00 00, National Taxes",
+          "quote": "Value added tax: 18 %",
+          "emphasis": ["18 %"]
+        }
+      ]
+    },
+    "MT.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=MT.eyewear.frames].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "MT.eyewear.frames.match": {
+      "label": "Which quote lines rule MT.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "MT.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

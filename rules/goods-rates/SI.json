@@ -1,0 +1,630 @@
+{
+  "country": "SI",
+  "rules": [
+    {
+      "id": "SI.eyewear.spectacles",
+      "goods": "spectacles for correcting vision",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 9.5,
+      "claims": ["SI.eyewear.spectacles.goods", "SI.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SI.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses (spectacles for correcting vision)",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 9.5,
+      "claims": ["SI.eyewear.rx-sunglasses.goods", "SI.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SI.eyewear.rx-lenses",
+      "goods": "lenses for spectacles",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "reduced",
+      "ratePct": 9.5,
+      "claims": ["SI.eyewear.rx-lenses.goods", "SI.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SI.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "reduced",
+      "ratePct": 9.5,
+      "claims": ["SI.eyewear.contact-lenses.goods", "SI.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SI.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 22,
+      "claims": ["SI.eyewear.sunglasses.goods", "SI.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SI.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 22,
+      "claims": ["SI.eyewear.frames.goods", "SI.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "SI.eyewear.spectacles.goods",
+          "SI.eyewear.spectacles.rate",
+          "SI.eyewear.spectacles.quote",
+          "SI.eyewear.spectacles.match"
+        ],
+        [
+          "SI.eyewear.rx-sunglasses.goods",
+          "SI.eyewear.rx-sunglasses.rate",
+          "SI.eyewear.rx-sunglasses.quote",
+          "SI.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "SI.eyewear.rx-lenses.goods",
+          "SI.eyewear.rx-lenses.rate",
+          "SI.eyewear.rx-lenses.quote",
+          "SI.eyewear.rx-lenses.match"
+        ],
+        [
+          "SI.eyewear.contact-lenses.goods",
+          "SI.eyewear.contact-lenses.rate",
+          "SI.eyewear.contact-lenses.quote",
+          "SI.eyewear.contact-lenses.match"
+        ],
+        [
+          "SI.eyewear.sunglasses.goods",
+          "SI.eyewear.sunglasses.rate",
+          "SI.eyewear.sunglasses.quote",
+          "SI.eyewear.sunglasses.match"
+        ],
+        [
+          "SI.eyewear.frames.goods",
+          "SI.eyewear.frames.rate",
+          "SI.eyewear.frames.quote",
+          "SI.eyewear.frames.match"
+        ]
+      ],
+      "notes": ["SI.goods.scope"]
+    }
+  ],
+  "claims": {
+    "SI.eyewear.spectacles.goods": {
+      "label": "Slovenia's implementing Rules place spectacles for correcting vision, by tariff code, among the products of point 4 of Annex I to the VAT Act, which takes the reduced rate.",
+      "display": "Spectacles for correcting vision (tariff codes 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90): reduced rate, as aids for the blind and partially sighted under point 4 of Annex I",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.spectacles].goods",
+          "equals": "spectacles for correcting vision"
+        }
+      ],
+      "mustQuote": [["očala za korekcijo vida"], ["4. točke Priloge I"]],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1) point 13",
+          "quote": "13. pripomočki za slepe in slabovidne: očala za korekcijo vida (tarifne oznake: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 in 9004 90 90); leče za očala (tarifni oznaki: 9001 40 in 9001 50); kukala za slabovidne (tarifna oznaka: 9005); lupe za slabovidne (tarifna oznaka: 9013); leče in Fresnelove prizme ter dodatki za prizme (tarifna oznaka: 9002 90 00); kontaktne leče (tarifna oznaka: 9001 30 00); palice za slepe (tarifni oznaki 6602 00 00 ali 9021 90 90);",
+          "emphasis": ["očala za korekcijo vida", "9004 90 10"],
+          "translation": "13. aids for the blind and partially sighted: spectacles for correcting vision (tariff codes: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90); lenses for spectacles (tariff codes: 9001 40 and 9001 50); telescopes for the partially sighted (tariff code: 9005); magnifiers for the partially sighted (tariff code: 9013); lenses and Fresnel prisms and prism accessories (tariff code: 9002 90 00); contact lenses (tariff code: 9001 30 00); canes for the blind (tariff codes 6602 00 00 or 9021 90 90);"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        }
+      ]
+    },
+    "SI.eyewear.spectacles.rate": {
+      "label": "Slovenia charges VAT at the reduced rate of 9.5% on the goods in Annex I, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "9.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.spectacles].ratePct",
+          "equals": 9.5
+        }
+      ],
+      "mustQuote": [["9,5 %"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(2)",
+          "quote": "Ne glede na prvi odstavek tega člena, se DDV obračunava in plačuje po nižji stopnji 9,5 % od davčne osnove za dobave blaga in storitev iz Priloge I",
+          "emphasis": ["9,5 %", "iz Priloge I"],
+          "translation": "Notwithstanding the first paragraph of this Article, VAT shall be charged and paid at the reduced rate of 9.5% of the taxable amount on the supplies of goods and services in Annex I"
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles for correcting vision.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.spectacles].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it applies the rate only to lines it identifies as these goods; a line it cannot identify gets the rate as a warning only."
+    },
+    "SI.eyewear.spectacles.match": {
+      "label": "Which quote lines rule SI.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.eyewear.rx-sunglasses.goods": {
+      "label": "Slovenia's implementing Rules place spectacles for correcting vision, including those under the sunglasses tariff codes 9004 10, among the products of point 4 of Annex I to the VAT Act, which takes the reduced rate.",
+      "display": "Prescription sunglasses: spectacles for correcting vision, listed with tariff codes 9004 10 10, 9004 10 91 and 9004 10 99: reduced rate under point 4 of Annex I",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses (spectacles for correcting vision)"
+        }
+      ],
+      "mustQuote": [["očala za korekcijo vida"], ["4. točke Priloge I"]],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1) point 13",
+          "quote": "13. pripomočki za slepe in slabovidne: očala za korekcijo vida (tarifne oznake: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 in 9004 90 90); leče za očala (tarifni oznaki: 9001 40 in 9001 50); kukala za slabovidne (tarifna oznaka: 9005); lupe za slabovidne (tarifna oznaka: 9013); leče in Fresnelove prizme ter dodatki za prizme (tarifna oznaka: 9002 90 00); kontaktne leče (tarifna oznaka: 9001 30 00); palice za slepe (tarifni oznaki 6602 00 00 ali 9021 90 90);",
+          "emphasis": ["očala za korekcijo vida", "9004 10 10, 9004 10 91, 9004 10 99"],
+          "translation": "13. aids for the blind and partially sighted: spectacles for correcting vision (tariff codes: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90); lenses for spectacles (tariff codes: 9001 40 and 9001 50); telescopes for the partially sighted (tariff code: 9005); magnifiers for the partially sighted (tariff code: 9013); lenses and Fresnel prisms and prism accessories (tariff code: 9002 90 00); contact lenses (tariff code: 9001 30 00); canes for the blind (tariff codes 6602 00 00 or 9021 90 90);"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        }
+      ]
+    },
+    "SI.eyewear.rx-sunglasses.rate": {
+      "label": "Slovenia charges VAT at the reduced rate of 9.5% on the goods in Annex I, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "9.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-sunglasses].ratePct",
+          "equals": 9.5
+        }
+      ],
+      "mustQuote": [["9,5 %"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(2)",
+          "quote": "Ne glede na prvi odstavek tega člena, se DDV obračunava in plačuje po nižji stopnji 9,5 % od davčne osnove za dobave blaga in storitev iz Priloge I",
+          "emphasis": ["9,5 %", "iz Priloge I"],
+          "translation": "Notwithstanding the first paragraph of this Article, VAT shall be charged and paid at the reduced rate of 9.5% of the taxable amount on the supplies of goods and services in Annex I"
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses (spectacles for correcting vision).",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-sunglasses].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it applies the rate only to lines it identifies as these goods; a line it cannot identify gets the rate as a warning only."
+    },
+    "SI.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule SI.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.eyewear.rx-lenses.goods": {
+      "label": "Slovenia's implementing Rules place lenses for spectacles (tariff codes 9001 40 and 9001 50) among the products of point 4 of Annex I to the VAT Act, which takes the reduced rate.",
+      "display": "Lenses for spectacles (tariff codes 9001 40 and 9001 50): reduced rate under point 4 of Annex I",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-lenses].goods",
+          "equals": "lenses for spectacles"
+        }
+      ],
+      "mustQuote": [["leče za očala"], ["4. točke Priloge I"]],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1) point 13",
+          "quote": "13. pripomočki za slepe in slabovidne: očala za korekcijo vida (tarifne oznake: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 in 9004 90 90); leče za očala (tarifni oznaki: 9001 40 in 9001 50); kukala za slabovidne (tarifna oznaka: 9005); lupe za slabovidne (tarifna oznaka: 9013); leče in Fresnelove prizme ter dodatki za prizme (tarifna oznaka: 9002 90 00); kontaktne leče (tarifna oznaka: 9001 30 00); palice za slepe (tarifni oznaki 6602 00 00 ali 9021 90 90);",
+          "emphasis": ["leče za očala (tarifni oznaki: 9001 40 in 9001 50)"],
+          "translation": "13. aids for the blind and partially sighted: spectacles for correcting vision (tariff codes: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90); lenses for spectacles (tariff codes: 9001 40 and 9001 50); telescopes for the partially sighted (tariff code: 9005); magnifiers for the partially sighted (tariff code: 9013); lenses and Fresnel prisms and prism accessories (tariff code: 9002 90 00); contact lenses (tariff code: 9001 30 00); canes for the blind (tariff codes 6602 00 00 or 9021 90 90);"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        }
+      ]
+    },
+    "SI.eyewear.rx-lenses.rate": {
+      "label": "Slovenia charges VAT at the reduced rate of 9.5% on the goods in Annex I, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "9.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-lenses].ratePct",
+          "equals": 9.5
+        }
+      ],
+      "mustQuote": [["9,5 %"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(2)",
+          "quote": "Ne glede na prvi odstavek tega člena, se DDV obračunava in plačuje po nižji stopnji 9,5 % od davčne osnove za dobave blaga in storitev iz Priloge I",
+          "emphasis": ["9,5 %", "iz Priloge I"],
+          "translation": "Notwithstanding the first paragraph of this Article, VAT shall be charged and paid at the reduced rate of 9.5% of the taxable amount on the supplies of goods and services in Annex I"
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats lenses for spectacles.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.rx-lenses].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it applies the rate only to lines it identifies as these goods; a line it cannot identify gets the rate as a warning only."
+    },
+    "SI.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule SI.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.eyewear.contact-lenses.goods": {
+      "label": "Slovenia's implementing Rules place contact lenses (tariff code 9001 30 00) among the products of point 4 of Annex I to the VAT Act, which takes the reduced rate.",
+      "display": "Contact lenses (tariff code 9001 30 00): reduced rate under point 4 of Annex I",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [["kontaktne leče"], ["4. točke Priloge I"]],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1) point 13",
+          "quote": "13. pripomočki za slepe in slabovidne: očala za korekcijo vida (tarifne oznake: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 in 9004 90 90); leče za očala (tarifni oznaki: 9001 40 in 9001 50); kukala za slabovidne (tarifna oznaka: 9005); lupe za slabovidne (tarifna oznaka: 9013); leče in Fresnelove prizme ter dodatki za prizme (tarifna oznaka: 9002 90 00); kontaktne leče (tarifna oznaka: 9001 30 00); palice za slepe (tarifni oznaki 6602 00 00 ali 9021 90 90);",
+          "emphasis": ["kontaktne leče (tarifna oznaka: 9001 30 00)"],
+          "translation": "13. aids for the blind and partially sighted: spectacles for correcting vision (tariff codes: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90); lenses for spectacles (tariff codes: 9001 40 and 9001 50); telescopes for the partially sighted (tariff code: 9005); magnifiers for the partially sighted (tariff code: 9013); lenses and Fresnel prisms and prism accessories (tariff code: 9002 90 00); contact lenses (tariff code: 9001 30 00); canes for the blind (tariff codes 6602 00 00 or 9021 90 90);"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        }
+      ]
+    },
+    "SI.eyewear.contact-lenses.rate": {
+      "label": "Slovenia charges VAT at the reduced rate of 9.5% on the goods in Annex I, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "9.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.contact-lenses].ratePct",
+          "equals": 9.5
+        }
+      ],
+      "mustQuote": [["9,5 %"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(2)",
+          "quote": "Ne glede na prvi odstavek tega člena, se DDV obračunava in plačuje po nižji stopnji 9,5 % od davčne osnove za dobave blaga in storitev iz Priloge I",
+          "emphasis": ["9,5 %", "iz Priloge I"],
+          "translation": "Notwithstanding the first paragraph of this Article, VAT shall be charged and paid at the reduced rate of 9.5% of the taxable amount on the supplies of goods and services in Annex I"
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Applies this rate to every import of these goods",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.contact-lenses].kind",
+          "equals": "reduced"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it applies the rate only to lines it identifies as these goods; a line it cannot identify gets the rate as a warning only."
+    },
+    "SI.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule SI.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, with or without vertical attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.eyewear.sunglasses.goods": {
+      "label": "Slovenia's implementing Rules list goods of tariff codes 9004 10 under point 4 of Annex I only as spectacles for correcting vision; sunglasses that do not correct vision are not listed, so the general rate applies (author's reading of the list).",
+      "display": "Sunglasses: general rate; of the goods under tariff codes 9004 10 10, 9004 10 91 and 9004 10 99, only spectacles for correcting vision are listed for the reduced rate (prescription sunglasses: see the row above)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [["očala za korekcijo vida"], ["4. točke Priloge I"]],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1) point 13",
+          "quote": "13. pripomočki za slepe in slabovidne: očala za korekcijo vida (tarifne oznake: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 in 9004 90 90); leče za očala (tarifni oznaki: 9001 40 in 9001 50); kukala za slabovidne (tarifna oznaka: 9005); lupe za slabovidne (tarifna oznaka: 9013); leče in Fresnelove prizme ter dodatki za prizme (tarifna oznaka: 9002 90 00); kontaktne leče (tarifna oznaka: 9001 30 00); palice za slepe (tarifni oznaki 6602 00 00 ali 9021 90 90);",
+          "emphasis": ["očala za korekcijo vida"],
+          "translation": "13. aids for the blind and partially sighted: spectacles for correcting vision (tariff codes: 9004 10 10, 9004 10 91, 9004 10 99, 9004 90 10 and 9004 90 90); lenses for spectacles (tariff codes: 9001 40 and 9001 50); telescopes for the partially sighted (tariff code: 9005); magnifiers for the partially sighted (tariff code: 9013); lenses and Fresnel prisms and prism accessories (tariff code: 9002 90 00); contact lenses (tariff code: 9001 30 00); canes for the blind (tariff codes 6602 00 00 or 9021 90 90);"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        }
+      ]
+    },
+    "SI.eyewear.sunglasses.rate": {
+      "label": "Slovenia charges VAT at the general rate of 22%, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "22%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.sunglasses].ratePct",
+          "equals": 22
+        }
+      ],
+      "mustQuote": [["22%"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(1)",
+          "quote": "DDV se obračunava in plačuje po splošni stopnji 22% od davčne osnove in je enaka za dobavo blaga in storitev.",
+          "emphasis": ["22%"],
+          "translation": "VAT shall be charged and paid at the general rate of 22% of the taxable amount and is the same for supplies of goods and services."
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SI.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule SI.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.eyewear.frames.goods": {
+      "label": "Slovenia's implementing Rules list no spectacle frames among the products of point 4 of Annex I, and cover parts and accessories only if they fall under the same tariff code as the listed product; frames are not classified under the tariff codes of the spectacles listed, so the general rate applies.",
+      "display": "Spectacle frames: general rate; not among the products listed for point 4 of Annex I, and not parts under the same tariff code as the spectacles listed",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        }
+      ],
+      "mustQuote": [
+        ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+        ["v isto tarifno oznako kot izdelek"]
+      ],
+      "absences": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "from": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "to": "(2) Med pripomočke za oskrbo stome",
+          "values": ["9003", "okvir"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(1)",
+          "quote": "Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo:",
+          "emphasis": ["Med izdelke iz 4. točke Priloge I k ZDDV-1 se uvrščajo"],
+          "translation": "The products under point 4 of Annex I to ZDDV-1 include:"
+        },
+        {
+          "sourceId": "si-pravilnik-zddv1",
+          "pinpoint": "art 50(3)",
+          "quote": "Med izdelke iz prvega odstavka tega člena se uvrščajo tudi deli in pribor za navedene izdelke, če se uvrščajo v isto tarifno oznako kot izdelek",
+          "emphasis": ["če se uvrščajo v isto tarifno oznako kot izdelek"],
+          "translation": "The products in the first paragraph of this Article also include parts and accessories for the listed products, if they fall under the same tariff code as the product"
+        }
+      ]
+    },
+    "SI.eyewear.frames.rate": {
+      "label": "Slovenia charges VAT at the general rate of 22%, and imports of goods at the rate for the supply of the same goods in Slovenia.",
+      "display": "22%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.frames].ratePct",
+          "equals": 22
+        }
+      ],
+      "mustQuote": [["22%"], ["uvoz blaga"]],
+      "evidence": [
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 41(1)",
+          "quote": "DDV se obračunava in plačuje po splošni stopnji 22% od davčne osnove in je enaka za dobavo blaga in storitev.",
+          "emphasis": ["22%"],
+          "translation": "VAT shall be charged and paid at the general rate of 22% of the taxable amount and is the same for supplies of goods and services."
+        },
+        {
+          "sourceId": "si-zddv1",
+          "pinpoint": "art 40(3)",
+          "quote": "Stopnja, ki se uporablja za pridobitev blaga znotraj Unije ali uvoz blaga na ozemlje Slovenije, je stopnja, ki se uporablja za dobavo enakega blaga na ozemlju Slovenije.",
+          "emphasis": ["uvoz blaga na ozemlje Slovenije"],
+          "translation": "The rate applicable to the intra-Union acquisition of goods or the import of goods into the territory of Slovenia is the rate applicable to the supply of the same goods in the territory of Slovenia."
+        }
+      ]
+    },
+    "SI.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SI.eyewear.frames].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SI.eyewear.frames.match": {
+      "label": "Which quote lines rule SI.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SI.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

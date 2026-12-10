@@ -15,7 +15,7 @@
       },
       "kind": "conditional",
       "ratePct": 10,
-      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
       "claims": ["ES.eyewear.spectacles.goods", "ES.eyewear.spectacles.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
@@ -34,8 +34,57 @@
       },
       "kind": "conditional",
       "ratePct": 10,
-      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
       "claims": ["ES.eyewear.frames.goods", "ES.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "ES.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 10,
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["ES.eyewear.sunglasses.goods", "ES.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "ES.eyewear.lenses",
+      "goods": "spectacle lenses",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 10,
+      "condition": "they are designed, by their objective characteristics, to compensate a defect, for the personal and exclusive use of persons with a visual deficiency; they are not accessories, spare parts or replacement parts of other listed goods, such as spectacles; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["ES.eyewear.lenses.goods", "ES.eyewear.lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "ES.eyewear.contact-lenses",
+      "goods": "prescription contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 10,
+      "condition": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["ES.eyewear.contact-lenses.goods", "ES.eyewear.contact-lenses.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
     }
@@ -63,6 +112,24 @@
           "ES.eyewear.frames.rate",
           "ES.eyewear.frames.quote",
           "ES.eyewear.frames.match"
+        ],
+        [
+          "ES.eyewear.sunglasses.goods",
+          "ES.eyewear.sunglasses.rate",
+          "ES.eyewear.sunglasses.quote",
+          "ES.eyewear.sunglasses.match"
+        ],
+        [
+          "ES.eyewear.lenses.goods",
+          "ES.eyewear.lenses.rate",
+          "ES.eyewear.lenses.quote",
+          "ES.eyewear.lenses.match"
+        ],
+        [
+          "ES.eyewear.contact-lenses.goods",
+          "ES.eyewear.contact-lenses.rate",
+          "ES.eyewear.contact-lenses.quote",
+          "ES.eyewear.contact-lenses.match"
         ]
       ],
       "notes": ["ES.goods.scope"]
@@ -70,8 +137,8 @@
   ],
   "claims": {
     "ES.eyewear.spectacles.goods": {
-      "label": "Spain's reduced rate covers spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency.",
-      "display": "Spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "label": "Spain's reduced rate covers spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency. The general rate applies instead to goods imported under the special arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and not imported under the special arrangement for import VAT on consignments not exceeding EUR 150",
       "kind": "fact",
       "binds": [
         {
@@ -80,10 +147,15 @@
         },
         {
           "path": "rules[id=ES.eyewear.spectacles].condition",
-          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency"
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
         }
       ],
-      "mustQuote": [["Las gafas"], ["aliviar o tratar deficiencias"]],
+      "mustQuote": [
+        ["Las gafas"],
+        ["aliviar o tratar deficiencias"],
+        ["150 euros"],
+        ["tipo impositivo general"]
+      ],
       "evidence": [
         {
           "sourceId": "es-liva",
@@ -100,6 +172,25 @@
             "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
           ],
           "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Uno",
+          "quote": "la persona que presente los bienes en la Aduana por cuenta del importador en el territorio de aplicación del impuesto podrá optar por una modalidad especial para la declaración y el pago del impuesto sobre el valor añadido correspondiente a la importación de los bienes en que concurran los siguientes requisitos: a) que el valor intrínseco del envío no supere los 150 euros;",
+          "emphasis": [
+            "modalidad especial para la declaración y el pago",
+            "no supere los 150 euros"
+          ],
+          "translation": "the person presenting the goods at Customs on behalf of the importer in the territory where the tax applies may opt for a special arrangement for the declaration and payment of the value added tax on the importation of goods that meet the following requirements: (a) that the intrinsic value of the consignment does not exceed 150 euros;"
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Tres",
+          "quote": "Tres. No obstante lo dispuesto en el artículo 91 de esta Ley, será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial de declaración y pago prevista en este artículo.",
+          "emphasis": [
+            "será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial"
+          ],
+          "translation": "Three. Notwithstanding Article 91 of this Law, the general rate of the tax shall apply to imports of goods declared using the special arrangement for declaration and payment provided for in this Article."
         }
       ]
     },
@@ -144,8 +235,8 @@
       "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     },
     "ES.eyewear.frames.goods": {
-      "label": "Spain's reduced rate covers frames for prescription spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency.",
-      "display": "Frames for prescription spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency",
+      "label": "Spain's reduced rate covers frames for prescription spectacles designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency. The general rate applies instead to goods imported under the special arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Frames for prescription spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and not imported under the special arrangement for import VAT on consignments not exceeding EUR 150",
       "kind": "fact",
       "binds": [
         {
@@ -154,10 +245,15 @@
         },
         {
           "path": "rules[id=ES.eyewear.frames].condition",
-          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency"
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
         }
       ],
-      "mustQuote": [["monturas para gafas graduadas"], ["aliviar o tratar deficiencias"]],
+      "mustQuote": [
+        ["monturas para gafas graduadas"],
+        ["aliviar o tratar deficiencias"],
+        ["150 euros"],
+        ["tipo impositivo general"]
+      ],
       "evidence": [
         {
           "sourceId": "es-liva",
@@ -174,6 +270,25 @@
             "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
           ],
           "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Uno",
+          "quote": "la persona que presente los bienes en la Aduana por cuenta del importador en el territorio de aplicación del impuesto podrá optar por una modalidad especial para la declaración y el pago del impuesto sobre el valor añadido correspondiente a la importación de los bienes en que concurran los siguientes requisitos: a) que el valor intrínseco del envío no supere los 150 euros;",
+          "emphasis": [
+            "modalidad especial para la declaración y el pago",
+            "no supere los 150 euros"
+          ],
+          "translation": "the person presenting the goods at Customs on behalf of the importer in the territory where the tax applies may opt for a special arrangement for the declaration and payment of the value added tax on the importation of goods that meet the following requirements: (a) that the intrinsic value of the consignment does not exceed 150 euros;"
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Tres",
+          "quote": "Tres. No obstante lo dispuesto en el artículo 91 de esta Ley, será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial de declaración y pago prevista en este artículo.",
+          "emphasis": [
+            "será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial"
+          ],
+          "translation": "Three. Notwithstanding Article 91 of this Law, the general rate of the tax shall apply to imports of goods declared using the special arrangement for declaration and payment provided for in this Article."
         }
       ]
     },
@@ -223,6 +338,308 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    },
+    "ES.eyewear.sunglasses.goods": {
+      "label": "Spain's reduced rate covers spectacles (\"las gafas\", which the Annex does not limit to corrective spectacles), sunglasses included, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency. The general rate applies instead to goods imported under the special arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Sunglasses, as spectacles, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and not imported under the special arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["Las gafas"],
+        ["aliviar o tratar deficiencias"],
+        ["150 euros"],
+        ["tipo impositivo general"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "anexo, apartado octavo",
+          "quote": "– Las gafas, monturas para gafas graduadas, lentes de contacto graduadas y los productos necesarios para su uso, cuidado y mantenimiento.",
+          "emphasis": ["Las gafas"],
+          "translation": "– Spectacles, frames for prescription spectacles, prescription contact lenses and the products needed for their use, care and maintenance."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "c) Los equipos médicos, aparatos y demás instrumental, relacionados en el apartado octavo del anexo de esta Ley, que por sus características objetivas, estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales, sin perjuicio de lo previsto en el apartado dos.1 de este artículo.",
+          "emphasis": [
+            "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
+          ],
+          "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Uno",
+          "quote": "la persona que presente los bienes en la Aduana por cuenta del importador en el territorio de aplicación del impuesto podrá optar por una modalidad especial para la declaración y el pago del impuesto sobre el valor añadido correspondiente a la importación de los bienes en que concurran los siguientes requisitos: a) que el valor intrínseco del envío no supere los 150 euros;",
+          "emphasis": [
+            "modalidad especial para la declaración y el pago",
+            "no supere los 150 euros"
+          ],
+          "translation": "the person presenting the goods at Customs on behalf of the importer in the territory where the tax applies may opt for a special arrangement for the declaration and payment of the value added tax on the importation of goods that meet the following requirements: (a) that the intrinsic value of the consignment does not exceed 150 euros;"
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Tres",
+          "quote": "Tres. No obstante lo dispuesto en el artículo 91 de esta Ley, será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial de declaración y pago prevista en este artículo.",
+          "emphasis": [
+            "será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial"
+          ],
+          "translation": "Three. Notwithstanding Article 91 of this Law, the general rate of the tax shall apply to imports of goods declared using the special arrangement for declaration and payment provided for in this Article."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        },
+        {
+          "path": "rules[id=ES.eyewear.sunglasses].condition",
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "ES.eyewear.sunglasses.rate": {
+      "label": "Spain charges VAT at 10% on imports of the goods listed in this provision of the VAT Law.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.sunglasses].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 por ciento"], ["importaciones"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1",
+          "quote": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1. Las entregas, adquisiciones intracomunitarias o importaciones de los bienes que se indican a continuación:",
+          "emphasis": ["10 por ciento", "importaciones"],
+          "translation": "One. The rate of 10 per cent shall apply to the following transactions: 1. Supplies, intra-Community acquisitions or imports of the goods listed below:"
+        }
+      ]
+    },
+    "ES.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "ES.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule ES.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "ES.eyewear.lenses.goods": {
+      "label": "Spain's Annex lists medical equipment designed to compensate a defect for the personal and exclusive use of persons with a visual deficiency, and the reduced rate excludes accessories, spare parts and replacement parts of the listed goods. The Annex does not name spectacle lenses: whether lenses sold on their own are such equipment or replacement parts of spectacles is not settled by the text (author's reading). The general rate applies instead to goods imported under the special arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Spectacle lenses, if they are equipment designed to compensate a defect, for the personal and exclusive use of persons with a visual deficiency, and not spare or replacement parts of spectacles, and not imported under the special arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["deficiencia visual"],
+        ["recambios y piezas de repuesto"],
+        ["aliviar o tratar deficiencias"],
+        ["150 euros"],
+        ["tipo impositivo general"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "anexo, apartado octavo",
+          "quote": "– Los equipos médicos, aparatos y demás instrumental, destinados a compensar un defecto o una incapacidad, que estén diseñados para uso personal y exclusivo de personas con deficiencia visual y auditiva.",
+          "emphasis": ["destinados a compensar un defecto", "deficiencia visual"],
+          "translation": "– Medical equipment, appliances and other instruments intended to compensate a defect or an incapacity, designed for the personal and exclusive use of persons with a visual and hearing deficiency."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "c) Los equipos médicos, aparatos y demás instrumental, relacionados en el apartado octavo del anexo de esta Ley, que por sus características objetivas, estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales, sin perjuicio de lo previsto en el apartado dos.1 de este artículo.",
+          "emphasis": [
+            "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
+          ],
+          "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "No se incluyen en esta letra otros accesorios, recambios y piezas de repuesto de dichos bienes.",
+          "emphasis": ["recambios y piezas de repuesto"],
+          "translation": "This letter does not include other accessories, spare parts and replacement parts of those goods."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Uno",
+          "quote": "la persona que presente los bienes en la Aduana por cuenta del importador en el territorio de aplicación del impuesto podrá optar por una modalidad especial para la declaración y el pago del impuesto sobre el valor añadido correspondiente a la importación de los bienes en que concurran los siguientes requisitos: a) que el valor intrínseco del envío no supere los 150 euros;",
+          "emphasis": [
+            "modalidad especial para la declaración y el pago",
+            "no supere los 150 euros"
+          ],
+          "translation": "the person presenting the goods at Customs on behalf of the importer in the territory where the tax applies may opt for a special arrangement for the declaration and payment of the value added tax on the importation of goods that meet the following requirements: (a) that the intrinsic value of the consignment does not exceed 150 euros;"
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Tres",
+          "quote": "Tres. No obstante lo dispuesto en el artículo 91 de esta Ley, será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial de declaración y pago prevista en este artículo.",
+          "emphasis": [
+            "será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial"
+          ],
+          "translation": "Three. Notwithstanding Article 91 of this Law, the general rate of the tax shall apply to imports of goods declared using the special arrangement for declaration and payment provided for in this Article."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.lenses].goods",
+          "equals": "spectacle lenses"
+        },
+        {
+          "path": "rules[id=ES.eyewear.lenses].condition",
+          "equals": "they are designed, by their objective characteristics, to compensate a defect, for the personal and exclusive use of persons with a visual deficiency; they are not accessories, spare parts or replacement parts of other listed goods, such as spectacles; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "ES.eyewear.lenses.rate": {
+      "label": "Spain charges VAT at 10% on imports of the goods listed in this provision of the VAT Law.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.lenses].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 por ciento"], ["importaciones"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1",
+          "quote": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1. Las entregas, adquisiciones intracomunitarias o importaciones de los bienes que se indican a continuación:",
+          "emphasis": ["10 por ciento", "importaciones"],
+          "translation": "One. The rate of 10 per cent shall apply to the following transactions: 1. Supplies, intra-Community acquisitions or imports of the goods listed below:"
+        }
+      ]
+    },
+    "ES.eyewear.lenses.quote": {
+      "label": "How the quote API treats spectacle lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "ES.eyewear.lenses.match": {
+      "label": "Which quote lines rule ES.eyewear.lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "ES.eyewear.contact-lenses.goods": {
+      "label": "Spain's reduced rate covers prescription contact lenses designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a deficiency. The general rate applies instead to goods imported under the special arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Prescription contact lenses, if designed to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and not imported under the special arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["lentes de contacto graduadas"],
+        ["aliviar o tratar deficiencias"],
+        ["150 euros"],
+        ["tipo impositivo general"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "anexo, apartado octavo",
+          "quote": "– Las gafas, monturas para gafas graduadas, lentes de contacto graduadas y los productos necesarios para su uso, cuidado y mantenimiento.",
+          "emphasis": ["lentes de contacto graduadas"],
+          "translation": "– Spectacles, frames for prescription spectacles, prescription contact lenses and the products needed for their use, care and maintenance."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1.6º c)",
+          "quote": "c) Los equipos médicos, aparatos y demás instrumental, relacionados en el apartado octavo del anexo de esta Ley, que por sus características objetivas, estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales, sin perjuicio de lo previsto en el apartado dos.1 de este artículo.",
+          "emphasis": [
+            "estén diseñados para aliviar o tratar deficiencias, para uso personal y exclusivo de personas que tengan deficiencias físicas, mentales, intelectuales o sensoriales"
+          ],
+          "translation": "c) Medical equipment, appliances and other instruments listed in point eight of the Annex to this Law which, by their objective characteristics, are designed to alleviate or treat deficiencies, for the personal and exclusive use of persons with physical, mental, intellectual or sensory deficiencies, without prejudice to paragraph two.1 of this Article."
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Uno",
+          "quote": "la persona que presente los bienes en la Aduana por cuenta del importador en el territorio de aplicación del impuesto podrá optar por una modalidad especial para la declaración y el pago del impuesto sobre el valor añadido correspondiente a la importación de los bienes en que concurran los siguientes requisitos: a) que el valor intrínseco del envío no supere los 150 euros;",
+          "emphasis": [
+            "modalidad especial para la declaración y el pago",
+            "no supere los 150 euros"
+          ],
+          "translation": "the person presenting the goods at Customs on behalf of the importer in the territory where the tax applies may opt for a special arrangement for the declaration and payment of the value added tax on the importation of goods that meet the following requirements: (a) that the intrinsic value of the consignment does not exceed 150 euros;"
+        },
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 167 bis.Tres",
+          "quote": "Tres. No obstante lo dispuesto en el artículo 91 de esta Ley, será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial de declaración y pago prevista en este artículo.",
+          "emphasis": [
+            "será de aplicación el tipo impositivo general del impuesto a las importaciones de bienes que se declaren utilizando la modalidad especial"
+          ],
+          "translation": "Three. Notwithstanding Article 91 of this Law, the general rate of the tax shall apply to imports of goods declared using the special arrangement for declaration and payment provided for in this Article."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.contact-lenses].goods",
+          "equals": "prescription contact lenses"
+        },
+        {
+          "path": "rules[id=ES.eyewear.contact-lenses].condition",
+          "equals": "they are designed, by their objective characteristics, to alleviate or treat a deficiency, for the personal and exclusive use of persons with a physical, mental, intellectual or sensory deficiency, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "ES.eyewear.contact-lenses.rate": {
+      "label": "Spain charges VAT at 10% on imports of the goods listed in this provision of the VAT Law.",
+      "display": "10%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.contact-lenses].ratePct",
+          "equals": 10
+        }
+      ],
+      "mustQuote": [["10 por ciento"], ["importaciones"]],
+      "evidence": [
+        {
+          "sourceId": "es-liva",
+          "pinpoint": "art 91.Uno.1",
+          "quote": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1. Las entregas, adquisiciones intracomunitarias o importaciones de los bienes que se indican a continuación:",
+          "emphasis": ["10 por ciento", "importaciones"],
+          "translation": "One. The rate of 10 per cent shall apply to the following transactions: 1. Supplies, intra-Community acquisitions or imports of the goods listed below:"
+        }
+      ]
+    },
+    "ES.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats prescription contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=ES.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "ES.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule ES.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     }
   },
   "omitted": []

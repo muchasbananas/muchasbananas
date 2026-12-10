@@ -236,7 +236,7 @@ async function renderHighlightedPdfPage(
   sha256: string,
   visible: string,
 ): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  const pageNum = pdfQuotePage(visible, ref.pinpoint, ref.quote);
+  const pageNum = pdfQuotePage(visible, ref.pinpoint, ref.quote, source.jurisdiction);
   if (!pageNum) return null;
   const scale = 2;
   const located = await pdfQuoteRects(
@@ -247,6 +247,7 @@ async function renderHighlightedPdfPage(
     scale,
     ref.pinpoint,
     visible,
+    source.jurisdiction,
   );
   if (!located) return null;
 

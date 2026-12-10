@@ -1,0 +1,675 @@
+{
+  "country": "LU",
+  "rules": [
+    {
+      "id": "LU.eyewear.spectacles",
+      "goods": "spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 3,
+      "condition": "they are medical eyewear (relevant de la lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)",
+      "claims": ["LU.eyewear.spectacles.goods", "LU.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LU.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 3,
+      "condition": "they are medical eyewear (relevant de la lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)",
+      "claims": ["LU.eyewear.rx-sunglasses.goods", "LU.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LU.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 3,
+      "condition": "they are frames for medical eyewear (montures de lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)",
+      "claims": ["LU.eyewear.frames.goods", "LU.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LU.eyewear.rx-lenses",
+      "goods": "spectacle lenses",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 3,
+      "condition": "they are lenses for medical eyewear or other corrective lenses (verres de lunetterie médicale et autres verres correcteurs), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)",
+      "claims": ["LU.eyewear.rx-lenses.goods", "LU.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LU.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 3,
+      "condition": "they are lenses for medical eyewear or other corrective lenses (verres de lunetterie médicale et autres verres correcteurs), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)",
+      "claims": ["LU.eyewear.contact-lenses.goods", "LU.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LU.eyewear.sunglasses",
+      "goods": "sunglasses without corrective lenses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [false]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 17,
+      "claims": ["LU.eyewear.sunglasses.goods", "LU.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "LU.eyewear.spectacles.goods",
+          "LU.eyewear.spectacles.rate",
+          "LU.eyewear.spectacles.quote",
+          "LU.eyewear.spectacles.match"
+        ],
+        [
+          "LU.eyewear.rx-sunglasses.goods",
+          "LU.eyewear.rx-sunglasses.rate",
+          "LU.eyewear.rx-sunglasses.quote",
+          "LU.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "LU.eyewear.frames.goods",
+          "LU.eyewear.frames.rate",
+          "LU.eyewear.frames.quote",
+          "LU.eyewear.frames.match"
+        ],
+        [
+          "LU.eyewear.rx-lenses.goods",
+          "LU.eyewear.rx-lenses.rate",
+          "LU.eyewear.rx-lenses.quote",
+          "LU.eyewear.rx-lenses.match"
+        ],
+        [
+          "LU.eyewear.contact-lenses.goods",
+          "LU.eyewear.contact-lenses.rate",
+          "LU.eyewear.contact-lenses.quote",
+          "LU.eyewear.contact-lenses.match"
+        ],
+        [
+          "LU.eyewear.sunglasses.goods",
+          "LU.eyewear.sunglasses.rate",
+          "LU.eyewear.sunglasses.quote",
+          "LU.eyewear.sunglasses.match"
+        ]
+      ],
+      "notes": ["LU.goods.scope"]
+    }
+  ],
+  "claims": {
+    "LU.eyewear.spectacles.goods": {
+      "label": "Luxembourg's super-reduced rate covers frames fitted with lenses that are medical eyewear, listed among the medical appliances for disabled persons. The regulation does not define medical eyewear.",
+      "display": "Spectacles, if they are medical eyewear (lunetterie médicale), listed among the medical appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.spectacles].goods",
+          "equals": "spectacles"
+        },
+        {
+          "path": "rules[id=LU.eyewear.spectacles].condition",
+          "equals": "they are medical eyewear (relevant de la lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)"
+        }
+      ],
+      "mustQuote": [
+        ["relevant de la lunetterie médicale"],
+        ["Appareils médicaux pour handicapés"],
+        ["sont plus amplement définis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "d) Montures garnies de verre ou d'autres matières, relevant de la lunetterie médicale (ex N° 90.04 TD)",
+          "emphasis": ["relevant de la lunetterie médicale"],
+          "translation": "d) Frames fitted with glass or other materials, which are medical eyewear (ex No 90.04 TD)"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2",
+          "quote": "Les biens énumérés aux points 1° à 7° de l'annexe B de la loi du 12 février 1979 concernant la taxe sur la valeur ajoutée sont plus amplement définis par référence aux positions respectives du tarif des droits d'entrée (TD) visé à l'article 1 er du présent règlement.",
+          "emphasis": ["sont plus amplement définis"],
+          "translation": "The goods listed in points 1° to 7° of Annex B to the Law of 12 February 1979 on value added tax are further defined by reference to the respective headings of the customs tariff (TD) referred to in Article 1 of this regulation."
+        }
+      ]
+    },
+    "LU.eyewear.spectacles.rate": {
+      "label": "Luxembourg charges VAT at the super-reduced rate of 3% on imports of the goods listed in Annex B to the VAT Act (as stated in the tax administration's official guidance).",
+      "display": "3%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.spectacles].ratePct",
+          "equals": 3
+        }
+      ],
+      "mustQuote": [["3%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux super-réduit de 3% pour les livraisons de biens et les prestations de services ainsi que pour les acquisitions intracommunautaires et importations de biens, tels que ces biens et services sont désignés à l'annexe B de la loi TVA du 12.02.1979;",
+          "emphasis": ["3%", "importations de biens"],
+          "translation": "a super-reduced rate of 3% for supplies of goods and services and for intra-Community acquisitions and imports of goods, as those goods and services are listed in Annex B to the VAT Law of 12.02.1979;"
+        }
+      ]
+    },
+    "LU.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LU.eyewear.spectacles.match": {
+      "label": "Which quote lines rule LU.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.eyewear.rx-sunglasses.goods": {
+      "label": "Luxembourg's super-reduced rate covers frames fitted with lenses that are medical eyewear, listed among the medical appliances for disabled persons. Prescription sunglasses may be such eyewear (author's reading); the regulation does not define it.",
+      "display": "Prescription sunglasses, if they are medical eyewear (lunetterie médicale), listed among the medical appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses"
+        },
+        {
+          "path": "rules[id=LU.eyewear.rx-sunglasses].condition",
+          "equals": "they are medical eyewear (relevant de la lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)"
+        }
+      ],
+      "mustQuote": [
+        ["relevant de la lunetterie médicale"],
+        ["Appareils médicaux pour handicapés"],
+        ["sont plus amplement définis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "d) Montures garnies de verre ou d'autres matières, relevant de la lunetterie médicale (ex N° 90.04 TD)",
+          "emphasis": ["relevant de la lunetterie médicale"],
+          "translation": "d) Frames fitted with glass or other materials, which are medical eyewear (ex No 90.04 TD)"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2",
+          "quote": "Les biens énumérés aux points 1° à 7° de l'annexe B de la loi du 12 février 1979 concernant la taxe sur la valeur ajoutée sont plus amplement définis par référence aux positions respectives du tarif des droits d'entrée (TD) visé à l'article 1 er du présent règlement.",
+          "emphasis": ["sont plus amplement définis"],
+          "translation": "The goods listed in points 1° to 7° of Annex B to the Law of 12 February 1979 on value added tax are further defined by reference to the respective headings of the customs tariff (TD) referred to in Article 1 of this regulation."
+        }
+      ]
+    },
+    "LU.eyewear.rx-sunglasses.rate": {
+      "label": "Luxembourg charges VAT at the super-reduced rate of 3% on imports of the goods listed in Annex B to the VAT Act (as stated in the tax administration's official guidance).",
+      "display": "3%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-sunglasses].ratePct",
+          "equals": 3
+        }
+      ],
+      "mustQuote": [["3%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux super-réduit de 3% pour les livraisons de biens et les prestations de services ainsi que pour les acquisitions intracommunautaires et importations de biens, tels que ces biens et services sont désignés à l'annexe B de la loi TVA du 12.02.1979;",
+          "emphasis": ["3%", "importations de biens"],
+          "translation": "a super-reduced rate of 3% for supplies of goods and services and for intra-Community acquisitions and imports of goods, as those goods and services are listed in Annex B to the VAT Law of 12.02.1979;"
+        }
+      ]
+    },
+    "LU.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LU.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule LU.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.eyewear.frames.goods": {
+      "label": "Luxembourg's super-reduced rate covers frames for medical eyewear, listed among the medical appliances for disabled persons.",
+      "display": "Spectacle frames, if they are frames for medical eyewear (montures de lunetterie médicale), listed among the medical appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        },
+        {
+          "path": "rules[id=LU.eyewear.frames].condition",
+          "equals": "they are frames for medical eyewear (montures de lunetterie médicale), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)"
+        }
+      ],
+      "mustQuote": [
+        ["Montures de lunetterie médicale"],
+        ["Appareils médicaux pour handicapés"],
+        ["sont plus amplement définis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "c) Montures de lunetterie médicale (ex N° 90.03A TD)",
+          "emphasis": ["Montures de lunetterie médicale"],
+          "translation": "c) Frames for medical eyewear (ex No 90.03A TD)"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2",
+          "quote": "Les biens énumérés aux points 1° à 7° de l'annexe B de la loi du 12 février 1979 concernant la taxe sur la valeur ajoutée sont plus amplement définis par référence aux positions respectives du tarif des droits d'entrée (TD) visé à l'article 1 er du présent règlement.",
+          "emphasis": ["sont plus amplement définis"],
+          "translation": "The goods listed in points 1° to 7° of Annex B to the Law of 12 February 1979 on value added tax are further defined by reference to the respective headings of the customs tariff (TD) referred to in Article 1 of this regulation."
+        }
+      ]
+    },
+    "LU.eyewear.frames.rate": {
+      "label": "Luxembourg charges VAT at the super-reduced rate of 3% on imports of the goods listed in Annex B to the VAT Act (as stated in the tax administration's official guidance).",
+      "display": "3%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.frames].ratePct",
+          "equals": 3
+        }
+      ],
+      "mustQuote": [["3%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux super-réduit de 3% pour les livraisons de biens et les prestations de services ainsi que pour les acquisitions intracommunautaires et importations de biens, tels que ces biens et services sont désignés à l'annexe B de la loi TVA du 12.02.1979;",
+          "emphasis": ["3%", "importations de biens"],
+          "translation": "a super-reduced rate of 3% for supplies of goods and services and for intra-Community acquisitions and imports of goods, as those goods and services are listed in Annex B to the VAT Law of 12.02.1979;"
+        }
+      ]
+    },
+    "LU.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.frames].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LU.eyewear.frames.match": {
+      "label": "Which quote lines rule LU.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.eyewear.rx-lenses.goods": {
+      "label": "Luxembourg's super-reduced rate covers lenses for medical eyewear and other corrective lenses, listed among the medical appliances for disabled persons.",
+      "display": "Spectacle lenses, if they are lenses for medical eyewear or other corrective lenses, listed among the medical appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-lenses].goods",
+          "equals": "spectacle lenses"
+        },
+        {
+          "path": "rules[id=LU.eyewear.rx-lenses].condition",
+          "equals": "they are lenses for medical eyewear or other corrective lenses (verres de lunetterie médicale et autres verres correcteurs), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)"
+        }
+      ],
+      "mustQuote": [
+        ["Verres de lunetterie médicale et autres verres correcteurs"],
+        ["Appareils médicaux pour handicapés"],
+        ["sont plus amplement définis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "b) Verres de lunetterie médicale et autres verres correcteurs, en verre ou en d'autres matières que le verre (ex N° 90.01 C, D, E TD)",
+          "emphasis": ["Verres de lunetterie médicale et autres verres correcteurs"],
+          "translation": "b) Lenses for medical eyewear and other corrective lenses, of glass or of other materials (ex No 90.01 C, D, E TD)"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2",
+          "quote": "Les biens énumérés aux points 1° à 7° de l'annexe B de la loi du 12 février 1979 concernant la taxe sur la valeur ajoutée sont plus amplement définis par référence aux positions respectives du tarif des droits d'entrée (TD) visé à l'article 1 er du présent règlement.",
+          "emphasis": ["sont plus amplement définis"],
+          "translation": "The goods listed in points 1° to 7° of Annex B to the Law of 12 February 1979 on value added tax are further defined by reference to the respective headings of the customs tariff (TD) referred to in Article 1 of this regulation."
+        }
+      ]
+    },
+    "LU.eyewear.rx-lenses.rate": {
+      "label": "Luxembourg charges VAT at the super-reduced rate of 3% on imports of the goods listed in Annex B to the VAT Act (as stated in the tax administration's official guidance).",
+      "display": "3%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-lenses].ratePct",
+          "equals": 3
+        }
+      ],
+      "mustQuote": [["3%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux super-réduit de 3% pour les livraisons de biens et les prestations de services ainsi que pour les acquisitions intracommunautaires et importations de biens, tels que ces biens et services sont désignés à l'annexe B de la loi TVA du 12.02.1979;",
+          "emphasis": ["3%", "importations de biens"],
+          "translation": "a super-reduced rate of 3% for supplies of goods and services and for intra-Community acquisitions and imports of goods, as those goods and services are listed in Annex B to the VAT Law of 12.02.1979;"
+        }
+      ]
+    },
+    "LU.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats spectacle lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.rx-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LU.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule LU.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.eyewear.contact-lenses.goods": {
+      "label": "Luxembourg's super-reduced rate covers lenses for medical eyewear and other corrective lenses, listed among the medical appliances for disabled persons. Corrective contact lenses may be such lenses (author's reading); the regulation names them only by an old customs tariff subdivision.",
+      "display": "Contact lenses, if they are corrective lenses (autres verres correcteurs), listed among the medical appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        },
+        {
+          "path": "rules[id=LU.eyewear.contact-lenses].condition",
+          "equals": "they are lenses for medical eyewear or other corrective lenses (verres de lunetterie médicale et autres verres correcteurs), listed among the medical appliances for disabled persons (appareils médicaux pour handicapés)"
+        }
+      ],
+      "mustQuote": [
+        ["autres verres correcteurs"],
+        ["Appareils médicaux pour handicapés"],
+        ["sont plus amplement définis"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "b) Verres de lunetterie médicale et autres verres correcteurs, en verre ou en d'autres matières que le verre (ex N° 90.01 C, D, E TD)",
+          "emphasis": ["Verres de lunetterie médicale et autres verres correcteurs"],
+          "translation": "b) Lenses for medical eyewear and other corrective lenses, of glass or of other materials (ex No 90.01 C, D, E TD)"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2",
+          "quote": "Les biens énumérés aux points 1° à 7° de l'annexe B de la loi du 12 février 1979 concernant la taxe sur la valeur ajoutée sont plus amplement définis par référence aux positions respectives du tarif des droits d'entrée (TD) visé à l'article 1 er du présent règlement.",
+          "emphasis": ["sont plus amplement définis"],
+          "translation": "The goods listed in points 1° to 7° of Annex B to the Law of 12 February 1979 on value added tax are further defined by reference to the respective headings of the customs tariff (TD) referred to in Article 1 of this regulation."
+        }
+      ]
+    },
+    "LU.eyewear.contact-lenses.rate": {
+      "label": "Luxembourg charges VAT at the super-reduced rate of 3% on imports of the goods listed in Annex B to the VAT Act (as stated in the tax administration's official guidance).",
+      "display": "3%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.contact-lenses].ratePct",
+          "equals": 3
+        }
+      ],
+      "mustQuote": [["3%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux super-réduit de 3% pour les livraisons de biens et les prestations de services ainsi que pour les acquisitions intracommunautaires et importations de biens, tels que ces biens et services sont désignés à l'annexe B de la loi TVA du 12.02.1979;",
+          "emphasis": ["3%", "importations de biens"],
+          "translation": "a super-reduced rate of 3% for supplies of goods and services and for intra-Community acquisitions and imports of goods, as those goods and services are listed in Annex B to the VAT Law of 12.02.1979;"
+        }
+      ]
+    },
+    "LU.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LU.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule LU.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.eyewear.sunglasses.goods": {
+      "label": "Luxembourg charges the standard rate on taxable transactions other than those at a lower rate (as stated in the tax administration's official guidance). The only eyewear at a lower rate is medical eyewear, listed among the medical appliances for disabled persons. Sunglasses without corrective lenses are not medical eyewear (author's reading), so the standard rate applies.",
+      "display": "Sunglasses without corrective lenses: standard rate; only frames fitted with lenses that are medical eyewear are at the super-reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.sunglasses].goods",
+          "equals": "sunglasses without corrective lenses"
+        }
+      ],
+      "mustQuote": [
+        ["pour les opérations imposables autres que celles visées ci-dessous"],
+        ["relevant de la lunetterie médicale"],
+        ["Appareils médicaux pour handicapés"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux normal de 17% pour les opérations imposables autres que celles visées ci-dessous;",
+          "emphasis": ["pour les opérations imposables autres que celles visées ci-dessous"],
+          "translation": "a standard rate of 17% for taxable transactions other than those referred to below;"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "- Appareils médicaux pour handicapés:",
+          "emphasis": ["Appareils médicaux pour handicapés"],
+          "translation": "- Medical appliances for disabled persons:"
+        },
+        {
+          "sourceId": "lu-rgd-1991-taux",
+          "pinpoint": "art 2, 3°",
+          "quote": "d) Montures garnies de verre ou d'autres matières, relevant de la lunetterie médicale (ex N° 90.04 TD)",
+          "emphasis": ["relevant de la lunetterie médicale"],
+          "translation": "d) Frames fitted with glass or other materials, which are medical eyewear (ex No 90.04 TD)"
+        }
+      ]
+    },
+    "LU.eyewear.sunglasses.rate": {
+      "label": "Luxembourg's standard rate of VAT is 17%, and imports of goods from third countries are subject to VAT (as stated in the tax administration's official guidance).",
+      "display": "17%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.sunglasses].ratePct",
+          "equals": 17
+        }
+      ],
+      "mustQuote": [["17%"], ["importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "lu-aed-generalites",
+          "pinpoint": "section ‘Généralités’",
+          "quote": "les importations de biens en provenance de pays tiers.",
+          "emphasis": ["les importations de biens"],
+          "translation": "imports of goods from third countries."
+        },
+        {
+          "sourceId": "lu-aed-taux",
+          "pinpoint": "section ‘Taux nationaux applicables’",
+          "quote": "un taux normal de 17% pour les opérations imposables autres que celles visées ci-dessous;",
+          "emphasis": ["17%"],
+          "translation": "a standard rate of 17% for taxable transactions other than those referred to below;"
+        }
+      ]
+    },
+    "LU.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses without corrective lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LU.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "LU.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule LU.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription false. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LU.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

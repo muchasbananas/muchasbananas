@@ -1,0 +1,538 @@
+{
+  "country": "CZ",
+  "rules": [
+    {
+      "id": "CZ.eyewear.spectacles",
+      "goods": "spectacles, corrective, protective or other, and similar articles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses", "sunglasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices under Regulation (EU) 2017/745 on medical devices",
+      "claims": ["CZ.eyewear.spectacles.goods", "CZ.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "CZ.eyewear.frames",
+      "goods": "frames and mountings for spectacles, goggles or the like, and parts thereof",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices under Regulation (EU) 2017/745 on medical devices, or accessories of medical devices under that Regulation",
+      "claims": ["CZ.eyewear.frames.goods", "CZ.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "CZ.eyewear.lenses",
+      "goods": "spectacle lenses of glass or of other materials",
+      "hsPrefixes": ["900140", "900150"],
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices under Regulation (EU) 2017/745 on medical devices",
+      "claims": ["CZ.eyewear.lenses.goods", "CZ.eyewear.lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "CZ.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices under Regulation (EU) 2017/745 on medical devices",
+      "claims": ["CZ.eyewear.contact-lenses.goods", "CZ.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "CZ.eyewear.spectacles.goods",
+          "CZ.eyewear.spectacles.rate",
+          "CZ.eyewear.spectacles.quote",
+          "CZ.eyewear.spectacles.match"
+        ],
+        [
+          "CZ.eyewear.frames.goods",
+          "CZ.eyewear.frames.rate",
+          "CZ.eyewear.frames.quote",
+          "CZ.eyewear.frames.match"
+        ],
+        [
+          "CZ.eyewear.lenses.goods",
+          "CZ.eyewear.lenses.rate",
+          "CZ.eyewear.lenses.quote",
+          "CZ.eyewear.lenses.match"
+        ],
+        [
+          "CZ.eyewear.contact-lenses.goods",
+          "CZ.eyewear.contact-lenses.rate",
+          "CZ.eyewear.contact-lenses.quote",
+          "CZ.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["CZ.goods.scope"]
+    }
+  ],
+  "claims": {
+    "CZ.eyewear.spectacles.goods": {
+      "label": "Czechia's annex of goods at the reduced rate lists these goods only where they are medical devices under Regulation (EU) 2017/745 on medical devices.",
+      "display": "Spectacles, corrective, protective or other, and similar articles (including sunglasses), if they are medical devices under Regulation (EU) 2017/745",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.spectacles].goods",
+          "equals": "spectacles, corrective, protective or other, and similar articles"
+        },
+        {
+          "path": "rules[id=CZ.eyewear.spectacles].condition",
+          "equals": "they are medical devices under Regulation (EU) 2017/745 on medical devices"
+        }
+      ],
+      "mustQuote": [
+        ["Brýle korekční, ochranné nebo jiné a podobné výrobky"],
+        ["které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"],
+        ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+        ["(EU) č. 2017/745"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 9004",
+          "quote": "9004 - Brýle korekční, ochranné nebo jiné a podobné výrobky, které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích .",
+          "emphasis": [
+            "Brýle korekční, ochranné nebo jiné a podobné výrobky",
+            "které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"
+          ],
+          "translation": "9004 - Spectacles, corrective, protective or other, and similar articles, which are medical devices under the Medical Devices Regulation."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 01-96",
+          "quote": "Zdravotnické prostředky podle nařízení Evropského parlamentu a Rady upravujícího zdravotnické prostředky 79 ) (dále jen „ nařízení o zdravotnických prostředcích “)",
+          "emphasis": ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+          "translation": "Medical devices under the Regulation of the European Parliament and of the Council on medical devices (footnote 79) (hereinafter the „Medical Devices Regulation”)"
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "poznámka pod čarou 79",
+          "quote": "79) Nařízení Evropského parlamentu a Rady (EU) č. 2017/745 ze dne 5. dubna 2017 o zdravotnických prostředcích",
+          "emphasis": ["(EU) č. 2017/745"],
+          "translation": "79) Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+        }
+      ]
+    },
+    "CZ.eyewear.spectacles.rate": {
+      "label": "Czechia charges VAT at the reduced rate of 12% on goods listed in Annex 3 to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.spectacles].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["ve výši 12 %"], ["dovoz zboží"], ["U zboží uvedeného v příloze č. 3"]],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 2 odst. 1 písm. d)",
+          "quote": "d) dovoz zboží s místem plnění v tuzemsku.",
+          "emphasis": ["dovoz zboží"],
+          "translation": "(d) the import of goods with the place of supply in the domestic territory."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 1",
+          "quote": "(1) U zdanitelného plnění nebo přijaté úplaty se uplatňuje a) základní sazba daně ve výši 21 %, nebo b) snížená sazba daně ve výši 12 %.",
+          "emphasis": ["snížená sazba daně ve výši 12 %"],
+          "translation": "(1) To a taxable supply or a payment received, there applies (a) the standard rate of tax of 21%, or (b) the reduced rate of tax of 12%."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 3",
+          "quote": "(3) U zboží se uplatňuje základní sazba daně, pokud zákon nestanoví jinak. U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně.",
+          "emphasis": [
+            "U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně"
+          ],
+          "translation": "(3) Goods are subject to the standard rate of tax unless the Act provides otherwise. Goods listed in Annex 3, heat and cooling are subject to the reduced rate of tax."
+        }
+      ]
+    },
+    "CZ.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles, corrective, protective or other, and similar articles.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "CZ.eyewear.spectacles.match": {
+      "label": "Which quote lines rule CZ.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles, reading_glasses or sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CZ.eyewear.frames.goods": {
+      "label": "Czechia's annex of goods at the reduced rate lists these goods only where they are medical devices under Regulation (EU) 2017/745 on medical devices.",
+      "display": "Frames and mountings for spectacles, goggles or the like, and parts thereof, if they are medical devices under Regulation (EU) 2017/745 or accessories of such devices",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.frames].goods",
+          "equals": "frames and mountings for spectacles, goggles or the like, and parts thereof"
+        },
+        {
+          "path": "rules[id=CZ.eyewear.frames].condition",
+          "equals": "they are medical devices under Regulation (EU) 2017/745 on medical devices, or accessories of medical devices under that Regulation"
+        }
+      ],
+      "mustQuote": [
+        ["Obruby a obroučky pro brýle"],
+        ["které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"],
+        ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+        ["(EU) č. 2017/745"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 9003",
+          "quote": "9003 - Obruby a obroučky pro brýle, pro ochranné brýle nebo pro podobné výrobky, a jejich části a součásti, které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích , a jejich příslušenství podle tohoto nařízení.",
+          "emphasis": [
+            "Obruby a obroučky pro brýle",
+            "které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích , a jejich příslušenství podle tohoto nařízení"
+          ],
+          "translation": "9003 - Frames and mountings for spectacles, goggles or the like, and parts thereof, which are medical devices under the Medical Devices Regulation, and their accessories under that Regulation."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 01-96",
+          "quote": "Zdravotnické prostředky podle nařízení Evropského parlamentu a Rady upravujícího zdravotnické prostředky 79 ) (dále jen „ nařízení o zdravotnických prostředcích “)",
+          "emphasis": ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+          "translation": "Medical devices under the Regulation of the European Parliament and of the Council on medical devices (footnote 79) (hereinafter the „Medical Devices Regulation”)"
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "poznámka pod čarou 79",
+          "quote": "79) Nařízení Evropského parlamentu a Rady (EU) č. 2017/745 ze dne 5. dubna 2017 o zdravotnických prostředcích",
+          "emphasis": ["(EU) č. 2017/745"],
+          "translation": "79) Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+        }
+      ]
+    },
+    "CZ.eyewear.frames.rate": {
+      "label": "Czechia charges VAT at the reduced rate of 12% on goods listed in Annex 3 to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.frames].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["ve výši 12 %"], ["dovoz zboží"], ["U zboží uvedeného v příloze č. 3"]],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 2 odst. 1 písm. d)",
+          "quote": "d) dovoz zboží s místem plnění v tuzemsku.",
+          "emphasis": ["dovoz zboží"],
+          "translation": "(d) the import of goods with the place of supply in the domestic territory."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 1",
+          "quote": "(1) U zdanitelného plnění nebo přijaté úplaty se uplatňuje a) základní sazba daně ve výši 21 %, nebo b) snížená sazba daně ve výši 12 %.",
+          "emphasis": ["snížená sazba daně ve výši 12 %"],
+          "translation": "(1) To a taxable supply or a payment received, there applies (a) the standard rate of tax of 21%, or (b) the reduced rate of tax of 12%."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 3",
+          "quote": "(3) U zboží se uplatňuje základní sazba daně, pokud zákon nestanoví jinak. U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně.",
+          "emphasis": [
+            "U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně"
+          ],
+          "translation": "(3) Goods are subject to the standard rate of tax unless the Act provides otherwise. Goods listed in Annex 3, heat and cooling are subject to the reduced rate of tax."
+        }
+      ]
+    },
+    "CZ.eyewear.frames.quote": {
+      "label": "How the quote API treats frames and mountings for spectacles, goggles or the like, and parts thereof.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.frames].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "CZ.eyewear.frames.match": {
+      "label": "Which quote lines rule CZ.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CZ.eyewear.lenses.goods": {
+      "label": "Czechia's annex of goods at the reduced rate lists these goods only where they are medical devices under Regulation (EU) 2017/745 on medical devices.",
+      "display": "Spectacle lenses of glass or of other materials, if they are medical devices under Regulation (EU) 2017/745",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.lenses].goods",
+          "equals": "spectacle lenses of glass or of other materials"
+        },
+        {
+          "path": "rules[id=CZ.eyewear.lenses].condition",
+          "equals": "they are medical devices under Regulation (EU) 2017/745 on medical devices"
+        }
+      ],
+      "mustQuote": [
+        ["Brýlové čočky ze skla"],
+        ["Brýlové čočky z ostatních materiálů"],
+        ["které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"],
+        ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+        ["(EU) č. 2017/745"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 9001 40",
+          "quote": "9001 40 - Brýlové čočky ze skla, které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích .",
+          "emphasis": [
+            "Brýlové čočky ze skla",
+            "které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"
+          ],
+          "translation": "9001 40 - Spectacle lenses of glass which are medical devices under the Medical Devices Regulation."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 9001 50",
+          "quote": "9001 50 - Brýlové čočky z ostatních materiálů, které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích .",
+          "emphasis": [
+            "Brýlové čočky z ostatních materiálů",
+            "které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"
+          ],
+          "translation": "9001 50 - Spectacle lenses of other materials which are medical devices under the Medical Devices Regulation."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 01-96",
+          "quote": "Zdravotnické prostředky podle nařízení Evropského parlamentu a Rady upravujícího zdravotnické prostředky 79 ) (dále jen „ nařízení o zdravotnických prostředcích “)",
+          "emphasis": ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+          "translation": "Medical devices under the Regulation of the European Parliament and of the Council on medical devices (footnote 79) (hereinafter the „Medical Devices Regulation”)"
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "poznámka pod čarou 79",
+          "quote": "79) Nařízení Evropského parlamentu a Rady (EU) č. 2017/745 ze dne 5. dubna 2017 o zdravotnických prostředcích",
+          "emphasis": ["(EU) č. 2017/745"],
+          "translation": "79) Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+        }
+      ]
+    },
+    "CZ.eyewear.lenses.rate": {
+      "label": "Czechia charges VAT at the reduced rate of 12% on goods listed in Annex 3 to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.lenses].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["ve výši 12 %"], ["dovoz zboží"], ["U zboží uvedeného v příloze č. 3"]],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 2 odst. 1 písm. d)",
+          "quote": "d) dovoz zboží s místem plnění v tuzemsku.",
+          "emphasis": ["dovoz zboží"],
+          "translation": "(d) the import of goods with the place of supply in the domestic territory."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 1",
+          "quote": "(1) U zdanitelného plnění nebo přijaté úplaty se uplatňuje a) základní sazba daně ve výši 21 %, nebo b) snížená sazba daně ve výši 12 %.",
+          "emphasis": ["snížená sazba daně ve výši 12 %"],
+          "translation": "(1) To a taxable supply or a payment received, there applies (a) the standard rate of tax of 21%, or (b) the reduced rate of tax of 12%."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 3",
+          "quote": "(3) U zboží se uplatňuje základní sazba daně, pokud zákon nestanoví jinak. U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně.",
+          "emphasis": [
+            "U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně"
+          ],
+          "translation": "(3) Goods are subject to the standard rate of tax unless the Act provides otherwise. Goods listed in Annex 3, heat and cooling are subject to the reduced rate of tax."
+        }
+      ]
+    },
+    "CZ.eyewear.lenses.quote": {
+      "label": "How the quote API treats spectacle lenses of glass or of other materials.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "CZ.eyewear.lenses.match": {
+      "label": "Which quote lines rule CZ.eyewear.lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CZ.eyewear.contact-lenses.goods": {
+      "label": "Czechia's annex of goods at the reduced rate lists these goods only where they are medical devices under Regulation (EU) 2017/745 on medical devices.",
+      "display": "Contact lenses, if they are medical devices under Regulation (EU) 2017/745",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        },
+        {
+          "path": "rules[id=CZ.eyewear.contact-lenses].condition",
+          "equals": "they are medical devices under Regulation (EU) 2017/745 on medical devices"
+        }
+      ],
+      "mustQuote": [
+        ["Kontaktní čočky"],
+        ["které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"],
+        ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+        ["(EU) č. 2017/745"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 9001 30",
+          "quote": "9001 30 - Kontaktní čočky, které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích .",
+          "emphasis": [
+            "Kontaktní čočky",
+            "které jsou zdravotnickými prostředky podle nařízení o zdravotnických prostředcích"
+          ],
+          "translation": "9001 30 - Contact lenses which are medical devices under the Medical Devices Regulation."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "příloha č. 3, kód 01-96",
+          "quote": "Zdravotnické prostředky podle nařízení Evropského parlamentu a Rady upravujícího zdravotnické prostředky 79 ) (dále jen „ nařízení o zdravotnických prostředcích “)",
+          "emphasis": ["(dále jen „ nařízení o zdravotnických prostředcích “)"],
+          "translation": "Medical devices under the Regulation of the European Parliament and of the Council on medical devices (footnote 79) (hereinafter the „Medical Devices Regulation”)"
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "poznámka pod čarou 79",
+          "quote": "79) Nařízení Evropského parlamentu a Rady (EU) č. 2017/745 ze dne 5. dubna 2017 o zdravotnických prostředcích",
+          "emphasis": ["(EU) č. 2017/745"],
+          "translation": "79) Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+        }
+      ]
+    },
+    "CZ.eyewear.contact-lenses.rate": {
+      "label": "Czechia charges VAT at the reduced rate of 12% on goods listed in Annex 3 to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.contact-lenses].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["ve výši 12 %"], ["dovoz zboží"], ["U zboží uvedeného v příloze č. 3"]],
+      "evidence": [
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 2 odst. 1 písm. d)",
+          "quote": "d) dovoz zboží s místem plnění v tuzemsku.",
+          "emphasis": ["dovoz zboží"],
+          "translation": "(d) the import of goods with the place of supply in the domestic territory."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 1",
+          "quote": "(1) U zdanitelného plnění nebo přijaté úplaty se uplatňuje a) základní sazba daně ve výši 21 %, nebo b) snížená sazba daně ve výši 12 %.",
+          "emphasis": ["snížená sazba daně ve výši 12 %"],
+          "translation": "(1) To a taxable supply or a payment received, there applies (a) the standard rate of tax of 21%, or (b) the reduced rate of tax of 12%."
+        },
+        {
+          "sourceId": "cz-dph-2026",
+          "pinpoint": "§ 47 odst. 3",
+          "quote": "(3) U zboží se uplatňuje základní sazba daně, pokud zákon nestanoví jinak. U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně.",
+          "emphasis": [
+            "U zboží uvedeného v příloze č. 3 , tepla a chladu se uplatňuje snížená sazba daně"
+          ],
+          "translation": "(3) Goods are subject to the standard rate of tax unless the Act provides otherwise. Goods listed in Annex 3, heat and cooling are subject to the reduced rate of tax."
+        }
+      ]
+    },
+    "CZ.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=CZ.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "CZ.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule CZ.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "CZ.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

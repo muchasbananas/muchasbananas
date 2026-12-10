@@ -54,6 +54,16 @@
       "claims": ["DE.eyewear.optical.goods", "DE.eyewear.optical.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
+    },
+    {
+      "id": "DE.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 19,
+      "claims": ["DE.eyewear.contact-lenses.goods", "DE.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
     }
   ],
   "cards": [],
@@ -85,6 +95,12 @@
           "DE.eyewear.optical.rate",
           "DE.eyewear.optical.quote",
           "DE.eyewear.optical.match"
+        ],
+        [
+          "DE.eyewear.contact-lenses.goods",
+          "DE.eyewear.contact-lenses.rate",
+          "DE.eyewear.contact-lenses.quote",
+          "DE.eyewear.contact-lenses.match"
         ]
       ],
       "notes": ["DE.goods.scope"]
@@ -358,6 +374,93 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    },
+    "DE.eyewear.contact-lenses.goods": {
+      "label": "In Germany, the reduced rate on import applies only to the goods listed in Annex 2 of the VAT Act. Contact lenses are not listed there, so the standard rate applies.",
+      "display": "Contact lenses: standard rate; not among the goods listed in Annex 2 for the reduced rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [
+        ["in Anlage 2 bezeichneten Gegenstände"],
+        ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"]
+      ],
+      "absences": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "from": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "to": "Nichtamtliches Inhaltsverzeichnis Anlage 3",
+          "values": ["9001", "Kontaktlinse", "Linse"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(2) Nr 1",
+          "quote": "die Lieferungen, die Einfuhr und der innergemeinschaftliche Erwerb der in Anlage 2 bezeichneten Gegenstände;",
+          "emphasis": ["der in Anlage 2 bezeichneten Gegenstände"],
+          "translation": "the supplies, the import and the intra-Community acquisition of the goods listed in Annex 2;"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "Anlage 2",
+          "quote": "Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände (Fundstelle: BGBl. I 2006",
+          "emphasis": ["Liste der dem ermäßigten Steuersatz unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the reduced tax rate (source: BGBl. I 2006"
+        }
+      ]
+    },
+    "DE.eyewear.contact-lenses.rate": {
+      "label": "Germany charges VAT at 19% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "19%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.contact-lenses].ratePct",
+          "equals": 19
+        }
+      ],
+      "mustQuote": [["19 Prozent"], ["die Einfuhr von Gegenständen im Inland"]],
+      "evidence": [
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 1(1) Nr 4",
+          "quote": "die Einfuhr von Gegenständen im Inland oder in den österreichischen Gebieten Jungholz und Mittelberg (Einfuhrumsatzsteuer);",
+          "emphasis": ["die Einfuhr von Gegenständen im Inland"],
+          "translation": "the import of goods into the country or into the Austrian areas of Jungholz and Mittelberg (import VAT);"
+        },
+        {
+          "sourceId": "de-ustg",
+          "pinpoint": "§ 12(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "emphasis": ["19 Prozent"],
+          "translation": "The tax on every taxable turnover is 19 per cent of the taxable amount"
+        }
+      ]
+    },
+    "DE.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DE.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DE.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule DE.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     }
   },
   "omitted": []

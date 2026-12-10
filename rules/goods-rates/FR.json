@@ -1,0 +1,472 @@
+{
+  "country": "FR",
+  "rules": [
+    {
+      "id": "FR.eyewear.spectacles",
+      "goods": "spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["FR.eyewear.spectacles.goods", "FR.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FR.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["FR.eyewear.sunglasses.goods", "FR.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FR.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["FR.eyewear.optical.goods", "FR.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FR.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["FR.eyewear.contact-lenses.goods", "FR.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "FR.eyewear.spectacles.goods",
+          "FR.eyewear.spectacles.rate",
+          "FR.eyewear.spectacles.quote",
+          "FR.eyewear.spectacles.match"
+        ],
+        [
+          "FR.eyewear.sunglasses.goods",
+          "FR.eyewear.sunglasses.rate",
+          "FR.eyewear.sunglasses.quote",
+          "FR.eyewear.sunglasses.match"
+        ],
+        [
+          "FR.eyewear.optical.goods",
+          "FR.eyewear.optical.rate",
+          "FR.eyewear.optical.quote",
+          "FR.eyewear.optical.match"
+        ],
+        [
+          "FR.eyewear.contact-lenses.goods",
+          "FR.eyewear.contact-lenses.rate",
+          "FR.eyewear.contact-lenses.quote",
+          "FR.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["FR.goods.scope"]
+    }
+  ],
+  "claims": {
+    "FR.eyewear.spectacles.goods": {
+      "label": "In France, goods that fall under no reduced or special rate are charged the standard rate. The tax administration lists spectacles among them and states that spectacles (lenses and frames) do not qualify for the reduced rate for appliances for disabled persons.",
+      "display": "Corrective spectacles and reading glasses: standard rate; listed among the goods at the standard rate and excluded from the reduced rate for appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.spectacles].goods",
+          "equals": "spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["passibles du taux normal"],
+        ["- lunettes ;"],
+        ["Les lunettes (verres et montures)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 1",
+          "quote": "Les produits qui ne relèvent ni d'un taux réduit ni d'un taux particulier sont passibles du taux normal.",
+          "emphasis": ["passibles du taux normal"],
+          "translation": "Goods that fall under neither a reduced rate nor a special rate are liable to the standard rate."
+        },
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 10",
+          "quote": "- papeteries et fournitures scolaires ; - lunettes ; - supports du son préenregistrés.",
+          "emphasis": ["lunettes"],
+          "translation": "- stationery and school supplies; - spectacles; - pre-recorded sound media."
+        },
+        {
+          "sourceId": "fr-bofip-liq-30-10-50",
+          "pinpoint": "§ 70",
+          "quote": "Les lunettes (verres et montures) ou les lentilles de contact ne figurent pas sous cette rubrique et ne bénéficient pas du taux réduit de 5,5 %.",
+          "emphasis": [
+            "Les lunettes (verres et montures) ou les lentilles de contact",
+            "ne bénéficient pas du taux réduit"
+          ],
+          "translation": "Spectacles (lenses and frames) and contact lenses do not fall under this heading and do not qualify for the reduced rate of 5.5%."
+        }
+      ]
+    },
+    "FR.eyewear.spectacles.rate": {
+      "label": "France charges VAT at the standard rate of 20% on every transaction for which no other rate is provided, and imports of goods are subject to VAT (as stated in the tax administration's official guidance).",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.spectacles].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 %"], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-champ-10-30",
+          "pinpoint": "§ 1",
+          "quote": "Aux termes du I de l' article 291 du CGI , sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens,",
+          "emphasis": [
+            "sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens"
+          ],
+          "translation": "Under I of Article 291 of the CGI, imports of goods are subject to value added tax (VAT),"
+        },
+        {
+          "sourceId": "fr-bofip-liq-20",
+          "pinpoint": "§ 1",
+          "quote": "Le taux normal est applicable à toutes les opérations pour lesquelles aucun autre taux n'est prévu. Il est fixé à 20 % pour la France métropolitaine et la Corse ( CGI, art. 278 ).",
+          "emphasis": ["20 %"],
+          "translation": "The standard rate applies to every transaction for which no other rate is provided. It is set at 20% for metropolitan France and Corsica (CGI, art. 278)."
+        }
+      ]
+    },
+    "FR.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FR.eyewear.spectacles.match": {
+      "label": "Which quote lines rule FR.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FR.eyewear.sunglasses.goods": {
+      "label": "In France, goods that fall under no reduced or special rate are charged the standard rate, and the tax administration lists spectacles among them. Sunglasses are spectacles (author's reading); no reduced rate names them.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; spectacles are listed among the goods at the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["passibles du taux normal"],
+        ["- lunettes ;"],
+        ["Les lunettes (verres et montures)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 1",
+          "quote": "Les produits qui ne relèvent ni d'un taux réduit ni d'un taux particulier sont passibles du taux normal.",
+          "emphasis": ["passibles du taux normal"],
+          "translation": "Goods that fall under neither a reduced rate nor a special rate are liable to the standard rate."
+        },
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 10",
+          "quote": "- papeteries et fournitures scolaires ; - lunettes ; - supports du son préenregistrés.",
+          "emphasis": ["lunettes"],
+          "translation": "- stationery and school supplies; - spectacles; - pre-recorded sound media."
+        },
+        {
+          "sourceId": "fr-bofip-liq-30-10-50",
+          "pinpoint": "§ 70",
+          "quote": "Les lunettes (verres et montures) ou les lentilles de contact ne figurent pas sous cette rubrique et ne bénéficient pas du taux réduit de 5,5 %.",
+          "emphasis": [
+            "Les lunettes (verres et montures) ou les lentilles de contact",
+            "ne bénéficient pas du taux réduit"
+          ],
+          "translation": "Spectacles (lenses and frames) and contact lenses do not fall under this heading and do not qualify for the reduced rate of 5.5%."
+        }
+      ]
+    },
+    "FR.eyewear.sunglasses.rate": {
+      "label": "France charges VAT at the standard rate of 20% on every transaction for which no other rate is provided, and imports of goods are subject to VAT (as stated in the tax administration's official guidance).",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.sunglasses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 %"], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-champ-10-30",
+          "pinpoint": "§ 1",
+          "quote": "Aux termes du I de l' article 291 du CGI , sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens,",
+          "emphasis": [
+            "sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens"
+          ],
+          "translation": "Under I of Article 291 of the CGI, imports of goods are subject to value added tax (VAT),"
+        },
+        {
+          "sourceId": "fr-bofip-liq-20",
+          "pinpoint": "§ 1",
+          "quote": "Le taux normal est applicable à toutes les opérations pour lesquelles aucun autre taux n'est prévu. Il est fixé à 20 % pour la France métropolitaine et la Corse ( CGI, art. 278 ).",
+          "emphasis": ["20 %"],
+          "translation": "The standard rate applies to every transaction for which no other rate is provided. It is set at 20% for metropolitan France and Corsica (CGI, art. 278)."
+        }
+      ]
+    },
+    "FR.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FR.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule FR.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FR.eyewear.optical.goods": {
+      "label": "In France, goods that fall under no reduced or special rate are charged the standard rate. The tax administration states that spectacles, lenses and frames, do not qualify for the reduced rate for appliances for disabled persons.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; excluded from the reduced rate for appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["passibles du taux normal"],
+        ["- lunettes ;"],
+        ["Les lunettes (verres et montures)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 1",
+          "quote": "Les produits qui ne relèvent ni d'un taux réduit ni d'un taux particulier sont passibles du taux normal.",
+          "emphasis": ["passibles du taux normal"],
+          "translation": "Goods that fall under neither a reduced rate nor a special rate are liable to the standard rate."
+        },
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 10",
+          "quote": "- papeteries et fournitures scolaires ; - lunettes ; - supports du son préenregistrés.",
+          "emphasis": ["lunettes"],
+          "translation": "- stationery and school supplies; - spectacles; - pre-recorded sound media."
+        },
+        {
+          "sourceId": "fr-bofip-liq-30-10-50",
+          "pinpoint": "§ 70",
+          "quote": "Les lunettes (verres et montures) ou les lentilles de contact ne figurent pas sous cette rubrique et ne bénéficient pas du taux réduit de 5,5 %.",
+          "emphasis": [
+            "Les lunettes (verres et montures) ou les lentilles de contact",
+            "ne bénéficient pas du taux réduit"
+          ],
+          "translation": "Spectacles (lenses and frames) and contact lenses do not fall under this heading and do not qualify for the reduced rate of 5.5%."
+        }
+      ]
+    },
+    "FR.eyewear.optical.rate": {
+      "label": "France charges VAT at the standard rate of 20% on every transaction for which no other rate is provided, and imports of goods are subject to VAT (as stated in the tax administration's official guidance).",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.optical].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 %"], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-champ-10-30",
+          "pinpoint": "§ 1",
+          "quote": "Aux termes du I de l' article 291 du CGI , sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens,",
+          "emphasis": [
+            "sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens"
+          ],
+          "translation": "Under I of Article 291 of the CGI, imports of goods are subject to value added tax (VAT),"
+        },
+        {
+          "sourceId": "fr-bofip-liq-20",
+          "pinpoint": "§ 1",
+          "quote": "Le taux normal est applicable à toutes les opérations pour lesquelles aucun autre taux n'est prévu. Il est fixé à 20 % pour la France métropolitaine et la Corse ( CGI, art. 278 ).",
+          "emphasis": ["20 %"],
+          "translation": "The standard rate applies to every transaction for which no other rate is provided. It is set at 20% for metropolitan France and Corsica (CGI, art. 278)."
+        }
+      ]
+    },
+    "FR.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FR.eyewear.optical.match": {
+      "label": "Which quote lines rule FR.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FR.eyewear.contact-lenses.goods": {
+      "label": "In France, goods that fall under no reduced or special rate are charged the standard rate. The tax administration states that contact lenses do not qualify for the reduced rate for appliances for disabled persons.",
+      "display": "Contact lenses: standard rate; excluded from the reduced rate for appliances for disabled persons",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [["passibles du taux normal"], ["les lentilles de contact"]],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-liq-20-10",
+          "pinpoint": "§ 1",
+          "quote": "Les produits qui ne relèvent ni d'un taux réduit ni d'un taux particulier sont passibles du taux normal.",
+          "emphasis": ["passibles du taux normal"],
+          "translation": "Goods that fall under neither a reduced rate nor a special rate are liable to the standard rate."
+        },
+        {
+          "sourceId": "fr-bofip-liq-30-10-50",
+          "pinpoint": "§ 70",
+          "quote": "Les lunettes (verres et montures) ou les lentilles de contact ne figurent pas sous cette rubrique et ne bénéficient pas du taux réduit de 5,5 %.",
+          "emphasis": [
+            "Les lunettes (verres et montures) ou les lentilles de contact",
+            "ne bénéficient pas du taux réduit"
+          ],
+          "translation": "Spectacles (lenses and frames) and contact lenses do not fall under this heading and do not qualify for the reduced rate of 5.5%."
+        }
+      ]
+    },
+    "FR.eyewear.contact-lenses.rate": {
+      "label": "France charges VAT at the standard rate of 20% on every transaction for which no other rate is provided, and imports of goods are subject to VAT (as stated in the tax administration's official guidance).",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.contact-lenses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 %"], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "fr-bofip-champ-10-30",
+          "pinpoint": "§ 1",
+          "quote": "Aux termes du I de l' article 291 du CGI , sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens,",
+          "emphasis": [
+            "sont soumises à la taxe sur la valeur ajoutée (TVA) les importations de biens"
+          ],
+          "translation": "Under I of Article 291 of the CGI, imports of goods are subject to value added tax (VAT),"
+        },
+        {
+          "sourceId": "fr-bofip-liq-20",
+          "pinpoint": "§ 1",
+          "quote": "Le taux normal est applicable à toutes les opérations pour lesquelles aucun autre taux n'est prévu. Il est fixé à 20 % pour la France métropolitaine et la Corse ( CGI, art. 278 ).",
+          "emphasis": ["20 %"],
+          "translation": "The standard rate applies to every transaction for which no other rate is provided. It is set at 20% for metropolitan France and Corsica (CGI, art. 278)."
+        }
+      ]
+    },
+    "FR.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FR.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FR.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule FR.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FR.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

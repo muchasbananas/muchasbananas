@@ -312,10 +312,15 @@ export interface PdfHighlightRect {
  * output of `pdfText`). When `pinpoint` names a page explicitly (`(p N)`), returns `N`; otherwise
  * finds the `[[PAGE N]]` marker preceding the matched quote inside `pinpointSpans(text, pinpoint)`.
  */
-export function pdfQuotePage(text: string, pinpoint: string, quote: string): number | null {
+export function pdfQuotePage(
+  text: string,
+  pinpoint: string,
+  quote: string,
+  jurisdiction?: string,
+): number | null {
   const explicit = /\(\s*p\s+(\d+)\s*\)/.exec(pinpoint);
   if (explicit?.[1]) return Number(explicit[1]);
-  const spans = pinpointSpans(text, pinpoint);
+  const spans = pinpointSpans(text, pinpoint, undefined, jurisdiction);
   if (!spans || spans.length === 0) return null;
   const qNorm = normalizeText(quote);
   if (!qNorm) return null;
@@ -346,6 +351,8 @@ export async function pdfQuoteRects(
   scale = 2,
   pinpoint?: string,
   taggedText?: string,
+  /** The source's jurisdiction, so national pinpoint forms resolve as in the evidence check. */
+  jurisdiction?: string,
 ): Promise<{ pageWidth: number; pageHeight: number; rects: PdfHighlightRect[] } | null> {
   const doc = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
   try {
@@ -408,7 +415,7 @@ export async function pdfQuoteRects(
         }
         tagged = pageParts.join(" ");
       }
-      const allowedSpans = pinpointSpans(tagged, pinpoint);
+      const allowedSpans = pinpointSpans(tagged, pinpoint, undefined, jurisdiction);
       if (!allowedSpans || allowedSpans.length === 0) return null;
       const pageEndOffset = pagePrefixLen + pageNorm.length;
       for (const [s, e] of allowedSpans) {

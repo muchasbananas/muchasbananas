@@ -28,7 +28,9 @@ import {
   GUIDE_EVIDENCE,
   TARIFF_EVIDENCE,
 } from "../../../apps/web/src/reference/evidence-pack.ts";
+import { GOODS_RATE_EVIDENCE } from "../../../apps/web/src/reference/goods-rates.ts";
 import capturesJson from "../../../rules/evidence/captures.json" with { type: "json" };
+import sourcesJson from "../../../rules/evidence/sources.json" with { type: "json" };
 import { pdfQuotePage, pdfQuoteRects, pdfText } from "../pdf-text.ts";
 
 const CAPTURES = CapturesManifestSchema.parse(capturesJson);
@@ -225,6 +227,11 @@ const citingPagesForRef = (refKey: string): string[] => {
           c.evidence.some((e) => evidenceKey(e) === refKey),
       );
       if (citedOnPage) pages.add(`customs/tariffs/${jur}/${hs6}/index.html`);
+    }
+  }
+  for (const doc of Object.values(GOODS_RATE_EVIDENCE)) {
+    if (Object.values(doc.claims).some((c) => c.evidence.some((e) => evidenceKey(e) === refKey))) {
+      pages.add(`customs/goods-rates/${doc.country.toLowerCase()}/index.html`);
     }
   }
   for (const doc of Object.values(GUIDE_EVIDENCE)) {
@@ -518,8 +525,12 @@ describe("evidence viewer", () => {
       const { pdfBytes, sha256, text } = await loadPdfArchive(idx.snapshot.href);
       expect(sha256).toBe(idx.snapshot.sha256);
 
-      expect(quoteInPinpoint(text, data.pinpoint, data.quote)).toBe(true);
-      const pageNum = pdfQuotePage(text, data.pinpoint, data.quote);
+      // National pinpoint forms resolve by the source's jurisdiction, as in the evidence check.
+      const jurisdiction = (sourcesJson.sources as Record<string, { jurisdiction: string }>)[
+        idx.sourceId
+      ]?.jurisdiction;
+      expect(quoteInPinpoint(text, data.pinpoint, data.quote, undefined, jurisdiction)).toBe(true);
+      const pageNum = pdfQuotePage(text, data.pinpoint, data.quote, jurisdiction);
       expect(pageNum, `could not determine PDF page for ${ref} (${data.pinpoint})`).not.toBeNull();
       const located = await pdfQuoteRects(
         pdfBytes,
@@ -529,6 +540,7 @@ describe("evidence viewer", () => {
         2,
         data.pinpoint,
         text,
+        jurisdiction,
       );
       expect(located?.rects.length ?? 0).toBeGreaterThan(0);
       // Emphasis highlights must stay proportional to the emphasized sub-range, not cover whole

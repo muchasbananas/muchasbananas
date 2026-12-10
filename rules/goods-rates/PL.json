@@ -1,0 +1,350 @@
+{
+  "country": "PL",
+  "rules": [
+    {
+      "id": "PL.eyewear.medical-devices",
+      "goods": "spectacles, sunglasses, spectacle frames, spectacle lenses and prescription inserts",
+      "hsPrefixes": ["9004", "9003", "900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": [
+              "rx_spectacles",
+              "reading_glasses",
+              "sunglasses",
+              "frames_only",
+              "rx_lenses",
+              "rx_inserts"
+            ]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 8,
+      "condition": "they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["PL.eyewear.medical-devices.goods", "PL.eyewear.medical-devices.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PL.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 8,
+      "condition": "they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["PL.eyewear.contact-lenses.goods", "PL.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "PL.eyewear.medical-devices.goods",
+          "PL.eyewear.medical-devices.rate",
+          "PL.eyewear.medical-devices.quote",
+          "PL.eyewear.medical-devices.match"
+        ],
+        [
+          "PL.eyewear.contact-lenses.goods",
+          "PL.eyewear.contact-lenses.rate",
+          "PL.eyewear.contact-lenses.quote",
+          "PL.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["PL.goods.scope"]
+    }
+  ],
+  "claims": {
+    "PL.eyewear.medical-devices.goods": {
+      "label": "Poland's reduced rate covers medical devices and accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, whatever their CN code. Imports under the special arrangements for consignments not exceeding EUR 150 are taxed at the standard rate instead.",
+      "display": "Spectacles, sunglasses, spectacle frames, spectacle lenses and prescription inserts, if they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745 placed on the market in Poland, and not imported under the special arrangements for consignments not exceeding EUR 150",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.medical-devices].goods",
+          "equals": "spectacles, sunglasses, spectacle frames, spectacle lenses and prescription inserts"
+        },
+        {
+          "path": "rules[id=PL.eyewear.medical-devices].condition",
+          "equals": "they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["Wyroby medyczne, wyposażenie wyrobów medycznych"],
+        ["dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej"],
+        ["równowartości 150 euro"],
+        ["Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 %"],
+        ["art. 138i ust. 4, wynosi 23 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "załącznik nr 3 poz 13",
+          "quote": "13 bez względu Wyroby medyczne, wyposażenie wyrobów medycznych, systemy i zestawy zabiegowe, na CN w rozumieniu przepisów rozporządzenia Parlamentu Europejskiego i Rady (UE) 2017/745",
+          "emphasis": [
+            "bez względu",
+            "Wyroby medyczne, wyposażenie wyrobów medycznych",
+            "na CN",
+            "(UE) 2017/745"
+          ],
+          "translation": "13 | regardless of CN | Medical devices, accessories for medical devices, systems and procedure packs, within the meaning of the provisions of Regulation (EU) 2017/745 of the European Parliament and of the Council (the text layer of the PDF interleaves the CN column, „bez względu na CN”, with the description)"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "załącznik nr 3 poz 13",
+          "quote": "dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej",
+          "emphasis": ["dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej"],
+          "translation": "placed on the market in the territory of the Republic of Poland"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 138i ust 1",
+          "quote": "1. W przypadku importu towarów, z wyjątkiem towarów podlegających opodatkowaniu podatkiem akcyzo- wym, będących przedmiotem sprzedaży na odległość towarów importowanych umieszczonych w przesyłkach o wartości rzeczywistej nieprzekraczającej wyrażonej w złoty ch kwoty odpowiadającej równowartości 150 euro, których wysyłka lub transport kończy się na terytorium kraju,",
+          "emphasis": [
+            "o wartości rzeczywistej nieprzekraczającej wyrażonej w złoty ch kwoty odpowiadającej równowartości 150 euro"
+          ],
+          "translation": "1. In the case of the import of goods, other than goods subject to excise duty, that are the subject of distance sales of goods imported in consignments of an intrinsic value not exceeding the amount in zloty equivalent to EUR 150, whose dispatch or transport ends in the territory of the country,"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 138i ust 4",
+          "quote": "4. Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 % .",
+          "emphasis": ["Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 %"],
+          "translation": "4. For the import of goods referred to in paragraph 1, the tax rate is 22%."
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1 pkt 1",
+          "quote": "1) stawka podatku, o której mowa w art. 41 ust. 1 i 13, art. 109 ust. 2, art. 110 , art. 120 ust. 3a i art. 138i ust. 4, wynosi 23 % ;",
+          "emphasis": ["art. 41 ust. 1", "art. 138i ust. 4, wynosi 23 %"],
+          "translation": "(1) the tax rate referred to in art. 41(1) and (13), art. 109(2), art. 110, art. 120(3a) and art. 138i(4) is 23%;"
+        }
+      ]
+    },
+    "PL.eyewear.medical-devices.rate": {
+      "label": "Poland charges VAT at 8% on the import of the goods listed in Annex 3 to the VAT Act, for the period the transitional rates apply.",
+      "display": "8%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.medical-devices].ratePct",
+          "equals": 8
+        }
+      ],
+      "mustQuote": [
+        ["wynosi 8 %"],
+        ["import towarów na terytorium kraju"],
+        ["wymienionych w załączniku nr 3"],
+        ["W okresie od dnia 1 stycznia 2024 r."]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 5 ust 1 pkt 3",
+          "quote": "3) import towarów na terytorium kraju;",
+          "emphasis": ["import towarów na terytorium kraju"],
+          "translation": "(3) the import of goods into the territory of the country;"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 41 ust 2",
+          "quote": "2. Dla towarów i usług wymienionych w załączniku nr 3 do ustawy, innych niż klasyfikowane według Polskiej Klasy fikacji Wyrobów i Usług w grupowaniu usługi związane z wyżywieniem (PKWiU 56), stawka podatku wynosi 7 % , z zastrzeże- niem art. 114 ust. 1 i art. 138i ust. 4 .",
+          "emphasis": [
+            "Dla towarów i usług wymienionych w załączniku nr 3 do ustawy",
+            "z zastrzeże- niem art. 114 ust. 1 i art. 138i ust. 4"
+          ],
+          "translation": "2. For the goods and services listed in Annex 3 to the Act, other than those classified in the Polish Classification of Goods and Services under food and beverage serving services (PKWiU 56), the tax rate is 7%, subject to art. 114(1) and art. 138i(4)."
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1",
+          "quote": "W okresie od dnia 1 stycznia 2024 r. do końca roku, w którym suma wydatków wymienionych w art. 40 ust. 1 pkt 2 ustawy z dnia 11 marca 2022 r. o obronie Ojczyzny",
+          "emphasis": ["W okresie od dnia 1 stycznia 2024 r."],
+          "translation": "In the period from 1 January 2024 until the end of the year in which the total of the expenditure listed in art. 40(1)(2) of the Act of 11 March 2022 on the Defence of the Homeland"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1 pkt 2",
+          "quote": "2) stawka podatku, o której mowa w art. 41 ust. 2, art. 120 ust. 2 i 3 oraz tytule załącznika nr 3 do ustawy, wynosi 8 % ;",
+          "emphasis": ["art. 41 ust. 2", "wynosi 8 %"],
+          "translation": "(2) the tax rate referred to in art. 41(2), art. 120(2) and (3) and in the title of Annex 3 to the Act is 8%;"
+        }
+      ]
+    },
+    "PL.eyewear.medical-devices.quote": {
+      "label": "How the quote API treats spectacles, sunglasses, spectacle frames, spectacle lenses and prescription inserts.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.medical-devices].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PL.eyewear.medical-devices.match": {
+      "label": "Which quote lines rule PL.eyewear.medical-devices covers.",
+      "display": "Lines classified under HS 9004, HS 9003, HS 900140, HS 900150 that use the eyewear vertical with category rx_spectacles, reading_glasses, sunglasses, frames_only, rx_lenses or rx_inserts. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PL.eyewear.contact-lenses.goods": {
+      "label": "Poland's reduced rate covers medical devices and accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, whatever their CN code. Imports under the special arrangements for consignments not exceeding EUR 150 are taxed at the standard rate instead.",
+      "display": "Contact lenses, if they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745 placed on the market in Poland, and not imported under the special arrangements for consignments not exceeding EUR 150",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        },
+        {
+          "path": "rules[id=PL.eyewear.contact-lenses].condition",
+          "equals": "they are medical devices or accessories for medical devices within the meaning of Regulation (EU) 2017/745, placed on the market in Poland, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["Wyroby medyczne, wyposażenie wyrobów medycznych"],
+        ["dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej"],
+        ["równowartości 150 euro"],
+        ["Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 %"],
+        ["art. 138i ust. 4, wynosi 23 %"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "załącznik nr 3 poz 13",
+          "quote": "13 bez względu Wyroby medyczne, wyposażenie wyrobów medycznych, systemy i zestawy zabiegowe, na CN w rozumieniu przepisów rozporządzenia Parlamentu Europejskiego i Rady (UE) 2017/745",
+          "emphasis": [
+            "bez względu",
+            "Wyroby medyczne, wyposażenie wyrobów medycznych",
+            "na CN",
+            "(UE) 2017/745"
+          ],
+          "translation": "13 | regardless of CN | Medical devices, accessories for medical devices, systems and procedure packs, within the meaning of the provisions of Regulation (EU) 2017/745 of the European Parliament and of the Council (the text layer of the PDF interleaves the CN column, „bez względu na CN”, with the description)"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "załącznik nr 3 poz 13",
+          "quote": "dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej",
+          "emphasis": ["dopuszczone do obrotu na terytorium Rzeczypospolitej Polskiej"],
+          "translation": "placed on the market in the territory of the Republic of Poland"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 138i ust 1",
+          "quote": "1. W przypadku importu towarów, z wyjątkiem towarów podlegających opodatkowaniu podatkiem akcyzo- wym, będących przedmiotem sprzedaży na odległość towarów importowanych umieszczonych w przesyłkach o wartości rzeczywistej nieprzekraczającej wyrażonej w złoty ch kwoty odpowiadającej równowartości 150 euro, których wysyłka lub transport kończy się na terytorium kraju,",
+          "emphasis": [
+            "o wartości rzeczywistej nieprzekraczającej wyrażonej w złoty ch kwoty odpowiadającej równowartości 150 euro"
+          ],
+          "translation": "1. In the case of the import of goods, other than goods subject to excise duty, that are the subject of distance sales of goods imported in consignments of an intrinsic value not exceeding the amount in zloty equivalent to EUR 150, whose dispatch or transport ends in the territory of the country,"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 138i ust 4",
+          "quote": "4. Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 % .",
+          "emphasis": ["Dla importu towarów, o którym mowa w ust. 1, stawka podatku wynosi 22 %"],
+          "translation": "4. For the import of goods referred to in paragraph 1, the tax rate is 22%."
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1 pkt 1",
+          "quote": "1) stawka podatku, o której mowa w art. 41 ust. 1 i 13, art. 109 ust. 2, art. 110 , art. 120 ust. 3a i art. 138i ust. 4, wynosi 23 % ;",
+          "emphasis": ["art. 41 ust. 1", "art. 138i ust. 4, wynosi 23 %"],
+          "translation": "(1) the tax rate referred to in art. 41(1) and (13), art. 109(2), art. 110, art. 120(3a) and art. 138i(4) is 23%;"
+        }
+      ]
+    },
+    "PL.eyewear.contact-lenses.rate": {
+      "label": "Poland charges VAT at 8% on the import of the goods listed in Annex 3 to the VAT Act, for the period the transitional rates apply.",
+      "display": "8%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.contact-lenses].ratePct",
+          "equals": 8
+        }
+      ],
+      "mustQuote": [
+        ["wynosi 8 %"],
+        ["import towarów na terytorium kraju"],
+        ["wymienionych w załączniku nr 3"],
+        ["W okresie od dnia 1 stycznia 2024 r."]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 5 ust 1 pkt 3",
+          "quote": "3) import towarów na terytorium kraju;",
+          "emphasis": ["import towarów na terytorium kraju"],
+          "translation": "(3) the import of goods into the territory of the country;"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 41 ust 2",
+          "quote": "2. Dla towarów i usług wymienionych w załączniku nr 3 do ustawy, innych niż klasyfikowane według Polskiej Klasy fikacji Wyrobów i Usług w grupowaniu usługi związane z wyżywieniem (PKWiU 56), stawka podatku wynosi 7 % , z zastrzeże- niem art. 114 ust. 1 i art. 138i ust. 4 .",
+          "emphasis": [
+            "Dla towarów i usług wymienionych w załączniku nr 3 do ustawy",
+            "z zastrzeże- niem art. 114 ust. 1 i art. 138i ust. 4"
+          ],
+          "translation": "2. For the goods and services listed in Annex 3 to the Act, other than those classified in the Polish Classification of Goods and Services under food and beverage serving services (PKWiU 56), the tax rate is 7%, subject to art. 114(1) and art. 138i(4)."
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1",
+          "quote": "W okresie od dnia 1 stycznia 2024 r. do końca roku, w którym suma wydatków wymienionych w art. 40 ust. 1 pkt 2 ustawy z dnia 11 marca 2022 r. o obronie Ojczyzny",
+          "emphasis": ["W okresie od dnia 1 stycznia 2024 r."],
+          "translation": "In the period from 1 January 2024 until the end of the year in which the total of the expenditure listed in art. 40(1)(2) of the Act of 11 March 2022 on the Defence of the Homeland"
+        },
+        {
+          "sourceId": "pl-vat-tj-2026",
+          "pinpoint": "art 146ef ust 1 pkt 2",
+          "quote": "2) stawka podatku, o której mowa w art. 41 ust. 2, art. 120 ust. 2 i 3 oraz tytule załącznika nr 3 do ustawy, wynosi 8 % ;",
+          "emphasis": ["art. 41 ust. 2", "wynosi 8 %"],
+          "translation": "(2) the tax rate referred to in art. 41(2), art. 120(2) and (3) and in the title of Annex 3 to the Act is 8%;"
+        }
+      ]
+    },
+    "PL.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PL.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PL.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule PL.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PL.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

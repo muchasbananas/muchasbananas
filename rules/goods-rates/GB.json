@@ -54,6 +54,16 @@
       "claims": ["GB.eyewear.optical.goods", "GB.eyewear.optical.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
+    },
+    {
+      "id": "GB.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["GB.eyewear.contact-lenses.goods", "GB.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
     }
   ],
   "cards": [],
@@ -85,6 +95,12 @@
           "GB.eyewear.optical.rate",
           "GB.eyewear.optical.quote",
           "GB.eyewear.optical.match"
+        ],
+        [
+          "GB.eyewear.contact-lenses.goods",
+          "GB.eyewear.contact-lenses.rate",
+          "GB.eyewear.contact-lenses.quote",
+          "GB.eyewear.contact-lenses.match"
         ]
       ],
       "notes": ["GB.goods.scope"]
@@ -474,6 +490,80 @@
     "GB.eyewear.optical.match": {
       "label": "Which quote lines rule GB.eyewear.optical covers.",
       "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "GB.eyewear.contact-lenses.goods": {
+      "label": "In the UK, contact lenses are not relieved from VAT: the zero rate for aids for disabled persons excludes contact lenses.",
+      "display": "Contact lenses: not relieved from VAT; the zero rate for aids for disabled persons excludes contact lenses",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [
+        ["Corrective spectacles and contact lenses are not relieved from VAT"],
+        ["spectacles and contact lenses"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "gb-hmrc-7017",
+          "pinpoint": "para 4.8",
+          "quote": "Corrective spectacles and contact lenses are not relieved from VAT.",
+          "emphasis": ["Corrective spectacles and contact lenses are not relieved from VAT."]
+        },
+        {
+          "sourceId": "gb-vata-sch8",
+          "pinpoint": "sch 8 group 12 note (4)",
+          "quote": "(4) Item 2 shall not include hearing aids (except hearing aids designed for the auditory training of deaf children), dentures, spectacles and contact lenses",
+          "emphasis": ["spectacles and contact lenses"]
+        }
+      ]
+    },
+    "GB.eyewear.contact-lenses.rate": {
+      "label": "The UK charges VAT at 20% on the importation of goods.",
+      "display": "20%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.contact-lenses].ratePct",
+          "equals": 20
+        }
+      ],
+      "mustQuote": [["20 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "VAT shall be charged at the rate of [ F3 20 per cent ] and shall be charged",
+          "emphasis": ["20 per cent"]
+        },
+        {
+          "sourceId": "gb-vata-s2",
+          "pinpoint": "s 2(1)",
+          "quote": "(c) on the importation of goods",
+          "emphasis": ["on the importation of goods"]
+        }
+      ]
+    },
+    "GB.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=GB.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "GB.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule GB.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
       "kind": "policy",
       "binds": [],
       "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
