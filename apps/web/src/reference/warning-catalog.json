@@ -1235,6 +1235,69 @@
     ]
   },
   {
+    "code": "PREFERENCE_SUPPLIER_PROOF_ONLY",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The origin qualifies for a preferential tariff rate, and the request states that the seller holds only its supplier's proof of origin (originProof supplier_declaration).",
+        "message": "Origin {origin} qualifies for {program} at {ratePct}% on {codeText} only if a proof of origin travels with the goods. The request states that the seller holds only its supplier's proof of origin (originProof is supplier_declaration), so the quote charges the MFN rate {mfnRatePct}%.{note}",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.6.0",
+        "key": "PREFERENCE_SUPPLIER_PROOF_ONLY",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "PREFERENCE_PROOF_NOT_ACCEPTED",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "The origin qualifies for a preferential tariff rate, but the proof the request states is not one the agreement's rule data accepts.",
+        "message": "Origin {origin} qualifies for {program} at {ratePct}% on {codeText}, but the stated proof ({proof}) is not one the agreement provides for ({accepted}), so the quote charges the MFN rate {mfnRatePct}%.",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.6.0",
+        "key": "PREFERENCE_PROOF_NOT_ACCEPTED",
+        "variant": null
+      }
+    ]
+  },
+  {
+    "code": "ORIGIN_RULE_OPEN_QUESTION",
+    "pattern": null,
+    "outputs": ["unknowns"],
+    "variants": [
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "A preference the line claims or could claim turns on a question of the origin rules that no source settles (origin_proof rule data, openQuestions).",
+        "message": "{program}: whether line {line} ({codeText}) is of {origin} preferential origin turns on a question the sources do not settle. {question} The quote takes the origin the request states (originCountry) and does not decide the question.",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.6.0",
+        "key": "ORIGIN_RULE_OPEN_QUESTION",
+        "variant": null
+      }
+    ]
+  },
+  {
     "code": "REGIONAL_RATE_REGION_MISSING",
     "pattern": null,
     "outputs": ["unknowns"],
@@ -1357,6 +1420,20 @@
         "since": "1.0.0-rc.10",
         "key": "PREFERENCE_INDIRECT_SHIPMENT",
         "variant": null
+      },
+      {
+        "output": "unknowns",
+        "severity": "warning",
+        "audience": "merchant",
+        "when": "Goods of preferential origin are shipped via a third country, and the agreement's rule data states the conditions that decide whether the preference still applies.",
+        "message": "Goods of {origin} origin shipped from {shippedFrom}: {program} ({ratePct}%) applies only if conditions the quote cannot check are met, so it charges the MFN rate {mfnRatePct}% and returns the range down to {ratePct}%. {note}",
+        "basis": {
+          "kind": "law",
+          "claimPaths": []
+        },
+        "since": "0.6.0",
+        "key": "PREFERENCE_INDIRECT_SHIPMENT:conditions",
+        "variant": "conditions"
       }
     ]
   },

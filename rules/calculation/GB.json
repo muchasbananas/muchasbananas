@@ -58,6 +58,62 @@
       "warnings": {
         "excludedGoods": "GB_LOW_VALUE_EXCISE_ASSUMED"
       }
+    },
+    {
+      "type": "origin_proof",
+      "id": "gb-ch-origin-proof",
+      "effectiveFrom": "2022-10-01",
+      "agreement": "UK–Switzerland Trade Agreement 2019, origin protocol as replaced by Decision No 2/2021 of the UK–Switzerland Trade Joint Committee (in force from 1 October 2022)",
+      "covers": [
+        {
+          "tariffKey": "CH",
+          "originIndication": "CH"
+        }
+      ],
+      "proof": {
+        "accepted": ["origin_declaration", "movement_certificate"],
+        "declarationText": "The exporter of the products covered by this document (customs authorisation No ...) declares that, except where otherwise clearly indicated, these products are of {origin} preferential origin.",
+        "conditions": [
+          {
+            "hsPrefixes": ["9004"],
+            "text": "Products of heading 9004 originate in Switzerland if made from materials of any heading except 9004, or if the value of all the materials used does not exceed 50 % of the ex-works price (Annex II, row ex Chapter 90)."
+          },
+          "Materials originating in the European Union count as originating in Switzerland when the working there goes beyond the operations of art 6 (art 7(1), Annex VIII item 3), subject to the conditions of art 8. The parties waived the statement 'CUMULATION APPLIED WITH' (footnote to art 8(4)); the exporter must still be able to prove the cumulation conditions.",
+          "The working in Switzerland must go beyond the insufficient operations of art 6, which apply whether or not the list rule is met; they include simple assembly of parts of articles to constitute a complete article (art 6(1)(p)).",
+          "The origin declaration goes on the invoice, delivery note or other commercial document describing the products (art 17(1)(b), Annex III). Any exporter may make it out for a consignment of originating products with a total value of up to EUR 6,000; above that only an approved exporter (arts 18(1)(b), 19(1)).",
+          "The proof is valid for ten months from the date it is made out (art 23(1))."
+        ],
+        "supplierDeclarationOnly": "A supplier's proof of the origin of the materials does not travel as the proof for this import. The Swiss exporter makes out its own origin declaration on the invoice, based on the supplier's proof (arts 17(1), 18).",
+        "retrospective": "An origin declaration may be made out after exportation if it is presented in the importing country within two years after the importation (art 18(6)). Duty paid at the MFN rate can then be claimed back from HMRC as an amount greater than the amount correctly due (Customs (Import Duty) (EU Exit) Regulations 2018, regs 50 and 55), within three years (reg 59(1)(a)), through the Customs Declaration Service or form C285."
+      },
+      "openQuestions": [
+        {
+          "id": "simple_assembly",
+          "hsPrefixes": ["9004"],
+          "tariffKeys": ["CH"],
+          "question": "Assembly in Switzerland gives the glasses Swiss origin only if it goes beyond the insufficient operations of art 6, which include \"simple assembly of parts of articles to constitute a complete article\" (art 6(1)(p)), whether or not the list rule is met. The protocol does not define \"simple\", so whether fitting lenses into frames is simple assembly is open. If it is, the glasses are Swiss only where the value added in Switzerland exceeds the value of the EU materials used; otherwise they are of the origin with the highest value of originating materials (art 7(2))."
+        }
+      ],
+      "citation": "Decision No 2/2021 of the UK–Switzerland Trade Joint Committee (CS Switzerland No 1 (2022)), Appendix arts 6, 7, 8, 17–19, 23, Annex II row ex Chapter 90, Annex III, Annex VIII; Customs (Import Duty) (EU Exit) Regulations 2018, SI 2018/1248, regs 50, 55, 59 (unverified)",
+      "sourceUrl": "https://assets.publishing.service.gov.uk/media/62a8a9bae90e07039ae3ed33/CS_Switzerland_1_2022_UK_Swiss_Decision_2_2021_Joint_Committee.pdf"
+    },
+    {
+      "type": "origin_proof",
+      "id": "gb-eu-via-ch",
+      "effectiveFrom": "2021-05-01",
+      "agreement": "UK–EU Trade and Cooperation Agreement: goods of EU origin consigned from Switzerland",
+      "covers": [
+        {
+          "tariffKey": "EU",
+          "shippedFrom": "CH",
+          "originIndication": "EU"
+        }
+      ],
+      "indirect": {
+        "note": "Under the Trade and Cooperation Agreement the statement on origin is made out by an exporter located in a Party (origin chapter art 38(c)), and goods stored or split in a third country keep the preference only if they remain under customs supervision there (art 52). Goods released for free circulation in Switzerland and sold from there meet neither condition, so the 0% rate applies only to goods kept under Swiss customs supervision with a statement on origin from an EU exporter. The UK–Switzerland agreement does not give EU-origin goods that were not worked in Switzerland a preference either: they retain EU origin (origin protocol art 7(7)), and its proofs cover products originating in a Party (arts 18(2), 20(4)) (author's reading)."
+      },
+      "citation": "Trade and Cooperation Agreement between the European Union and the European Atomic Energy Community, of the one part, and the United Kingdom of Great Britain and Northern Ireland, of the other part [2021] OJ L 149/10, arts 38(c), 52; Decision No 2/2021 of the UK–Switzerland Trade Joint Committee, Appendix arts 7(7), 18(2), 20(4) (unverified)",
+      "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:22021A0430(01)"
     }
   ]
 }

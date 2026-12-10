@@ -113,6 +113,73 @@
         "sourceUrl": "https://eur-lex.europa.eu/eli/reg/2013/952/oj"
       },
       "warnings": { "unstated": "CUSTOMS_VALUE_TRANSPORT_UNSTATED" }
+    },
+    {
+      "type": "origin_proof",
+      "id": "eu-ch-origin-proof",
+      "effectiveFrom": "2026-01-01",
+      "agreement": "EU–Switzerland Free Trade Agreement 1972, Protocol 3: the revised rules of Appendix I to the Regional Convention on pan-Euro-Mediterranean preferential rules of origin (sole rules from 1 January 2026)",
+      "covers": [
+        {
+          "tariffKey": "CH",
+          "originIndication": "CH"
+        }
+      ],
+      "proof": {
+        "accepted": ["origin_declaration", "movement_certificate"],
+        "declarationText": "The exporter of the products covered by this document (customs authorisation No ...) declares that, except where otherwise clearly indicated, these products are of {origin} preferential origin.",
+        "conditions": [
+          {
+            "hsPrefixes": ["9004"],
+            "text": "Products of heading 9004 (spectacles and sunglasses) originate in Switzerland if made from materials of any heading except 9004, or if \"the value of all the materials used does not exceed 50 % of the ex-works price\" (Appendix I, Annex II, row ex Chapter 90), where the value of materials is that of the non-originating materials (art 1(o)). Lenses of EU origin count as originating materials (cumulation, art 7(1)); frames from third countries are non-originating."
+          },
+          "The working in Switzerland must go beyond the insufficient operations of art 6, which apply whether or not the list rule is met; they include simple assembly of parts of articles to constitute a complete article (art 6(1)(p)).",
+          "The origin declaration is typed, stamped or printed on the invoice, delivery note or other commercial document describing the products, followed by place and date and the exporter's signature with the signatory's name in clear script (art 18(4), Annex III). An exporter who is not an approved exporter leaves the authorisation number out.",
+          "Any exporter may make it out for a consignment of originating products with a total value of up to EUR 6,000 (CHF 10,300 for a Swiss exporter); above that only an approved exporter, under its authorisation number (arts 18(1), 19(1)).",
+          "The proof is valid for ten months from the date it is made out and is submitted to the importing customs within that period (art 23(1)).",
+          "The exporter keeps the documents proving the originating status, including the proofs of origin of the originating materials used, for at least three years (arts 18(3), 31(1), 31(3)(d))."
+        ],
+        "supplierDeclarationOnly": "A supplier's proof of the origin of the goods or materials does not travel as the proof for this import. The Swiss exporter makes out its own origin declaration on the invoice, based on the supplier's proof (Appendix I arts 17(1), 18(3), 31(3)(d)).",
+        "retrospective": "An origin declaration may be made out after exportation if it is presented in the importing party within two years after the importation (Appendix I art 18(6)). Duty paid at the MFN rate can then be claimed back as an overcharged amount (Regulation (EU) No 952/2013, arts 116(1)(a) and 117(1)), within three years of the notification of the customs debt (art 121(1)(a))."
+      },
+      "openQuestions": [
+        {
+          "id": "simple_assembly",
+          "hsPrefixes": ["9004"],
+          "tariffKeys": ["CH"],
+          "question": "Assembly in Switzerland gives the glasses Swiss origin only if it goes beyond the insufficient operations of Appendix I art 6, which include \"simple assembly of parts of articles to constitute a complete article\" (art 6(1)(p)), whether or not the list rule is met. The Convention says explanatory notes defining \"simple assembly\" will be established (footnote to art 6(1)(p)); none has been found, so whether fitting lenses into frames is simple assembly is open. If it is, the glasses are of the origin of the party with the highest value of originating materials (art 7(2)), not of Swiss origin."
+        }
+      ],
+      "citation": "Decision No 1/2023 of the PEM Joint Committee [2024] OJ L 2024/390, Annex (Appendix I arts 6, 7, 17–19, 23, 31, Annex II row ex Chapter 90, Annex III), applied to EU–CH trade by Decision No 2/2021 of the EU–Switzerland Joint Committee [2021] OJ L 404/1, art 1(1); BAZG, 'Ausfuhr – Erläuterungen und Verfahrensbestimmungen' (R-30) para 2.2.1 (CHF 10,300) (unverified)",
+      "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:22024D0390"
+    },
+    {
+      "type": "origin_proof",
+      "id": "eu-reimport-from-ch-origin-proof",
+      "effectiveFrom": "2026-01-01",
+      "agreement": "EU–Switzerland Free Trade Agreement 1972, Protocol 3 (revised PEM rules): goods of EU origin consigned from Switzerland (TARIC measure SWITZ 1007)",
+      "covers": [
+        {
+          "tariffKey": "EU",
+          "shippedFrom": "CH",
+          "originIndication": "EU"
+        }
+      ],
+      "proof": {
+        "accepted": ["origin_declaration", "movement_certificate"],
+        "declarationText": "The exporter of the products covered by this document (customs authorisation No ...) declares that, except where otherwise clearly indicated, these products are of {origin} preferential origin.",
+        "conditions": [
+          "Products originating in a party that undergo no working or processing in the exporting party retain their origin (Appendix I art 7(7)). The Swiss exporter states EU origin on the proof, never Swiss origin.",
+          "Swiss customs guidance: originating products of a party imported into Switzerland with a valid proof of origin and not processed there may be re-exported to that party with a proof of origin (BAZG R-30 'Ursprungsbestimmungen', para 4.1). The Swiss exporter makes out the declaration on the basis of the supplier's proof of EU origin received at the import into Switzerland.",
+          "The goods must be the same as those exported from Switzerland, not altered or transformed (art 14(1)). Glasses whose lenses were fitted in Switzerland have been worked there: their origin is then decided by the rules for Swiss assembly, not by this preference (author's reading).",
+          "Any exporter may make out the origin declaration for a consignment of originating products with a total value of up to EUR 6,000 (CHF 10,300 for a Swiss exporter); above that only an approved exporter (arts 18(1), 19(1)). It is valid for ten months (art 23(1)).",
+          "Another route, not modelled by the quote: returned goods relief for goods exported from the EU as Union goods and returned within three years in the state in which they were exported, on application, with evidence of the export such as information sheet INF3 (Regulation (EU) No 952/2013, art 203; Implementing Regulation (EU) 2015/2447, art 253(2))."
+        ],
+        "supplierDeclarationOnly": "The supplier's proof of EU origin does not travel as the proof for this import. The Swiss exporter makes out its own origin declaration on the invoice stating EU origin, based on the supplier's proof (Appendix I arts 7(7), 18(3); BAZG R-30 'Ursprungsbestimmungen', para 4.1).",
+        "retrospective": "An origin declaration may be made out after exportation if it is presented in the importing party within two years after the importation (Appendix I art 18(6)). Duty paid at the MFN rate can then be claimed back as an overcharged amount (Regulation (EU) No 952/2013, arts 116(1)(a) and 117(1)), within three years of the notification of the customs debt (art 121(1)(a))."
+      },
+      "citation": "Decision No 1/2023 of the PEM Joint Committee [2024] OJ L 2024/390, Annex (Appendix I arts 7(7), 14(1), 18, 19, 23); TARIC measure SWITZ 1007; BAZG R-30 'Ursprungsbestimmungen – Erläuterungen und Verfahrensbestimmungen' para 4.1 (unverified)",
+      "sourceUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:22024D0390"
     }
   ]
 }

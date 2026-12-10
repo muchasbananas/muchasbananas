@@ -35,6 +35,24 @@
         "regionMissing": "REGIONAL_RATE_REGION_MISSING",
         "regionUnknown": "REGIONAL_RATE_REGION_UNKNOWN"
       }
+    },
+    {
+      "type": "origin_proof",
+      "id": "ca-eu-via-ch",
+      "effectiveFrom": "2017-09-21",
+      "agreement": "Canada–EU Comprehensive Economic and Trade Agreement (CETA): goods of EU origin consigned from Switzerland",
+      "covers": [
+        {
+          "tariffKey": "EU",
+          "shippedFrom": "CH",
+          "originIndication": "EU"
+        }
+      ],
+      "indirect": {
+        "note": "Under the CETA Protocol on rules of origin, goods transported through a third country keep originating status only if they remain under customs control while outside the territories of the Parties (art 14(1)), and the origin declaration is made out by an exporter located in the territory of a Party (arts 1, 19(1)). Goods released for free circulation in Switzerland and sold from there meet neither condition (author's reading)."
+      },
+      "citation": "CETA, Protocol on rules of origin and origin procedures, arts 1, 14(1), 19(1) (unverified)",
+      "sourceUrl": "https://www.international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/ceta-aecg/text-texte/P1.aspx?lang=eng"
     }
   ]
 }
