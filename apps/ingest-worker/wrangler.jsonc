@@ -1,10 +1,10 @@
-// The tariff ingest Worker (docs/duty-matrix-design.md §7). Defined, NOT deployed: the D1
-// database and R2 bucket below do not exist yet, and the deploy workflow does not deploy this
-// Worker. Before the first deploy the owner creates them (`wrangler d1 create muchasbananas-duty`,
-// `wrangler r2 bucket create muchasbananas-raw-archive`), puts the database id here, applies
-// migrations/ (`wrangler d1 migrations apply muchasbananas-duty --remote`), and moves the UK
-// Trade Tariff secrets (UK_TARIFF_CLIENT_ID, UK_TARIFF_CLIENT_SECRET) from muchasbananas-api to
-// this Worker with `wrangler secret put`.
+// The tariff ingest Worker (docs/duty-matrix-design.md §7). Deployed by the "Deploy API" workflow
+// on every push to main, after it applies migrations/ to the D1 database.
+//
+// The UK Trade Tariff OAuth client (UK_TARIFF_CLIENT_ID, UK_TARIFF_CLIENT_SECRET) is still a secret
+// of muchasbananas-api only: Worker secrets cannot be read back or copied, so the owner sets them
+// here with `wrangler secret put UK_TARIFF_CLIENT_ID --name muchasbananas-ingest` (and the
+// secret), then deletes them from muchasbananas-api. GB ingest stays off until then.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "account_id": "7e717796355ed6d0649cc59f7c745fa4",
@@ -17,11 +17,19 @@
     {
       "binding": "DUTY_DB",
       "database_name": "muchasbananas-duty",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c5fb81c4-7bb6-486e-a1ce-1e018f1916df",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "RAW_ARCHIVE", "bucket_name": "muchasbananas-raw-archive" }],
+  "r2_buckets": [
+    // Private: every archived source response.
+    { "binding": "RAW_ARCHIVE", "bucket_name": "muchasbananas-raw-archive" },
+    // Public at https://raw.muchasbananas.com/raw/<sha256>: GB, EU and JP responses only (§7.4).
+    { "binding": "RAW_PUBLIC", "bucket_name": "muchasbananas-raw-public" }
+  ],
+  "workflows": [
+    { "name": "muchasbananas-ingest", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }
+  ],
   // One cron per source rhythm (UTC). Each maps to sources in src/sources.ts.
   "triggers": {
     "crons": [

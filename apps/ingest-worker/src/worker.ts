@@ -1,128 +1,42 @@
 /**
- * Tariff ingest Worker: on each cron, fetches the sources scheduled for it, archives every new
- * response unmodified in R2 (raw/<sha256>) and records it in D1. Defined, not deployed (see
- * wrangler.jsonc).
+ * Tariff ingest Worker (docs/duty-matrix-design.md §7.5). Each cron starts one Workflow instance
+ * per source scheduled on it; the instance fetches and archives in a retried step. An instance can
+ * also be started by hand: `wrangler workflows trigger muchasbananas-ingest '{"sourceId":"..."}'`.
  */
-import {
-  type ArchiveStore,
-  archiveResponse,
-  r2ArchiveStore,
-  sha256Hex,
-} from "../../api/src/customs/duty/archive.js";
-import type { RawArtifact } from "../../api/src/customs/duty/model.js";
-import { type IngestSource, sourcesFor } from "./sources.js";
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import { d1Storage, type IngestEnv, runSource } from "./ingest.js";
+import { SOURCES, sourcesFor } from "./sources.js";
 
-export interface IngestEnv {
-  DUTY_DB: D1Database;
-  RAW_ARCHIVE: R2Bucket;
-}
-
-export interface RunResult {
+export interface IngestParams {
   sourceId: string;
-  status: "ok" | "unchanged" | "error";
-  artifact?: RawArtifact;
-  error?: string;
+  /** The cron that started the run; "manual" for a run started by hand. */
+  cron?: string;
 }
 
-/** The storage one run needs; the Worker binds it to D1 and R2, tests to fakes. */
-export interface IngestStorage {
-  archive: ArchiveStore;
-  lastArtifact(sourceId: string): Promise<string | null>;
-  recordArtifact(artifact: RawArtifact): Promise<void>;
-  recordRun(
-    run: RunResult & { cron: string; startedAt: string; finishedAt: string },
-  ): Promise<void>;
+export interface WorkerEnv extends IngestEnv {
+  INGEST_WORKFLOW: Workflow<IngestParams>;
 }
 
-export async function runSource(
-  source: IngestSource,
-  cron: string,
-  storage: IngestStorage,
-  fetcher: typeof fetch,
-  now: () => Date = () => new Date(),
-): Promise<RunResult> {
-  const startedAt = now().toISOString();
-  let result: RunResult;
-  try {
-    const res = await fetcher(source.url, { headers: { "User-Agent": "muchasbananas-ingest" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from ${source.url}`);
-    const body = new Uint8Array(await res.arrayBuffer());
-    const sha = await sha256Hex(body);
-    if ((await storage.lastArtifact(source.id)) === sha) {
-      result = { sourceId: source.id, status: "unchanged" };
-    } else {
-      const artifact = await archiveResponse(storage.archive, {
-        sourceId: source.id,
-        requestUrl: source.url,
-        retrievedAt: startedAt,
-        httpStatus: res.status,
-        contentType: res.headers.get("content-type") ?? "application/octet-stream",
-        sourceVersion: source.sourceVersion(body),
-        body,
-      });
-      await storage.recordArtifact(artifact);
-      result = { sourceId: source.id, status: "ok", artifact };
-    }
-  } catch (err) {
-    result = { sourceId: source.id, status: "error", error: String(err) };
+export class IngestWorkflow extends WorkflowEntrypoint<WorkerEnv, IngestParams> {
+  override async run(event: WorkflowEvent<IngestParams>, step: WorkflowStep) {
+    const source = SOURCES.find((s) => s.id === event.payload.sourceId);
+    if (!source) throw new Error(`Unknown source ${event.payload.sourceId}`);
+    const cron = event.payload.cron ?? "manual";
+    // runSource records its own run (ok, unchanged or error) and does not throw on a source
+    // error, so the error run stays the record the freshness check reads.
+    return step.do("fetch and archive", { timeout: "10 minutes" }, async () => {
+      const result = await runSource(source, cron, d1Storage(this.env, source), fetch);
+      return { sourceId: result.sourceId, status: result.status, error: result.error ?? null };
+    });
   }
-  await storage.recordRun({ ...result, cron, startedAt, finishedAt: now().toISOString() });
-  return result;
-}
-
-export function d1Storage(env: IngestEnv): IngestStorage {
-  return {
-    archive: r2ArchiveStore(env.RAW_ARCHIVE),
-    async lastArtifact(sourceId) {
-      const row = await env.DUTY_DB.prepare(
-        "SELECT sha256 FROM raw_artifacts WHERE source_id = ? ORDER BY retrieved_at DESC LIMIT 1",
-      )
-        .bind(sourceId)
-        .first<{ sha256: string }>();
-      return row?.sha256 ?? null;
-    },
-    async recordArtifact(a) {
-      await env.DUTY_DB.prepare(
-        "INSERT OR IGNORE INTO raw_artifacts (sha256, source_id, request_url, retrieved_at, http_status, content_type, bytes, source_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      )
-        .bind(
-          a.sha256,
-          a.sourceId,
-          a.requestUrl,
-          a.retrievedAt,
-          a.httpStatus,
-          a.contentType,
-          a.bytes,
-          a.sourceVersion,
-        )
-        .run();
-    },
-    async recordRun(r) {
-      await env.DUTY_DB.prepare(
-        "INSERT INTO ingest_runs (id, source_id, cron, started_at, finished_at, status, artifact, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      )
-        .bind(
-          crypto.randomUUID(),
-          r.sourceId,
-          r.cron,
-          r.startedAt,
-          r.finishedAt,
-          r.status,
-          r.artifact?.sha256 ?? null,
-          r.error ?? null,
-        )
-        .run();
-    },
-  };
 }
 
 export default {
-  async scheduled(controller: ScheduledController, env: IngestEnv, ctx: ExecutionContext) {
-    const storage = d1Storage(env);
-    ctx.waitUntil(
-      Promise.all(
-        sourcesFor(controller.cron).map((s) => runSource(s, controller.cron, storage, fetch)),
+  async scheduled(controller, env) {
+    await Promise.all(
+      sourcesFor(controller.cron).map((s) =>
+        env.INGEST_WORKFLOW.create({ params: { sourceId: s.id, cron: controller.cron } }),
       ),
     );
   },
-} satisfies ExportedHandler<IngestEnv>;
+} satisfies ExportedHandler<WorkerEnv>;

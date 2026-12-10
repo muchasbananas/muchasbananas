@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { memoryArchiveStore, sha256Hex } from "../../api/src/customs/duty/archive.js";
+import {
+  type IngestStorage,
+  mirroredArchiveStore,
+  PUBLIC_ARCHIVE_JURISDICTIONS,
+  type RunResult,
+  runSource,
+} from "../src/ingest.js";
 import { SOURCES, sourcesFor } from "../src/sources.js";
-import { type IngestStorage, type RunResult, runSource } from "../src/worker.js";
 
 function fakeStorage() {
   const archive = memoryArchiveStore();
@@ -62,5 +68,22 @@ describe("ingest worker (phase 0: raw archive)", () => {
     expect(r.error).toMatch(/HTTP 503/);
     expect(archive.size()).toBe(0);
     expect(runs).toHaveLength(1);
+  });
+
+  it("copies an artifact to the public archive only when its licence allows it", async () => {
+    const bytes = new TextEncoder().encode("x");
+    const sha = await sha256Hex(bytes);
+    for (const publish of [true, false]) {
+      const priv = memoryArchiveStore();
+      const pub = memoryArchiveStore();
+      await mirroredArchiveStore(priv, pub, publish).put(sha, bytes, "text/plain");
+      expect(priv.size()).toBe(1);
+      expect(pub.size()).toBe(publish ? 1 : 0);
+    }
+  });
+
+  it("publishes raw files for GB, EU and JP only (design §7.4)", () => {
+    expect([...PUBLIC_ARCHIVE_JURISDICTIONS].sort()).toEqual(["EU", "GB", "JP"]);
+    expect(PUBLIC_ARCHIVE_JURISDICTIONS.has(source.jurisdiction)).toBe(false); // US HTS
   });
 });

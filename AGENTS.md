@@ -156,5 +156,5 @@ Agents merge their own pull requests. No human review is required for them. Pull
 3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
 4. Go through the checklist above.
 5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and bring the next one up to date with main after each merge.
-6. After the merge, check that both deploy workflows on main passed: "Deploy website" and "Deploy API". If one failed, fix it or revert the merge. Check that https://muchasbananas.com and https://api.muchasbananas.com/health serve the merged commit.
+6. After the merge, check that both deploy workflows on main passed: "Deploy website" and "Deploy API" (whose `deploy-ingest` job deploys the tariff ingest Worker). If one failed, fix it or revert the merge. Check that https://muchasbananas.com and https://api.muchasbananas.com/health serve the merged commit.
 7. A change to the API that the website describes (warning codes or texts, request or response fields, rule data or evidence its pages show) updates that prose in the same pull request: README, `llms.txt`, the playground. The website renders the engine's own modules and `rules/`, so there is nothing to sync.
