@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { GOODS_RATE_EVIDENCE } from "../../../api/src/customs/goods-rates";
 import {
   CALCULATION_EVIDENCE,
   GUIDE_LISTING,
@@ -6,7 +7,6 @@ import {
   type TariffJurKey,
   VAT_COUNTRIES,
 } from "../lib/rules";
-import { GOODS_RATE_EVIDENCE } from "../reference/goods-rates";
 
 export const GET: APIRoute = () => {
   const base = "https://muchasbananas.com";

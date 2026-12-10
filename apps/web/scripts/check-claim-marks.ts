@@ -29,9 +29,9 @@ import {
   evidenceKey,
   normalizeText,
   viewerPath,
-} from "../src/reference/evidence";
-import { COUNTRY_EVIDENCE } from "../src/reference/evidence-pack";
-import { GOODS_RATE_EVIDENCE } from "../src/reference/goods-rates";
+} from "../../api/src/customs/evidence";
+import { COUNTRY_EVIDENCE } from "../../api/src/customs/evidence-pack";
+import { GOODS_RATE_EVIDENCE } from "../../api/src/customs/goods-rates";
 
 const EVIDENCE_SOURCES: Record<string, EvidenceSource> = Object.fromEntries(
   Object.entries(sourcesJson.sources).map(([id, s]) => [id, EvidenceSourceSchema.parse(s)]),
@@ -1152,7 +1152,7 @@ export function claimMarkProblems(html: string, iso2: string, distDir?: string):
       "API Reference",
     ]);
     const allowedSiteFooterText = new Set([
-      "Muchas Bananas — MIT Open-Source Cross-Border Commerce APIs",
+      "Muchas Bananas — Open-Source (AGPL-3.0) Cross-Border Commerce APIs",
       'Informational landed-cost estimates & merchant compliance checklists (basis: "estimate"), not legal or tax advice. Country and guide pages list their sources; check them before relying on a value. Values marked "Unverified — evidence pending" have not yet been checked against primary sources.',
       "Docs",
       "OpenAPI 3.1",

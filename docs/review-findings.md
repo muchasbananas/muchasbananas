@@ -12,7 +12,7 @@ When a review finds something new, add a row. If a machine can check it, add a t
 
 **Reviewers:** Fable and agy are the two independent reviewers. "Issue" is the list in #47.
 
-**Files:** `evidence.test.ts` is in `apps/web/test/`. The API tests are maintained with the engine. `viewer.test.ts` is in `tools/evidence/test/`.
+**Files:** `evidence.test.ts`, `israel.test.ts` and `gb-low-value.test.ts` are in `apps/api/test/`. `viewer.test.ts` is in `tools/evidence/test/`. `review-findings.test.ts` and `versions.test.ts` are new in this PR, in `apps/api/test/` and `scripts/test/`.
 
 ## Evidence and claims
 

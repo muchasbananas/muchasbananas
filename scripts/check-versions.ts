@@ -8,7 +8,7 @@
  * HEAD is origin/main. A missing ref is an error, never a skip: fetch more history instead.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { bumpProblems, type Versions } from "./versions.js";
 
@@ -25,14 +25,19 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-function versionsAt(read: (path: string) => string): Versions {
-  const version = (p: string) => (JSON.parse(read(p)) as { version: string }).version;
+/** `read` returns null for a missing file; only apps/api/package.json may be missing. */
+function versionsAt(read: (path: string) => string | null): Versions {
+  const json = (p: string) => {
+    const text = read(p);
+    if (text === null) throw new Error(`${p} is missing`);
+    return JSON.parse(text);
+  };
+  const api = read("apps/api/package.json");
   return {
-    release: {
-      root: version("package.json"),
-      web: version("apps/web/package.json"),
-    },
-    data: (JSON.parse(read("rules/manifest.json")) as { rulesetVersion: string }).rulesetVersion,
+    release: { root: json("package.json").version, web: json("apps/web/package.json").version },
+    // Null at a commit from before the API moved into this repository.
+    api: api === null ? null : (JSON.parse(api) as { version: string }).version,
+    data: json("rules/manifest.json").rulesetVersion,
   };
 }
 
@@ -57,7 +62,10 @@ const baseSha = commit(base);
 const mainRef = arg("main") ?? (commit("origin/main") === head ? base : "origin/main");
 const mainSha = commit(mainRef);
 
-const atRef = (sha: string) => versionsAt((p) => git("show", `${sha}:${p}`));
+const atRef = (sha: string) =>
+  versionsAt((p) =>
+    git("ls-tree", "--name-only", sha, "--", p) ? git("show", `${sha}:${p}`) : null,
+  );
 const changed = [
   ...git("diff", "--name-only", baseSha).split("\n"),
   ...git("ls-files", "--others", "--exclude-standard").split("\n"),
@@ -67,7 +75,10 @@ const problems = bumpProblems({
   changed,
   base: atRef(baseSha),
   main: atRef(mainSha),
-  head: versionsAt((p) => readFileSync(resolve(ROOT, p), "utf8")),
+  head: versionsAt((p) => {
+    const file = resolve(ROOT, p);
+    return existsSync(file) ? readFileSync(file, "utf8") : null;
+  }),
 });
 
 if (problems.length > 0) {

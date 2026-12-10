@@ -2,7 +2,7 @@
  * Footnotes for a page with claim-level evidence: one per distinct piece of evidence, numbered in
  * reading order. Country pages and guides share this, so both fail the build the same way.
  */
-import { type Claim, type EvidenceRef, evidenceKey } from "../reference/evidence";
+import { type Claim, type EvidenceRef, evidenceKey } from "../../../api/src/customs/evidence";
 import { EVIDENCE_CAPTURES, EVIDENCE_SOURCES } from "./rules";
 
 export interface Footnote {

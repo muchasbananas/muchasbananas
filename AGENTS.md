@@ -70,7 +70,7 @@ Unverified pages today: country pages without a claims file, tariff pages, compl
 
 ### When data and source disagree
 
-The source wins. Do not keep a value because it was there before, because another country has it, or because the calculation engine expects it. Correct the data, note what changed and why in the commit message, and check whether the private quote engine relies on the old value. If the source is ambiguous, record it in `unknowns[]` or flag it to the user. Never pick an interpretation silently.
+The source wins. Do not keep a value because it was there before, because another country has it, or because the calculation engine expects it. Correct the data, note what changed and why in the commit message, and check whether `apps/api` relies on the old value. If the source is ambiguous, record it in `unknowns[]` or flag it to the user. Never pick an interpretation silently.
 
 ### Unreachable sources
 
@@ -104,6 +104,15 @@ Readers report wrong facts through the "Suggest a correction" form (`.github/ISS
 1. On a verified page, follow "Updating pages": run the capture tool to archive the source, add the full evidence, run the tests. On an unverified page, follow the correction rule in "Verified and unverified pages".
 2. Open a pull request that links the issue (`Refs #123`) and lists the source, pinpoint, quote, version in force, and access date.
 3. Merge it yourself when it passes "Merging pull requests" below.
+
+### Pull requests from outside contributors
+
+Anyone can send a pull request. The owner's policy decides who may merge it:
+
+- **Data and evidence corrections** (files under `rules/`, and the prose that states the corrected fact): treat the pull request like a correction suggestion. Verify every changed value against its source yourself, as set out above, and merge it under "Merging pull requests" when every evidence check passes. The contributor's quotes, archives and test results are leads, not proof: rerun the capture tool and the checks yourself.
+- **Code, checks, CI or these instructions** (anything outside `rules/` and its prose, including `apps/`, `tools/`, `scripts/`, tests, `.github/`, `package.json`, `bun.lock` and `AGENTS.md`): do not merge. These wait for the owner's review. You may review and comment.
+- A pull request that mixes the two waits for the owner. You may suggest splitting the data correction into its own pull request.
+- Never run a workflow with secrets on a contributor's code, and never approve a workflow run for a first-time contributor that touches `.github/`.
 
 ### Reply to the reporter
 
@@ -140,11 +149,12 @@ Reviews keep finding the same defects. The tests catch the ones a machine can ch
 
 ## Merging pull requests
 
-Agents merge their own pull requests. No human review is required. CI runs only on pushes to main, so it cannot block a pull request; run the checks yourself before you merge.
+Agents merge their own pull requests. No human review is required for them. Pull requests from outside contributors that touch code, checks, CI or `AGENTS.md` are never merged by agents; they wait for the owner's review ("Pull requests from outside contributors" above). The Checks workflow runs on every pull request without secrets; run the checks yourself as well before you merge.
 
 1. Bring the branch up to date with the current main (rebase, or merge main into it) and resolve any conflicts. Merge main into a branch that other branches are built on, so their commits are not rewritten.
 2. Take version numbers that are free after main (checklist item 12) and run `bun run check:versions`.
-3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible. The site build runs `bun run check:api-snapshot`, which fails while the engine snapshot (`apps/web/src/reference/api-snapshot.json`, the warning catalogue, the evidence modules and the rule data exported beside it) is not from the live API's release. Fix it by exporting again from the engine (`bun scripts/export-public.ts <this checkout>`), never by editing the snapshot by hand.
+3. Run the tests, typecheck, lint and the evidence checks on the updated branch. All must pass. Never weaken, skip or special-case a check to make a merge possible.
 4. Go through the checklist above.
 5. Merge with `gh pr merge --merge`. Merge stacked pull requests from the bottom up, and bring the next one up to date with main after each merge.
-6. After the merge, check that the deploy workflow on main passed. If it failed, fix it or revert the merge.
+6. After the merge, check that both deploy workflows on main passed: "Deploy website" and "Deploy API". If one failed, fix it or revert the merge. Check that https://muchasbananas.com and https://api.muchasbananas.com/health serve the merged commit.
+7. A change to the API that the website describes (warning codes or texts, request or response fields, rule data or evidence its pages show) updates that prose in the same pull request: README, `llms.txt`, the playground. The website renders the engine's own modules and `rules/`, so there is nothing to sync.

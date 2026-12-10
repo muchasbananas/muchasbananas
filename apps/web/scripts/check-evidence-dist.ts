@@ -28,7 +28,7 @@ import {
   sourceIndex,
   sourceIndexPath,
   TariffEvidenceSchema,
-} from "../src/reference/evidence.ts";
+} from "../../api/src/customs/evidence.ts";
 
 const ROOT = resolve(import.meta.dir, "../../..");
 const DIST = resolve(import.meta.dir, "../dist");

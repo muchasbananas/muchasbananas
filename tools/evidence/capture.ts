@@ -37,8 +37,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium, type Page } from "playwright";
-import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
 import {
+  CalculationEvidenceSchema,
   type CapturesManifest,
   CapturesManifestSchema,
   type Claim,
@@ -57,7 +57,8 @@ import {
   quoteInPinpoint,
   snapshotPath,
   TariffEvidenceSchema,
-} from "../../apps/web/src/reference/evidence.ts";
+} from "../../apps/api/src/customs/evidence.ts";
+import { type MarkQuoteArgs, markQuote } from "../../apps/web/src/lib/evidence-highlight.ts";
 import { type PdfHighlightRect, pdfQuotePage, pdfQuoteRects, pdfText } from "./pdf-text.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -194,6 +195,13 @@ async function fetchSource(page: Page, id: string) {
   // Official sites rate-limit (RIS answers 503, EUR-Lex 429) or answer with a bot challenge
   // (EUR-Lex: HTTP 202 and a JavaScript page that sets a cookie). Wait and fetch again; never
   // archive a challenge page (the versionQuote check would also reject it).
+  // A framed document (TARIC measures): the page loads it with a session token in its URL.
+  const frameUrl = source.frameUrl;
+  const framed = frameUrl
+    ? page
+        .waitForResponse((r) => r.url().startsWith(frameUrl) && r.ok(), { timeout: 120_000 })
+        .catch(() => null)
+    : null;
   let res = await page.goto(source.captureUrl, { waitUntil: "load", timeout: 90_000 });
   for (const wait of [10_000, 30_000, 60_000, 120_000]) {
     const status = res?.status() ?? 0;
@@ -205,6 +213,21 @@ async function fetchSource(page: Page, id: string) {
   }
   if (!res?.ok() || res.status() === 202) {
     throw new Error(`HTTP ${res?.status()} for ${source.captureUrl}`);
+  }
+  // Archive the frame's own response, not the outer page.
+  if (framed) {
+    const frame = await framed;
+    if (!frame) throw new Error(`frame ${frameUrl} did not load for ${source.captureUrl}`);
+    const frameBody = await frame.body();
+    const frameHtml = frameBody.toString("utf8");
+    return {
+      source,
+      body: frameBody,
+      contentType: frame.headers()["content-type"] ?? "text/html; charset=utf-8",
+      visible: htmlToVisibleText(frameHtml),
+      headings: htmlHeadings(frameHtml),
+      finalUrl: frame.url(),
+    };
   }
   const body = await res.body();
   const html = body.toString("utf8");
@@ -359,6 +382,10 @@ const loadPages = (): EvidencedPage[] => [
     const doc = TariffEvidenceSchema.parse(json);
     return { id: doc.jurisdiction, claims: doc.claims };
   }),
+  ...readDir("rules/evidence/calculation").map((json) => {
+    const doc = CalculationEvidenceSchema.parse(json);
+    return { id: doc.jurisdiction, claims: doc.claims };
+  }),
 ];
 
 /** Content-addressed: the snapshot hash is in the name, so a new capture never overwrites a
@@ -441,8 +468,13 @@ async function capture(pageId: string, allScreenshots: boolean, onlySource?: str
         writeFileSync(snapshotTmp, gzipSync(body, { level: 9 }));
         staged.push({ from: snapshotTmp, to: resolve(ROOT, snapshotRel) });
         next.snapshots[sourceId] = { path: snapshotRel, sha256, fetchedAt: today, finalUrl };
-        if (!visible.includes(normalizeText(source.versionQuote))) {
+        if (source.versionQuote && !visible.includes(normalizeText(source.versionQuote))) {
           failures.push(`${sourceId}: versionQuote not found: "${source.versionQuote}"`);
+        }
+        if (source.versionInUrl && !finalUrl.includes(source.versionInUrl)) {
+          failures.push(
+            `${sourceId}: versionInUrl not in the archived URL: "${source.versionInUrl}"`,
+          );
         }
         console.log(`[fetched] ${sourceId} ${sha256.slice(0, 12)} (${refs.size} quotes)`);
 

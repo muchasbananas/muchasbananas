@@ -1,12 +1,12 @@
 import type { APIRoute } from "astro";
+import { llmsWarningLines } from "../../../api/src/customs/warning-docs";
 import { GUIDE_LISTING, RULES_MANIFEST, UNVERIFIED_LABEL, VAT_COUNTRIES } from "../lib/rules";
-import { llmsWarningLines } from "../reference/warning-docs";
 
 export const GET: APIRoute = () => {
   const lines = [
     "# Muchas Bananas",
     "",
-    "> Open-source (MIT), API-first cross-border commerce platform for landed cost, normalized government tariffs, 38-country VAT/GST & de minimis, and compliance checklists.",
+    "> Open-source (AGPL-3.0), API-first cross-border commerce platform for landed cost, normalized government tariffs, 38-country VAT/GST & de minimis, and compliance checklists.",
     "",
     `- Website: https://muchasbananas.com`,
     `- API Base URL: https://api.muchasbananas.com/v1`,

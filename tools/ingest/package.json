@@ -1,0 +1,17 @@
+{
+  "name": "@muchasbananas/ingest",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "ingest": "bun run src/ingest.ts",
+    "ingest:dry-run": "bun run src/ingest.ts --dry-run",
+    "health": "bun run src/health.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5",
+    "zod": "^4.0.0"
+  }
+}

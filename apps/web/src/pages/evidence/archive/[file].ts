@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { APIRoute, GetStaticPaths } from "astro";
+import { archivePath } from "../../../../../api/src/customs/evidence";
 import { SERVED_EVIDENCE } from "../../../lib/rules";
-import { archivePath } from "../../../reference/evidence";
 
 // Astro builds from apps/web; snapshot paths in the manifest are relative to the repository root.
 const REPO_ROOT = resolve(process.cwd(), "../..");
