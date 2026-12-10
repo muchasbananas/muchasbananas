@@ -279,10 +279,17 @@ function screenshotProblems(ref: EvidenceRef, a: Archive): string[] {
   return problems;
 }
 
-/** "4.9" also as "4,9" or "4.90"; whole-number match only (no 150 inside 1500). */
+/**
+ * "4.9" also as "4,9" or "4.90"; whole-number match only (no 150 inside 1500). A whole number of
+ * four or more digits may also be written with comma thousands separators ("3,300" for 3300).
+ */
 function numberAppearsIn(n: number, haystack: string): boolean {
+  const grouped =
+    Number.isInteger(n) && Math.abs(n) >= 1000
+      ? [`(?<![\\d.,])${n.toLocaleString("en-US")}(?![\\d]|[.,]\\d)`]
+      : [];
   return (
-    new RegExp(num(String(n))).test(haystack) ||
+    [num(String(n)), ...grouped].some((re) => new RegExp(re).test(haystack)) ||
     (n === 0 && /\bFree\b|\bzero per cent\b/.test(haystack))
   );
 }
@@ -930,6 +937,55 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(at("gb-vata-s2", "section two", "20 per cent", "GB")).toBe(null);
   });
 
+  it("resolves Canadian pinpoints (Justice Laws sections, schedules, CBSA paragraphs, canada.ca tables) and rejects wrong ones", () => {
+    const at = (id: string, pinpoint: string, quote: string) =>
+      quoteInPinpoint(visibleSnapshot(id), pinpoint, quote, archived(id).html, "CA");
+    // Courier Imports Remission Order: s 4 (CAD 20, not from the US or Mexico) and s 4.1.
+    const usMx = "if the goods have a value for duty of $150 or less";
+    expect(at("ca-ciro", "s 4.1", usMx)).toBe(true);
+    expect(at("ca-ciro", "s 4", usMx)).toBe(false);
+    expect(at("ca-ciro", "s 4", "have a value for duty of $20 or less")).toBe(true);
+    expect(at("ca-ciro", "s 4.1", "have a value for duty of $20 or less")).toBe(false);
+    // An amendment citation ("SI/2020-34, s. 1 Condition") is not the heading of section 1.
+    expect(at("ca-ciro", "s 1", "Condition")).toBe(false);
+    // Subsections of a section.
+    const resident = "the person is resident in the participating province";
+    expect(at("ca-eta-s212-1", "s 212.1(2)", resident)).toBe(true);
+    expect(at("ca-eta-s212-1", "s 212.1(3)", resident)).toBe(false);
+    expect(at("ca-eta-s212-1", "s 212.1(1)", resident)).toBe(false);
+    expect(at("ca-nhvat-regs", "s 33.6(1)", "the prescribed rate for Nova Scotia is 9%")).toBe(
+      true,
+    );
+    expect(at("ca-nhvat-regs", "s 33.5(1)", "the prescribed rate for Nova Scotia is 9%")).toBe(
+      false,
+    );
+    // Schedules, their Parts and their sections.
+    const forty = "of not more than $40";
+    expect(at("ca-eta-sch-vii", "Sch VII s 7.01", forty)).toBe(true);
+    expect(at("ca-eta-sch-vii", "Sch VII s 7", forty)).toBe(false);
+    expect(at("ca-eta-sch-vii", "Sch VI s 7.01", forty)).toBe(false);
+    const eyeglasses = "A supply of eyeglasses or contact lenses";
+    expect(at("ca-eta-sch-vi", "Sch VI Pt II s 9", eyeglasses)).toBe(true);
+    expect(at("ca-eta-sch-vi", "Sch VI Pt III s 9", eyeglasses)).toBe(false);
+    expect(at("ca-eta-sch-vi", "Sch VI Pt II s 10", eyeglasses)).toBe(false);
+    expect(at("ca-eta-sch-viii", "Sch VIII item 1", "Ontario 8%")).toBe(true);
+    expect(at("ca-eta-sch-viii", "Sch VIII item 2", "Ontario 8%")).toBe(false);
+    // Numbered paragraphs of a CBSA memorandum.
+    const origin = "Goods do not need to originate from a CUSMA Party";
+    expect(at("ca-cbsa-d8-2-16", "para 11", origin)).toBe(true);
+    expect(at("ca-cbsa-d8-2-16", "para 12", origin)).toBe(false);
+    // A table is located by its caption; the same row in the table of past rates is not in it.
+    const current = "Ontario 13% N/A";
+    expect(at("ca-cra-gst-hst-rates", "table ‘GST/HST and PST rates’", current)).toBe(true);
+    expect(at("ca-cra-gst-hst-rates", "table ‘GST/HST and PST rates’", "Nova Scotia 14% 15%")).toBe(
+      false,
+    );
+    expect(at("ca-cra-gst-hst-rates", "table ‘No such table’", current)).toBe(null);
+    // Unknown forms fail rather than pass.
+    expect(at("ca-eta-s212", "section 212", "rate of 5%")).toBe(null);
+    expect(at("ca-eta-s212", "Pt II s 212", "rate of 5%")).toBe(null);
+  });
+
   it("resolves gov.il and Israeli tariff pinpoints to the section they name, and rejects wrong ones", () => {
     const sec = "עלויות המשלוח והביטוח מתווספות לערך המוצר לצורך מסים";
     const info = "il-ita-personal-import-info";
@@ -1139,6 +1195,67 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
       "RO.vat.r11.scope",
       "RO.vat.r11.import",
     ]);
+  });
+
+  it("rejects Canada's former 15% Nova Scotia HST, the Quebec row and a $20 courier threshold for US and Mexican shipments", () => {
+    const doc = countries.find((c) => c.country === "CA");
+    expect(doc).toBeDefined();
+    if (!doc) return;
+    const ca = overlay.countries.CA;
+    const shownProblems = (id: string, from: string, to: string) => {
+      const claim = doc.claims[id] as Claim;
+      expect(claim.display, id).toContain(from);
+      const quotes = claim.evidence.map((e) => normalizeText(e.quote)).join(" \u0000 ");
+      return unquotedNumbers(`${claim.label} ${claim.display.replace(from, to)}`, quotes);
+    };
+    expect(shownProblems("CA.hst.ns.rate", "14%", "15%")).toEqual(["15%"]);
+    expect(shownProblems("CA.hst.ns.rate", "9%", "10%")).toEqual(["10%"]);
+    expect(shownProblems("CA.lv.usmx.status", "$150 or less", "$200 or less")).toEqual(["$200"]);
+    expect(shownProblems("CA.lv.usmx.status", "not more than $40", "not more than $60")).toEqual([
+      "$60",
+    ]);
+    // Reverting the data to the old rows breaks the claims bound to them.
+    const context = (country: unknown) => ({
+      country: {
+        ...(country as object),
+        standardRate: { category: "standard", appliesToImportGoods: true },
+      },
+      tariffs,
+    });
+    const brokenClaims = (country: unknown) =>
+      Object.entries(doc.claims)
+        .filter(([, c]) =>
+          c.binds.some(
+            (b) =>
+              JSON.stringify(resolvePath(context(country), b.path)) !== JSON.stringify(b.equals),
+          ),
+        )
+        .map(([id]) => id);
+    expect(brokenClaims(ca)).toEqual([]);
+    // The old data grouped Nova Scotia with the 15% provinces and had no 14% row.
+    const oldNs = ca.reducedRates.filter((r: { ratePct: number }) => r.ratePct !== 14);
+    expect(brokenClaims({ ...ca, reducedRates: oldNs })).toEqual([
+      "CA.hst.ns.rate",
+      "CA.hst.ns.scope",
+      "CA.hst.ns.import",
+    ]);
+    expect(
+      brokenClaims({
+        ...ca,
+        deMinimis: { ...ca.deMinimis, dutyRelief: { ...ca.deMinimis.dutyRelief, amount: 15000 } },
+      }),
+    ).toEqual(["CA.lv.duty.status"]);
+    // No row may serve the unproven Quebec 14.975%.
+    expect(ca.reducedRates.map((r: { ratePct: number }) => r.ratePct)).not.toContain(14.975);
+  });
+
+  it("reads comma thousands separators in a bound amount, and only whole groups", () => {
+    expect(numberAppearsIn(3300, "CAD $3,300")).toBe(true);
+    expect(numberAppearsIn(3300, "CAD $3300")).toBe(true);
+    expect(numberAppearsIn(3300, "CAD $33,00")).toBe(false);
+    expect(numberAppearsIn(3300, "CAD $3,3001")).toBe(false);
+    expect(numberAppearsIn(3300, "CAD $13,300")).toBe(false);
+    expect(numberAppearsIn(330, "CAD $3,300")).toBe(false);
   });
 
   it("rejects Ireland's audited errors: 13.5% not on imports, and newspapers and e-books at 9%", () => {
@@ -1815,6 +1932,27 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["RO.lv.dutyRelief.status", "Abolished from 1 July 2026", "Still in force"],
             ["RO.lv.vatRelief.status", "None.", "Up to €22."],
             ["RO.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
+          ],
+          CA: [
+            ["CA.gst.import", "Yes", "No"],
+            ["CA.hst.on.import", "Yes", "No"],
+            ["CA.hst.ns.import", "Yes", "No"],
+            ["CA.zero.import", "Yes", "No"],
+            ["CA.buyer.bn.appliesTo", "B2B", "B2C"],
+            ["CA.buyer.bn.required", "Optional", "Required by law"],
+            // The audit's findings: CAD 20 is not the courier threshold for the US and Mexico.
+            [
+              "CA.lv.usmx.status",
+              "value for duty of $150 or less",
+              "value for duty of $20 or less",
+            ],
+            [
+              "CA.lv.duty.status",
+              "value for duty of $20 or less",
+              "value for duty of $150 or less",
+            ],
+            ["CA.lv.gst.status", "not more than $20", "not more than $40"],
+            ["CA.lv.clvs.status", "not exceeding CAD $3,300", "not exceeding CAD $2,500"],
           ],
           SE: [
             ["SE.vat.r6.import", "Yes", "No"],

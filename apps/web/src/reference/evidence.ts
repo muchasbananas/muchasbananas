@@ -1091,8 +1091,8 @@ export function htmlHeadings(html: string): string[] {
  * - Finnish statutes (Finlex), cited in the Finnish form without full stops: `84 §`, `85 a §`,
  *   `85 § 1 mom`, `85 § 1 mom 6 kohta`, `…, amendment note` and `entry into force, 5.7.2024/462`.
  *   Needs the page's HTML; former and not-yet-in-force wordings are left out (pinpoints-finlex.ts).
- * - National statutes and guidance (ES, PT, GB, IE, …): the forms in pinpoints-national.ts, chosen
- *   by the source's jurisdiction.
+ * - National statutes and guidance (ES, PT, GB, IE, CA, …): the forms in pinpoints-national.ts,
+ *   chosen by the source's jurisdiction.
  * - US Code of Federal Regulations (eCFR renderer): `s 801.410`, `s 801.410(c)(1)`, to any depth.
  * - US Federal Register (GPO text): a page number, `48138`, from "[[Page 48138]]" to the next page.
  * - Web pages: `section ‘Heading’`, from that heading to the next heading of the page (needs the
@@ -1135,7 +1135,9 @@ export function pinpointSpans(
     return finlex.map((s) => htmlSpanToVisibleSpan(chunks, s)).filter((s): s is Span => s !== null);
   }
   // National statutes on goods-rate pages have their own forms (pinpoints-national.ts).
-  const national = jurisdiction ? nationalPinpointSpans(text, pinpoint, jurisdiction) : undefined;
+  const national = jurisdiction
+    ? nationalPinpointSpans(text, pinpoint, jurisdiction, html)
+    : undefined;
   if (national !== undefined) return national;
   const cfr = /^s (\d+\.\d+[a-z]?)((?:\([a-z0-9]+\))*)/.exec(pinpoint);
   if (cfr?.[1]) return cfrSpans(text, cfr[1], cfr[2] ?? "");

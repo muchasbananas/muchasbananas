@@ -1,0 +1,1141 @@
+{
+  "country": "CA",
+  "cards": [
+    {
+      "title": "Federal GST rate on imports",
+      "claim": "CA.gst.rate"
+    },
+    {
+      "title": "Import tax base",
+      "claim": "CA.gst.base"
+    },
+    {
+      "title": "Customs tariff",
+      "claim": "CA.customs.engine"
+    }
+  ],
+  "tables": [
+    {
+      "id": "vat",
+      "title": "GST and HST on imported goods",
+      "columns": ["Rate", "Where it applies and goods covered", "Applies to imports"],
+      "rows": [
+        ["CA.gst.rate", "CA.gst.scope", "CA.gst.import"],
+        ["CA.hst.on.rate", "CA.hst.on.scope", "CA.hst.on.import"],
+        ["CA.hst.ns.rate", "CA.hst.ns.scope", "CA.hst.ns.import"],
+        ["CA.hst.atl.rate", "CA.hst.atl.scope", "CA.hst.atl.import"],
+        ["CA.zero.rate", "CA.zero.scope", "CA.zero.import"]
+      ],
+      "notes": ["CA.vat.engineLimitation", "CA.vat.engineBase", "CA.vat.tableScope"]
+    },
+    {
+      "id": "low-value",
+      "title": "Low-value imports by mail or courier: duty and GST/HST relief",
+      "columns": ["Rule", "What applies today"],
+      "rows": [
+        ["CA.lv.duty.name", "CA.lv.duty.status"],
+        ["CA.lv.gst.name", "CA.lv.gst.status"],
+        ["CA.lv.usmx.name", "CA.lv.usmx.status"],
+        ["CA.lv.excl.name", "CA.lv.excl.status"],
+        ["CA.lv.clvs.name", "CA.lv.clvs.status"]
+      ],
+      "notes": ["CA.lv.engineLimitation"]
+    },
+    {
+      "id": "buyer-ids",
+      "title": "Buyer IDs collected at checkout",
+      "columns": ["Field", "Buyer type", "Required", "Format check"],
+      "rows": [
+        ["CA.buyer.bn.field", "CA.buyer.bn.appliesTo", "CA.buyer.bn.required", "CA.buyer.bn.format"]
+      ],
+      "notes": []
+    }
+  ],
+  "claims": {
+    "CA.gst.rate": {
+      "label": "Canada charges the 5% goods and services tax (GST) on imported goods.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRatePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["calculated at the rate of 5% on the value of the goods"]],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.gst.scope": {
+      "label": "GST on imports is payable by the person liable to pay customs duty on the goods, or who would be liable if the goods were dutiable.",
+      "display": "Goods imported into Canada: payable by the person liable under the Customs Act to pay duty on them, or who would be liable if the goods were subject to duty, on the value of the goods.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        [
+          "every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty"
+        ],
+        ["on the value of the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.gst.import": {
+      "label": "The 5% GST applies to imported goods.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.standardRate.appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [["duty on imported goods"]],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.gst.base": {
+      "label": "GST and HST on imported goods are charged on the goods' value for customs duty purposes plus the duties and taxes payable on them under customs and related laws.",
+      "display": "The value of the goods as determined under the Customs Act for calculating duties, plus all duties and taxes payable on the goods under the Customs Tariff, the Excise Act, 2001, the Special Import Measures Act, the Excise Tax Act (other than its GST/HST Part) or any other law relating to customs.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        [
+          "the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties imposed on the goods at a percentage rate"
+        ],
+        ["the amount of all duties and taxes, if any, payable on the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s215",
+          "pinpoint": "s 215(1)",
+          "quote": "(1) For the purposes of this Division, the value of goods shall be deemed to be equal to the total of (a) the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties imposed on the goods at a percentage rate, whether the goods are in fact subject to duty, and (b) the amount of all duties and taxes, if any, payable on the goods under the Customs Tariff , the Excise Act, 2001, the Special Import Measures Act , this Act (other than this Part) or any other law relating to customs.",
+          "emphasis": [
+            "the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties imposed on the goods at a percentage rate",
+            "the amount of all duties and taxes, if any, payable on the goods"
+          ]
+        }
+      ]
+    },
+    "CA.vat.engineBase": {
+      "label": "Our quote API charges duty on the net goods value without shipping and GST on that value plus customs duty.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) charges customs duty on the net value of the goods, without shipping, and GST on that value plus customs duty. It uses the declared goods value as the value for duty and adds no other duties or taxes to the GST base.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.valuationBase",
+          "equals": "fob_plus_duty"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "CA.customs.engine": {
+      "label": "Our quote API computes Canadian customs duty from its Canadian tariff data.",
+      "display": "Canadian Customs Tariff, from our tariff data (the tariff pages are not yet verified)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.tariffJurisdiction",
+          "equals": "CA"
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "CA.hst.on.rate": {
+      "label": "The harmonized sales tax (HST) in Ontario is 13%: the 5% GST plus Ontario's 8% provincial part.",
+      "display": "13% (5% GST + 8% Ontario part)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13].ratePct",
+          "equals": 13
+        }
+      ],
+      "mustQuote": [["Ontario 13%"], ["Ontario 8%"], ["rate of 5%"]],
+      "evidence": [
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "table ‘GST/HST and PST rates’",
+          "quote": "Ontario 13% N/A",
+          "emphasis": ["Ontario 13%"]
+        },
+        {
+          "sourceId": "ca-eta-sch-viii",
+          "pinpoint": "Sch VIII item 1",
+          "quote": "1 Ontario 8%",
+          "emphasis": ["Ontario 8%"]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.on.scope": {
+      "label": "Where the HST in Ontario applies to imported goods.",
+      "display": "Goods imported by a person resident in Ontario: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13].scope",
+          "equals": "Goods imported by a person resident in Ontario: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported."
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ],
+        ["the person is resident in the participating province"],
+        [
+          "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+        ],
+        ["the goods are prescribed goods imported at a place in the participating province"],
+        ["calculated at the rate of 5% on the value of the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(3)",
+          "quote": "(3) Paragraph (2)(b) does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act , specified motor vehicles or a mobile home or a floating home that has been used or occupied in Canada by any individual.",
+          "emphasis": [
+            "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.on.import": {
+      "label": "The provincial part of the HST in Ontario is charged on imported goods.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=13].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        }
+      ]
+    },
+    "CA.hst.ns.rate": {
+      "label": "The HST in Nova Scotia is 14% from 1 April 2025: the 5% GST plus Nova Scotia's 9% provincial part.",
+      "display": "14% (5% GST + 9% Nova Scotia part), from 1 April 2025",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=14].ratePct",
+          "equals": 14
+        }
+      ],
+      "mustQuote": [
+        ["Nova Scotia 14%"],
+        ["decreased to 14% in Nova Scotia"],
+        ["Nova Scotia is 9%"],
+        ["rate of 5%"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "section ‘Changes to HST in Nova Scotia’",
+          "quote": "As of April 1, 2025 , the HST rate has decreased to 14% in Nova Scotia.",
+          "emphasis": ["As of April 1, 2025 , the HST rate has decreased to 14% in Nova Scotia"]
+        },
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "table ‘GST/HST and PST rates’",
+          "quote": "Nova Scotia 14% N/A",
+          "emphasis": ["Nova Scotia 14%"]
+        },
+        {
+          "sourceId": "ca-nhvat-regs",
+          "pinpoint": "s 33.6(1)",
+          "quote": "(1) For the purposes of paragraph (a) of the definition tax rate in subsection 123(1) of the Act, the prescribed rate for Nova Scotia is 9%.",
+          "emphasis": ["the prescribed rate for Nova Scotia is 9%"]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.ns.scope": {
+      "label": "Where the HST in Nova Scotia applies to imported goods.",
+      "display": "Goods imported by a person resident in Nova Scotia: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=14].scope",
+          "equals": "Goods imported by a person resident in Nova Scotia: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported."
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ],
+        ["the person is resident in the participating province"],
+        [
+          "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+        ],
+        ["the goods are prescribed goods imported at a place in the participating province"],
+        ["calculated at the rate of 5% on the value of the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(3)",
+          "quote": "(3) Paragraph (2)(b) does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act , specified motor vehicles or a mobile home or a floating home that has been used or occupied in Canada by any individual.",
+          "emphasis": [
+            "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.ns.import": {
+      "label": "The provincial part of the HST in Nova Scotia is charged on imported goods.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=14].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        }
+      ]
+    },
+    "CA.hst.atl.rate": {
+      "label": "The HST in New Brunswick, Newfoundland and Labrador and Prince Edward Island is 15%: the 5% GST plus a 10% provincial part.",
+      "display": "15% (5% GST + 10% provincial part) in New Brunswick, Newfoundland and Labrador and Prince Edward Island",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=15].ratePct",
+          "equals": 15
+        }
+      ],
+      "mustQuote": [
+        ["New Brunswick 15%"],
+        ["Newfoundland and Labrador 15%"],
+        ["Prince Edward Island 15%"],
+        ["New Brunswick is 10%"],
+        ["Newfoundland and Labrador is 10%"],
+        ["Prince Edward Island is 10%"],
+        ["rate of 5%"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "table ‘GST/HST and PST rates’",
+          "quote": "New Brunswick 15% N/A",
+          "emphasis": ["New Brunswick 15%"]
+        },
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "table ‘GST/HST and PST rates’",
+          "quote": "Newfoundland and Labrador 15% N/A",
+          "emphasis": ["Newfoundland and Labrador 15%"]
+        },
+        {
+          "sourceId": "ca-cra-gst-hst-rates",
+          "pinpoint": "table ‘GST/HST and PST rates’",
+          "quote": "Prince Edward Island 15% N/A",
+          "emphasis": ["Prince Edward Island 15%"]
+        },
+        {
+          "sourceId": "ca-nhvat-regs",
+          "pinpoint": "s 33.4",
+          "quote": "33.4 For the purposes of paragraph (a) of the definition tax rate in subsection 123(1) of the Act, the prescribed rate for New Brunswick is 10%.",
+          "emphasis": ["the prescribed rate for New Brunswick is 10%"]
+        },
+        {
+          "sourceId": "ca-nhvat-regs",
+          "pinpoint": "s 33.5(1)",
+          "quote": "(1) For the purposes of paragraph (a) of the definition tax rate in subsection 123(1) of the Act, the prescribed rate for Newfoundland and Labrador is 10%.",
+          "emphasis": ["the prescribed rate for Newfoundland and Labrador is 10%"]
+        },
+        {
+          "sourceId": "ca-nhvat-regs",
+          "pinpoint": "s 33.3(3)",
+          "quote": "(3) For the purposes of paragraph (a) of the definition tax rate in subsection 123(1) of the Act, the prescribed rate for Prince Edward Island is 10%.",
+          "emphasis": ["the prescribed rate for Prince Edward Island is 10%"]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.atl.scope": {
+      "label": "Where the HST in New Brunswick, Newfoundland and Labrador and Prince Edward Island applies to imported goods.",
+      "display": "Goods imported by a person resident in New Brunswick, Newfoundland and Labrador or Prince Edward Island: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=15].scope",
+          "equals": "Goods imported by a person resident in New Brunswick, Newfoundland and Labrador or Prince Edward Island: the provincial part of the HST is charged on import in addition to the 5% GST. It is not charged on import on goods accounted for as commercial goods under section 32 of the Customs Act. Prescribed goods are taxed at the rate of the participating province where they are imported."
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ],
+        ["the person is resident in the participating province"],
+        [
+          "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+        ],
+        ["the goods are prescribed goods imported at a place in the participating province"],
+        ["calculated at the rate of 5% on the value of the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(3)",
+          "quote": "(3) Paragraph (2)(b) does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act , specified motor vehicles or a mobile home or a floating home that has been used or occupied in Canada by any individual.",
+          "emphasis": [
+            "does not apply to goods that are accounted for as commercial goods under section 32 of the Customs Act"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s212",
+          "pinpoint": "s 212",
+          "quote": "212 Subject to this Part, every person who is liable under the Customs Act to pay duty on imported goods, or who would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada tax on the goods calculated at the rate of 5% on the value of the goods.",
+          "emphasis": ["calculated at the rate of 5% on the value of the goods"]
+        }
+      ]
+    },
+    "CA.hst.atl.import": {
+      "label": "The provincial part of the HST in New Brunswick, Newfoundland and Labrador and Prince Edward Island is charged on imported goods.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=15].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        [
+          "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s212-1",
+          "pinpoint": "s 212.1(2)",
+          "quote": "(2) Subject to this Part, every person that is liable under the Customs Act to pay duty on imported goods, or would be so liable if the goods were subject to duty, shall pay to Her Majesty in right of Canada, in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province on the value of the goods if (a) the goods are prescribed goods imported at a place in the participating province; or (b) the goods are not prescribed for the purposes of paragraph (a) and the person is resident in the participating province.",
+          "emphasis": [
+            "in addition to the tax imposed by section 212, a tax on the goods calculated at the tax rate for a participating province",
+            "the person is resident in the participating province"
+          ]
+        }
+      ]
+    },
+    "CA.zero.rate": {
+      "label": "Zero-rated supplies are taxed at 0%, and importing goods whose supply is zero-rated under Parts I to IV or VIII of Schedule VI is non-taxable.",
+      "display": "0%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=0].ratePct",
+          "equals": 0
+        }
+      ],
+      "mustQuote": [
+        ["is 0%"],
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"],
+        ["Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s165",
+          "pinpoint": "s 165(3)",
+          "quote": "(3) The tax rate in respect of a taxable supply that is a zero-rated supply is 0%.",
+          "emphasis": ["is 0%"]
+        },
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 6",
+          "quote": "6 Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule.",
+          "emphasis": [
+            "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"
+          ]
+        }
+      ]
+    },
+    "CA.zero.scope": {
+      "label": "Which imported goods carry no GST or HST because their supply is zero-rated.",
+      "display": "Goods whose supply is zero-rated under Parts I to IV or VIII of Schedule VI to the Excise Tax Act (other than section 3.1 of Part IV), for example eyeglasses or contact lenses supplied under the authority of a prescription, or an assessment record, by a person entitled under provincial law to prescribe them, for the treatment or correction of a defect of vision of the consumer named in it. No GST or HST is payable on their import.",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=0].scope",
+          "equals": "Goods whose supply is zero-rated under Parts I to IV or VIII of Schedule VI to the Excise Tax Act (other than section 3.1 of Part IV), for example eyeglasses or contact lenses supplied under the authority of a prescription, or an assessment record, by a person entitled under provincial law to prescribe them, for the treatment or correction of a defect of vision of the consumer named in it. No GST or HST is payable on their import."
+        }
+      ],
+      "mustQuote": [
+        [
+          "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule"
+        ],
+        [
+          "A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription"
+        ],
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 6",
+          "quote": "6 Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule.",
+          "emphasis": [
+            "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vi",
+          "pinpoint": "Sch VI Pt II s 9",
+          "quote": "9 A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription prepared, or an assessment record produced, by a person for the treatment or correction of a defect of vision of a consumer named in the prescription or assessment record and the person is entitled under the laws of the province in which the person practises to prescribe eyeglasses or contact lenses, or to produce an assessment record to be used for the dispensing of eyeglasses or contact lenses, for the treatment or correction of the defect of vision of the consumer.",
+          "emphasis": [
+            "A supply of eyeglasses or contact lenses if the eyeglasses or contact lenses are, or are to be, supplied under the authority of a prescription"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        }
+      ]
+    },
+    "CA.zero.import": {
+      "label": "Importing these goods is non-taxable: no GST or HST is payable on them.",
+      "display": "Yes",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.reducedRates[ratePct=0].appliesToImportGoods",
+          "equals": true
+        }
+      ],
+      "mustQuote": [
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"],
+        ["Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 6",
+          "quote": "6 Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI, other than section 3.1 of Part IV of that Schedule.",
+          "emphasis": [
+            "Goods the supply of which is included in any of Parts I to IV and VIII of Schedule VI"
+          ]
+        }
+      ]
+    },
+    "CA.vat.tableScope": {
+      "label": "This table lists the federal GST and the HST rates on imported goods only.",
+      "display": "This table lists the GST and the HST, which the Excise Tax Act imposes. Provincial sales taxes that are not part of the HST (the Quebec sales tax and the provincial sales taxes of British Columbia, Manitoba and Saskatchewan) are not listed, and neither are other exempt or non-taxable imports.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page: it covers imports of goods and the taxes under the Excise Tax Act."
+    },
+    "CA.vat.engineLimitation": {
+      "label": "Our quote API charges the 5% GST on every import to Canada and does not add HST or apply the 0% treatment.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) charges the 5% GST on every imported line. It does not know the buyer's province, so it does not add the provincial part of the HST, and it does not apply the 0% treatment of prescription eyewear and other zero-rated goods: it warns that these rates may apply instead.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "CA.lv.duty.name": {
+      "label": "Canada remits customs duties and excise taxes on low-value goods imported by mail, or by courier other than from Mexico or the United States.",
+      "display": "Remission of customs duties and excise taxes on goods imported by mail, or transported by courier other than from Mexico or the United States",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["goods imported by mail and having a value for duty not exceeding $20"],
+        [
+          "other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 or less"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 4",
+          "quote": "4 Subject to section 5, remission is hereby granted of the customs duties and excise taxes paid or payable on goods imported by mail and having a value for duty not exceeding $20.",
+          "emphasis": ["goods imported by mail and having a value for duty not exceeding $20"]
+        },
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 4",
+          "quote": "4 Subject to section 5, remission is granted of the customs duties and excise taxes paid or payable in respect of imported goods, other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 or less.",
+          "emphasis": [
+            "other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 or less"
+          ]
+        }
+      ]
+    },
+    "CA.lv.duty.status": {
+      "label": "The remission applies to goods with a value for duty of $20 (Canadian dollars) or less.",
+      "display": "Goods with a value for duty of $20 or less (Canadian dollars)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.amount",
+          "equals": 2000
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.currency",
+          "equals": "CAD"
+        }
+      ],
+      "mustQuote": [
+        ["value for duty of $20 or less"],
+        ["value for duty not exceeding $20"],
+        ["$20 Canadian dollars (CAD)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 4",
+          "quote": "4 Subject to section 5, remission is granted of the customs duties and excise taxes paid or payable in respect of imported goods, other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 or less.",
+          "emphasis": [
+            "other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 or less"
+          ]
+        },
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 4",
+          "quote": "4 Subject to section 5, remission is hereby granted of the customs duties and excise taxes paid or payable on goods imported by mail and having a value for duty not exceeding $20.",
+          "emphasis": ["goods imported by mail and having a value for duty not exceeding $20"]
+        },
+        {
+          "sourceId": "ca-cbsa-d8-2-16",
+          "pinpoint": "para 3",
+          "quote": "3. The CIRO grants remission of customs duties and taxes in respect of imported goods, other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 Canadian dollars (CAD) or less.",
+          "emphasis": ["value for duty of $20 Canadian dollars (CAD) or less"]
+        }
+      ]
+    },
+    "CA.lv.gst.name": {
+      "label": "No GST or HST is payable on the import of low-value goods (other than prescribed goods) sent by mail or courier to the recipient at an address in Canada.",
+      "display": "No GST or HST on goods (other than prescribed goods) sent to the recipient at an address in Canada by mail or courier",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        [
+          "(other than prescribed goods) that are sent to the recipient of the supply of the goods at an address in Canada by mail or courier"
+        ],
+        ["No tax under this Division is payable in respect of goods included in Schedule VII"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 7",
+          "quote": "7 Goods (other than prescribed goods) that are sent to the recipient of the supply of the goods at an address in Canada by mail or courier (within the meaning assigned by subsection 2(1) of the Customs Act ) and the value of which, determined under paragraph 215(1)(a) of the Act, is not more than $20.",
+          "emphasis": [
+            "(other than prescribed goods)",
+            "by mail or courier",
+            "is not more than $20"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s213",
+          "pinpoint": "s 213",
+          "quote": "213 No tax under this Division is payable in respect of goods included in Schedule VII.",
+          "emphasis": [
+            "No tax under this Division is payable in respect of goods included in Schedule VII"
+          ]
+        }
+      ]
+    },
+    "CA.lv.gst.status": {
+      "label": "The GST/HST relief applies where the value of the goods for duty purposes is not more than $20 (Canadian dollars).",
+      "display": "Value, determined under paragraph 215(1)(a) of the Excise Tax Act (the value for customs duty purposes), is not more than $20 (Canadian dollars)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.vatRelief.amount",
+          "equals": 2000
+        },
+        {
+          "path": "country.deMinimis.vatRelief.currency",
+          "equals": "CAD"
+        }
+      ],
+      "mustQuote": [
+        ["is not more than $20"],
+        [
+          "the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties"
+        ],
+        ["$20 Canadian dollars (CAD)"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 7",
+          "quote": "7 Goods (other than prescribed goods) that are sent to the recipient of the supply of the goods at an address in Canada by mail or courier (within the meaning assigned by subsection 2(1) of the Customs Act ) and the value of which, determined under paragraph 215(1)(a) of the Act, is not more than $20.",
+          "emphasis": [
+            "(other than prescribed goods)",
+            "by mail or courier",
+            "is not more than $20"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-s215",
+          "pinpoint": "s 215(1)",
+          "quote": "(1) For the purposes of this Division, the value of goods shall be deemed to be equal to the total of (a) the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties imposed on the goods at a percentage rate, whether the goods are in fact subject to duty, and (b) the amount of all duties and taxes, if any, payable on the goods under the Customs Tariff , the Excise Act, 2001, the Special Import Measures Act , this Act (other than this Part) or any other law relating to customs.",
+          "emphasis": [
+            "the value of the goods, as it would be determined under the Customs Act for the purpose of calculating duties imposed on the goods at a percentage rate",
+            "the amount of all duties and taxes, if any, payable on the goods"
+          ]
+        },
+        {
+          "sourceId": "ca-cbsa-d8-2-16",
+          "pinpoint": "para 3",
+          "quote": "3. The CIRO grants remission of customs duties and taxes in respect of imported goods, other than goods imported from Mexico or the United States, that are transported by courier and have a value for duty of $20 Canadian dollars (CAD) or less.",
+          "emphasis": ["value for duty of $20 Canadian dollars (CAD) or less"]
+        }
+      ]
+    },
+    "CA.lv.usmx.name": {
+      "label": "Higher thresholds apply to goods imported from Mexico or the United States and transported by courier.",
+      "display": "Goods imported from Mexico or the United States and transported by courier",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["goods imported from Mexico or the United States that are transported by courier"],
+        ["transported by courier (a) that are imported from Mexico or the United States"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 4.1",
+          "quote": "4.1 Subject to section 5, remission of the following is granted in respect of goods imported from Mexico or the United States that are transported by courier: (a) the customs duties paid or payable, if the goods have a value for duty of $150 or less; and (b) the excise taxes paid or payable, if the goods have a value for duty of $40 or less.",
+          "emphasis": [
+            "goods imported from Mexico or the United States that are transported by courier",
+            "if the goods have a value for duty of $150 or less"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 7.01",
+          "quote": "7.01 Goods (other than goods prescribed for the purposes of section 7) transported by courier (a) that are imported from Mexico or the United States, as determined in accordance with the Customs Tariff ; and (b) that have a value, determined under paragraph 215(1)(a) of the Act, of not more than $40.",
+          "emphasis": [
+            "transported by courier",
+            "imported from Mexico or the United States",
+            "of not more than $40"
+          ]
+        }
+      ]
+    },
+    "CA.lv.usmx.status": {
+      "label": "For courier goods imported from Mexico or the United States, customs duties are remitted up to a value for duty of $150 and no GST/HST is payable up to $40 (Canadian dollars); the goods need not originate there but must be shipped from there after entering its commerce.",
+      "display": "Customs duties remitted if the goods have a value for duty of $150 or less; no GST or HST if their value is not more than $40 (Canadian dollars: CA $150 and CAD $40). According to CBSA guidance, the goods need not originate in a CUSMA country but must be shipped from the US or Mexico after entering its commerce; goods only transshipped through the US or Mexico, and US-made goods shipped from another country (other than Mexico), get the lower $20 threshold of the Courier Imports Remission Order instead.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        ["value for duty of $150 or less"],
+        ["of not more than $40"],
+        ["CA $150 for customs duties and CAD $40 for taxes"],
+        ["Goods do not need to originate from a CUSMA Party"],
+        ["are subject to the lower CAD $20 de minimis threshold"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 4.1",
+          "quote": "4.1 Subject to section 5, remission of the following is granted in respect of goods imported from Mexico or the United States that are transported by courier: (a) the customs duties paid or payable, if the goods have a value for duty of $150 or less; and (b) the excise taxes paid or payable, if the goods have a value for duty of $40 or less.",
+          "emphasis": [
+            "goods imported from Mexico or the United States that are transported by courier",
+            "if the goods have a value for duty of $150 or less"
+          ]
+        },
+        {
+          "sourceId": "ca-eta-sch-vii",
+          "pinpoint": "Sch VII s 7.01",
+          "quote": "7.01 Goods (other than goods prescribed for the purposes of section 7) transported by courier (a) that are imported from Mexico or the United States, as determined in accordance with the Customs Tariff ; and (b) that have a value, determined under paragraph 215(1)(a) of the Act, of not more than $40.",
+          "emphasis": [
+            "transported by courier",
+            "imported from Mexico or the United States",
+            "of not more than $40"
+          ]
+        },
+        {
+          "sourceId": "ca-cbsa-d8-2-16",
+          "pinpoint": "para 10",
+          "quote": "10. Under the Canada-United States-Mexico Agreement (CUSMA), Canada has agreed to maintain a de minimis threshold for courier shipments from the US or Mexico of at least CA $150 for customs duties and CAD $40 for taxes.",
+          "emphasis": ["CA $150 for customs duties and CAD $40 for taxes"]
+        },
+        {
+          "sourceId": "ca-cbsa-d8-2-16",
+          "pinpoint": "para 11",
+          "quote": "11. Goods do not need to originate from a CUSMA Party to benefit from the higher de minimis threshold, but must be shipped from the US or Mexico where the goods must have entered into the commerce of either Party, prior to being shipped to Canada.",
+          "emphasis": [
+            "Goods do not need to originate from a CUSMA Party",
+            "must be shipped from the US or Mexico where the goods must have entered into the commerce of either Party"
+          ]
+        },
+        {
+          "sourceId": "ca-cbsa-d8-2-16",
+          "pinpoint": "para 12",
+          "quote": "12. Goods that are transshipped via the United States or Mexico, and do not enter the commerce of the United States or Mexico, are subject to the lower CAD $20 de minimis threshold set out in paragraph 4 of the CIRO. Also, goods that were manufactured in the United States and transshipped or shipped from another country (other than Mexico) will be subject to lower de minimis threshold.",
+          "emphasis": [
+            "are subject to the lower CAD $20 de minimis threshold",
+            "goods that were manufactured in the United States and transshipped or shipped from another country (other than Mexico) will be subject to lower de minimis threshold"
+          ]
+        }
+      ]
+    },
+    "CA.lv.excl.name": {
+      "label": "Goods and purchases excluded from the courier and postal remission of duties.",
+      "display": "Goods and purchases excluded from the courier and postal remission",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [["does not include (a) alcoholic beverages"], ["This Order does not apply to"]],
+      "evidence": [
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 2",
+          "quote": "goods , with the exception of a publication or book classified under tariff item No. 9812.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff , does not include (a) alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco; (b) goods classified under tariff item No. 9816.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff and goods for which the value for duty is reduced by the application of section 85 of the Customs Tariff ; and (c) books, newspapers, magazines, periodicals and other similar publications where the supplier is required to register under Subdivision d of Division V of Part IX of the Excise Tax Act and is not so registered;",
+          "emphasis": [
+            "alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco",
+            "goods classified under tariff item No. 9816.00.00",
+            "section 85 of the Customs Tariff",
+            "where the supplier is required to register"
+          ]
+        },
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 3",
+          "quote": "3 This Order does not apply to (a) imported goods that are purchased from a retailer in Canada and shipped to the purchaser directly from a place situated out of Canada; (b) imported goods that are purchased or ordered through or from an address, a post office box or a telephone number in Canada; or (c) goods that are imported by a person other than the person in Canada who ordered or purchased the goods.",
+          "emphasis": [
+            "purchased from a retailer in Canada",
+            "purchased or ordered through or from an address, a post office box or a telephone number in Canada",
+            "imported by a person other than the person in Canada who ordered or purchased the goods"
+          ]
+        },
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 2",
+          "quote": "goods , with the exception of a publication or book classified under tariff item No. 9812.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff , does not include (a) alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco; (b) goods classified under tariff item No. 9816.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff and goods for which the value for duty is reduced by the application of section 85 of the Customs Tariff ; and (c) books, newspapers, magazines, periodicals and other similar publications, where the supplier is required to register under Subdivision d of Division V of Part IX of the Excise Tax Act and is not so registered;",
+          "emphasis": [
+            "alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco",
+            "goods classified under tariff item No. 9816.00.00",
+            "section 85 of the Customs Tariff",
+            "where the supplier is required to register"
+          ]
+        },
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 3",
+          "quote": "3 This Order does not apply to (a) imported goods that are purchased from a retailer in Canada and mailed to the purchaser directly from a place situated out of Canada; (b) imported goods that are purchased or ordered through or from an address, a post office box or a telephone in Canada; or (c) goods imported by a person other than the person in Canada who ordered or purchased the goods.",
+          "emphasis": [
+            "purchased from a retailer in Canada",
+            "purchased or ordered through or from an address, a post office box or a telephone in Canada",
+            "imported by a person other than the person in Canada who ordered or purchased the goods"
+          ]
+        }
+      ]
+    },
+    "CA.lv.excl.status": {
+      "label": "The remission orders exclude alcohol, cannabis, vaping and tobacco products and some other goods, and purchases from Canadian retailers or through Canadian addresses.",
+      "display": "Alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco; goods classified under tariff item No. 9816.00.00 and goods whose value for duty is reduced under section 85 of the Customs Tariff; books, newspapers, magazines, periodicals and similar publications where the supplier is required to register for the GST/HST and is not registered. The remission also does not apply to goods purchased from a retailer in Canada and shipped or mailed directly from outside Canada, to goods purchased or ordered through or from an address, a post office box or a telephone number in Canada, or to goods imported by a person other than the person in Canada who ordered or purchased them.",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        [
+          "alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco"
+        ],
+        ["goods classified under tariff item No. 9816.00.00"],
+        ["section 85 of the Customs Tariff"],
+        ["purchased from a retailer in Canada"],
+        ["imported by a person other than the person in Canada who ordered or purchased the goods"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 2",
+          "quote": "goods , with the exception of a publication or book classified under tariff item No. 9812.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff , does not include (a) alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco; (b) goods classified under tariff item No. 9816.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff and goods for which the value for duty is reduced by the application of section 85 of the Customs Tariff ; and (c) books, newspapers, magazines, periodicals and other similar publications where the supplier is required to register under Subdivision d of Division V of Part IX of the Excise Tax Act and is not so registered;",
+          "emphasis": [
+            "alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco",
+            "goods classified under tariff item No. 9816.00.00",
+            "section 85 of the Customs Tariff",
+            "where the supplier is required to register"
+          ]
+        },
+        {
+          "sourceId": "ca-ciro",
+          "pinpoint": "s 3",
+          "quote": "3 This Order does not apply to (a) imported goods that are purchased from a retailer in Canada and shipped to the purchaser directly from a place situated out of Canada; (b) imported goods that are purchased or ordered through or from an address, a post office box or a telephone number in Canada; or (c) goods that are imported by a person other than the person in Canada who ordered or purchased the goods.",
+          "emphasis": [
+            "purchased from a retailer in Canada",
+            "purchased or ordered through or from an address, a post office box or a telephone number in Canada",
+            "imported by a person other than the person in Canada who ordered or purchased the goods"
+          ]
+        },
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 2",
+          "quote": "goods , with the exception of a publication or book classified under tariff item No. 9812.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff , does not include (a) alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco; (b) goods classified under tariff item No. 9816.00.00 in the List of Tariff Provisions set out in the schedule to the Customs Tariff and goods for which the value for duty is reduced by the application of section 85 of the Customs Tariff ; and (c) books, newspapers, magazines, periodicals and other similar publications, where the supplier is required to register under Subdivision d of Division V of Part IX of the Excise Tax Act and is not so registered;",
+          "emphasis": [
+            "alcoholic beverages, cannabis products, vaping products, cigars, cigarettes and manufactured tobacco",
+            "goods classified under tariff item No. 9816.00.00",
+            "section 85 of the Customs Tariff",
+            "where the supplier is required to register"
+          ]
+        },
+        {
+          "sourceId": "ca-piro",
+          "pinpoint": "s 3",
+          "quote": "3 This Order does not apply to (a) imported goods that are purchased from a retailer in Canada and mailed to the purchaser directly from a place situated out of Canada; (b) imported goods that are purchased or ordered through or from an address, a post office box or a telephone in Canada; or (c) goods imported by a person other than the person in Canada who ordered or purchased the goods.",
+          "emphasis": [
+            "purchased from a retailer in Canada",
+            "purchased or ordered through or from an address, a post office box or a telephone in Canada",
+            "imported by a person other than the person in Canada who ordered or purchased the goods"
+          ]
+        }
+      ]
+    },
+    "CA.lv.clvs.name": {
+      "label": "The Courier Low Value Shipment (CLVS) Program streamlines release of goods imported by an authorized courier.",
+      "display": "Courier Low Value Shipment (CLVS) Program: simplified reporting, release and accounting for goods imported by an authorized courier",
+      "kind": "fact",
+      "binds": [],
+      "mustQuote": [
+        [
+          "The Courier Low Value Shipment (CLVS) Program streamlines reporting, release and accounting procedures"
+        ]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ca-cbsa-d17-4-0",
+          "pinpoint": "para 2",
+          "quote": "2. The Courier Low Value Shipment (CLVS) Program streamlines reporting, release and accounting procedures for qualifying goods imported into Canada by an authorized courier. Goods imported by courier may be released under the CLVS Program on the condition the shipment: has an estimated value for duty not exceeding CAD $3,300",
+          "emphasis": [
+            "imported into Canada by an authorized courier",
+            "has an estimated value for duty not exceeding CAD $3,300"
+          ]
+        }
+      ]
+    },
+    "CA.lv.clvs.status": {
+      "label": "Courier shipments may be released under the CLVS Program if their estimated value for duty does not exceed CAD $3,300, among other conditions.",
+      "display": "Shipments with an estimated value for duty not exceeding CAD $3,300, among other conditions",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "country.deMinimis.simplifiedEntry.amount",
+          "equals": 330000
+        },
+        {
+          "path": "country.deMinimis.simplifiedEntry.currency",
+          "equals": "CAD"
+        }
+      ],
+      "mustQuote": [["an estimated value for duty not exceeding CAD $3,300"]],
+      "evidence": [
+        {
+          "sourceId": "ca-cbsa-d17-4-0",
+          "pinpoint": "para 2",
+          "quote": "2. The Courier Low Value Shipment (CLVS) Program streamlines reporting, release and accounting procedures for qualifying goods imported into Canada by an authorized courier. Goods imported by courier may be released under the CLVS Program on the condition the shipment: has an estimated value for duty not exceeding CAD $3,300",
+          "emphasis": [
+            "imported into Canada by an authorized courier",
+            "has an estimated value for duty not exceeding CAD $3,300"
+          ]
+        }
+      ]
+    },
+    "CA.lv.engineLimitation": {
+      "label": "Our quote API applies the CAD 20 thresholds to every shipment to Canada and treats some HS codes as excluded goods.",
+      "display": "Product limitation: our quote API (/v1/customs/quote) applies the $20 duty and GST/HST thresholds above to every shipment to Canada, whatever the transport mode and wherever it is shipped from. It does not apply the $150 and $40 thresholds for courier shipments from the US or Mexico, so it can overstate duty and GST/HST on them. It tests the net goods value, without shipping, against the thresholds. It applies no relief to a shipment with a line classified under HS 2203, 2204, 2205, 2206, 2208, 24 or 854340 (our approximation of the excluded alcoholic beverages, tobacco and vaping products) and does not check the other exclusions.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.deMinimis.dutyRelief.basis",
+          "equals": "intrinsic"
+        },
+        {
+          "path": "country.deMinimis.vatRelief.basis",
+          "equals": "intrinsic"
+        },
+        {
+          "path": "country.deMinimis.dutyRelief.excludedHsPrefixes",
+          "equals": ["2203", "2204", "2205", "2206", "2208", "24", "854340"]
+        },
+        {
+          "path": "country.deMinimis.vatRelief.excludedHsPrefixes",
+          "equals": ["2203", "2204", "2205", "2206", "2208", "24", "854340"]
+        }
+      ],
+      "policyNote": "Limitation of the Muchas Bananas calculation engine, not a statement of law."
+    },
+    "CA.buyer.bn.field": {
+      "label": "We ask business buyers for their CBSA business number with import-export account.",
+      "display": "CBSA Business Number (BN15) (bn_rm)",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=bn_rm].label",
+          "equals": "CBSA Business Number (BN15)"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "CA.buyer.bn.appliesTo": {
+      "label": "We ask for it from business buyers.",
+      "display": "B2B",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=bn_rm].appliesTo",
+          "equals": "B2B"
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "CA.buyer.bn.required": {
+      "label": "Giving it at checkout is optional.",
+      "display": "Optional",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=bn_rm].required",
+          "equals": false
+        }
+      ],
+      "policyNote": "Muchas Bananas checkout policy: what we ask buyers for. Not a legal requirement and not legal advice."
+    },
+    "CA.buyer.bn.format": {
+      "label": "Our format check for the business number.",
+      "display": "9 digits, then \"RM\", then 4 digits (pattern ^\\d{9}RM\\d{4}$). Enforced: /v1/customs/requirements returns a blocker if a provided number does not match.",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "country.checkoutBuyerIds[field=bn_rm].pattern",
+          "equals": "^\\d{9}RM\\d{4}$"
+        }
+      ],
+      "policyNote": "Muchas Bananas format check, not a cited legal format. It may reject valid numbers; report one through Suggest a correction."
+    }
+  },
+  "omitted": [
+    {
+      "path": "country.originDeclarationThreshold",
+      "label": "Origin declaration threshold",
+      "overlayValue": null,
+      "reason": "Thresholds for origin statements are set per trade agreement and are not modelled per country; the overlay value is null."
+    },
+    {
+      "path": "country.currency",
+      "label": "Currency as a separate value",
+      "reason": "Shown only inside cited amounts."
+    }
+  ]
+}
