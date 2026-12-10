@@ -1,0 +1,703 @@
+{
+  "country": "BE",
+  "rules": [
+    {
+      "id": "BE.eyewear.spectacles",
+      "goods": "spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 21,
+      "claims": ["BE.eyewear.spectacles.goods", "BE.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BE.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 21,
+      "claims": ["BE.eyewear.sunglasses.goods", "BE.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BE.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 21,
+      "claims": ["BE.eyewear.optical.goods", "BE.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "BE.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 21,
+      "claims": ["BE.eyewear.contact-lenses.goods", "BE.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "BE.eyewear.spectacles.goods",
+          "BE.eyewear.spectacles.rate",
+          "BE.eyewear.spectacles.quote",
+          "BE.eyewear.spectacles.match"
+        ],
+        [
+          "BE.eyewear.sunglasses.goods",
+          "BE.eyewear.sunglasses.rate",
+          "BE.eyewear.sunglasses.quote",
+          "BE.eyewear.sunglasses.match"
+        ],
+        [
+          "BE.eyewear.optical.goods",
+          "BE.eyewear.optical.rate",
+          "BE.eyewear.optical.quote",
+          "BE.eyewear.optical.match"
+        ],
+        [
+          "BE.eyewear.contact-lenses.goods",
+          "BE.eyewear.contact-lenses.rate",
+          "BE.eyewear.contact-lenses.quote",
+          "BE.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["BE.goods.scope"]
+    }
+  ],
+  "claims": {
+    "BE.eyewear.spectacles.goods": {
+      "label": "In Belgium, the lower rates apply only to the goods listed in Tables A, B and C of the royal decree on VAT rates. Spectacles (frames fitted with spectacle lenses) are not listed there, so the standard rate applies. The only items that name or could cover eyewear are, under the heading for miscellaneous goods in Table A, appliances worn to compensate for a defect or disability and aids for the visually impaired; the latter expressly excludes spectacle frames, spectacle lenses and contact lenses. The author reads the former as not covering the eyewear the latter excludes. No other item of Tables A, B or C names eyewear.",
+      "display": "Corrective spectacles and reading glasses: standard rate; spectacle frames and lenses are excluded from the reduced rate for aids for the visually impaired",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.spectacles].goods",
+          "equals": "spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["énumérés au tableau A"],
+        ["énumérés au tableau B"],
+        ["à l'exception des montures et verres de lunettes et des lentilles de contact"],
+        ["afin de compenser une déficience ou une infirmité"],
+        ["Biens et services soumis au taux de 6"],
+        ["Les pompes pour la perfusion"]
+      ],
+      "absences": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubriques I to XXIII, 1",
+          "from": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "to": "XXIII. Divers.",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7, to the end of tableau C",
+          "from": "7. Les pompes pour la perfusion d'analgésiques.",
+          "to": "Résumé : Les taux de la taxe sur la valeur ajoutée",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Par dérogation à l'alinéa 1er, la taxe est perçue au taux réduit de : a) 6 p.c. en ce qui concerne les biens et services énumérés au tableau A de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau A"],
+          "translation": "By way of derogation from the first paragraph, the tax is charged at the reduced rate of: (a) 6 per cent on the goods and services listed in Table A of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "b) 12 p.c. en ce qui concerne les biens et services énumérés au tableau B de l'annexe au présent arrêté. c) 0 p.c. en ce qui concerne les biens et services énumérés au tableau C de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau B", "énumérés au tableau C"],
+          "translation": "(b) 12 per cent on the goods and services listed in Table B of the annex to this decree. (c) 0 per cent on the goods and services listed in Table C of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 6",
+          "quote": "6. Les moyens d'assistance spécialement conçus pour les malvoyants et les aveugles, à l'exception des montures et verres de lunettes et des lentilles de contact.",
+          "emphasis": [
+            "à l'exception des montures et verres de lunettes et des lentilles de contact"
+          ],
+          "translation": "6. Aids specially designed for the visually impaired and the blind, except spectacle frames and spectacle lenses and contact lenses."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 2",
+          "quote": "les appareils pour faciliter l'audition aux sourds et les autres appareils à tenir à la main, à porter sur la personne ou à implanter dans l'organisme, afin de compenser une déficience ou une infirmité;",
+          "emphasis": ["afin de compenser une déficience ou une infirmité"],
+          "translation": "appliances for facilitating hearing by the deaf and other appliances which are worn or carried, or implanted in the body, to compensate for a defect or disability;"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A",
+          "quote": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "emphasis": ["TABLEAU A"],
+          "translation": "TABLE A - Goods and services subject to the rate of 6%"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7",
+          "quote": "7. Les pompes pour la perfusion d'analgésiques.",
+          "emphasis": ["7."],
+          "translation": "7. Pumps for the infusion of analgesics."
+        }
+      ]
+    },
+    "BE.eyewear.spectacles.rate": {
+      "label": "Belgium's standard rate of VAT is 21%, and imports of goods into Belgium are subject to VAT.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.spectacles].ratePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 p.c."], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "be-code-tva-art3",
+          "pinpoint": "art 3",
+          "quote": "Sont également soumises à la taxe, lorsqu'elles ont lieu en Belgique, les importations de biens faites par toute personne quelconque.",
+          "emphasis": ["les importations de biens"],
+          "translation": "Imports of goods made by any person whatsoever are also subject to the tax, where they take place in Belgium."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée applicable aux biens et services visés par le Code est fixé à 21 p.c..",
+          "emphasis": ["21 p.c."],
+          "translation": "The standard rate of value added tax applicable to the goods and services covered by the Code is set at 21 per cent."
+        }
+      ]
+    },
+    "BE.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BE.eyewear.spectacles.match": {
+      "label": "Which quote lines rule BE.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BE.eyewear.sunglasses.goods": {
+      "label": "In Belgium, the lower rates apply only to the goods listed in Tables A, B and C of the royal decree on VAT rates. Sunglasses, including prescription sunglasses, are not listed there, so the standard rate applies. The only items that name or could cover eyewear are, under the heading for miscellaneous goods in Table A, appliances worn to compensate for a defect or disability and aids for the visually impaired; the latter expressly excludes spectacle frames, spectacle lenses and contact lenses. The author reads the former as not covering the eyewear the latter excludes. No other item of Tables A, B or C names eyewear.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed for a lower rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["énumérés au tableau A"],
+        ["énumérés au tableau B"],
+        ["à l'exception des montures et verres de lunettes et des lentilles de contact"],
+        ["afin de compenser une déficience ou une infirmité"],
+        ["Biens et services soumis au taux de 6"],
+        ["Les pompes pour la perfusion"]
+      ],
+      "absences": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubriques I to XXIII, 1",
+          "from": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "to": "XXIII. Divers.",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7, to the end of tableau C",
+          "from": "7. Les pompes pour la perfusion d'analgésiques.",
+          "to": "Résumé : Les taux de la taxe sur la valeur ajoutée",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Par dérogation à l'alinéa 1er, la taxe est perçue au taux réduit de : a) 6 p.c. en ce qui concerne les biens et services énumérés au tableau A de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau A"],
+          "translation": "By way of derogation from the first paragraph, the tax is charged at the reduced rate of: (a) 6 per cent on the goods and services listed in Table A of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "b) 12 p.c. en ce qui concerne les biens et services énumérés au tableau B de l'annexe au présent arrêté. c) 0 p.c. en ce qui concerne les biens et services énumérés au tableau C de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau B", "énumérés au tableau C"],
+          "translation": "(b) 12 per cent on the goods and services listed in Table B of the annex to this decree. (c) 0 per cent on the goods and services listed in Table C of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 6",
+          "quote": "6. Les moyens d'assistance spécialement conçus pour les malvoyants et les aveugles, à l'exception des montures et verres de lunettes et des lentilles de contact.",
+          "emphasis": [
+            "à l'exception des montures et verres de lunettes et des lentilles de contact"
+          ],
+          "translation": "6. Aids specially designed for the visually impaired and the blind, except spectacle frames and spectacle lenses and contact lenses."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 2",
+          "quote": "les appareils pour faciliter l'audition aux sourds et les autres appareils à tenir à la main, à porter sur la personne ou à implanter dans l'organisme, afin de compenser une déficience ou une infirmité;",
+          "emphasis": ["afin de compenser une déficience ou une infirmité"],
+          "translation": "appliances for facilitating hearing by the deaf and other appliances which are worn or carried, or implanted in the body, to compensate for a defect or disability;"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A",
+          "quote": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "emphasis": ["TABLEAU A"],
+          "translation": "TABLE A - Goods and services subject to the rate of 6%"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7",
+          "quote": "7. Les pompes pour la perfusion d'analgésiques.",
+          "emphasis": ["7."],
+          "translation": "7. Pumps for the infusion of analgesics."
+        }
+      ]
+    },
+    "BE.eyewear.sunglasses.rate": {
+      "label": "Belgium's standard rate of VAT is 21%, and imports of goods into Belgium are subject to VAT.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.sunglasses].ratePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 p.c."], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "be-code-tva-art3",
+          "pinpoint": "art 3",
+          "quote": "Sont également soumises à la taxe, lorsqu'elles ont lieu en Belgique, les importations de biens faites par toute personne quelconque.",
+          "emphasis": ["les importations de biens"],
+          "translation": "Imports of goods made by any person whatsoever are also subject to the tax, where they take place in Belgium."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée applicable aux biens et services visés par le Code est fixé à 21 p.c..",
+          "emphasis": ["21 p.c."],
+          "translation": "The standard rate of value added tax applicable to the goods and services covered by the Code is set at 21 per cent."
+        }
+      ]
+    },
+    "BE.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BE.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule BE.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BE.eyewear.optical.goods": {
+      "label": "In Belgium, the lower rates apply only to the goods listed in Tables A, B and C of the royal decree on VAT rates. Spectacle frames and spectacle lenses are not listed there, so the standard rate applies. The only items that name or could cover eyewear are, under the heading for miscellaneous goods in Table A, appliances worn to compensate for a defect or disability and aids for the visually impaired; the latter expressly excludes spectacle frames, spectacle lenses and contact lenses. The author reads the former as not covering the eyewear the latter excludes. No other item of Tables A, B or C names eyewear.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; excluded from the reduced rate for aids for the visually impaired",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [
+        ["énumérés au tableau A"],
+        ["énumérés au tableau B"],
+        ["à l'exception des montures et verres de lunettes et des lentilles de contact"],
+        ["afin de compenser une déficience ou une infirmité"],
+        ["Biens et services soumis au taux de 6"],
+        ["Les pompes pour la perfusion"]
+      ],
+      "absences": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubriques I to XXIII, 1",
+          "from": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "to": "XXIII. Divers.",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7, to the end of tableau C",
+          "from": "7. Les pompes pour la perfusion d'analgésiques.",
+          "to": "Résumé : Les taux de la taxe sur la valeur ajoutée",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Par dérogation à l'alinéa 1er, la taxe est perçue au taux réduit de : a) 6 p.c. en ce qui concerne les biens et services énumérés au tableau A de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau A"],
+          "translation": "By way of derogation from the first paragraph, the tax is charged at the reduced rate of: (a) 6 per cent on the goods and services listed in Table A of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "b) 12 p.c. en ce qui concerne les biens et services énumérés au tableau B de l'annexe au présent arrêté. c) 0 p.c. en ce qui concerne les biens et services énumérés au tableau C de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau B", "énumérés au tableau C"],
+          "translation": "(b) 12 per cent on the goods and services listed in Table B of the annex to this decree. (c) 0 per cent on the goods and services listed in Table C of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 6",
+          "quote": "6. Les moyens d'assistance spécialement conçus pour les malvoyants et les aveugles, à l'exception des montures et verres de lunettes et des lentilles de contact.",
+          "emphasis": [
+            "à l'exception des montures et verres de lunettes et des lentilles de contact"
+          ],
+          "translation": "6. Aids specially designed for the visually impaired and the blind, except spectacle frames and spectacle lenses and contact lenses."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 2",
+          "quote": "les appareils pour faciliter l'audition aux sourds et les autres appareils à tenir à la main, à porter sur la personne ou à implanter dans l'organisme, afin de compenser une déficience ou une infirmité;",
+          "emphasis": ["afin de compenser une déficience ou une infirmité"],
+          "translation": "appliances for facilitating hearing by the deaf and other appliances which are worn or carried, or implanted in the body, to compensate for a defect or disability;"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A",
+          "quote": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "emphasis": ["TABLEAU A"],
+          "translation": "TABLE A - Goods and services subject to the rate of 6%"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7",
+          "quote": "7. Les pompes pour la perfusion d'analgésiques.",
+          "emphasis": ["7."],
+          "translation": "7. Pumps for the infusion of analgesics."
+        }
+      ]
+    },
+    "BE.eyewear.optical.rate": {
+      "label": "Belgium's standard rate of VAT is 21%, and imports of goods into Belgium are subject to VAT.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.optical].ratePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 p.c."], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "be-code-tva-art3",
+          "pinpoint": "art 3",
+          "quote": "Sont également soumises à la taxe, lorsqu'elles ont lieu en Belgique, les importations de biens faites par toute personne quelconque.",
+          "emphasis": ["les importations de biens"],
+          "translation": "Imports of goods made by any person whatsoever are also subject to the tax, where they take place in Belgium."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée applicable aux biens et services visés par le Code est fixé à 21 p.c..",
+          "emphasis": ["21 p.c."],
+          "translation": "The standard rate of value added tax applicable to the goods and services covered by the Code is set at 21 per cent."
+        }
+      ]
+    },
+    "BE.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BE.eyewear.optical.match": {
+      "label": "Which quote lines rule BE.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BE.eyewear.contact-lenses.goods": {
+      "label": "In Belgium, the lower rates apply only to the goods listed in Tables A, B and C of the royal decree on VAT rates. Contact lenses are not listed there, so the standard rate applies. The only items that name or could cover eyewear are, under the heading for miscellaneous goods in Table A, appliances worn to compensate for a defect or disability and aids for the visually impaired; the latter expressly excludes spectacle frames, spectacle lenses and contact lenses. The author reads the former as not covering the eyewear the latter excludes. No other item of Tables A, B or C names eyewear.",
+      "display": "Contact lenses: standard rate; excluded from the reduced rate for aids for the visually impaired",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [
+        ["énumérés au tableau A"],
+        ["énumérés au tableau B"],
+        ["à l'exception des montures et verres de lunettes et des lentilles de contact"],
+        ["afin de compenser une déficience ou une infirmité"],
+        ["Biens et services soumis au taux de 6"],
+        ["Les pompes pour la perfusion"]
+      ],
+      "absences": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubriques I to XXIII, 1",
+          "from": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "to": "XXIII. Divers.",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7, to the end of tableau C",
+          "from": "7. Les pompes pour la perfusion d'analgésiques.",
+          "to": "Résumé : Les taux de la taxe sur la valeur ajoutée",
+          "values": [
+            "lunettes",
+            "lentilles",
+            "verres",
+            "montures",
+            "optique",
+            "9001",
+            "9003",
+            "9004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Par dérogation à l'alinéa 1er, la taxe est perçue au taux réduit de : a) 6 p.c. en ce qui concerne les biens et services énumérés au tableau A de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau A"],
+          "translation": "By way of derogation from the first paragraph, the tax is charged at the reduced rate of: (a) 6 per cent on the goods and services listed in Table A of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "b) 12 p.c. en ce qui concerne les biens et services énumérés au tableau B de l'annexe au présent arrêté. c) 0 p.c. en ce qui concerne les biens et services énumérés au tableau C de l'annexe au présent arrêté.",
+          "emphasis": ["énumérés au tableau B", "énumérés au tableau C"],
+          "translation": "(b) 12 per cent on the goods and services listed in Table B of the annex to this decree. (c) 0 per cent on the goods and services listed in Table C of the annex to this decree."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 6",
+          "quote": "6. Les moyens d'assistance spécialement conçus pour les malvoyants et les aveugles, à l'exception des montures et verres de lunettes et des lentilles de contact.",
+          "emphasis": [
+            "à l'exception des montures et verres de lunettes et des lentilles de contact"
+          ],
+          "translation": "6. Aids specially designed for the visually impaired and the blind, except spectacle frames and spectacle lenses and contact lenses."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 2",
+          "quote": "les appareils pour faciliter l'audition aux sourds et les autres appareils à tenir à la main, à porter sur la personne ou à implanter dans l'organisme, afin de compenser une déficience ou une infirmité;",
+          "emphasis": ["afin de compenser une déficience ou une infirmité"],
+          "translation": "appliances for facilitating hearing by the deaf and other appliances which are worn or carried, or implanted in the body, to compensate for a defect or disability;"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A",
+          "quote": "TABLEAU A - Biens et services soumis au taux de 6 %",
+          "emphasis": ["TABLEAU A"],
+          "translation": "TABLE A - Goods and services subject to the rate of 6%"
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "tableau A, rubrique XXIII, 7",
+          "quote": "7. Les pompes pour la perfusion d'analgésiques.",
+          "emphasis": ["7."],
+          "translation": "7. Pumps for the infusion of analgesics."
+        }
+      ]
+    },
+    "BE.eyewear.contact-lenses.rate": {
+      "label": "Belgium's standard rate of VAT is 21%, and imports of goods into Belgium are subject to VAT.",
+      "display": "21%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.contact-lenses].ratePct",
+          "equals": 21
+        }
+      ],
+      "mustQuote": [["21 p.c."], ["les importations de biens"]],
+      "evidence": [
+        {
+          "sourceId": "be-code-tva-art3",
+          "pinpoint": "art 3",
+          "quote": "Sont également soumises à la taxe, lorsqu'elles ont lieu en Belgique, les importations de biens faites par toute personne quelconque.",
+          "emphasis": ["les importations de biens"],
+          "translation": "Imports of goods made by any person whatsoever are also subject to the tax, where they take place in Belgium."
+        },
+        {
+          "sourceId": "be-ar20",
+          "pinpoint": "art 1",
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée applicable aux biens et services visés par le Code est fixé à 21 p.c..",
+          "emphasis": ["21 p.c."],
+          "translation": "The standard rate of value added tax applicable to the goods and services covered by the Code is set at 21 per cent."
+        }
+      ]
+    },
+    "BE.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=BE.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "BE.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule BE.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "BE.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

@@ -1,0 +1,661 @@
+{
+  "country": "DK",
+  "rules": [
+    {
+      "id": "DK.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["DK.eyewear.spectacles.goods", "DK.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "DK.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["DK.eyewear.sunglasses.goods", "DK.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "DK.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["DK.eyewear.optical.goods", "DK.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "DK.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["DK.eyewear.contact-lenses.goods", "DK.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "DK.eyewear.spectacles.goods",
+          "DK.eyewear.spectacles.rate",
+          "DK.eyewear.spectacles.quote",
+          "DK.eyewear.spectacles.match"
+        ],
+        [
+          "DK.eyewear.sunglasses.goods",
+          "DK.eyewear.sunglasses.rate",
+          "DK.eyewear.sunglasses.quote",
+          "DK.eyewear.sunglasses.match"
+        ],
+        [
+          "DK.eyewear.optical.goods",
+          "DK.eyewear.optical.rate",
+          "DK.eyewear.optical.quote",
+          "DK.eyewear.optical.match"
+        ],
+        [
+          "DK.eyewear.contact-lenses.goods",
+          "DK.eyewear.contact-lenses.rate",
+          "DK.eyewear.contact-lenses.quote",
+          "DK.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["DK.goods.scope"]
+    }
+  ],
+  "claims": {
+    "DK.eyewear.spectacles.goods": {
+      "label": "In Denmark, imports are exempt from VAT only where the VAT Act exempts them, and corrective spectacles and reading glasses are not among the exempt or zero-rated goods. The Danish Tax Agency states that sales of spectacles and contact lenses are not covered by the health-care exemption.",
+      "display": "Corrective spectacles and reading glasses: standard rate; not exempt or zero-rated on import, and expressly outside the health-care exemption",
+      "kind": "fact",
+      "mustQuote": [
+        ["fritaget for afgift"],
+        ["sundhedspleje"],
+        ["omfatter kun levering af varer i mindre omfang"],
+        ["Hverken salg af briller eller kontaktlinser"]
+      ],
+      "absences": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "from": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Levering af varer, der alene",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "from": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Fritagelsen efter stk. 1, nr. 1,",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "from": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "to": "Stk. 2. Ydelser i forbindelse med indførsel",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "quote": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "emphasis": ["er fritaget for afgift"],
+          "translation": "Section 36. The import of goods from places outside the EU is exempt from VAT"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1, nr. 4",
+          "quote": "4) når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift,",
+          "emphasis": [
+            "når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift"
+          ],
+          "translation": "(4) where corresponding supplies of such goods in this country made by businesses would be exempt from VAT,"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "quote": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 13. The following goods and services are exempt from VAT:"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1, nr. 1",
+          "quote": "1) Hospitalsbehandling og lægevirksomhed, herunder kiropraktik, fysioterapi og anden egentlig sundhedspleje samt tandlæge- og anden dentalvirksomhed.",
+          "emphasis": ["anden egentlig sundhedspleje"],
+          "translation": "(1) Hospital treatment and medical practice, including chiropractic, physiotherapy and other genuine health care, and dental practice and other dental activity."
+        },
+        {
+          "sourceId": "dk-jv-d-a-5-1-5",
+          "pinpoint": "section ‘Øjenlæger og optikere’",
+          "quote": "Momsfritagelsen i ML § 13 , stk. 1, nr. 1, omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet. Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen.",
+          "emphasis": [
+            "omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet",
+            "Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen"
+          ],
+          "translation": "The VAT exemption in ML section 13(1)(1) covers only supplies of goods in small quantities that are strictly necessary at the time of the treatment. Neither sales of spectacles nor of contact lenses can therefore be covered by the VAT exemption."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "quote": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 34. The following supplies of goods and services are exempt from VAT:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ]
+    },
+    "DK.eyewear.spectacles.rate": {
+      "label": "Denmark charges VAT at 25% of the taxable amount, and VAT is charged on goods imported from places outside the EU.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pct."], ["indføres her til landet"]],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 12, stk. 1",
+          "quote": "§ 12. Der betales afgift af varer, der indføres her til landet fra steder uden for EU.",
+          "emphasis": ["varer, der indføres her til landet fra steder uden for EU"],
+          "translation": "Section 12. VAT is payable on goods imported into this country from places outside the EU."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 33",
+          "quote": "§ 33. Afgiften udgør 25 pct. af afgiftsgrundlaget.",
+          "emphasis": ["25 pct."],
+          "translation": "Section 33. The VAT is 25 per cent of the taxable amount."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.spectacles].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "DK.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DK.eyewear.spectacles.match": {
+      "label": "Which quote lines rule DK.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DK.eyewear.sunglasses.goods": {
+      "label": "In Denmark, imports are exempt from VAT only where the VAT Act exempts them, and sunglasses, including prescription sunglasses are not among the exempt or zero-rated goods. The Danish Tax Agency states that the health-care exemption covers only goods supplied in small quantities that are strictly necessary at the time of treatment.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the exempt or zero-rated goods on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["fritaget for afgift"],
+        ["sundhedspleje"],
+        ["omfatter kun levering af varer i mindre omfang"]
+      ],
+      "absences": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "from": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Levering af varer, der alene",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "from": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Fritagelsen efter stk. 1, nr. 1,",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "from": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "to": "Stk. 2. Ydelser i forbindelse med indførsel",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "quote": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "emphasis": ["er fritaget for afgift"],
+          "translation": "Section 36. The import of goods from places outside the EU is exempt from VAT"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1, nr. 4",
+          "quote": "4) når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift,",
+          "emphasis": [
+            "når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift"
+          ],
+          "translation": "(4) where corresponding supplies of such goods in this country made by businesses would be exempt from VAT,"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "quote": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 13. The following goods and services are exempt from VAT:"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1, nr. 1",
+          "quote": "1) Hospitalsbehandling og lægevirksomhed, herunder kiropraktik, fysioterapi og anden egentlig sundhedspleje samt tandlæge- og anden dentalvirksomhed.",
+          "emphasis": ["anden egentlig sundhedspleje"],
+          "translation": "(1) Hospital treatment and medical practice, including chiropractic, physiotherapy and other genuine health care, and dental practice and other dental activity."
+        },
+        {
+          "sourceId": "dk-jv-d-a-5-1-5",
+          "pinpoint": "section ‘Øjenlæger og optikere’",
+          "quote": "Momsfritagelsen i ML § 13 , stk. 1, nr. 1, omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet. Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen.",
+          "emphasis": [
+            "omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet",
+            "Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen"
+          ],
+          "translation": "The VAT exemption in ML section 13(1)(1) covers only supplies of goods in small quantities that are strictly necessary at the time of the treatment. Neither sales of spectacles nor of contact lenses can therefore be covered by the VAT exemption."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "quote": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 34. The following supplies of goods and services are exempt from VAT:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ]
+    },
+    "DK.eyewear.sunglasses.rate": {
+      "label": "Denmark charges VAT at 25% of the taxable amount, and VAT is charged on goods imported from places outside the EU.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pct."], ["indføres her til landet"]],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 12, stk. 1",
+          "quote": "§ 12. Der betales afgift af varer, der indføres her til landet fra steder uden for EU.",
+          "emphasis": ["varer, der indføres her til landet fra steder uden for EU"],
+          "translation": "Section 12. VAT is payable on goods imported into this country from places outside the EU."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 33",
+          "quote": "§ 33. Afgiften udgør 25 pct. af afgiftsgrundlaget.",
+          "emphasis": ["25 pct."],
+          "translation": "Section 33. The VAT is 25 per cent of the taxable amount."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.sunglasses].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "DK.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DK.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule DK.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DK.eyewear.optical.goods": {
+      "label": "In Denmark, imports are exempt from VAT only where the VAT Act exempts them, and spectacle frames and spectacle lenses are not among the exempt or zero-rated goods. The Danish Tax Agency states that the health-care exemption covers only goods supplied in small quantities that are strictly necessary at the time of treatment.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the exempt or zero-rated goods on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["fritaget for afgift"],
+        ["sundhedspleje"],
+        ["omfatter kun levering af varer i mindre omfang"]
+      ],
+      "absences": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "from": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Levering af varer, der alene",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "from": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Fritagelsen efter stk. 1, nr. 1,",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "from": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "to": "Stk. 2. Ydelser i forbindelse med indførsel",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "quote": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "emphasis": ["er fritaget for afgift"],
+          "translation": "Section 36. The import of goods from places outside the EU is exempt from VAT"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1, nr. 4",
+          "quote": "4) når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift,",
+          "emphasis": [
+            "når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift"
+          ],
+          "translation": "(4) where corresponding supplies of such goods in this country made by businesses would be exempt from VAT,"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "quote": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 13. The following goods and services are exempt from VAT:"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1, nr. 1",
+          "quote": "1) Hospitalsbehandling og lægevirksomhed, herunder kiropraktik, fysioterapi og anden egentlig sundhedspleje samt tandlæge- og anden dentalvirksomhed.",
+          "emphasis": ["anden egentlig sundhedspleje"],
+          "translation": "(1) Hospital treatment and medical practice, including chiropractic, physiotherapy and other genuine health care, and dental practice and other dental activity."
+        },
+        {
+          "sourceId": "dk-jv-d-a-5-1-5",
+          "pinpoint": "section ‘Øjenlæger og optikere’",
+          "quote": "Momsfritagelsen i ML § 13 , stk. 1, nr. 1, omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet. Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen.",
+          "emphasis": [
+            "omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet",
+            "Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen"
+          ],
+          "translation": "The VAT exemption in ML section 13(1)(1) covers only supplies of goods in small quantities that are strictly necessary at the time of the treatment. Neither sales of spectacles nor of contact lenses can therefore be covered by the VAT exemption."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "quote": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 34. The following supplies of goods and services are exempt from VAT:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ]
+    },
+    "DK.eyewear.optical.rate": {
+      "label": "Denmark charges VAT at 25% of the taxable amount, and VAT is charged on goods imported from places outside the EU.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pct."], ["indføres her til landet"]],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 12, stk. 1",
+          "quote": "§ 12. Der betales afgift af varer, der indføres her til landet fra steder uden for EU.",
+          "emphasis": ["varer, der indføres her til landet fra steder uden for EU"],
+          "translation": "Section 12. VAT is payable on goods imported into this country from places outside the EU."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 33",
+          "quote": "§ 33. Afgiften udgør 25 pct. af afgiftsgrundlaget.",
+          "emphasis": ["25 pct."],
+          "translation": "Section 33. The VAT is 25 per cent of the taxable amount."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.optical].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "DK.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DK.eyewear.optical.match": {
+      "label": "Which quote lines rule DK.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DK.eyewear.contact-lenses.goods": {
+      "label": "In Denmark, imports are exempt from VAT only where the VAT Act exempts them, and contact lenses are not among the exempt or zero-rated goods. The Danish Tax Agency states that sales of spectacles and contact lenses are not covered by the health-care exemption.",
+      "display": "Contact lenses: standard rate; not exempt or zero-rated on import, and expressly outside the health-care exemption",
+      "kind": "fact",
+      "mustQuote": [
+        ["fritaget for afgift"],
+        ["sundhedspleje"],
+        ["omfatter kun levering af varer i mindre omfang"],
+        ["Hverken salg af briller eller kontaktlinser"]
+      ],
+      "absences": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "from": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Levering af varer, der alene",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "from": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "to": "Stk. 2. Fritagelsen efter stk. 1, nr. 1,",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "from": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "to": "Stk. 2. Ydelser i forbindelse med indførsel",
+          "values": ["9001", "9003", "9004", "brille", "Brille", "linse", "Linse", "optik", "Optik"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1",
+          "quote": "§ 36. Indførsel af varer fra steder uden for EU er fritaget for afgift",
+          "emphasis": ["er fritaget for afgift"],
+          "translation": "Section 36. The import of goods from places outside the EU is exempt from VAT"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 36, stk. 1, nr. 4",
+          "quote": "4) når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift,",
+          "emphasis": [
+            "når tilsvarende leverancer her i landet af sådanne varer foretaget af virksomheder ville være fritaget for afgift"
+          ],
+          "translation": "(4) where corresponding supplies of such goods in this country made by businesses would be exempt from VAT,"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1",
+          "quote": "§ 13. Følgende varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 13. The following goods and services are exempt from VAT:"
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 13, stk. 1, nr. 1",
+          "quote": "1) Hospitalsbehandling og lægevirksomhed, herunder kiropraktik, fysioterapi og anden egentlig sundhedspleje samt tandlæge- og anden dentalvirksomhed.",
+          "emphasis": ["anden egentlig sundhedspleje"],
+          "translation": "(1) Hospital treatment and medical practice, including chiropractic, physiotherapy and other genuine health care, and dental practice and other dental activity."
+        },
+        {
+          "sourceId": "dk-jv-d-a-5-1-5",
+          "pinpoint": "section ‘Øjenlæger og optikere’",
+          "quote": "Momsfritagelsen i ML § 13 , stk. 1, nr. 1, omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet. Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen.",
+          "emphasis": [
+            "omfatter kun levering af varer i mindre omfang, og som er strengt nødvendige på selve behandlingstidspunktet",
+            "Hverken salg af briller eller kontaktlinser kan derfor omfattes af momsfritagelsen"
+          ],
+          "translation": "The VAT exemption in ML section 13(1)(1) covers only supplies of goods in small quantities that are strictly necessary at the time of the treatment. Neither sales of spectacles nor of contact lenses can therefore be covered by the VAT exemption."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 34, stk. 1",
+          "quote": "§ 34. Følgende leverancer af varer og ydelser er fritaget for afgift:",
+          "emphasis": ["fritaget for afgift"],
+          "translation": "Section 34. The following supplies of goods and services are exempt from VAT:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ]
+    },
+    "DK.eyewear.contact-lenses.rate": {
+      "label": "Denmark charges VAT at 25% of the taxable amount, and VAT is charged on goods imported from places outside the EU.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pct."], ["indføres her til landet"]],
+      "evidence": [
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 12, stk. 1",
+          "quote": "§ 12. Der betales afgift af varer, der indføres her til landet fra steder uden for EU.",
+          "emphasis": ["varer, der indføres her til landet fra steder uden for EU"],
+          "translation": "Section 12. VAT is payable on goods imported into this country from places outside the EU."
+        },
+        {
+          "sourceId": "dk-momsloven",
+          "pinpoint": "§ 33",
+          "quote": "§ 33. Afgiften udgør 25 pct. af afgiftsgrundlaget.",
+          "emphasis": ["25 pct."],
+          "translation": "Section 33. The VAT is 25 per cent of the taxable amount."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.contact-lenses].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "DK.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=DK.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "DK.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule DK.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their vertical or attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "DK.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

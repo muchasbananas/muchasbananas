@@ -54,6 +54,16 @@
       "claims": ["IE.eyewear.optical.goods", "IE.eyewear.optical.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
+    },
+    {
+      "id": "IE.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["IE.eyewear.contact-lenses.goods", "IE.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
     }
   ],
   "cards": [],
@@ -85,6 +95,12 @@
           "IE.eyewear.optical.rate",
           "IE.eyewear.optical.quote",
           "IE.eyewear.optical.match"
+        ],
+        [
+          "IE.eyewear.contact-lenses.goods",
+          "IE.eyewear.contact-lenses.rate",
+          "IE.eyewear.contact-lenses.quote",
+          "IE.eyewear.contact-lenses.match"
         ]
       ],
       "notes": ["IE.goods.scope"]
@@ -298,6 +314,77 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    },
+    "IE.eyewear.contact-lenses.goods": {
+      "label": "In Ireland, contact lenses are charged at the standard rate.",
+      "display": "Contact lenses: standard rate; contact lenses are excluded from the zero rate for medical appliances",
+      "kind": "fact",
+      "mustQuote": [["Standard rate"], ["contact lenses"]],
+      "evidence": [
+        {
+          "sourceId": "ie-rev-contact-lenses",
+          "pinpoint": "entry \"CONTACT LENSES - OPTICAL\"",
+          "quote": "CONTACT LENSES - OPTICAL Rate Standard rate Remarks Excluded from zero rate by Paragraph 11(3)(b) of Schedule 2.",
+          "emphasis": ["Standard rate"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "sch 2 para 11(3)",
+          "quote": "orthopaedic appliances, surgical belts, trusses and similar products, deaf aids, and artificial limbs and other artificial parts of the body excluding artificial teeth, corrective spectacles and contact lenses,",
+          "emphasis": ["excluding artificial teeth, corrective spectacles and contact lenses"]
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ]
+    },
+    "IE.eyewear.contact-lenses.rate": {
+      "label": "Ireland's standard rate of VAT, which applies to the importation of goods, is 23%.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.contact-lenses].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 per cent"], ["importation of goods"]],
+      "evidence": [
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)",
+          "quote": "Tax shall be charged, in relation to the supply of taxable goods or services, the intra-Community acquisition of goods and the importation of goods, at whichever of the following rates is appropriate in any particular case:",
+          "emphasis": ["the importation of goods"]
+        },
+        {
+          "sourceId": "ie-vatca",
+          "pinpoint": "s 46(1)(a)",
+          "quote": "23 per cent ] of the amount on which tax is chargeable",
+          "emphasis": ["23 per cent"]
+        }
+      ]
+    },
+    "IE.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=IE.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "IE.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule IE.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     }
   },
   "omitted": []

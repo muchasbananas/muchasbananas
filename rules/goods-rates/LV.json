@@ -1,0 +1,512 @@
+{
+  "country": "LV",
+  "rules": [
+    {
+      "id": "LV.eyewear.spectacles",
+      "goods": "spectacles that are medical devices",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LV.eyewear.spectacles.goods", "LV.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LV.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses that are medical devices",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LV.eyewear.rx-sunglasses.goods", "LV.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LV.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses that are medical devices or their parts",
+      "hsPrefixes": ["9003", "900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LV.eyewear.optical.goods", "LV.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LV.eyewear.contact-lenses",
+      "goods": "contact lenses that are medical devices",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 12,
+      "condition": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LV.eyewear.contact-lenses.goods", "LV.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "LV.eyewear.spectacles.goods",
+          "LV.eyewear.spectacles.rate",
+          "LV.eyewear.spectacles.quote",
+          "LV.eyewear.spectacles.match"
+        ],
+        [
+          "LV.eyewear.rx-sunglasses.goods",
+          "LV.eyewear.rx-sunglasses.rate",
+          "LV.eyewear.rx-sunglasses.quote",
+          "LV.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "LV.eyewear.optical.goods",
+          "LV.eyewear.optical.rate",
+          "LV.eyewear.optical.quote",
+          "LV.eyewear.optical.match"
+        ],
+        [
+          "LV.eyewear.contact-lenses.goods",
+          "LV.eyewear.contact-lenses.rate",
+          "LV.eyewear.contact-lenses.quote",
+          "LV.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["LV.goods.scope"]
+    }
+  ],
+  "claims": {
+    "LV.eyewear.spectacles.goods": {
+      "label": "Latvia's reduced rate covers medical devices, including their component parts, spare parts and accessories, only if they are placed on the market under the medical-device registration rules and intended solely for persons with a bodily function disorder; imports under the special arrangements for import VAT pay the standard rate. Whether particular eyewear is such a medical device is the author's reading: the Act names no eyewear.",
+      "display": "Spectacles, if they are medical devices placed on the market under the medical-device registration rules, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with such a disorder, and are not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), which charge the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.spectacles].goods",
+          "equals": "spectacles that are medical devices"
+        },
+        {
+          "path": "rules[id=LV.eyewear.spectacles].condition",
+          "equals": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicīnisko ierīču"],
+        ["organisma funkcijas traucējumiem individuālai lietošanai"],
+        ["preču sūtījumam piemēro nodokļa standartlikmi"],
+        ["150 euro"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(4)",
+          "quote": "(4) Ja tiek izmantots importa režīms nodokļa maksātājiem, kas uzrāda preces muitas iestādei, preču sūtījumam piemēro nodokļa standartlikmi.",
+          "emphasis": ["preču sūtījumam piemēro nodokļa standartlikmi"],
+          "translation": "(4) If the import scheme for taxable persons who present goods to customs is used, the standard tax rate applies to the consignment of goods."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(1)",
+          "quote": "ja preču (izņemot akcīzes preces) sūtījuma patiesā vērtība nepārsniedz 150 euro",
+          "emphasis": ["nepārsniedz 150 euro"],
+          "translation": "if the intrinsic value of the consignment of goods (other than excise goods) does not exceed 150 euro"
+        }
+      ]
+    },
+    "LV.eyewear.spectacles.rate": {
+      "label": "Latvia's reduced rate for these medical devices is 12%, and it also applies to their import.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.spectacles].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["12 procentu"], ["preču importam"]],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42^1",
+          "quote": "Nodokļa samazināto likmi piemēro arī to šā likuma 42. pantā minēto preču importam, kurām piemērojama nodokļa samazinātā likme, un šo preču iegādēm Eiropas Savienības teritorijā.",
+          "emphasis": ["preču importam"],
+          "translation": "The reduced tax rate also applies to the import of the goods referred to in Article 42 of this Law to which the reduced tax rate applies, and to acquisitions of those goods within the territory of the European Union."
+        }
+      ]
+    },
+    "LV.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles that are medical devices.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LV.eyewear.spectacles.match": {
+      "label": "Which quote lines rule LV.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LV.eyewear.rx-sunglasses.goods": {
+      "label": "Latvia's reduced rate covers medical devices, including their component parts, spare parts and accessories, only if they are placed on the market under the medical-device registration rules and intended solely for persons with a bodily function disorder; imports under the special arrangements for import VAT pay the standard rate. Whether particular eyewear is such a medical device is the author's reading: the Act names no eyewear.",
+      "display": "Prescription sunglasses, if they are medical devices placed on the market under the medical-device registration rules, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with such a disorder, and are not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), which charge the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses that are medical devices"
+        },
+        {
+          "path": "rules[id=LV.eyewear.rx-sunglasses].condition",
+          "equals": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicīnisko ierīču"],
+        ["organisma funkcijas traucējumiem individuālai lietošanai"],
+        ["preču sūtījumam piemēro nodokļa standartlikmi"],
+        ["150 euro"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(4)",
+          "quote": "(4) Ja tiek izmantots importa režīms nodokļa maksātājiem, kas uzrāda preces muitas iestādei, preču sūtījumam piemēro nodokļa standartlikmi.",
+          "emphasis": ["preču sūtījumam piemēro nodokļa standartlikmi"],
+          "translation": "(4) If the import scheme for taxable persons who present goods to customs is used, the standard tax rate applies to the consignment of goods."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(1)",
+          "quote": "ja preču (izņemot akcīzes preces) sūtījuma patiesā vērtība nepārsniedz 150 euro",
+          "emphasis": ["nepārsniedz 150 euro"],
+          "translation": "if the intrinsic value of the consignment of goods (other than excise goods) does not exceed 150 euro"
+        }
+      ]
+    },
+    "LV.eyewear.rx-sunglasses.rate": {
+      "label": "Latvia's reduced rate for these medical devices is 12%, and it also applies to their import.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.rx-sunglasses].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["12 procentu"], ["preču importam"]],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42^1",
+          "quote": "Nodokļa samazināto likmi piemēro arī to šā likuma 42. pantā minēto preču importam, kurām piemērojama nodokļa samazinātā likme, un šo preču iegādēm Eiropas Savienības teritorijā.",
+          "emphasis": ["preču importam"],
+          "translation": "The reduced tax rate also applies to the import of the goods referred to in Article 42 of this Law to which the reduced tax rate applies, and to acquisitions of those goods within the territory of the European Union."
+        }
+      ]
+    },
+    "LV.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses that are medical devices.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.rx-sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LV.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule LV.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LV.eyewear.optical.goods": {
+      "label": "Latvia's reduced rate covers medical devices, including their component parts, spare parts and accessories, only if they are placed on the market under the medical-device registration rules and intended solely for persons with a bodily function disorder; imports under the special arrangements for import VAT pay the standard rate. Whether particular eyewear is such a medical device is the author's reading: the Act names no eyewear.",
+      "display": "Spectacle frames and lenses (as medical devices or their component parts), if they are medical devices placed on the market under the medical-device registration rules, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with such a disorder, and are not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), which charge the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses that are medical devices or their parts"
+        },
+        {
+          "path": "rules[id=LV.eyewear.optical].condition",
+          "equals": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicīnisko ierīču"],
+        ["organisma funkcijas traucējumiem individuālai lietošanai"],
+        ["preču sūtījumam piemēro nodokļa standartlikmi"],
+        ["150 euro"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(4)",
+          "quote": "(4) Ja tiek izmantots importa režīms nodokļa maksātājiem, kas uzrāda preces muitas iestādei, preču sūtījumam piemēro nodokļa standartlikmi.",
+          "emphasis": ["preču sūtījumam piemēro nodokļa standartlikmi"],
+          "translation": "(4) If the import scheme for taxable persons who present goods to customs is used, the standard tax rate applies to the consignment of goods."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(1)",
+          "quote": "ja preču (izņemot akcīzes preces) sūtījuma patiesā vērtība nepārsniedz 150 euro",
+          "emphasis": ["nepārsniedz 150 euro"],
+          "translation": "if the intrinsic value of the consignment of goods (other than excise goods) does not exceed 150 euro"
+        }
+      ]
+    },
+    "LV.eyewear.optical.rate": {
+      "label": "Latvia's reduced rate for these medical devices is 12%, and it also applies to their import.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.optical].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["12 procentu"], ["preču importam"]],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42^1",
+          "quote": "Nodokļa samazināto likmi piemēro arī to šā likuma 42. pantā minēto preču importam, kurām piemērojama nodokļa samazinātā likme, un šo preču iegādēm Eiropas Savienības teritorijā.",
+          "emphasis": ["preču importam"],
+          "translation": "The reduced tax rate also applies to the import of the goods referred to in Article 42 of this Law to which the reduced tax rate applies, and to acquisitions of those goods within the territory of the European Union."
+        }
+      ]
+    },
+    "LV.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses that are medical devices or their parts.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.optical].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LV.eyewear.optical.match": {
+      "label": "Which quote lines rule LV.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 900140, HS 900150 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LV.eyewear.contact-lenses.goods": {
+      "label": "Latvia's reduced rate covers medical devices, including their component parts, spare parts and accessories, only if they are placed on the market under the medical-device registration rules and intended solely for persons with a bodily function disorder; imports under the special arrangements for import VAT pay the standard rate. Whether particular eyewear is such a medical device is the author's reading: the Act names no eyewear.",
+      "display": "Contact lenses, if they are medical devices placed on the market under the medical-device registration rules, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with such a disorder, and are not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), which charge the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.contact-lenses].goods",
+          "equals": "contact lenses that are medical devices"
+        },
+        {
+          "path": "rules[id=LV.eyewear.contact-lenses].condition",
+          "equals": "they are medical devices placed on the market in accordance with the legislation on the registration of medical devices, usually used to treat or alleviate a bodily function disorder and intended solely for the individual use of persons with a bodily function disorder; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicīnisko ierīču"],
+        ["organisma funkcijas traucējumiem individuālai lietošanai"],
+        ["preču sūtījumam piemēro nodokļa standartlikmi"],
+        ["150 euro"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(4)",
+          "quote": "(4) Ja tiek izmantots importa režīms nodokļa maksātājiem, kas uzrāda preces muitas iestādei, preču sūtījumam piemēro nodokļa standartlikmi.",
+          "emphasis": ["preču sūtījumam piemēro nodokļa standartlikmi"],
+          "translation": "(4) If the import scheme for taxable persons who present goods to customs is used, the standard tax rate applies to the consignment of goods."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 140^5(1)",
+          "quote": "ja preču (izņemot akcīzes preces) sūtījuma patiesā vērtība nepārsniedz 150 euro",
+          "emphasis": ["nepārsniedz 150 euro"],
+          "translation": "if the intrinsic value of the consignment of goods (other than excise goods) does not exceed 150 euro"
+        }
+      ]
+    },
+    "LV.eyewear.contact-lenses.rate": {
+      "label": "Latvia's reduced rate for these medical devices is 12%, and it also applies to their import.",
+      "display": "12%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.contact-lenses].ratePct",
+          "equals": 12
+        }
+      ],
+      "mustQuote": [["12 procentu"], ["preču importam"]],
+      "evidence": [
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42(2)",
+          "quote": "(2) Nodokļa samazināto likmi 12 procentu apmērā piemēro medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu) piegādei, ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai.",
+          "emphasis": [
+            "medicīnisko ierīču (arī to komplektējošo daļu, rezerves daļu un piederumu)",
+            "ja tās laistas apgrozībā normatīvajos aktos par medicīnisko ierīču reģistrāciju noteiktajā kārtībā un tās parasti izmanto organisma funkcijas traucējumu ārstniecībā vai atvieglošanā, kā arī paredzētas tikai personu ar organisma funkcijas traucējumiem individuālai lietošanai"
+          ],
+          "translation": "(2) The reduced tax rate of 12 per cent applies to the supply of medical devices (including their component parts, spare parts and accessories) if they have been placed on the market in accordance with the procedure laid down in the legislation on the registration of medical devices, are usually used in the treatment or alleviation of bodily function disorders, and are intended solely for the individual use of persons with bodily function disorders."
+        },
+        {
+          "sourceId": "lv-pvn",
+          "pinpoint": "art 42^1",
+          "quote": "Nodokļa samazināto likmi piemēro arī to šā likuma 42. pantā minēto preču importam, kurām piemērojama nodokļa samazinātā likme, un šo preču iegādēm Eiropas Savienības teritorijā.",
+          "emphasis": ["preču importam"],
+          "translation": "The reduced tax rate also applies to the import of the goods referred to in Article 42 of this Law to which the reduced tax rate applies, and to acquisitions of those goods within the territory of the European Union."
+        }
+      ]
+    },
+    "LV.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses that are medical devices.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LV.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LV.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule LV.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LV.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

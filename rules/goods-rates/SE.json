@@ -1,0 +1,583 @@
+{
+  "country": "SE",
+  "rules": [
+    {
+      "id": "SE.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["SE.eyewear.spectacles.goods", "SE.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SE.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["SE.eyewear.sunglasses.goods", "SE.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SE.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["SE.eyewear.optical.goods", "SE.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SE.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["SE.eyewear.contact-lenses.goods", "SE.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "SE.eyewear.spectacles.goods",
+          "SE.eyewear.spectacles.rate",
+          "SE.eyewear.spectacles.quote",
+          "SE.eyewear.spectacles.match"
+        ],
+        [
+          "SE.eyewear.sunglasses.goods",
+          "SE.eyewear.sunglasses.rate",
+          "SE.eyewear.sunglasses.quote",
+          "SE.eyewear.sunglasses.match"
+        ],
+        [
+          "SE.eyewear.optical.goods",
+          "SE.eyewear.optical.rate",
+          "SE.eyewear.optical.quote",
+          "SE.eyewear.optical.match"
+        ],
+        [
+          "SE.eyewear.contact-lenses.goods",
+          "SE.eyewear.contact-lenses.rate",
+          "SE.eyewear.contact-lenses.quote",
+          "SE.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["SE.goods.scope"]
+    }
+  ],
+  "claims": {
+    "SE.eyewear.spectacles.goods": {
+      "label": "In Sweden, the reduced rates apply only to the goods and services listed in the reduced-rate sections of the VAT Act (the 25% rate applies otherwise). Corrective spectacles are not listed there, so the standard rate applies. Supplies of spectacles and other vision aids are taxable even when made as part of health care, so their import is not exempt either.",
+      "display": "Corrective spectacles: standard rate; not among the goods listed for the reduced rates, and taxable even when supplied as part of health care",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["om inte annat följer av 4-19 §§"],
+        ["Reducerad skattesats"],
+        ["glasögon eller andra synhjälpmedel"],
+        ["om motsvarande leverans av varor inom landet skulle ha varit undantagen"]
+      ],
+      "absences": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "from": "Reducerad skattesats - 12 procent",
+          "to": "10 kap. Generell skatteplikt och undantag Innehåll",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "glasögon",
+            "Glasögon",
+            "lins",
+            "Lins",
+            "synhjälpmedel",
+            "optisk"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "quote": "Reducerad skattesats - 12 procent 3 §",
+          "emphasis": ["Reducerad skattesats"],
+          "translation": "Reduced rate - 12 per cent, section 3"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "10 kap. 10 §",
+          "quote": "Skatteplikt gäller dock för 1. leveranser av glasögon eller andra synhjälpmedel, även om leveransen görs som ett led i tillhandahållandet av sjukvård,",
+          "emphasis": [
+            "glasögon eller andra synhjälpmedel",
+            "även om leveransen görs som ett led i tillhandahållandet av sjukvård"
+          ],
+          "translation": "Tax liability does however apply to 1. supplies of spectacles or other vision aids, even if the supply is made as part of the provision of health care,"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "10 kap. 53 §",
+          "quote": "Från skatteplikt undantas import av varor om motsvarande leverans av varor inom landet skulle ha varit undantagen från skatteplikt enligt denna lag.",
+          "emphasis": ["om motsvarande leverans av varor inom landet skulle ha varit undantagen"],
+          "translation": "The import of goods is exempt from tax if the corresponding supply of goods within the country would have been exempt from tax under this Act."
+        }
+      ]
+    },
+    "SE.eyewear.spectacles.rate": {
+      "label": "Sweden charges VAT at 25% of the taxable amount unless a reduced rate of the VAT Act applies, and the import of goods into the country is a transaction subject to VAT.",
+      "display": "25%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.spectacles].ratePct",
+          "equals": 25
+        }
+      ],
+      "mustQuote": [
+        ["25 procent"],
+        ["import av varor till landet"],
+        ["föremål för mervärdesskatt"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "Enligt denna lag är följande transaktioner föremål för mervärdesskatt:",
+          "emphasis": ["föremål för mervärdesskatt"],
+          "translation": "Under this Act, the following transactions are subject to VAT:"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 § 4 p.",
+          "quote": "4. import av varor till landet.",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        }
+      ]
+    },
+    "SE.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SE.eyewear.spectacles.match": {
+      "label": "Which quote lines rule SE.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SE.eyewear.sunglasses.goods": {
+      "label": "In Sweden, the reduced rates apply only to the goods and services listed in the reduced-rate sections of the VAT Act (the 25% rate applies otherwise). Sunglasses are not listed there, so the standard rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [["om inte annat följer av 4-19 §§"], ["Reducerad skattesats"]],
+      "absences": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "from": "Reducerad skattesats - 12 procent",
+          "to": "10 kap. Generell skatteplikt och undantag Innehåll",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "glasögon",
+            "Glasögon",
+            "lins",
+            "Lins",
+            "synhjälpmedel",
+            "optisk"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "quote": "Reducerad skattesats - 12 procent 3 §",
+          "emphasis": ["Reducerad skattesats"],
+          "translation": "Reduced rate - 12 per cent, section 3"
+        }
+      ]
+    },
+    "SE.eyewear.sunglasses.rate": {
+      "label": "Sweden charges VAT at 25% of the taxable amount unless a reduced rate of the VAT Act applies, and the import of goods into the country is a transaction subject to VAT.",
+      "display": "25%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.sunglasses].ratePct",
+          "equals": 25
+        }
+      ],
+      "mustQuote": [
+        ["25 procent"],
+        ["import av varor till landet"],
+        ["föremål för mervärdesskatt"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "Enligt denna lag är följande transaktioner föremål för mervärdesskatt:",
+          "emphasis": ["föremål för mervärdesskatt"],
+          "translation": "Under this Act, the following transactions are subject to VAT:"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 § 4 p.",
+          "quote": "4. import av varor till landet.",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        }
+      ]
+    },
+    "SE.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SE.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule SE.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SE.eyewear.optical.goods": {
+      "label": "In Sweden, the reduced rates apply only to the goods and services listed in the reduced-rate sections of the VAT Act (the 25% rate applies otherwise). Spectacle frames and spectacle lenses are not listed there, so the standard rate applies.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [["om inte annat följer av 4-19 §§"], ["Reducerad skattesats"]],
+      "absences": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "from": "Reducerad skattesats - 12 procent",
+          "to": "10 kap. Generell skatteplikt och undantag Innehåll",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "glasögon",
+            "Glasögon",
+            "lins",
+            "Lins",
+            "synhjälpmedel",
+            "optisk"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "quote": "Reducerad skattesats - 12 procent 3 §",
+          "emphasis": ["Reducerad skattesats"],
+          "translation": "Reduced rate - 12 per cent, section 3"
+        }
+      ]
+    },
+    "SE.eyewear.optical.rate": {
+      "label": "Sweden charges VAT at 25% of the taxable amount unless a reduced rate of the VAT Act applies, and the import of goods into the country is a transaction subject to VAT.",
+      "display": "25%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.optical].ratePct",
+          "equals": 25
+        }
+      ],
+      "mustQuote": [
+        ["25 procent"],
+        ["import av varor till landet"],
+        ["föremål för mervärdesskatt"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "Enligt denna lag är följande transaktioner föremål för mervärdesskatt:",
+          "emphasis": ["föremål för mervärdesskatt"],
+          "translation": "Under this Act, the following transactions are subject to VAT:"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 § 4 p.",
+          "quote": "4. import av varor till landet.",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        }
+      ]
+    },
+    "SE.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SE.eyewear.optical.match": {
+      "label": "Which quote lines rule SE.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SE.eyewear.contact-lenses.goods": {
+      "label": "In Sweden, the reduced rates apply only to the goods and services listed in the reduced-rate sections of the VAT Act (the 25% rate applies otherwise). Contact lenses are not listed there, so the standard rate applies. Supplies of spectacles and other vision aids are taxable even when made as part of health care, so their import is not exempt either.",
+      "display": "Contact lenses: standard rate; not among the goods listed for the reduced rates, and vision aids are taxable even when supplied as part of health care",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [
+        ["om inte annat följer av 4-19 §§"],
+        ["Reducerad skattesats"],
+        ["glasögon eller andra synhjälpmedel"],
+        ["om motsvarande leverans av varor inom landet skulle ha varit undantagen"]
+      ],
+      "absences": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "from": "Reducerad skattesats - 12 procent",
+          "to": "10 kap. Generell skatteplikt och undantag Innehåll",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "glasögon",
+            "Glasögon",
+            "lins",
+            "Lins",
+            "synhjälpmedel",
+            "optisk"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap.",
+          "quote": "Reducerad skattesats - 12 procent 3 §",
+          "emphasis": ["Reducerad skattesats"],
+          "translation": "Reduced rate - 12 per cent, section 3"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "10 kap. 10 §",
+          "quote": "Skatteplikt gäller dock för 1. leveranser av glasögon eller andra synhjälpmedel, även om leveransen görs som ett led i tillhandahållandet av sjukvård,",
+          "emphasis": [
+            "glasögon eller andra synhjälpmedel",
+            "även om leveransen görs som ett led i tillhandahållandet av sjukvård"
+          ],
+          "translation": "Tax liability does however apply to 1. supplies of spectacles or other vision aids, even if the supply is made as part of the provision of health care,"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "10 kap. 53 §",
+          "quote": "Från skatteplikt undantas import av varor om motsvarande leverans av varor inom landet skulle ha varit undantagen från skatteplikt enligt denna lag.",
+          "emphasis": ["om motsvarande leverans av varor inom landet skulle ha varit undantagen"],
+          "translation": "The import of goods is exempt from tax if the corresponding supply of goods within the country would have been exempt from tax under this Act."
+        }
+      ]
+    },
+    "SE.eyewear.contact-lenses.rate": {
+      "label": "Sweden charges VAT at 25% of the taxable amount unless a reduced rate of the VAT Act applies, and the import of goods into the country is a transaction subject to VAT.",
+      "display": "25%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.contact-lenses].ratePct",
+          "equals": 25
+        }
+      ],
+      "mustQuote": [
+        ["25 procent"],
+        ["import av varor till landet"],
+        ["föremål för mervärdesskatt"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 §",
+          "quote": "Enligt denna lag är följande transaktioner föremål för mervärdesskatt:",
+          "emphasis": ["föremål för mervärdesskatt"],
+          "translation": "Under this Act, the following transactions are subject to VAT:"
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "3 kap. 1 § 4 p.",
+          "quote": "4. import av varor till landet.",
+          "emphasis": ["import av varor till landet"],
+          "translation": "4. the import of goods into the country."
+        },
+        {
+          "sourceId": "se-ml",
+          "pinpoint": "9 kap. 2 §",
+          "quote": "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget om inte annat följer av 4-19 §§.",
+          "emphasis": ["25 procent", "om inte annat följer av 4-19 §§"],
+          "translation": "Tax under this Act is charged at 25 per cent of the taxable amount unless otherwise provided by sections 4-19."
+        }
+      ]
+    },
+    "SE.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SE.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SE.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule SE.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SE.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

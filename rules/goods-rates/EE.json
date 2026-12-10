@@ -1,0 +1,726 @@
+{
+  "country": "EE",
+  "rules": [
+    {
+      "id": "EE.eyewear.spectacles",
+      "goods": "spectacles for correcting vision",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are intended for the personal use of a disabled person, their frames are not of precious metal, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["EE.eyewear.spectacles.goods", "EE.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "EE.eyewear.sunglasses",
+      "goods": "sunglasses with optically worked lenses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "their lenses are optically worked, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["EE.eyewear.sunglasses.goods", "EE.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "EE.eyewear.frames",
+      "goods": "spectacle frames and parts of frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are not of precious metal, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["EE.eyewear.frames.goods", "EE.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "EE.eyewear.rx-lenses",
+      "goods": "spectacle lenses for correcting vision",
+      "hsPrefixes": ["900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are worked on both sides, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["EE.eyewear.rx-lenses.goods", "EE.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "EE.eyewear.contact-lenses",
+      "goods": "contact lenses for correcting vision",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 9,
+      "condition": "they are for correcting vision, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["EE.eyewear.contact-lenses.goods", "EE.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "EE.eyewear.spectacles.goods",
+          "EE.eyewear.spectacles.rate",
+          "EE.eyewear.spectacles.quote",
+          "EE.eyewear.spectacles.match"
+        ],
+        [
+          "EE.eyewear.sunglasses.goods",
+          "EE.eyewear.sunglasses.rate",
+          "EE.eyewear.sunglasses.quote",
+          "EE.eyewear.sunglasses.match"
+        ],
+        [
+          "EE.eyewear.frames.goods",
+          "EE.eyewear.frames.rate",
+          "EE.eyewear.frames.quote",
+          "EE.eyewear.frames.match"
+        ],
+        [
+          "EE.eyewear.rx-lenses.goods",
+          "EE.eyewear.rx-lenses.rate",
+          "EE.eyewear.rx-lenses.quote",
+          "EE.eyewear.rx-lenses.match"
+        ],
+        [
+          "EE.eyewear.contact-lenses.goods",
+          "EE.eyewear.contact-lenses.rate",
+          "EE.eyewear.contact-lenses.quote",
+          "EE.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["EE.goods.scope"]
+    }
+  ],
+  "claims": {
+    "EE.eyewear.spectacles.goods": {
+      "label": "Estonia's 9% rate covers spectacles for correcting vision, except spectacles with frames of precious metal, as medical devices intended for the personal use of a disabled person named in the list set by ministerial regulation; consignments not exceeding EUR 150 imported under the special arrangements for import VAT are charged 24%.",
+      "display": "Spectacles for correcting vision (except those with frames of precious metal), if intended for the personal use of a disabled person and not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), under which 24% applies",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.spectacles].goods",
+          "equals": "spectacles for correcting vision"
+        },
+        {
+          "path": "rules[id=EE.eyewear.spectacles].condition",
+          "equals": "they are intended for the personal use of a disabled person, their frames are not of precious metal, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["puudega isiku isiklikuks tarbeks mõeldud"],
+        ["nägemist korrigeeriva otstarbega prillid"],
+        ["ei ületa 150 eurot"],
+        ["24 protsenti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2) p 2",
+          "quote": "2) valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud ravim, rasestumisvastane vahend, sanitaar- ja hügieenitoode ning puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade meditsiiniseadme seaduse tähenduses ja abivahend sotsiaalhoolekande seaduse tähenduses ja sellise abivahendi kasutada andmine puudega isikule;",
+          "emphasis": [
+            "valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud",
+            "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade"
+          ],
+          "translation": "2) a medicinal product, contraceptive, sanitary and hygiene product, and a medical device within the meaning of the Medical Devices Act intended for the personal use of a disabled person and an assistive device within the meaning of the Social Welfare Act, named in the list established by regulation of the minister responsible for the area, and making such an assistive device available for use to a disabled person;"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1)",
+          "quote": "Käibemaksumääraga 9% maksustatakse järgmised nõukogu määruse (EMÜ) nr 2658/87 tariifi- ja statistikanomenklatuuri ning ühise tollitariifistiku kohta I lisa, kombineeritud nomenklatuuri kaubakoodidel põhinevad puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid:",
+          "emphasis": ["puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid"],
+          "translation": "The following medical devices and assistive devices intended for the personal use of a disabled person, based on the goods codes of the Combined Nomenclature in Annex I to Council Regulation (EEC) No 2658/87 on the tariff and statistical nomenclature and on the Common Customs Tariff, are taxed at the 9% VAT rate:"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1) p 10",
+          "quote": "10) nägemist korrigeeriva otstarbega prillid (välja arvatud väärismetallist prilliraamidega prillid);",
+          "emphasis": [
+            "nägemist korrigeeriva otstarbega prillid",
+            "välja arvatud väärismetallist prilliraamidega prillid"
+          ],
+          "translation": "10) spectacles for the purpose of correcting vision (except spectacles with frames of precious metal);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(1)",
+          "quote": "kohaldatakse imporditud kaubasaadetisele, mille tegelik väärtus ei ületa 150 eurot",
+          "emphasis": ["ei ületa 150 eurot"],
+          "translation": "applies to an imported consignment whose intrinsic value does not exceed 150 euros"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(5)",
+          "quote": "Imporditud kaubasaadetise maksustamisel erikorra alusel kohaldatakse käibemaksumäära 24 protsenti.",
+          "emphasis": ["kohaldatakse käibemaksumäära 24 protsenti"],
+          "translation": "When an imported consignment is taxed under the special arrangement, the VAT rate of 24 per cent applies."
+        }
+      ]
+    },
+    "EE.eyewear.spectacles.rate": {
+      "label": "Estonia charges VAT at 9% on the goods in this list, and the import of goods into Estonia is an object of VAT.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.spectacles].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 protsenti"], ["kauba import Eestisse"], ["Käibemaksu objekt"]],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1)",
+          "quote": "Käibemaksu objekt on:",
+          "emphasis": ["Käibemaksu objekt"],
+          "translation": "The object of VAT is:"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1) p 2",
+          "quote": "2) kauba import Eestisse (§ 6), välja arvatud maksuvaba import (§ 17);",
+          "emphasis": ["kauba import Eestisse"],
+          "translation": "2) the import of goods into Estonia (§ 6), except exempt imports (§ 17);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2)",
+          "quote": "Käibemaksumäär on 9 protsenti järgmiste kaupade ja teenuste maksustatavast väärtusest:",
+          "emphasis": ["9 protsenti"],
+          "translation": "The VAT rate is 9 per cent of the taxable value of the following goods and services:"
+        }
+      ]
+    },
+    "EE.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles for correcting vision.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "EE.eyewear.spectacles.match": {
+      "label": "Which quote lines rule EE.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "EE.eyewear.sunglasses.goods": {
+      "label": "Estonia's 9% rate covers sunglasses with optically worked lenses, as medical devices intended for the personal use of a disabled person named in the list set by ministerial regulation; consignments not exceeding EUR 150 imported under the special arrangements for import VAT are charged 24%.",
+      "display": "Sunglasses with optically worked lenses, including prescription sunglasses, if intended for the personal use of a disabled person and not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), under which 24% applies",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.sunglasses].goods",
+          "equals": "sunglasses with optically worked lenses"
+        },
+        {
+          "path": "rules[id=EE.eyewear.sunglasses].condition",
+          "equals": "their lenses are optically worked, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["puudega isiku isiklikuks tarbeks mõeldud"],
+        ["optiliselt töödeldud läätsedega päikeseprillid"],
+        ["ei ületa 150 eurot"],
+        ["24 protsenti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2) p 2",
+          "quote": "2) valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud ravim, rasestumisvastane vahend, sanitaar- ja hügieenitoode ning puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade meditsiiniseadme seaduse tähenduses ja abivahend sotsiaalhoolekande seaduse tähenduses ja sellise abivahendi kasutada andmine puudega isikule;",
+          "emphasis": [
+            "valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud",
+            "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade"
+          ],
+          "translation": "2) a medicinal product, contraceptive, sanitary and hygiene product, and a medical device within the meaning of the Medical Devices Act intended for the personal use of a disabled person and an assistive device within the meaning of the Social Welfare Act, named in the list established by regulation of the minister responsible for the area, and making such an assistive device available for use to a disabled person;"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1)",
+          "quote": "Käibemaksumääraga 9% maksustatakse järgmised nõukogu määruse (EMÜ) nr 2658/87 tariifi- ja statistikanomenklatuuri ning ühise tollitariifistiku kohta I lisa, kombineeritud nomenklatuuri kaubakoodidel põhinevad puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid:",
+          "emphasis": ["puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid"],
+          "translation": "The following medical devices and assistive devices intended for the personal use of a disabled person, based on the goods codes of the Combined Nomenclature in Annex I to Council Regulation (EEC) No 2658/87 on the tariff and statistical nomenclature and on the Common Customs Tariff, are taxed at the 9% VAT rate:"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1) p 9",
+          "quote": "9) optiliselt töödeldud läätsedega päikeseprillid ja filtrid clip-on ;",
+          "emphasis": ["optiliselt töödeldud läätsedega päikeseprillid"],
+          "translation": "9) sunglasses with optically worked lenses, and clip-on filters;"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(1)",
+          "quote": "kohaldatakse imporditud kaubasaadetisele, mille tegelik väärtus ei ületa 150 eurot",
+          "emphasis": ["ei ületa 150 eurot"],
+          "translation": "applies to an imported consignment whose intrinsic value does not exceed 150 euros"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(5)",
+          "quote": "Imporditud kaubasaadetise maksustamisel erikorra alusel kohaldatakse käibemaksumäära 24 protsenti.",
+          "emphasis": ["kohaldatakse käibemaksumäära 24 protsenti"],
+          "translation": "When an imported consignment is taxed under the special arrangement, the VAT rate of 24 per cent applies."
+        }
+      ]
+    },
+    "EE.eyewear.sunglasses.rate": {
+      "label": "Estonia charges VAT at 9% on the goods in this list, and the import of goods into Estonia is an object of VAT.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.sunglasses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 protsenti"], ["kauba import Eestisse"], ["Käibemaksu objekt"]],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1)",
+          "quote": "Käibemaksu objekt on:",
+          "emphasis": ["Käibemaksu objekt"],
+          "translation": "The object of VAT is:"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1) p 2",
+          "quote": "2) kauba import Eestisse (§ 6), välja arvatud maksuvaba import (§ 17);",
+          "emphasis": ["kauba import Eestisse"],
+          "translation": "2) the import of goods into Estonia (§ 6), except exempt imports (§ 17);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2)",
+          "quote": "Käibemaksumäär on 9 protsenti järgmiste kaupade ja teenuste maksustatavast väärtusest:",
+          "emphasis": ["9 protsenti"],
+          "translation": "The VAT rate is 9 per cent of the taxable value of the following goods and services:"
+        }
+      ]
+    },
+    "EE.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses with optically worked lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "EE.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule EE.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "EE.eyewear.frames.goods": {
+      "label": "Estonia's 9% rate covers spectacle frames and parts of frames, other than of precious metal, as medical devices intended for the personal use of a disabled person named in the list set by ministerial regulation; consignments not exceeding EUR 150 imported under the special arrangements for import VAT are charged 24%.",
+      "display": "Spectacle frames and parts of frames, other than of precious metal, if intended for the personal use of a disabled person and not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), under which 24% applies",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.frames].goods",
+          "equals": "spectacle frames and parts of frames"
+        },
+        {
+          "path": "rules[id=EE.eyewear.frames].condition",
+          "equals": "they are not of precious metal, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["puudega isiku isiklikuks tarbeks mõeldud"],
+        ["Prilliraamid ja nende osad"],
+        ["ei ületa 150 eurot"],
+        ["24 protsenti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2) p 2",
+          "quote": "2) valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud ravim, rasestumisvastane vahend, sanitaar- ja hügieenitoode ning puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade meditsiiniseadme seaduse tähenduses ja abivahend sotsiaalhoolekande seaduse tähenduses ja sellise abivahendi kasutada andmine puudega isikule;",
+          "emphasis": [
+            "valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud",
+            "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade"
+          ],
+          "translation": "2) a medicinal product, contraceptive, sanitary and hygiene product, and a medical device within the meaning of the Medical Devices Act intended for the personal use of a disabled person and an assistive device within the meaning of the Social Welfare Act, named in the list established by regulation of the minister responsible for the area, and making such an assistive device available for use to a disabled person;"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1)",
+          "quote": "Käibemaksumääraga 9% maksustatakse järgmised nõukogu määruse (EMÜ) nr 2658/87 tariifi- ja statistikanomenklatuuri ning ühise tollitariifistiku kohta I lisa, kombineeritud nomenklatuuri kaubakoodidel põhinevad puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid:",
+          "emphasis": ["puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid"],
+          "translation": "The following medical devices and assistive devices intended for the personal use of a disabled person, based on the goods codes of the Combined Nomenclature in Annex I to Council Regulation (EEC) No 2658/87 on the tariff and statistical nomenclature and on the Common Customs Tariff, are taxed at the 9% VAT rate:"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1) p 8",
+          "quote": "8) Prilliraamid ja nende osad: – prilliraamid: – plastist; 9003 11 00 – mitteväärismetallist ja muust materjalist (välja arvatud väärismetallist); ex 9003 19 00 – prilliraamide osad;",
+          "emphasis": ["Prilliraamid ja nende osad", "(välja arvatud väärismetallist)"],
+          "translation": "8) Spectacle frames and parts thereof: – spectacle frames: – of plastics; 9003 11 00 – of base metal and of other materials (except of precious metal); ex 9003 19 00 – parts of spectacle frames;"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(1)",
+          "quote": "kohaldatakse imporditud kaubasaadetisele, mille tegelik väärtus ei ületa 150 eurot",
+          "emphasis": ["ei ületa 150 eurot"],
+          "translation": "applies to an imported consignment whose intrinsic value does not exceed 150 euros"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(5)",
+          "quote": "Imporditud kaubasaadetise maksustamisel erikorra alusel kohaldatakse käibemaksumäära 24 protsenti.",
+          "emphasis": ["kohaldatakse käibemaksumäära 24 protsenti"],
+          "translation": "When an imported consignment is taxed under the special arrangement, the VAT rate of 24 per cent applies."
+        }
+      ]
+    },
+    "EE.eyewear.frames.rate": {
+      "label": "Estonia charges VAT at 9% on the goods in this list, and the import of goods into Estonia is an object of VAT.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.frames].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 protsenti"], ["kauba import Eestisse"], ["Käibemaksu objekt"]],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1)",
+          "quote": "Käibemaksu objekt on:",
+          "emphasis": ["Käibemaksu objekt"],
+          "translation": "The object of VAT is:"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1) p 2",
+          "quote": "2) kauba import Eestisse (§ 6), välja arvatud maksuvaba import (§ 17);",
+          "emphasis": ["kauba import Eestisse"],
+          "translation": "2) the import of goods into Estonia (§ 6), except exempt imports (§ 17);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2)",
+          "quote": "Käibemaksumäär on 9 protsenti järgmiste kaupade ja teenuste maksustatavast väärtusest:",
+          "emphasis": ["9 protsenti"],
+          "translation": "The VAT rate is 9 per cent of the taxable value of the following goods and services:"
+        }
+      ]
+    },
+    "EE.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames and parts of frames.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.frames].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "EE.eyewear.frames.match": {
+      "label": "Which quote lines rule EE.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "EE.eyewear.rx-lenses.goods": {
+      "label": "Estonia's 9% rate covers spectacle lenses for correcting vision, worked on both sides, as medical devices intended for the personal use of a disabled person named in the list set by ministerial regulation; consignments not exceeding EUR 150 imported under the special arrangements for import VAT are charged 24%.",
+      "display": "Spectacle lenses for correcting vision, worked on both sides, if intended for the personal use of a disabled person and not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), under which 24% applies",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.rx-lenses].goods",
+          "equals": "spectacle lenses for correcting vision"
+        },
+        {
+          "path": "rules[id=EE.eyewear.rx-lenses].condition",
+          "equals": "they are worked on both sides, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["puudega isiku isiklikuks tarbeks mõeldud"],
+        ["prilliläätsed nägemise korrigeerimiseks"],
+        ["ei ületa 150 eurot"],
+        ["24 protsenti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2) p 2",
+          "quote": "2) valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud ravim, rasestumisvastane vahend, sanitaar- ja hügieenitoode ning puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade meditsiiniseadme seaduse tähenduses ja abivahend sotsiaalhoolekande seaduse tähenduses ja sellise abivahendi kasutada andmine puudega isikule;",
+          "emphasis": [
+            "valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud",
+            "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade"
+          ],
+          "translation": "2) a medicinal product, contraceptive, sanitary and hygiene product, and a medical device within the meaning of the Medical Devices Act intended for the personal use of a disabled person and an assistive device within the meaning of the Social Welfare Act, named in the list established by regulation of the minister responsible for the area, and making such an assistive device available for use to a disabled person;"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1)",
+          "quote": "Käibemaksumääraga 9% maksustatakse järgmised nõukogu määruse (EMÜ) nr 2658/87 tariifi- ja statistikanomenklatuuri ning ühise tollitariifistiku kohta I lisa, kombineeritud nomenklatuuri kaubakoodidel põhinevad puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid:",
+          "emphasis": ["puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid"],
+          "translation": "The following medical devices and assistive devices intended for the personal use of a disabled person, based on the goods codes of the Combined Nomenclature in Annex I to Council Regulation (EEC) No 2658/87 on the tariff and statistical nomenclature and on the Common Customs Tariff, are taxed at the 9% VAT rate:"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1) p 7",
+          "quote": "7) prilliläätsed nägemise korrigeerimiseks: – klaasist, mõlemalt poolt töödeldud; 9001 40 41 9001 40 49 – muust materjalist, mõlemalt poolt töödeldud;",
+          "emphasis": ["prilliläätsed nägemise korrigeerimiseks", "mõlemalt poolt töödeldud"],
+          "translation": "7) spectacle lenses for correcting vision: – of glass, worked on both sides; 9001 40 41 9001 40 49 – of other materials, worked on both sides;"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(1)",
+          "quote": "kohaldatakse imporditud kaubasaadetisele, mille tegelik väärtus ei ületa 150 eurot",
+          "emphasis": ["ei ületa 150 eurot"],
+          "translation": "applies to an imported consignment whose intrinsic value does not exceed 150 euros"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(5)",
+          "quote": "Imporditud kaubasaadetise maksustamisel erikorra alusel kohaldatakse käibemaksumäära 24 protsenti.",
+          "emphasis": ["kohaldatakse käibemaksumäära 24 protsenti"],
+          "translation": "When an imported consignment is taxed under the special arrangement, the VAT rate of 24 per cent applies."
+        }
+      ]
+    },
+    "EE.eyewear.rx-lenses.rate": {
+      "label": "Estonia charges VAT at 9% on the goods in this list, and the import of goods into Estonia is an object of VAT.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.rx-lenses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 protsenti"], ["kauba import Eestisse"], ["Käibemaksu objekt"]],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1)",
+          "quote": "Käibemaksu objekt on:",
+          "emphasis": ["Käibemaksu objekt"],
+          "translation": "The object of VAT is:"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1) p 2",
+          "quote": "2) kauba import Eestisse (§ 6), välja arvatud maksuvaba import (§ 17);",
+          "emphasis": ["kauba import Eestisse"],
+          "translation": "2) the import of goods into Estonia (§ 6), except exempt imports (§ 17);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2)",
+          "quote": "Käibemaksumäär on 9 protsenti järgmiste kaupade ja teenuste maksustatavast väärtusest:",
+          "emphasis": ["9 protsenti"],
+          "translation": "The VAT rate is 9 per cent of the taxable value of the following goods and services:"
+        }
+      ]
+    },
+    "EE.eyewear.rx-lenses.quote": {
+      "label": "How the quote API treats spectacle lenses for correcting vision.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.rx-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "EE.eyewear.rx-lenses.match": {
+      "label": "Which quote lines rule EE.eyewear.rx-lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150 that use the eyewear vertical with category rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "EE.eyewear.contact-lenses.goods": {
+      "label": "Estonia's 9% rate covers contact lenses for correcting vision, as medical devices intended for the personal use of a disabled person named in the list set by ministerial regulation; consignments not exceeding EUR 150 imported under the special arrangements for import VAT are charged 24%.",
+      "display": "Contact lenses for correcting vision, if intended for the personal use of a disabled person and not imported under the special arrangements for import VAT (consignments not exceeding EUR 150), under which 24% applies",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.contact-lenses].goods",
+          "equals": "contact lenses for correcting vision"
+        },
+        {
+          "path": "rules[id=EE.eyewear.contact-lenses].condition",
+          "equals": "they are for correcting vision, they are intended for the personal use of a disabled person, and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["puudega isiku isiklikuks tarbeks mõeldud"],
+        ["kontaktläätsed nägemise korrigeerimiseks"],
+        ["ei ületa 150 eurot"],
+        ["24 protsenti"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2) p 2",
+          "quote": "2) valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud ravim, rasestumisvastane vahend, sanitaar- ja hügieenitoode ning puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade meditsiiniseadme seaduse tähenduses ja abivahend sotsiaalhoolekande seaduse tähenduses ja sellise abivahendi kasutada andmine puudega isikule;",
+          "emphasis": [
+            "valdkonna eest vastutava ministri määrusega kehtestatud nimekirjas nimetatud",
+            "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade"
+          ],
+          "translation": "2) a medicinal product, contraceptive, sanitary and hygiene product, and a medical device within the meaning of the Medical Devices Act intended for the personal use of a disabled person and an assistive device within the meaning of the Social Welfare Act, named in the list established by regulation of the minister responsible for the area, and making such an assistive device available for use to a disabled person;"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1)",
+          "quote": "Käibemaksumääraga 9% maksustatakse järgmised nõukogu määruse (EMÜ) nr 2658/87 tariifi- ja statistikanomenklatuuri ning ühise tollitariifistiku kohta I lisa, kombineeritud nomenklatuuri kaubakoodidel põhinevad puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid:",
+          "emphasis": ["puudega isiku isiklikuks tarbeks mõeldud meditsiiniseadmed ja abivahendid"],
+          "translation": "The following medical devices and assistive devices intended for the personal use of a disabled person, based on the goods codes of the Combined Nomenclature in Annex I to Council Regulation (EEC) No 2658/87 on the tariff and statistical nomenclature and on the Common Customs Tariff, are taxed at the 9% VAT rate:"
+        },
+        {
+          "sourceId": "ee-som-63",
+          "pinpoint": "§ 2(1) p 6",
+          "quote": "6) kontaktläätsed nägemise korrigeerimiseks;",
+          "emphasis": ["kontaktläätsed nägemise korrigeerimiseks"],
+          "translation": "6) contact lenses for correcting vision;"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(1)",
+          "quote": "kohaldatakse imporditud kaubasaadetisele, mille tegelik väärtus ei ületa 150 eurot",
+          "emphasis": ["ei ületa 150 eurot"],
+          "translation": "applies to an imported consignment whose intrinsic value does not exceed 150 euros"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 43^2(5)",
+          "quote": "Imporditud kaubasaadetise maksustamisel erikorra alusel kohaldatakse käibemaksumäära 24 protsenti.",
+          "emphasis": ["kohaldatakse käibemaksumäära 24 protsenti"],
+          "translation": "When an imported consignment is taxed under the special arrangement, the VAT rate of 24 per cent applies."
+        }
+      ]
+    },
+    "EE.eyewear.contact-lenses.rate": {
+      "label": "Estonia charges VAT at 9% on the goods in this list, and the import of goods into Estonia is an object of VAT.",
+      "display": "9%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.contact-lenses].ratePct",
+          "equals": 9
+        }
+      ],
+      "mustQuote": [["9 protsenti"], ["kauba import Eestisse"], ["Käibemaksu objekt"]],
+      "evidence": [
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1)",
+          "quote": "Käibemaksu objekt on:",
+          "emphasis": ["Käibemaksu objekt"],
+          "translation": "The object of VAT is:"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 1(1) p 2",
+          "quote": "2) kauba import Eestisse (§ 6), välja arvatud maksuvaba import (§ 17);",
+          "emphasis": ["kauba import Eestisse"],
+          "translation": "2) the import of goods into Estonia (§ 6), except exempt imports (§ 17);"
+        },
+        {
+          "sourceId": "ee-kms",
+          "pinpoint": "§ 15(2)",
+          "quote": "Käibemaksumäär on 9 protsenti järgmiste kaupade ja teenuste maksustatavast väärtusest:",
+          "emphasis": ["9 protsenti"],
+          "translation": "The VAT rate is 9 per cent of the taxable value of the following goods and services:"
+        }
+      ]
+    },
+    "EE.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses for correcting vision.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=EE.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "EE.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule EE.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "EE.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

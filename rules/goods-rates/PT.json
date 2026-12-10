@@ -15,8 +15,94 @@
       },
       "kind": "conditional",
       "ratePct": 6,
-      "condition": "they are prescribed by a medical prescription (receita médica)",
+      "condition": "they are prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
       "claims": ["PT.eyewear.rx-lenses.goods", "PT.eyewear.rx-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PT.eyewear.spectacles",
+      "goods": "corrective spectacles (their lenses for correcting vision)",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 6,
+      "condition": "their lenses are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["PT.eyewear.spectacles.goods", "PT.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PT.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses (their lenses for correcting vision)",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 6,
+      "condition": "their lenses are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["PT.eyewear.rx-sunglasses.goods", "PT.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PT.eyewear.contact-lenses",
+      "goods": "contact lenses for correcting vision",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 6,
+      "condition": "they are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["PT.eyewear.contact-lenses.goods", "PT.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PT.eyewear.sunglasses",
+      "goods": "sunglasses without lenses for correcting vision",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["PT.eyewear.sunglasses.goods", "PT.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "PT.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["PT.eyewear.frames.goods", "PT.eyewear.frames.rate"],
       "effectiveFrom": "2026-01-01",
       "effectiveTo": null
     }
@@ -38,6 +124,36 @@
           "PT.eyewear.rx-lenses.rate",
           "PT.eyewear.rx-lenses.quote",
           "PT.eyewear.rx-lenses.match"
+        ],
+        [
+          "PT.eyewear.spectacles.goods",
+          "PT.eyewear.spectacles.rate",
+          "PT.eyewear.spectacles.quote",
+          "PT.eyewear.spectacles.match"
+        ],
+        [
+          "PT.eyewear.rx-sunglasses.goods",
+          "PT.eyewear.rx-sunglasses.rate",
+          "PT.eyewear.rx-sunglasses.quote",
+          "PT.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "PT.eyewear.contact-lenses.goods",
+          "PT.eyewear.contact-lenses.rate",
+          "PT.eyewear.contact-lenses.quote",
+          "PT.eyewear.contact-lenses.match"
+        ],
+        [
+          "PT.eyewear.sunglasses.goods",
+          "PT.eyewear.sunglasses.rate",
+          "PT.eyewear.sunglasses.quote",
+          "PT.eyewear.sunglasses.match"
+        ],
+        [
+          "PT.eyewear.frames.goods",
+          "PT.eyewear.frames.rate",
+          "PT.eyewear.frames.quote",
+          "PT.eyewear.frames.match"
         ]
       ],
       "notes": ["PT.goods.scope"]
@@ -45,8 +161,8 @@
   ],
   "claims": {
     "PT.eyewear.rx-lenses.goods": {
-      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription.",
-      "display": "Lenses for correcting vision, if prescribed by a medical prescription",
+      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription. The standard rate applies instead to goods imported under the arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Lenses for correcting vision, if prescribed by a medical prescription, and not imported under the arrangement for import VAT on consignments not exceeding EUR 150",
       "kind": "fact",
       "binds": [
         {
@@ -55,10 +171,17 @@
         },
         {
           "path": "rules[id=PT.eyewear.rx-lenses].condition",
-          "equals": "they are prescribed by a medical prescription (receita médica)"
+          "equals": "they are prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
         }
       ],
-      "mustQuote": [["lentes para correção de vista"], ["receita médica"]],
+      "mustQuote": [
+        ["lentes para correção de vista"],
+        ["receita médica"],
+        ["150 €"],
+        ["regime de declaração e pagamento do IVA"],
+        ["taxa referida na alínea c) do n.º 1"],
+        ["o destinatário dos bens é o responsável pelo pagamento do IVA"]
+      ],
       "evidence": [
         {
           "sourceId": "pt-civa-listas",
@@ -66,6 +189,30 @@
           "quote": "e as lentes para correção de vista, bem como calçado ortopédico, desde que prescrito por receita médica, nos termos regulamentados pelo Governo.",
           "emphasis": ["lentes para correção de vista", "desde que prescrito por receita médica"],
           "translation": "and lenses for correcting vision, as well as orthopaedic footwear, provided that it is prescribed by a medical prescription, as regulated by the Government."
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(8)",
+          "quote": "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º, bem como, quando não isentas ao abrigo do artigo 13.º ou de outros diplomas, às importações de mercadorias que sejam objeto de pequenas remessas enviadas a particulares ou que sejam contidas nas bagagens pessoais dos viajantes, sujeitas ao direito aduaneiro forfetário previsto nas disposições preliminares da Pauta Aduaneira Comum, aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza.",
+          "emphasis": [
+            "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º",
+            "aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza"
+          ],
+          "translation": "Imports of goods to which the arrangement for declaration and payment of VAT referred to in paragraphs 10 and 11 of Article 28 applies, and, where not exempt under Article 13 or other legislation, imports of goods in small consignments sent to private individuals or contained in travellers' personal luggage that are subject to the flat-rate customs duty provided for in the preliminary provisions of the Common Customs Tariff, are taxed at the rate referred to in paragraph 1(c), whatever their nature."
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)",
+          "quote": "10 - Na importação de bens, com exceção de produtos sujeitos a impostos especiais de consumo, o destinatário dos bens é o responsável pelo pagamento do IVA quando, cumulativamente:",
+          "emphasis": ["o destinatário dos bens é o responsável pelo pagamento do IVA"],
+          "translation": "10 - On the importation of goods, other than products subject to excise duties, the recipient of the goods is liable for payment of the VAT where, cumulatively:"
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)(b)",
+          "quote": "b) Se tratar de remessas de valor intrínseco não superior a 150 €;",
+          "emphasis": ["não superior a 150 €"],
+          "translation": "(b) the consignments have an intrinsic value not exceeding €150;"
         }
       ]
     },
@@ -115,6 +262,524 @@
       "kind": "policy",
       "binds": [],
       "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    },
+    "PT.eyewear.spectacles.goods": {
+      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription. It names lenses, not spectacles: that the item reaches corrective spectacles through their lenses, and whether the rate then covers the spectacles as a whole, is not settled by its words (author's reading). The standard rate applies instead to goods imported under the arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Corrective spectacles, through their lenses for correcting vision, if prescribed by a medical prescription (author's reading), and not imported under the arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["lentes para correção de vista"],
+        ["receita médica"],
+        ["150 €"],
+        ["regime de declaração e pagamento do IVA"],
+        ["taxa referida na alínea c) do n.º 1"],
+        ["o destinatário dos bens é o responsável pelo pagamento do IVA"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.6",
+          "quote": "e as lentes para correção de vista, bem como calçado ortopédico, desde que prescrito por receita médica, nos termos regulamentados pelo Governo.",
+          "emphasis": ["lentes para correção de vista", "desde que prescrito por receita médica"],
+          "translation": "and lenses for correcting vision, as well as orthopaedic footwear, provided that it is prescribed by a medical prescription, as regulated by the Government."
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(8)",
+          "quote": "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º, bem como, quando não isentas ao abrigo do artigo 13.º ou de outros diplomas, às importações de mercadorias que sejam objeto de pequenas remessas enviadas a particulares ou que sejam contidas nas bagagens pessoais dos viajantes, sujeitas ao direito aduaneiro forfetário previsto nas disposições preliminares da Pauta Aduaneira Comum, aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza.",
+          "emphasis": [
+            "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º",
+            "aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza"
+          ],
+          "translation": "Imports of goods to which the arrangement for declaration and payment of VAT referred to in paragraphs 10 and 11 of Article 28 applies, and, where not exempt under Article 13 or other legislation, imports of goods in small consignments sent to private individuals or contained in travellers' personal luggage that are subject to the flat-rate customs duty provided for in the preliminary provisions of the Common Customs Tariff, are taxed at the rate referred to in paragraph 1(c), whatever their nature."
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)",
+          "quote": "10 - Na importação de bens, com exceção de produtos sujeitos a impostos especiais de consumo, o destinatário dos bens é o responsável pelo pagamento do IVA quando, cumulativamente:",
+          "emphasis": ["o destinatário dos bens é o responsável pelo pagamento do IVA"],
+          "translation": "10 - On the importation of goods, other than products subject to excise duties, the recipient of the goods is liable for payment of the VAT where, cumulatively:"
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)(b)",
+          "quote": "b) Se tratar de remessas de valor intrínseco não superior a 150 €;",
+          "emphasis": ["não superior a 150 €"],
+          "translation": "(b) the consignments have an intrinsic value not exceeding €150;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.spectacles].goods",
+          "equals": "corrective spectacles (their lenses for correcting vision)"
+        },
+        {
+          "path": "rules[id=PT.eyewear.spectacles].condition",
+          "equals": "their lenses are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "PT.eyewear.spectacles.rate": {
+      "label": "Portugal charges VAT at 6% on imports of the goods in List I.",
+      "display": "6%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.spectacles].ratePct",
+          "equals": 6
+        }
+      ],
+      "mustQuote": [["6%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["importações", "lista I", "6%"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        }
+      ]
+    },
+    "PT.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles (their lenses for correcting vision).",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PT.eyewear.spectacles.match": {
+      "label": "Which quote lines rule PT.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PT.eyewear.rx-sunglasses.goods": {
+      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription. It names lenses, not spectacles: that the item reaches prescription sunglasses through their lenses, and whether the rate then covers the sunglasses as a whole, is not settled by its words (author's reading). The standard rate applies instead to goods imported under the arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Prescription sunglasses, through their lenses for correcting vision, if prescribed by a medical prescription (author's reading), and not imported under the arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["lentes para correção de vista"],
+        ["receita médica"],
+        ["150 €"],
+        ["regime de declaração e pagamento do IVA"],
+        ["taxa referida na alínea c) do n.º 1"],
+        ["o destinatário dos bens é o responsável pelo pagamento do IVA"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.6",
+          "quote": "e as lentes para correção de vista, bem como calçado ortopédico, desde que prescrito por receita médica, nos termos regulamentados pelo Governo.",
+          "emphasis": ["lentes para correção de vista", "desde que prescrito por receita médica"],
+          "translation": "and lenses for correcting vision, as well as orthopaedic footwear, provided that it is prescribed by a medical prescription, as regulated by the Government."
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(8)",
+          "quote": "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º, bem como, quando não isentas ao abrigo do artigo 13.º ou de outros diplomas, às importações de mercadorias que sejam objeto de pequenas remessas enviadas a particulares ou que sejam contidas nas bagagens pessoais dos viajantes, sujeitas ao direito aduaneiro forfetário previsto nas disposições preliminares da Pauta Aduaneira Comum, aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza.",
+          "emphasis": [
+            "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º",
+            "aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza"
+          ],
+          "translation": "Imports of goods to which the arrangement for declaration and payment of VAT referred to in paragraphs 10 and 11 of Article 28 applies, and, where not exempt under Article 13 or other legislation, imports of goods in small consignments sent to private individuals or contained in travellers' personal luggage that are subject to the flat-rate customs duty provided for in the preliminary provisions of the Common Customs Tariff, are taxed at the rate referred to in paragraph 1(c), whatever their nature."
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)",
+          "quote": "10 - Na importação de bens, com exceção de produtos sujeitos a impostos especiais de consumo, o destinatário dos bens é o responsável pelo pagamento do IVA quando, cumulativamente:",
+          "emphasis": ["o destinatário dos bens é o responsável pelo pagamento do IVA"],
+          "translation": "10 - On the importation of goods, other than products subject to excise duties, the recipient of the goods is liable for payment of the VAT where, cumulatively:"
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)(b)",
+          "quote": "b) Se tratar de remessas de valor intrínseco não superior a 150 €;",
+          "emphasis": ["não superior a 150 €"],
+          "translation": "(b) the consignments have an intrinsic value not exceeding €150;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses (their lenses for correcting vision)"
+        },
+        {
+          "path": "rules[id=PT.eyewear.rx-sunglasses].condition",
+          "equals": "their lenses are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "PT.eyewear.rx-sunglasses.rate": {
+      "label": "Portugal charges VAT at 6% on imports of the goods in List I.",
+      "display": "6%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-sunglasses].ratePct",
+          "equals": 6
+        }
+      ],
+      "mustQuote": [["6%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["importações", "lista I", "6%"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        }
+      ]
+    },
+    "PT.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses (their lenses for correcting vision).",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.rx-sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PT.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule PT.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PT.eyewear.contact-lenses.goods": {
+      "label": "Portugal's List I includes lenses for correcting vision, subject to a medical prescription; contact lenses that correct vision are such lenses (author's reading: the item does not distinguish spectacle lenses from contact lenses). The standard rate applies instead to goods imported under the arrangement for declaring and paying import VAT on consignments not exceeding EUR 150.",
+      "display": "Contact lenses for correcting vision, if prescribed by a medical prescription, and not imported under the arrangement for import VAT on consignments not exceeding EUR 150",
+      "kind": "fact",
+      "mustQuote": [
+        ["lentes para correção de vista"],
+        ["receita médica"],
+        ["150 €"],
+        ["regime de declaração e pagamento do IVA"],
+        ["taxa referida na alínea c) do n.º 1"],
+        ["o destinatário dos bens é o responsável pelo pagamento do IVA"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.6",
+          "quote": "e as lentes para correção de vista, bem como calçado ortopédico, desde que prescrito por receita médica, nos termos regulamentados pelo Governo.",
+          "emphasis": ["lentes para correção de vista", "desde que prescrito por receita médica"],
+          "translation": "and lenses for correcting vision, as well as orthopaedic footwear, provided that it is prescribed by a medical prescription, as regulated by the Government."
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(8)",
+          "quote": "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º, bem como, quando não isentas ao abrigo do artigo 13.º ou de outros diplomas, às importações de mercadorias que sejam objeto de pequenas remessas enviadas a particulares ou que sejam contidas nas bagagens pessoais dos viajantes, sujeitas ao direito aduaneiro forfetário previsto nas disposições preliminares da Pauta Aduaneira Comum, aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza.",
+          "emphasis": [
+            "Às importações de bens a que seja aplicável o regime de declaração e pagamento do IVA referido nos n.os 10 e 11 do artigo 28.º",
+            "aplica-se a taxa referida na alínea c) do n.º 1, independentemente da sua natureza"
+          ],
+          "translation": "Imports of goods to which the arrangement for declaration and payment of VAT referred to in paragraphs 10 and 11 of Article 28 applies, and, where not exempt under Article 13 or other legislation, imports of goods in small consignments sent to private individuals or contained in travellers' personal luggage that are subject to the flat-rate customs duty provided for in the preliminary provisions of the Common Customs Tariff, are taxed at the rate referred to in paragraph 1(c), whatever their nature."
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)",
+          "quote": "10 - Na importação de bens, com exceção de produtos sujeitos a impostos especiais de consumo, o destinatário dos bens é o responsável pelo pagamento do IVA quando, cumulativamente:",
+          "emphasis": ["o destinatário dos bens é o responsável pelo pagamento do IVA"],
+          "translation": "10 - On the importation of goods, other than products subject to excise duties, the recipient of the goods is liable for payment of the VAT where, cumulatively:"
+        },
+        {
+          "sourceId": "pt-civa-28",
+          "pinpoint": "art 28.º(10)(b)",
+          "quote": "b) Se tratar de remessas de valor intrínseco não superior a 150 €;",
+          "emphasis": ["não superior a 150 €"],
+          "translation": "(b) the consignments have an intrinsic value not exceeding €150;"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.contact-lenses].goods",
+          "equals": "contact lenses for correcting vision"
+        },
+        {
+          "path": "rules[id=PT.eyewear.contact-lenses].condition",
+          "equals": "they are lenses for correcting vision, prescribed by a medical prescription (receita médica), and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ]
+    },
+    "PT.eyewear.contact-lenses.rate": {
+      "label": "Portugal charges VAT at 6% on imports of the goods in List I.",
+      "display": "6%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.contact-lenses].ratePct",
+          "equals": 6
+        }
+      ],
+      "mustQuote": [["6%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["importações", "lista I", "6%"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        }
+      ]
+    },
+    "PT.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses for correcting vision.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "PT.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule PT.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever other attributes they carry.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PT.eyewear.sunglasses.goods": {
+      "label": "In Portugal, the reduced and intermediate rates on import apply only to the goods in Lists I and II. Neither List, nor the joint order listing goods for persons with disabilities under List I item 2.9, names sunglasses, so sunglasses without lenses for correcting vision are charged at the standard rate.",
+      "display": "Sunglasses without lenses for correcting vision: standard rate; not among the goods in Lists I and II or in the joint order under List I item 2.9",
+      "kind": "fact",
+      "mustQuote": [
+        ["lista I"],
+        ["lista II"],
+        ["LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA"],
+        ["lista aprovada por despacho conjunto"],
+        [
+          "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:"
+        ]
+      ],
+      "absences": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I",
+          "from": "LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA",
+          "to": "ANEXO A (Revogado pela Lei n.º 66-B/2012",
+          "values": ["9004", "óculos", "Óculos", "óculos de sol"]
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "despacho conjunto 26026/2006, n.º 1",
+          "from": "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:",
+          "to": "2 - É revogado o despacho conjunto n.º 37/99",
+          "values": ["de sol", "solar"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["lista I"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(b)",
+          "quote": "b) Para as importações, transmissões de bens e prestações de serviços constantes da lista II anexa a este diploma, a taxa de 13%;",
+          "emphasis": ["lista II"],
+          "translation": "(b) For imports, supplies of goods and services listed in List II annexed to this code, the rate of 13%;"
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I",
+          "quote": "LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA",
+          "emphasis": ["LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA"],
+          "translation": "LIST I GOODS AND SERVICES SUBJECT TO THE REDUCED RATE"
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.9",
+          "quote": "2.9 - Utensílios e quaisquer aparelhos ou objectos especificamente concebidos para utilização por pessoas com deficiência, desde que constem de uma lista aprovada por despacho conjunto dos Ministros das Finanças, da Solidariedade e Segurança Social e da Saúde.",
+          "emphasis": ["desde que constem de uma lista aprovada por despacho conjunto"],
+          "translation": "2.9 - Utensils and any appliances or objects specifically designed for use by persons with disabilities, provided that they appear on a list approved by joint order of the Ministers of Finance, Solidarity and Social Security and Health."
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "despacho conjunto 26026/2006, n.º 1",
+          "quote": "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:",
+          "emphasis": [
+            "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:"
+          ],
+          "translation": "1 - For the purposes of applying the reduced VAT rate, the following list of goods is approved:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.sunglasses].goods",
+          "equals": "sunglasses without lenses for correcting vision"
+        }
+      ]
+    },
+    "PT.eyewear.sunglasses.rate": {
+      "label": "Portugal charges VAT at 23% on imports of goods not in Lists I and II.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.sunglasses].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(c)",
+          "quote": "c) Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23%.",
+          "emphasis": ["restantes importações", "23%"],
+          "translation": "(c) For all other imports, supplies of goods and services, the rate of 23%."
+        }
+      ]
+    },
+    "PT.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses without lenses for correcting vision.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "PT.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule PT.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "PT.eyewear.frames.goods": {
+      "label": "In Portugal, the reduced and intermediate rates on import apply only to the goods in Lists I and II. Neither List, nor the joint order listing goods for persons with disabilities under List I item 2.9, names spectacle frames, so frames are charged at the standard rate.",
+      "display": "Spectacle frames: standard rate; not among the goods in Lists I and II or in the joint order under List I item 2.9",
+      "kind": "fact",
+      "mustQuote": [
+        ["lista I"],
+        ["lista II"],
+        ["LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA"],
+        ["lista aprovada por despacho conjunto"],
+        [
+          "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:"
+        ]
+      ],
+      "absences": [
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I",
+          "from": "LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA",
+          "to": "ANEXO A (Revogado pela Lei n.º 66-B/2012",
+          "values": ["9003", "armação", "armações", "Armações"]
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "despacho conjunto 26026/2006, n.º 1",
+          "from": "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:",
+          "to": "2 - É revogado o despacho conjunto n.º 37/99",
+          "values": ["armação", "armações", "Armações"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(a)",
+          "quote": "a) Para as importações, transmissões de bens e prestações de serviços constantes da lista I anexa a este diploma, a taxa de 6%;",
+          "emphasis": ["lista I"],
+          "translation": "(a) For imports, supplies of goods and services listed in List I annexed to this code, the rate of 6%;"
+        },
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(b)",
+          "quote": "b) Para as importações, transmissões de bens e prestações de serviços constantes da lista II anexa a este diploma, a taxa de 13%;",
+          "emphasis": ["lista II"],
+          "translation": "(b) For imports, supplies of goods and services listed in List II annexed to this code, the rate of 13%;"
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I",
+          "quote": "LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA",
+          "emphasis": ["LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA"],
+          "translation": "LIST I GOODS AND SERVICES SUBJECT TO THE REDUCED RATE"
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "Lista I, verba 2.9",
+          "quote": "2.9 - Utensílios e quaisquer aparelhos ou objectos especificamente concebidos para utilização por pessoas com deficiência, desde que constem de uma lista aprovada por despacho conjunto dos Ministros das Finanças, da Solidariedade e Segurança Social e da Saúde.",
+          "emphasis": ["desde que constem de uma lista aprovada por despacho conjunto"],
+          "translation": "2.9 - Utensils and any appliances or objects specifically designed for use by persons with disabilities, provided that they appear on a list approved by joint order of the Ministers of Finance, Solidarity and Social Security and Health."
+        },
+        {
+          "sourceId": "pt-civa-listas",
+          "pinpoint": "despacho conjunto 26026/2006, n.º 1",
+          "quote": "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:",
+          "emphasis": [
+            "1 - Para efeitos de aplicação da taxa reduzida do IVA, é aprovada a seguinte lista de bens:"
+          ],
+          "translation": "1 - For the purposes of applying the reduced VAT rate, the following list of goods is approved:"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        }
+      ]
+    },
+    "PT.eyewear.frames.rate": {
+      "label": "Portugal charges VAT at 23% on imports of goods not in Lists I and II.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.frames].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23%"], ["importações"]],
+      "evidence": [
+        {
+          "sourceId": "pt-civa-18",
+          "pinpoint": "art 18.º(1)(c)",
+          "quote": "c) Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23%.",
+          "emphasis": ["restantes importações", "23%"],
+          "translation": "(c) For all other imports, supplies of goods and services, the rate of 23%."
+        }
+      ]
+    },
+    "PT.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=PT.eyewear.frames].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "PT.eyewear.frames.match": {
+      "label": "Which quote lines rule PT.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
     }
   },
   "omitted": []

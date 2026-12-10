@@ -1,0 +1,755 @@
+{
+  "country": "NO",
+  "rules": [
+    {
+      "id": "NO.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["NO.eyewear.spectacles.goods", "NO.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NO.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["NO.eyewear.sunglasses.goods", "NO.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NO.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["NO.eyewear.optical.goods", "NO.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "NO.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 25,
+      "claims": ["NO.eyewear.contact-lenses.goods", "NO.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "NO.eyewear.spectacles.goods",
+          "NO.eyewear.spectacles.rate",
+          "NO.eyewear.spectacles.quote",
+          "NO.eyewear.spectacles.match"
+        ],
+        [
+          "NO.eyewear.sunglasses.goods",
+          "NO.eyewear.sunglasses.rate",
+          "NO.eyewear.sunglasses.quote",
+          "NO.eyewear.sunglasses.match"
+        ],
+        [
+          "NO.eyewear.optical.goods",
+          "NO.eyewear.optical.rate",
+          "NO.eyewear.optical.quote",
+          "NO.eyewear.optical.match"
+        ],
+        [
+          "NO.eyewear.contact-lenses.goods",
+          "NO.eyewear.contact-lenses.rate",
+          "NO.eyewear.contact-lenses.quote",
+          "NO.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["NO.goods.scope"]
+    }
+  ],
+  "claims": {
+    "NO.eyewear.spectacles.goods": {
+      "label": "In Norway, VAT on imports is charged at the general rate unless a reduced rate set by the Storting or an import exemption in chapter 7 of the VAT Act applies. Corrective spectacles and reading glasses are not named in either, so the general rate applies.",
+      "display": "Corrective spectacles and reading glasses: general rate; not among the goods given a reduced rate or exempted on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["alminnelig sats"],
+        ["redusert sats", "Redusert sats"],
+        ["ikke beregnes merverdiavgift ved innførsel"]
+      ],
+      "absences": [
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§§ 3–5",
+          "from": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst.",
+          "to": "Del dokument Kopier URL",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§§ 5-2–5-12",
+          "from": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats",
+          "to": "Kapittel 6. Fritak for merverdiavgift I Innenlands omsetning",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "ch 7 (§§ 7-1–7-8)",
+          "from": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "to": "Kapittel 8. Fradrag",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(1)",
+          "quote": "Det skal beregnes merverdiavgift med alminnelig sats, med mindre omsetningen eller uttaket er fritatt for merverdiavgift eller det ikke skal beregnes merverdiavgift ved innførselen.",
+          "emphasis": ["Det skal beregnes merverdiavgift med alminnelig sats"],
+          "translation": "VAT shall be calculated at the general rate, unless the supply or self-supply is exempt from VAT or no VAT is to be calculated on the import."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(2)",
+          "quote": "Lovens §§ 5-2 til 5-12 gjelder i den utstrekning det følger av Stortingets vedtak om merverdiavgift at det skal beregnes merverdiavgift med redusert sats.",
+          "emphasis": ["Lovens §§ 5-2 til 5-12"],
+          "translation": "Sections 5-2 to 5-12 of the Act apply to the extent that it follows from the Storting's decision on VAT that VAT is to be calculated at a reduced rate."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-2",
+          "quote": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats ved omsetning, uttak og innførsel av næringsmidler.",
+          "emphasis": ["redusert sats"],
+          "translation": "Section 5-2. Foodstuffs (1) VAT shall be calculated at the reduced rate on the supply, self-supply and import of foodstuffs."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 3",
+          "quote": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst. av omsetning, uttak og innførsel av næringsmidler som nevnt i merverdiavgiftsloven § 5-2 .",
+          "emphasis": ["Redusert sats"],
+          "translation": "Section 3. Reduced rate of 15 per cent. VAT is calculated at 15 per cent of the supply, self-supply and import of foodstuffs as referred to in section 5-2 of the VAT Act."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 7-1",
+          "quote": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "emphasis": ["Det skal ikke beregnes merverdiavgift ved innførsel"],
+          "translation": "Section 7-1. Goods that are exempt or excluded on supply in the VAT area (1) No VAT shall be calculated on the import"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ]
+    },
+    "NO.eyewear.spectacles.rate": {
+      "label": "Norway charges VAT at the general rate of 25% on taxable supplies and imports, and VAT is charged on the import of goods.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pst."], ["innførsel av varer"]],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 3-29(1)",
+          "quote": "Det skal beregnes merverdiavgift ved innførsel av varer til merverdiavgiftsområdet.",
+          "emphasis": ["innførsel av varer"],
+          "translation": "VAT shall be calculated on the import of goods into the VAT area."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 2",
+          "quote": "Merverdiavgift beregnes med 25 pst. av avgiftspliktig omsetning, uttak og innførsel når ikke redusert sats skal anvendes etter bestemmelsene nedenfor.",
+          "emphasis": ["25 pst."],
+          "translation": "VAT is calculated at 25 per cent of taxable supplies, self-supplies and imports where no reduced rate is to be applied under the provisions below."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.spectacles].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "NO.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "NO.eyewear.spectacles.match": {
+      "label": "Which quote lines rule NO.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NO.eyewear.sunglasses.goods": {
+      "label": "In Norway, VAT on imports is charged at the general rate unless a reduced rate set by the Storting or an import exemption in chapter 7 of the VAT Act applies. Sunglasses, including prescription sunglasses are not named in either, so the general rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: general rate; not among the goods given a reduced rate or exempted on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["alminnelig sats"],
+        ["redusert sats", "Redusert sats"],
+        ["ikke beregnes merverdiavgift ved innførsel"]
+      ],
+      "absences": [
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§§ 3–5",
+          "from": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst.",
+          "to": "Del dokument Kopier URL",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§§ 5-2–5-12",
+          "from": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats",
+          "to": "Kapittel 6. Fritak for merverdiavgift I Innenlands omsetning",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "ch 7 (§§ 7-1–7-8)",
+          "from": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "to": "Kapittel 8. Fradrag",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(1)",
+          "quote": "Det skal beregnes merverdiavgift med alminnelig sats, med mindre omsetningen eller uttaket er fritatt for merverdiavgift eller det ikke skal beregnes merverdiavgift ved innførselen.",
+          "emphasis": ["Det skal beregnes merverdiavgift med alminnelig sats"],
+          "translation": "VAT shall be calculated at the general rate, unless the supply or self-supply is exempt from VAT or no VAT is to be calculated on the import."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(2)",
+          "quote": "Lovens §§ 5-2 til 5-12 gjelder i den utstrekning det følger av Stortingets vedtak om merverdiavgift at det skal beregnes merverdiavgift med redusert sats.",
+          "emphasis": ["Lovens §§ 5-2 til 5-12"],
+          "translation": "Sections 5-2 to 5-12 of the Act apply to the extent that it follows from the Storting's decision on VAT that VAT is to be calculated at a reduced rate."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-2",
+          "quote": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats ved omsetning, uttak og innførsel av næringsmidler.",
+          "emphasis": ["redusert sats"],
+          "translation": "Section 5-2. Foodstuffs (1) VAT shall be calculated at the reduced rate on the supply, self-supply and import of foodstuffs."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 3",
+          "quote": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst. av omsetning, uttak og innførsel av næringsmidler som nevnt i merverdiavgiftsloven § 5-2 .",
+          "emphasis": ["Redusert sats"],
+          "translation": "Section 3. Reduced rate of 15 per cent. VAT is calculated at 15 per cent of the supply, self-supply and import of foodstuffs as referred to in section 5-2 of the VAT Act."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 7-1",
+          "quote": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "emphasis": ["Det skal ikke beregnes merverdiavgift ved innførsel"],
+          "translation": "Section 7-1. Goods that are exempt or excluded on supply in the VAT area (1) No VAT shall be calculated on the import"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ]
+    },
+    "NO.eyewear.sunglasses.rate": {
+      "label": "Norway charges VAT at the general rate of 25% on taxable supplies and imports, and VAT is charged on the import of goods.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pst."], ["innførsel av varer"]],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 3-29(1)",
+          "quote": "Det skal beregnes merverdiavgift ved innførsel av varer til merverdiavgiftsområdet.",
+          "emphasis": ["innførsel av varer"],
+          "translation": "VAT shall be calculated on the import of goods into the VAT area."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 2",
+          "quote": "Merverdiavgift beregnes med 25 pst. av avgiftspliktig omsetning, uttak og innførsel når ikke redusert sats skal anvendes etter bestemmelsene nedenfor.",
+          "emphasis": ["25 pst."],
+          "translation": "VAT is calculated at 25 per cent of taxable supplies, self-supplies and imports where no reduced rate is to be applied under the provisions below."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.sunglasses].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "NO.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "NO.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule NO.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NO.eyewear.optical.goods": {
+      "label": "In Norway, VAT on imports is charged at the general rate unless a reduced rate set by the Storting or an import exemption in chapter 7 of the VAT Act applies. Spectacle frames and spectacle lenses are not named in either, so the general rate applies.",
+      "display": "Spectacle frames and spectacle lenses: general rate; not among the goods given a reduced rate or exempted on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["alminnelig sats"],
+        ["redusert sats", "Redusert sats"],
+        ["ikke beregnes merverdiavgift ved innførsel"]
+      ],
+      "absences": [
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§§ 3–5",
+          "from": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst.",
+          "to": "Del dokument Kopier URL",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§§ 5-2–5-12",
+          "from": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats",
+          "to": "Kapittel 6. Fritak for merverdiavgift I Innenlands omsetning",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "ch 7 (§§ 7-1–7-8)",
+          "from": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "to": "Kapittel 8. Fradrag",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(1)",
+          "quote": "Det skal beregnes merverdiavgift med alminnelig sats, med mindre omsetningen eller uttaket er fritatt for merverdiavgift eller det ikke skal beregnes merverdiavgift ved innførselen.",
+          "emphasis": ["Det skal beregnes merverdiavgift med alminnelig sats"],
+          "translation": "VAT shall be calculated at the general rate, unless the supply or self-supply is exempt from VAT or no VAT is to be calculated on the import."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(2)",
+          "quote": "Lovens §§ 5-2 til 5-12 gjelder i den utstrekning det følger av Stortingets vedtak om merverdiavgift at det skal beregnes merverdiavgift med redusert sats.",
+          "emphasis": ["Lovens §§ 5-2 til 5-12"],
+          "translation": "Sections 5-2 to 5-12 of the Act apply to the extent that it follows from the Storting's decision on VAT that VAT is to be calculated at a reduced rate."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-2",
+          "quote": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats ved omsetning, uttak og innførsel av næringsmidler.",
+          "emphasis": ["redusert sats"],
+          "translation": "Section 5-2. Foodstuffs (1) VAT shall be calculated at the reduced rate on the supply, self-supply and import of foodstuffs."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 3",
+          "quote": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst. av omsetning, uttak og innførsel av næringsmidler som nevnt i merverdiavgiftsloven § 5-2 .",
+          "emphasis": ["Redusert sats"],
+          "translation": "Section 3. Reduced rate of 15 per cent. VAT is calculated at 15 per cent of the supply, self-supply and import of foodstuffs as referred to in section 5-2 of the VAT Act."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 7-1",
+          "quote": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "emphasis": ["Det skal ikke beregnes merverdiavgift ved innførsel"],
+          "translation": "Section 7-1. Goods that are exempt or excluded on supply in the VAT area (1) No VAT shall be calculated on the import"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ]
+    },
+    "NO.eyewear.optical.rate": {
+      "label": "Norway charges VAT at the general rate of 25% on taxable supplies and imports, and VAT is charged on the import of goods.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pst."], ["innførsel av varer"]],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 3-29(1)",
+          "quote": "Det skal beregnes merverdiavgift ved innførsel av varer til merverdiavgiftsområdet.",
+          "emphasis": ["innførsel av varer"],
+          "translation": "VAT shall be calculated on the import of goods into the VAT area."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 2",
+          "quote": "Merverdiavgift beregnes med 25 pst. av avgiftspliktig omsetning, uttak og innførsel når ikke redusert sats skal anvendes etter bestemmelsene nedenfor.",
+          "emphasis": ["25 pst."],
+          "translation": "VAT is calculated at 25 per cent of taxable supplies, self-supplies and imports where no reduced rate is to be applied under the provisions below."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.optical].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "NO.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "NO.eyewear.optical.match": {
+      "label": "Which quote lines rule NO.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NO.eyewear.contact-lenses.goods": {
+      "label": "In Norway, VAT on imports is charged at the general rate unless a reduced rate set by the Storting or an import exemption in chapter 7 of the VAT Act applies. Contact lenses are not named in either, so the general rate applies.",
+      "display": "Contact lenses: general rate; not among the goods given a reduced rate or exempted on import",
+      "kind": "fact",
+      "mustQuote": [
+        ["alminnelig sats"],
+        ["redusert sats", "Redusert sats"],
+        ["ikke beregnes merverdiavgift ved innførsel"]
+      ],
+      "absences": [
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§§ 3–5",
+          "from": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst.",
+          "to": "Del dokument Kopier URL",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§§ 5-2–5-12",
+          "from": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats",
+          "to": "Kapittel 6. Fritak for merverdiavgift I Innenlands omsetning",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "ch 7 (§§ 7-1–7-8)",
+          "from": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "to": "Kapittel 8. Fradrag",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "brille",
+            "Brille",
+            "linse",
+            "Linse",
+            "optisk",
+            "Optisk",
+            "hjelpemid",
+            "Hjelpemid"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(1)",
+          "quote": "Det skal beregnes merverdiavgift med alminnelig sats, med mindre omsetningen eller uttaket er fritatt for merverdiavgift eller det ikke skal beregnes merverdiavgift ved innførselen.",
+          "emphasis": ["Det skal beregnes merverdiavgift med alminnelig sats"],
+          "translation": "VAT shall be calculated at the general rate, unless the supply or self-supply is exempt from VAT or no VAT is to be calculated on the import."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-1(2)",
+          "quote": "Lovens §§ 5-2 til 5-12 gjelder i den utstrekning det følger av Stortingets vedtak om merverdiavgift at det skal beregnes merverdiavgift med redusert sats.",
+          "emphasis": ["Lovens §§ 5-2 til 5-12"],
+          "translation": "Sections 5-2 to 5-12 of the Act apply to the extent that it follows from the Storting's decision on VAT that VAT is to be calculated at a reduced rate."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 5-2",
+          "quote": "§ 5-2. Næringsmidler (1) Det skal beregnes merverdiavgift med redusert sats ved omsetning, uttak og innførsel av næringsmidler.",
+          "emphasis": ["redusert sats"],
+          "translation": "Section 5-2. Foodstuffs (1) VAT shall be calculated at the reduced rate on the supply, self-supply and import of foodstuffs."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 3",
+          "quote": "§ 3. Redusert sats med 15 pst. Merverdiavgift beregnes med 15 pst. av omsetning, uttak og innførsel av næringsmidler som nevnt i merverdiavgiftsloven § 5-2 .",
+          "emphasis": ["Redusert sats"],
+          "translation": "Section 3. Reduced rate of 15 per cent. VAT is calculated at 15 per cent of the supply, self-supply and import of foodstuffs as referred to in section 5-2 of the VAT Act."
+        },
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 7-1",
+          "quote": "§ 7-1. Varer som er fritatt eller unntatt ved omsetning i merverdiavgiftsområdet (1) Det skal ikke beregnes merverdiavgift ved innførsel",
+          "emphasis": ["Det skal ikke beregnes merverdiavgift ved innførsel"],
+          "translation": "Section 7-1. Goods that are exempt or excluded on supply in the VAT area (1) No VAT shall be calculated on the import"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ]
+    },
+    "NO.eyewear.contact-lenses.rate": {
+      "label": "Norway charges VAT at the general rate of 25% on taxable supplies and imports, and VAT is charged on the import of goods.",
+      "display": "25%",
+      "kind": "fact",
+      "mustQuote": [["25 pst."], ["innførsel av varer"]],
+      "evidence": [
+        {
+          "sourceId": "no-mval",
+          "pinpoint": "§ 3-29(1)",
+          "quote": "Det skal beregnes merverdiavgift ved innførsel av varer til merverdiavgiftsområdet.",
+          "emphasis": ["innførsel av varer"],
+          "translation": "VAT shall be calculated on the import of goods into the VAT area."
+        },
+        {
+          "sourceId": "no-stv-mva-2026",
+          "pinpoint": "§ 2",
+          "quote": "Merverdiavgift beregnes med 25 pst. av avgiftspliktig omsetning, uttak og innførsel når ikke redusert sats skal anvendes etter bestemmelsene nedenfor.",
+          "emphasis": ["25 pst."],
+          "translation": "VAT is calculated at 25 per cent of taxable supplies, self-supplies and imports where no reduced rate is to be applied under the provisions below."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.contact-lenses].ratePct",
+          "equals": 25
+        }
+      ]
+    },
+    "NO.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=NO.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "NO.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule NO.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their vertical or attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "NO.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

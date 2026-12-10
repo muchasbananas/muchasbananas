@@ -1,0 +1,515 @@
+{
+  "country": "FI",
+  "rules": [
+    {
+      "id": "FI.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25.5,
+      "claims": ["FI.eyewear.spectacles.goods", "FI.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FI.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25.5,
+      "claims": ["FI.eyewear.sunglasses.goods", "FI.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FI.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 25.5,
+      "claims": ["FI.eyewear.optical.goods", "FI.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "FI.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 25.5,
+      "claims": ["FI.eyewear.contact-lenses.goods", "FI.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "FI.eyewear.spectacles.goods",
+          "FI.eyewear.spectacles.rate",
+          "FI.eyewear.spectacles.quote",
+          "FI.eyewear.spectacles.match"
+        ],
+        [
+          "FI.eyewear.sunglasses.goods",
+          "FI.eyewear.sunglasses.rate",
+          "FI.eyewear.sunglasses.quote",
+          "FI.eyewear.sunglasses.match"
+        ],
+        [
+          "FI.eyewear.optical.goods",
+          "FI.eyewear.optical.rate",
+          "FI.eyewear.optical.quote",
+          "FI.eyewear.optical.match"
+        ],
+        [
+          "FI.eyewear.contact-lenses.goods",
+          "FI.eyewear.contact-lenses.rate",
+          "FI.eyewear.contact-lenses.quote",
+          "FI.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["FI.goods.scope"]
+    }
+  ],
+  "claims": {
+    "FI.eyewear.spectacles.goods": {
+      "label": "In Finland, the tax rate is 25.5% unless the reduced-rate sections of the VAT Act provide otherwise. Corrective spectacles are not listed in the chapter on tax rates, so the standard rate applies.",
+      "display": "Corrective spectacles: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [["ellei 85 tai 85 a §:ssä toisin säädetä"], ["8 luku Verokanta"]],
+      "absences": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "from": "8 luku Verokanta 84 §",
+          "to": "9 luku Tavaran maahantuonti",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "silmälas",
+            "Silmälas",
+            "lasit",
+            "linssi",
+            "Linssi",
+            "optinen",
+            "optiset"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "quote": "8 luku Verokanta 84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["8 luku Verokanta", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Chapter 8 Tax rate. Section 84 (5.7.2024/462) The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.spectacles.rate": {
+      "label": "Finland charges VAT at 25.5% of the taxable amount unless a reduced rate of the VAT Act applies, and VAT is paid on the import of goods into Finland.",
+      "display": "25.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.spectacles].ratePct",
+          "equals": 25.5
+        }
+      ],
+      "mustQuote": [
+        ["25,5 prosenttia"],
+        ["tavaran maahantuonnista"],
+        ["Arvonlisäveroa suoritetaan valtiolle"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 §",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään:",
+          "emphasis": ["Arvonlisäveroa suoritetaan valtiolle"],
+          "translation": "Value added tax is paid to the State as provided in this Act:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 2 kohta",
+          "quote": "2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["tavaran maahantuonnista"],
+          "translation": "2) on the import of goods into Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["25,5 prosenttia", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FI.eyewear.spectacles.match": {
+      "label": "Which quote lines rule FI.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FI.eyewear.sunglasses.goods": {
+      "label": "In Finland, the tax rate is 25.5% unless the reduced-rate sections of the VAT Act provide otherwise. Sunglasses are not listed in the chapter on tax rates, so the standard rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [["ellei 85 tai 85 a §:ssä toisin säädetä"], ["8 luku Verokanta"]],
+      "absences": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "from": "8 luku Verokanta 84 §",
+          "to": "9 luku Tavaran maahantuonti",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "silmälas",
+            "Silmälas",
+            "lasit",
+            "linssi",
+            "Linssi",
+            "optinen",
+            "optiset"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "quote": "8 luku Verokanta 84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["8 luku Verokanta", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Chapter 8 Tax rate. Section 84 (5.7.2024/462) The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.sunglasses.rate": {
+      "label": "Finland charges VAT at 25.5% of the taxable amount unless a reduced rate of the VAT Act applies, and VAT is paid on the import of goods into Finland.",
+      "display": "25.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.sunglasses].ratePct",
+          "equals": 25.5
+        }
+      ],
+      "mustQuote": [
+        ["25,5 prosenttia"],
+        ["tavaran maahantuonnista"],
+        ["Arvonlisäveroa suoritetaan valtiolle"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 §",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään:",
+          "emphasis": ["Arvonlisäveroa suoritetaan valtiolle"],
+          "translation": "Value added tax is paid to the State as provided in this Act:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 2 kohta",
+          "quote": "2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["tavaran maahantuonnista"],
+          "translation": "2) on the import of goods into Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["25,5 prosenttia", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FI.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule FI.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FI.eyewear.optical.goods": {
+      "label": "In Finland, the tax rate is 25.5% unless the reduced-rate sections of the VAT Act provide otherwise. Spectacle frames and spectacle lenses are not listed in the chapter on tax rates, so the standard rate applies.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ],
+      "mustQuote": [["ellei 85 tai 85 a §:ssä toisin säädetä"], ["8 luku Verokanta"]],
+      "absences": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "from": "8 luku Verokanta 84 §",
+          "to": "9 luku Tavaran maahantuonti",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "silmälas",
+            "Silmälas",
+            "lasit",
+            "linssi",
+            "Linssi",
+            "optinen",
+            "optiset"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "quote": "8 luku Verokanta 84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["8 luku Verokanta", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Chapter 8 Tax rate. Section 84 (5.7.2024/462) The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.optical.rate": {
+      "label": "Finland charges VAT at 25.5% of the taxable amount unless a reduced rate of the VAT Act applies, and VAT is paid on the import of goods into Finland.",
+      "display": "25.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.optical].ratePct",
+          "equals": 25.5
+        }
+      ],
+      "mustQuote": [
+        ["25,5 prosenttia"],
+        ["tavaran maahantuonnista"],
+        ["Arvonlisäveroa suoritetaan valtiolle"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 §",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään:",
+          "emphasis": ["Arvonlisäveroa suoritetaan valtiolle"],
+          "translation": "Value added tax is paid to the State as provided in this Act:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 2 kohta",
+          "quote": "2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["tavaran maahantuonnista"],
+          "translation": "2) on the import of goods into Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["25,5 prosenttia", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FI.eyewear.optical.match": {
+      "label": "Which quote lines rule FI.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FI.eyewear.contact-lenses.goods": {
+      "label": "In Finland, the tax rate is 25.5% unless the reduced-rate sections of the VAT Act provide otherwise. Contact lenses are not listed in the chapter on tax rates, so the standard rate applies.",
+      "display": "Contact lenses: standard rate; not among the goods listed for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ],
+      "mustQuote": [["ellei 85 tai 85 a §:ssä toisin säädetä"], ["8 luku Verokanta"]],
+      "absences": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "from": "8 luku Verokanta 84 §",
+          "to": "9 luku Tavaran maahantuonti",
+          "values": [
+            "9001",
+            "9003",
+            "9004",
+            "silmälas",
+            "Silmälas",
+            "lasit",
+            "linssi",
+            "Linssi",
+            "optinen",
+            "optiset"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "8 luku",
+          "quote": "8 luku Verokanta 84 § (5.7.2024/462) Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["8 luku Verokanta", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "Chapter 8 Tax rate. Section 84 (5.7.2024/462) The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.contact-lenses.rate": {
+      "label": "Finland charges VAT at 25.5% of the taxable amount unless a reduced rate of the VAT Act applies, and VAT is paid on the import of goods into Finland.",
+      "display": "25.5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.contact-lenses].ratePct",
+          "equals": 25.5
+        }
+      ],
+      "mustQuote": [
+        ["25,5 prosenttia"],
+        ["tavaran maahantuonnista"],
+        ["Arvonlisäveroa suoritetaan valtiolle"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 §",
+          "quote": "Arvonlisäveroa suoritetaan valtiolle sen mukaan kuin tässä laissa säädetään:",
+          "emphasis": ["Arvonlisäveroa suoritetaan valtiolle"],
+          "translation": "Value added tax is paid to the State as provided in this Act:"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "1 § 2 kohta",
+          "quote": "2) Suomessa tapahtuvasta tavaran maahantuonnista;",
+          "emphasis": ["tavaran maahantuonnista"],
+          "translation": "2) on the import of goods into Finland;"
+        },
+        {
+          "sourceId": "fi-avl",
+          "pinpoint": "84 §",
+          "quote": "Suoritettava vero on 25,5 prosenttia veron perusteesta, ellei 85 tai 85 a §:ssä toisin säädetä.",
+          "emphasis": ["25,5 prosenttia", "ellei 85 tai 85 a §:ssä toisin säädetä"],
+          "translation": "The tax payable is 25.5 per cent of the taxable amount, unless otherwise provided in section 85 or 85 a."
+        }
+      ]
+    },
+    "FI.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=FI.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "FI.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule FI.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "FI.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

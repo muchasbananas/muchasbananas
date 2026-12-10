@@ -498,14 +498,22 @@ const PERCENT_WORDS = [
   "per cento",
   "por cento",
   "pour cent",
+  // Belgian statutes abbreviate "pour cent": "21 p.c.".
+  "p\\.c\\.",
   "procent",
   "procentů",
+  "prosenttia",
+  "protsenti",
   "percentų",
   "százalék",
   "odstotk",
   "posto",
   "prosenttia",
   "prosentin",
+  // Danish and Norwegian statutes abbreviate: "25 pct.", "25 pst."
+  "pct\\.",
+  "pst\\.",
+  "prosent",
 ].join("|");
 
 /**
@@ -528,8 +536,8 @@ const CURRENCY_AMOUNT = new RegExp(
 /**
  * Every value a reader sees in a claim (its label and its displayed text) must appear in the
  * claim's quotes with its unit:
- * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro", "22 euro" or "22 eurų" (Lithuanian)
- *   ("Article 22" does not count);
+ * - amounts: "€22" needs "EUR 22", "€22", "22 EUR", "22 Euro", "22 euro", "22 eurų" (Lithuanian)
+ *   or "22 eurot" (Estonian) ("Article 22" does not count);
  *   "USD 75" needs "USD 75", "$75", "75$" or "75 דולר"; any other ISO currency code (and NIS)
  *   needs that code next to the number ("NIS 75" is not proven by "75$")
  * - percentages: "4.9%" needs "4.9%", "4,9 %", "4.9 per cent" or "4,9 Prozent"
@@ -555,7 +563,7 @@ function unquotedNumbers(shown: string, quotes: string): string[] {
   const amount = /(?:€|EUR) ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:€|EUR\b|[Ee]uros?\b)/g;
   rest = rest.replace(amount, (whole, a?: string, b?: string) => {
     const n = num(a ?? b ?? "");
-    return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uros?\\b|eurų)`]);
+    return check(whole, [`(?:€|EUR) ?${n}`, `${n} ?(?:€|EUR\\b|[Ee]uro[st]?\\b|eurų)`]);
   });
   const usd =
     /(?:USD|\$) ?(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?)|(\d{1,3}(?:,\d{3}){2,}|\d+(?:[.,]\d+)?) ?(?:USD\b|\$)/g;
@@ -791,6 +799,11 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(unquotedNumbers("20%", "Article 20 of the Regulation")).toEqual(["20%"]);
     expect(unquotedNumbers("10%", "se aplicará el tipo del 10 por ciento")).toEqual([]);
     expect(unquotedNumbers("10%", "artículo 10 de esta Ley")).toEqual(["10%"]);
+    expect(unquotedNumbers("25.5%", "vero on 25,5 prosenttia veron perusteesta")).toEqual([]);
+    expect(unquotedNumbers("9%", "Käibemaksumäär on 9 protsenti")).toEqual([]);
+    expect(unquotedNumbers("9%", "§ 9 lõige 2")).toEqual(["9%"]);
+    expect(unquotedNumbers("EUR 150", "tegelik väärtus ei ületa 150 eurot")).toEqual([]);
+    expect(unquotedNumbers("EUR 150", "150 eurotunnel")).toEqual(["EUR 150"]);
     expect(unquotedNumbers("from 1 July 2026", "treten mit 1. Juli 2026 in Kraft")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2026", "Inkrafttretensdatum 01.07.2026")).toEqual([]);
     expect(unquotedNumbers("from 1 July 2027", "treten mit 1. Juli 2026 in Kraft")).toEqual([
@@ -908,6 +921,53 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(at("pt-civa-listas", "Lista I, verba 2.6", lenses, "PT")).toBe(true);
     expect(at("pt-civa-listas", "Lista I, verba 2.7", lenses, "PT")).toBe(false);
     expect(at("pt-civa-18", "art 18.º(2)", "a taxa de 6%", "PT")).toBe(false);
+    const standardOnSa = "regime de declaração e pagamento do IVA referido nos n.os 10 e 11";
+    expect(at("pt-civa-18", "art 18.º(8)", standardOnSa, "PT")).toBe(true);
+    expect(at("pt-civa-18", "art 18.º(7)", standardOnSa, "PT")).toBe(false);
+    expect(at("pt-civa-28", "art 28.º(10)", "não superior a 150 €", "PT")).toBe(true);
+    expect(at("pt-civa-28", "art 28.º(11)", "não superior a 150 €", "PT")).toBe(false);
+    const listHead = "LISTA I BENS E SERVIÇOS SUJEITOS A TAXA REDUZIDA";
+    expect(at("pt-civa-listas", "Lista I", listHead, "PT")).toBe(true);
+    expect(at("pt-civa-listas", "Lista II", listHead, "PT")).toBe(false);
+    // The joint order reproduced after the Lists is not part of List I.
+    expect(at("pt-civa-listas", "Lista I", "Ábacos para cegos", "PT")).toBe(false);
+    const order = "é aprovada a seguinte lista de bens";
+    expect(at("pt-civa-listas", "despacho conjunto 26026/2006, n.º 1", order, "PT")).toBe(true);
+    expect(at("pt-civa-listas", "despacho conjunto 26026/2006, n.º 2", order, "PT")).toBe(false);
+    expect(at("pt-civa-listas", "despacho conjunto 26026/2007, n.º 1", order, "PT")).toBe(false);
+    const generalOnSa = "será de aplicación el tipo impositivo general";
+    expect(at("es-liva", "art 167 bis.Tres", generalOnSa, "ES")).toBe(true);
+    expect(at("es-liva", "art 167 bis.Dos", generalOnSa, "ES")).toBe(false);
+    expect(at("es-liva", "art 167.Tres", generalOnSa, "ES")).toBe(false);
+    // Netherlands: Wettenbank articles, leden, lettered items and Table items.
+    const nine = "9 percent voor de invoer van goederen";
+    expect(at("nl-wob", "art 20(2)(a)", nine, "NL")).toBe(true);
+    expect(at("nl-wob", "art 20(2)(b)", nine, "NL")).toBe(false);
+    expect(at("nl-wob", "art 20(1)", nine, "NL")).toBe(false);
+    expect(at("nl-wob", "art 9(2)(a)", nine, "NL")).toBe(false);
+    expect(at("nl-wob", "art 20(1)", "De belasting bedraagt 21 percent.", "NL")).toBe(true);
+    expect(at("nl-wob", "art 1, onderdeel d", "d. invoer van goederen.", "NL")).toBe(true);
+    expect(at("nl-wob", "art 1, onderdeel c", "d. invoer van goederen.", "NL")).toBe(false);
+    const blind = "exclusieve en persoonlijke gebruik door blinden en slechtzienden";
+    expect(at("nl-wob", "tabel I, onderdeel a, post 31", blind, "NL")).toBe(true);
+    expect(at("nl-wob", "tabel I, onderdeel a, post 35", blind, "NL")).toBe(false);
+    expect(at("nl-wob", "tabel I, onderdeel b, post 31", blind, "NL")).toBe(false);
+    const tableHead = "Tabel I. behorende bij de Wet op de omzetbelasting 1968";
+    expect(at("nl-wob", "tabel I", tableHead, "NL")).toBe(true);
+    expect(at("nl-wob", "tabel II", tableHead, "NL")).toBe(false);
+    const fitted = "voorgeschreven en individueel worden aangemeten";
+    expect(at("nl-ubob", "art 34, onderdeel f", fitted, "NL")).toBe(true);
+    expect(at("nl-ubob", "art 34, onderdeel e", fitted, "NL")).toBe(false);
+    expect(at("nl-ubob", "art 35", fitted, "NL")).toBe(false);
+    expect(at("nl-wob", "artikel twintig", nine, "NL")).toBe(null);
+    // A provision the page marks as not yet in force is never a candidate.
+    const draft =
+      "Artikel 8a Toon relaties in LiDO Maak een permanente link Sla het regelingonderdeel op " +
+      "Dit onderdeel is (nog) niet in werking getreden; 1 De belasting bedraagt 7 percent. " +
+      "Artikel 9 Toon relaties in LiDO Maak een permanente link Sla het regelingonderdeel op " +
+      "1 De belasting bedraagt 21 percent.";
+    expect(quoteInPinpoint(draft, "art 8a(1)", "7 percent", undefined, "NL")).toBe(false);
+    expect(quoteInPinpoint(draft, "art 9(1)", "21 percent", undefined, "NL")).toBe(true);
     const excluded = "corrective spectacles and contact lenses";
     expect(at("ie-vatca", "sch 2 para 11(3)", excluded, "IE")).toBe(true);
     expect(at("ie-vatca", "sch 2 para 11(4)", excluded, "IE")).toBe(false);
@@ -964,6 +1024,271 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     expect(at("de-ustg", "Anlage 2 Nr 51", aids, "DE")).toBe(false);
     expect(at("de-ustg", "Anlage 3 Nr 52", aids, "DE")).toBe(false);
     expect(at("de-ustg", "Paragraph zwölf", rate, "DE")).toBe(null);
+    const seRate = "Skatt enligt denna lag tas ut med 25 procent av beskattningsunderlaget";
+    expect(at("se-ml", "9 kap. 2 §", seRate, "SE")).toBe(true);
+    expect(at("se-ml", "9 kap. 3 §", seRate, "SE")).toBe(false);
+    expect(at("se-ml", "8 kap. 2 §", seRate, "SE")).toBe(false);
+    expect(at("se-ml", "9 kap.", seRate, "SE")).toBe(true);
+    expect(at("se-ml", "10 kap.", seRate, "SE")).toBe(false);
+    expect(at("se-ml", "3 kap. 1 § 4 p.", "4. import av varor till landet.", "SE")).toBe(true);
+    expect(at("se-ml", "3 kap. 1 § 3 p.", "4. import av varor till landet.", "SE")).toBe(false);
+    const seGlasses = "leveranser av glasögon eller andra synhjälpmedel";
+    expect(at("se-ml", "10 kap. 10 §", seGlasses, "SE")).toBe(true);
+    expect(at("se-ml", "10 kap. 9 §", seGlasses, "SE")).toBe(false);
+    // "enligt 20 kap. Undantaget" (10 kap. 46 §) is a cross-reference, not chapter 20's heading.
+    const seImport = "Från skatteplikt undantas import av varor om motsvarande leverans";
+    expect(at("se-ml", "10 kap. 53 §", seImport, "SE")).toBe(true);
+    expect(at("se-ml", "20 kap.", seImport, "SE")).toBe(false);
+    expect(at("se-ml", "kapitel 9", seRate, "SE")).toBe(null);
+    // Finlex pinpoints resolve on the archived HTML (finlexPinpointHtmlSpans).
+    const atFi = (pinpoint: string, quote: string) =>
+      quoteInPinpoint(visibleSnapshot("fi-avl"), pinpoint, quote, archived("fi-avl").html, "FI");
+    const fiRate = "Suoritettava vero on 25,5 prosenttia veron perusteesta";
+    expect(atFi("84 §", fiRate)).toBe(true);
+    expect(atFi("85 §", fiRate)).toBe(false);
+    expect(atFi("8 luku", fiRate)).toBe(true);
+    expect(atFi("9 luku", fiRate)).toBe(false);
+    const fiImport = "2) Suomessa tapahtuvasta tavaran maahantuonnista;";
+    expect(atFi("1 § 2 kohta", fiImport)).toBe(true);
+    expect(atFi("1 § 1 kohta", fiImport)).toBe(false);
+    expect(atFi("2 §", fiImport)).toBe(false);
+    expect(atFi("pykälä 84", fiRate)).toBe(null);
+    const eeList = "puudega isiku isiklikuks tarbeks mõeldud meditsiiniseade";
+    expect(at("ee-kms", "§ 15(2) p 2", eeList, "EE")).toBe(true);
+    expect(at("ee-kms", "§ 15(2) p 5", eeList, "EE")).toBe(false);
+    expect(at("ee-kms", "§ 15(1)", eeList, "EE")).toBe(false);
+    expect(at("ee-kms", "§ 16", eeList, "EE")).toBe(false);
+    const eeSpecial = "kohaldatakse käibemaksumäära 24 protsenti";
+    expect(at("ee-kms", "§ 43^2(5)", eeSpecial, "EE")).toBe(true);
+    expect(at("ee-kms", "§ 43^2(4)", eeSpecial, "EE")).toBe(false);
+    expect(at("ee-kms", "§ 43(5)", eeSpecial, "EE")).toBe(false);
+    const eeLenses = "kontaktläätsed nägemise korrigeerimiseks";
+    expect(at("ee-som-63", "§ 2(1) p 6", eeLenses, "EE")).toBe(true);
+    expect(at("ee-som-63", "§ 2(1) p 7", eeLenses, "EE")).toBe(false);
+    expect(at("ee-som-63", "§ 2(2)", eeLenses, "EE")).toBe(false);
+    expect(at("ee-kms", "paragrahv 15", eeList, "EE")).toBe(null);
+    // Latvia: "42. pants", "42. 1 pants" (art 42^1), parts "(2)", points "1)".
+    const devices = "piemēro medicīnisko ierīču";
+    expect(at("lv-pvn", "art 42(2)", devices, "LV")).toBe(true);
+    expect(at("lv-pvn", "art 42(3)", devices, "LV")).toBe(false);
+    expect(at("lv-pvn", "art 42^1", devices, "LV")).toBe(false);
+    expect(at("lv-pvn", "art 142(2)", devices, "LV")).toBe(false);
+    const lvImport = "šā likuma 42. pantā minēto preču importam";
+    expect(at("lv-pvn", "art 42^1", lvImport, "LV")).toBe(true);
+    expect(at("lv-pvn", "art 42", lvImport, "LV")).toBe(false);
+    expect(at("lv-pvn", "art 140^5(4)", "piemēro nodokļa standartlikmi", "LV")).toBe(true);
+    expect(
+      at("lv-pvn", "art 140^4(4)", "preču sūtījumam piemēro nodokļa standartlikmi", "LV"),
+    ).toBe(false);
+    expect(at("lv-pvn", "panta 42", devices, "LV")).toBe(null);
+    // Lithuania (goods rates), in the Lithuanian form: "19 str. 4 d. 2 p.", "115^19 str.".
+    const disabledAids = "asmenų su negalia techninės pagalbos priemonėms";
+    expect(at("lt-pvm-istatymas", "19 str. 4 d. 2 p.", disabledAids, "LT")).toBe(true);
+    expect(at("lt-pvm-istatymas", "19 str. 4 d. 1 p.", disabledAids, "LT")).toBe(false);
+    expect(at("lt-pvm-istatymas", "19 str. 3 d.", disabledAids, "LT")).toBe(false);
+    const specialLt = "taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas";
+    expect(at("lt-pvm-istatymas", "115^19 str.", specialLt, "LT")).toBe(true);
+    // "19 straipsnis" is not the superscript heading "115 19 straipsnis".
+    expect(at("lt-pvm-istatymas", "19 str.", specialLt, "LT")).toBe(false);
+    expect(at("lt-pvm-istatymas", "115^18 str.", specialLt, "LT")).toBe(false);
+    // Switzerland: "Art. 55 134 Steuersätze"; "Absatz 2 Buchstaben" is not paragraph 2.
+    const ch = (id: string, pinpoint: string, quote: string) =>
+      quoteInPinpoint(visibleSnapshot(id), pinpoint, quote, archived(id).html, "CH");
+    expect(ch("ch-mwstg", "Art. 55 Abs. 1", "beträgt 8,1 Prozent")).toBe(true);
+    expect(ch("ch-mwstg", "Art. 55 Abs. 2", "beträgt 8,1 Prozent")).toBe(false);
+    expect(ch("ch-mwstg", "Art. 25 Abs. 1", "Die Steuer auf der Einfuhr von Gegenständen")).toBe(
+      false,
+    );
+    expect(ch("ch-mwstg", "Art. 55 Abs. 2", "Buchstaben a und a bis beträgt die Steuer 2,6")).toBe(
+      true,
+    );
+    expect(ch("ch-mwstg", "Art. 56 Abs. 2", "Buchstaben a und a bis beträgt die Steuer 2,6")).toBe(
+      false,
+    );
+    expect(ch("ch-mwstg", "Art. 25 Abs. 2 Bst. a", "8. Medikamente,")).toBe(true);
+    expect(ch("ch-mwstg", "Art. 25 Abs. 2 Bst. b", "8. Medikamente,")).toBe(false);
+    expect(ch("ch-mwstg", "Art. 25 Abs. 3", "8. Medikamente,")).toBe(false);
+    // A cross-reference "(Art. 25 Abs. 2 …)" in MWSTV art 49 does not open article 25.
+    expect(ch("ch-mwstv", "Art. 49", "Als Medikamente gelten")).toBe(true);
+    expect(ch("ch-mwstv", "Art. 25", "Als Medikamente gelten")).toBe(false);
+    expect(ch("ch-mwstv", "Artikel 49", "Als Medikamente gelten")).toBe(null);
+    const dkRate = "Afgiften udgør 25 pct. af afgiftsgrundlaget.";
+    expect(at("dk-momsloven", "§ 33", dkRate, "DK")).toBe(true);
+    expect(at("dk-momsloven", "§ 34", dkRate, "DK")).toBe(false);
+    const dkImport =
+      "Der betales afgift af varer, der indføres her til landet fra steder uden for EU.";
+    expect(at("dk-momsloven", "§ 12, stk. 1", dkImport, "DK")).toBe(true);
+    expect(at("dk-momsloven", "§ 12, stk. 2", dkImport, "DK")).toBe(false);
+    const dkHealth = "anden egentlig sundhedspleje";
+    expect(at("dk-momsloven", "§ 13, stk. 1, nr. 1", dkHealth, "DK")).toBe(true);
+    expect(at("dk-momsloven", "§ 13, stk. 1, nr. 2", dkHealth, "DK")).toBe(false);
+    expect(at("dk-momsloven", "§ 13, stk. 2", dkHealth, "DK")).toBe(false);
+    const dkSame = "når tilsvarende leverancer her i landet af sådanne varer";
+    expect(at("dk-momsloven", "§ 36, stk. 1, nr. 4", dkSame, "DK")).toBe(true);
+    expect(at("dk-momsloven", "§ 36, stk. 1, nr. 5", dkSame, "DK")).toBe(false);
+    expect(at("dk-momsloven", "paragraf 33", dkRate, "DK")).toBe(null);
+    const noImport =
+      "Det skal beregnes merverdiavgift ved innførsel av varer til merverdiavgiftsområdet.";
+    expect(at("no-mval", "§ 3-29(1)", noImport, "NO")).toBe(true);
+    expect(at("no-mval", "§ 3-29(2)", noImport, "NO")).toBe(false);
+    expect(at("no-mval", "§ 3-30", noImport, "NO")).toBe(false);
+    const noGeneral = "Det skal beregnes merverdiavgift med alminnelig sats";
+    expect(at("no-mval", "§ 5-1(1)", noGeneral, "NO")).toBe(true);
+    expect(at("no-mval", "§ 5-1(2)", noGeneral, "NO")).toBe(false);
+    const noRate = "Merverdiavgift beregnes med 25 pst.";
+    expect(at("no-stv-mva-2026", "§ 2", noRate, "NO")).toBe(true);
+    expect(at("no-stv-mva-2026", "§ 3", noRate, "NO")).toBe(false);
+    expect(at("no-stv-mva-2026", "section two", noRate, "NO")).toBe(null);
+    const importRate = "uvoz blaga na ozemlje Slovenije, je stopnja";
+    expect(at("si-zddv1", "art 40(3)", importRate, "SI")).toBe(true);
+    expect(at("si-zddv1", "art 40(2)", importRate, "SI")).toBe(false);
+    expect(at("si-zddv1", "art 41(3)", importRate, "SI")).toBe(false);
+    const eyeAids = "očala za korekcijo vida (tarifne oznake: 9004 10 10";
+    expect(at("si-pravilnik-zddv1", "art 50(1) point 13", eyeAids, "SI")).toBe(true);
+    expect(at("si-pravilnik-zddv1", "art 50(1) point 12", eyeAids, "SI")).toBe(false);
+    expect(at("si-pravilnik-zddv1", "art 50(3)", eyeAids, "SI")).toBe(false);
+    expect(at("si-pravilnik-zddv1", "art 51(1) point 13", eyeAids, "SI")).toBe(false);
+    expect(at("si-pravilnik-zddv1", "člen 50", eyeAids, "SI")).toBe(null);
+    const aidsHr = "isključivo za osobnu uporabu invalida";
+    expect(at("hr-nn-2022-39", "art 7, art 38(2)(e)", aidsHr, "HR")).toBe(true);
+    expect(at("hr-nn-2022-39", "art 7, art 38(2)(d)", aidsHr, "HR")).toBe(false);
+    expect(at("hr-nn-2022-39", "art 7, art 38(3)", aidsHr, "HR")).toBe(false);
+    // The amending article must enact the article the pinpoint names.
+    expect(at("hr-nn-2022-39", "art 7, art 39(2)(e)", aidsHr, "HR")).toBe(false);
+    const specialHr = "po stopi iz članka 38. stavka 1.";
+    expect(at("hr-nn-2020-138", "art 125.hn", specialHr, "HR")).toBe(true);
+    expect(at("hr-nn-2020-138", "art 125.hm", specialHr, "HR")).toBe(false);
+    expect(at("hr-nn-2024-152", "art 5, art 37(4)", "Na uvoz dobara", "HR")).toBe(true);
+    expect(at("hr-nn-2024-152", "art 6, art 37(4)", "Na uvoz dobara", "HR")).toBe(false);
+    expect(at("hr-nn-2024-152", "članak 5", "Na uvoz dobara", "HR")).toBe(null);
+    const huRate = "Az adó mértéke az adó alapjának 27 százaléka.";
+    expect(at("hu-afa", "82. § (1)", huRate, "HU")).toBe(true);
+    expect(at("hu-afa", "82. § (2)", huRate, "HU")).toBe(false);
+    expect(at("hu-afa", "83. §", huRate, "HU")).toBe(false);
+    expect(at("hu-afa", "2. § c)", "termék importja után", "HU")).toBe(true);
+    expect(at("hu-afa", "2. § b)", "termék importja után", "HU")).toBe(false);
+    const telescopic = "18. Távcsőszemüvegek 21 03 21";
+    expect(at("hu-afa", "3. számú melléklet I/A. rész 18.", telescopic, "HU")).toBe(true);
+    expect(at("hu-afa", "3. számú melléklet I/A. rész 17.", telescopic, "HU")).toBe(false);
+    expect(at("hu-afa", "3. számú melléklet I. rész 18.", telescopic, "HU")).toBe(false);
+    expect(at("hu-afa", "3/A. számú melléklet", telescopic, "HU")).toBe(false);
+    expect(at("hu-afa", "section 82", huRate, "HU")).toBe(null);
+    const reduced = "U zboží uvedeného v příloze č. 3 , tepla a chladu";
+    expect(at("cz-dph-2026", "§ 47 odst. 3", reduced, "CZ")).toBe(true);
+    expect(at("cz-dph-2026", "§ 47 odst. 4", reduced, "CZ")).toBe(false);
+    expect(at("cz-dph-2026", "§ 48 odst. 3", reduced, "CZ")).toBe(false);
+    expect(
+      at("cz-dph-2026", "§ 47 odst. 1 písm. b)", "snížená sazba daně ve výši 12 %", "CZ"),
+    ).toBe(true);
+    expect(
+      at("cz-dph-2026", "§ 47 odst. 1 písm. a)", "snížená sazba daně ve výši 12 %", "CZ"),
+    ).toBe(false);
+    const czImport = "dovoz zboží s místem plnění v tuzemsku";
+    expect(at("cz-dph-2026", "§ 2 odst. 1 písm. d)", czImport, "CZ")).toBe(true);
+    expect(at("cz-dph-2026", "§ 2 odst. 1 písm. c)", czImport, "CZ")).toBe(false);
+    const spectacles = "Brýle korekční, ochranné nebo jiné a podobné výrobky";
+    expect(at("cz-dph-2026", "příloha č. 3, kód 9004", spectacles, "CZ")).toBe(true);
+    expect(at("cz-dph-2026", "příloha č. 3, kód 9003", spectacles, "CZ")).toBe(false);
+    expect(at("cz-dph-2026", "příloha č. 3, kód 9001 30", "Kontaktní čočky", "CZ")).toBe(true);
+    expect(at("cz-dph-2026", "příloha č. 3, kód 9001 40", "Kontaktní čočky", "CZ")).toBe(false);
+    const mdr = "(EU) č. 2017/745 ze dne 5. dubna 2017";
+    expect(at("cz-dph-2026", "poznámka pod čarou 79", mdr, "CZ")).toBe(true);
+    expect(at("cz-dph-2026", "poznámka pod čarou 80", mdr, "CZ")).toBe(false);
+    expect(at("cz-dph-2026", "příloha 3 položka 9004", spectacles, "CZ")).toBe(null);
+    const pl8 = "wynosi 8 %";
+    expect(at("pl-vat-tj-2026", "art 146ef ust 1 pkt 2", pl8, "PL")).toBe(true);
+    expect(at("pl-vat-tj-2026", "art 146ef ust 1 pkt 1", pl8, "PL")).toBe(false);
+    expect(at("pl-vat-tj-2026", "art 41 ust 2", pl8, "PL")).toBe(false);
+    const plImport = "import towarów na terytorium kraju";
+    expect(at("pl-vat-tj-2026", "art 5 ust 1 pkt 3", plImport, "PL")).toBe(true);
+    expect(at("pl-vat-tj-2026", "art 5 ust 1 pkt 4", plImport, "PL")).toBe(false);
+    expect(at("pl-vat-tj-2026", "art 138i ust 4", "art. 138i ust. 4", "PL")).toBe(false);
+    const plDevices = "Wyroby medyczne, wyposażenie wyrobów medycznych";
+    expect(at("pl-vat-tj-2026", "załącznik nr 3 poz 13", plDevices, "PL")).toBe(true);
+    expect(at("pl-vat-tj-2026", "załącznik nr 3 poz 14", plDevices, "PL")).toBe(false);
+    expect(at("pl-vat-tj-2026", "załącznik nr 10 poz 13", plDevices, "PL")).toBe(false);
+    expect(at("pl-vat-tj-2026", "zał. 3 poz. 13", plDevices, "PL")).toBe(null);
+    const sk5 = "Znížená sadzba dane 5 % zo základu dane";
+    expect(at("sk-dph-2026", "§ 27 ods. 3", sk5, "SK")).toBe(true);
+    expect(at("sk-dph-2026", "§ 27 ods. 2", sk5, "SK")).toBe(false);
+    const skImport = "dovoz tovaru do tuzemska";
+    expect(at("sk-dph-2026", "§ 2 ods. 1 písm. d)", skImport, "SK")).toBe(true);
+    expect(at("sk-dph-2026", "§ 2 ods. 1 písm. c)", skImport, "SK")).toBe(false);
+    expect(at("sk-dph-2026", "§ 68cb ods. 1", "nepresahuje 150 eur", "SK")).toBe(true);
+    expect(at("sk-dph-2026", "§ 68c ods. 1", "nepresahuje 150 eur", "SK")).toBe(false);
+    const skLenses = "Okuliarové šošovky zo skla";
+    expect(at("sk-dph-2026-pdf", "príloha č. 7 bod 3", skLenses, "SK")).toBe(true);
+    expect(at("sk-dph-2026-pdf", "príloha č. 7 bod 2", skLenses, "SK")).toBe(false);
+    expect(at("sk-dph-2026-pdf", "príloha 7 bod 3", skLenses, "SK")).toBe(null);
+    const excluded6 =
+      "à l'exception des montures et verres de lunettes et des lentilles de contact";
+    expect(at("be-ar20", "tableau A, rubrique XXIII, 6", excluded6, "BE")).toBe(true);
+    expect(at("be-ar20", "tableau A, rubrique XXIII, 5", excluded6, "BE")).toBe(false);
+    expect(at("be-ar20", "tableau A, rubrique XXII", excluded6, "BE")).toBe(false);
+    expect(at("be-ar20", "tableau B", excluded6, "BE")).toBe(false);
+    expect(at("be-ar20", "art 1", "est fixé à 21 p.c.", "BE")).toBe(true);
+    expect(at("be-ar20", "art 1", excluded6, "BE")).toBe(false);
+    // Only the current version of a Code article, not the 1971 text listed after it.
+    const art3 = "Sont également soumises à la taxe, lorsqu'elles ont lieu en Belgique";
+    expect(at("be-code-tva-art3", "art 3", art3, "BE")).toBe(true);
+    expect(at("be-code-tva-art3", "art 3", "Sont également soumises à la taxe, les", "BE")).toBe(
+      false,
+    );
+    expect(at("be-ar20", "rubrique XXIII", excluded6, "BE")).toBe(null);
+    const glasses = "Les lunettes (verres et montures) ou les lentilles de contact";
+    expect(at("fr-bofip-liq-30-10-50", "§ 70", glasses, "FR")).toBe(true);
+    expect(at("fr-bofip-liq-30-10-50", "§ 60", glasses, "FR")).toBe(false);
+    expect(at("fr-bofip-liq-30-10-50", "§ 80", glasses, "FR")).toBe(false);
+    expect(at("fr-bofip-liq-30-10-50", "para 70", glasses, "FR")).toBe(null);
+    const medical = "Montures de lunetterie médicale";
+    expect(at("lu-rgd-1991-taux", "art 2, 3°", medical, "LU")).toBe(true);
+    expect(at("lu-rgd-1991-taux", "art 2, 4°", medical, "LU")).toBe(false);
+    expect(at("lu-rgd-1991-taux", "art 3, 3°", medical, "LU")).toBe(false);
+    expect(at("lu-rgd-1991-taux", "art 2", medical, "LU")).toBe(true);
+    expect(at("lu-rgd-1991-taux", "art 1", medical, "LU")).toBe(false);
+    const ausili = "protesi e ausili inerenti a menomazioni di tipo funzionale permanenti";
+    expect(at("it-dpr633-tab-a", "Tabella A, parte II, n. 41-quater", ausili, "IT")).toBe(true);
+    expect(at("it-dpr633-tab-a", "Tabella A, parte II, n. 41-ter", ausili, "IT")).toBe(false);
+    expect(at("it-dpr633-tab-a", "Tabella A, parte III", ausili, "IT")).toBe(false);
+    const ordinaria = "sono assoggettati all'aliquota IVA ordinaria";
+    expect(at("it-dpr633-art70-1", "art 70.1, comma 7", ordinaria, "IT")).toBe(true);
+    expect(at("it-dpr633-art70-1", "art 70.1, comma 1", ordinaria, "IT")).toBe(false);
+    const circolare = "la circolare del Ministero delle Finanze n. 50 del 18 luglio 1990";
+    expect(at("it-ade-risposta-264-2022", "p 4", circolare, "IT")).toBe(true);
+    expect(at("it-ade-risposta-264-2022", "p 5", circolare, "IT")).toBe(false);
+    const eighteen = "shall be at the rate of eighteen per cent of the taxable value";
+    expect(at("mt-vat-act", "art 19(4)", eighteen, "MT")).toBe(true);
+    expect(at("mt-vat-act", "art 19(5)", eighteen, "MT")).toBe(false);
+    expect(at("mt-vat-act", "art 18(4)", eighteen, "MT")).toBe(false);
+    const codes = "9004.90.10; 9004.90.90";
+    expect(at("mt-vat-act", "sch 8 item 4(h)", codes, "MT")).toBe(true);
+    expect(at("mt-vat-act", "sch 8 item 4(g)", codes, "MT")).toBe(false);
+    expect(at("mt-vat-act", "sch 8 item 5", codes, "MT")).toBe(false);
+    expect(at("mt-vat-act", "sch 8 opening words", codes, "MT")).toBe(false);
+    const mtVat = "Value added tax: 5 %";
+    const measures = "measures for 9004 90 90 00, National Taxes";
+    expect(at("mt-tariff-9004909000", measures, mtVat, "MT")).toBe(true);
+    expect(at("mt-tariff-9001300000", measures, mtVat, "MT")).toBe(false);
+    const gr24 = "ορίζεται σε είκοσι τέσσερα τοις εκατό (24%)";
+    expect(at("gr-kfpa", "art 26(1) (p 40)", gr24, "GR")).toBe(true);
+    expect(at("gr-kfpa", "art 26(3) (p 40)", gr24, "GR")).toBe(false);
+    expect(at("gr-kfpa", "art 25(1) (p 40)", gr24, "GR")).toBe(false);
+    // The page named must be the page the quote is on.
+    expect(at("gr-kfpa", "art 26(1) (p 41)", gr24, "GR")).toBe(false);
+    const grImport = "η εισαγωγή αγαθών στο εσωτερικό της χώρας";
+    expect(at("gr-kfpa", "art 2(1)(β) (p 7)", grImport, "GR")).toBe(true);
+    expect(at("gr-kfpa", "art 2(1)(γ) (p 7)", grImport, "GR")).toBe(false);
+    const grEx9021 = "εξαρτήματα των παραπάνω αγαθών (Δ.Κ. ΕΧ 9021)";
+    expect(at("gr-kfpa", "annex III part A point 44 (p 131)", grEx9021, "GR")).toBe(true);
+    expect(at("gr-kfpa", "annex III part A point 45 (p 131)", grEx9021, "GR")).toBe(false);
+    expect(at("gr-kfpa", "annex III part A (p 131)", grEx9021, "GR")).toBe(false);
+    expect(
+      at("gr-kfpa", "annex III part C (p 133)", "υπάγονται στον κανονικό συντελεστή", "GR"),
+    ).toBe(true);
+    expect(
+      at("gr-kfpa", "annex III part B (p 133)", "υπάγονται στον κανονικό συντελεστή", "GR"),
+    ).toBe(false);
+    expect(at("gr-kfpa", "Παράρτημα τρίτο", grEx9021, "GR")).toBe(null);
     // A GOV.UK heading resolves before the national forms, and only to the section it names.
     const page = "Description of procedure: Relief under s 19. Goods covered: Not exceeding £135.";
     const pageHtml =
@@ -1174,6 +1499,11 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
     const shySpans = pinpointSpans(shyText, "art 291 alin (1)", shyHtml);
     expect(shySpans).toHaveLength(1);
     expect(shySpans?.map(([s, e]) => shyText.slice(s, e))).toEqual(["(1) Operativetext"]);
+    // e-Sbírka follows each defined term with a hidden glossary link that repeats it.
+    const glossaryHtml =
+      '<div>dovoz <span class="czechvoc-odkaz-text">zboží</span><span class="czechvoc-odkaz-wrapper ' +
+      'esbir-element-hidden"><a href="/czechvoc/POJMREJ/termin/275445">zboží</a></span> s místem</div>';
+    expect(htmlToVisibleText(glossaryHtml)).toBe("dovoz zboží s místem");
     // Romanian Government Decision PDF pinpoints ("art I pct N (p P)") must stay inside item N on page P.
     const hg = visibleSnapshot("ro-hg-602-2025");
     const pct7Quote = "nu poate face dovada aplicării cotei reduse de TVA de 11%";
@@ -2016,10 +2346,45 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
             ["SE.lv.vatRelief.status", "None.", "Up to €22."],
             ["SE.lv.flatDuty.status", "€3 per item", "€3 per consignment"],
           ],
+          "AT:goods": [
+            [
+              "AT.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "DK:goods": [
+            [
+              "DK.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "NO:goods": [
+            [
+              "NO.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "GR:goods": [
+            [
+              "GR.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
           "DE:goods": [
             [
               "DE.eyewear.spectacles.quote",
               "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "EE:goods": [
+            [
+              "EE.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
               "Applies this rate to every import of these goods",
             ],
           ],
@@ -2042,6 +2407,13 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
               "Applies this rate to every import of these goods",
             ],
           ],
+          "FI:goods": [
+            [
+              "FI.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
           "GB:goods": [
             [
               "GB.eyewear.spectacles.quote",
@@ -2056,11 +2428,145 @@ describe("claim-level evidence (AGENTS.md citation standard)", () => {
               "Applies this rate to every import of these goods",
             ],
           ],
+          "NL:goods": [
+            [
+              "NL.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+            [
+              "NL.eyewear.frames.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
           "PT:goods": [
             [
               "PT.eyewear.rx-lenses.quote",
               "Charges the standard rate and warns that this rate may apply",
               "Applies this rate to every import of these goods",
+            ],
+          ],
+          "SE:goods": [
+            [
+              "SE.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "LV:goods": [
+            [
+              "LV.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "LT:goods": [
+            [
+              "LT.eyewear.contact-lenses.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "CH:goods": [
+            [
+              "CH.eyewear.sunglasses.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "SI:goods": [
+            [
+              "SI.eyewear.spectacles.quote",
+              "Applies this rate to every import of these goods",
+              "Charges the standard rate and warns that this rate may apply",
+            ],
+            [
+              "SI.eyewear.frames.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "HR:goods": [
+            [
+              "HR.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "HU:goods": [
+            [
+              "HU.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "BG:goods": [
+            [
+              "BG.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "CZ:goods": [
+            [
+              "CZ.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "PL:goods": [
+            [
+              "PL.eyewear.medical-devices.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "SK:goods": [
+            [
+              "SK.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "BE:goods": [
+            [
+              "BE.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "FR:goods": [
+            [
+              "FR.eyewear.spectacles.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "LU:goods": [
+            [
+              "LU.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "IT:goods": [
+            [
+              "IT.eyewear.spectacles.quote",
+              "Charges the standard rate and warns that this rate may apply",
+              "Applies this rate to every import of these goods",
+            ],
+          ],
+          "MT:goods": [
+            [
+              "MT.eyewear.frames.quote",
+              "Charges the standard rate",
+              "Applies this rate to every import of these goods",
+            ],
+            [
+              "MT.eyewear.spectacles.quote",
+              "Applies this rate to every import of these goods",
+              "Charges the standard rate",
             ],
           ],
         };

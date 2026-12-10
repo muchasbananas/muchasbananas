@@ -1,0 +1,651 @@
+{
+  "country": "AT",
+  "rules": [
+    {
+      "id": "AT.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["AT.eyewear.spectacles.goods", "AT.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "AT.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["AT.eyewear.sunglasses.goods", "AT.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "AT.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses",
+      "hsPrefixes": ["9003", "9001"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["AT.eyewear.optical.goods", "AT.eyewear.optical.rate"],
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "AT.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "standard",
+      "ratePct": 20,
+      "claims": ["AT.eyewear.contact-lenses.goods", "AT.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "AT.eyewear.spectacles.goods",
+          "AT.eyewear.spectacles.rate",
+          "AT.eyewear.spectacles.quote",
+          "AT.eyewear.spectacles.match"
+        ],
+        [
+          "AT.eyewear.sunglasses.goods",
+          "AT.eyewear.sunglasses.rate",
+          "AT.eyewear.sunglasses.quote",
+          "AT.eyewear.sunglasses.match"
+        ],
+        [
+          "AT.eyewear.optical.goods",
+          "AT.eyewear.optical.rate",
+          "AT.eyewear.optical.quote",
+          "AT.eyewear.optical.match"
+        ],
+        [
+          "AT.eyewear.contact-lenses.goods",
+          "AT.eyewear.contact-lenses.rate",
+          "AT.eyewear.contact-lenses.quote",
+          "AT.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["AT.goods.scope"]
+    }
+  ],
+  "claims": {
+    "AT.eyewear.spectacles.goods": {
+      "label": "In Austria, the reduced rates on import apply only to the goods listed in Annexes 1, 2 and 3 of the VAT Act. Corrective spectacles and reading glasses are not listed there, so the standard rate applies.",
+      "display": "Corrective spectacles and reading glasses: standard rate; not among the goods listed in Annexes 1, 2 and 3 for the reduced rates",
+      "kind": "fact",
+      "mustQuote": [["Anlage 3"], ["Anlage 1"], ["Anlage 2"], ["unterliegenden Gegenstände"]],
+      "absences": [
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1",
+          "from": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2",
+          "from": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3",
+          "from": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["die Einfuhr der in Anlage 3 aufgezählten Gegenstände"],
+          "translation": "The tax is reduced to 4.9% for the supplies and the import of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 1 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 1 aufgezählten Gegenstände"],
+          "translation": "the supplies and the import of the goods listed in Annex 1;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände"],
+          "translation": "the supplies and the import of the goods named in Annex 2 items 1 to 9;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(b)",
+          "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände"],
+          "translation": "the import of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1 items 1–34",
+          "quote": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 10% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2 items 1–13",
+          "quote": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 13% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3 items 1–12",
+          "quote": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 4.9% tax rate"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ]
+    },
+    "AT.eyewear.spectacles.rate": {
+      "label": "Austria charges VAT at 20% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "20%",
+      "kind": "fact",
+      "mustQuote": [["20%"], ["die Einfuhr von Gegenständen"]],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s1",
+          "pinpoint": "s 1(1) no 3",
+          "quote": "die Einfuhr von Gegenständen (Einfuhrumsatzsteuer).",
+          "emphasis": ["die Einfuhr von Gegenständen"],
+          "translation": "the import of goods (import VAT)."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 20% der Bemessungsgrundlage (§§ 4 und 5).",
+          "emphasis": ["20%"],
+          "translation": "The tax on every taxable turnover is 20% of the taxable amount (sections 4 and 5)."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.spectacles].ratePct",
+          "equals": 20
+        }
+      ]
+    },
+    "AT.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "AT.eyewear.spectacles.match": {
+      "label": "Which quote lines rule AT.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "AT.eyewear.sunglasses.goods": {
+      "label": "In Austria, the reduced rates on import apply only to the goods listed in Annexes 1, 2 and 3 of the VAT Act. Sunglasses, including prescription sunglasses are not listed there, so the standard rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed in Annexes 1, 2 and 3 for the reduced rates",
+      "kind": "fact",
+      "mustQuote": [["Anlage 3"], ["Anlage 1"], ["Anlage 2"], ["unterliegenden Gegenstände"]],
+      "absences": [
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1",
+          "from": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2",
+          "from": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3",
+          "from": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["die Einfuhr der in Anlage 3 aufgezählten Gegenstände"],
+          "translation": "The tax is reduced to 4.9% for the supplies and the import of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 1 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 1 aufgezählten Gegenstände"],
+          "translation": "the supplies and the import of the goods listed in Annex 1;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände"],
+          "translation": "the supplies and the import of the goods named in Annex 2 items 1 to 9;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(b)",
+          "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände"],
+          "translation": "the import of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1 items 1–34",
+          "quote": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 10% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2 items 1–13",
+          "quote": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 13% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3 items 1–12",
+          "quote": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 4.9% tax rate"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ]
+    },
+    "AT.eyewear.sunglasses.rate": {
+      "label": "Austria charges VAT at 20% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "20%",
+      "kind": "fact",
+      "mustQuote": [["20%"], ["die Einfuhr von Gegenständen"]],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s1",
+          "pinpoint": "s 1(1) no 3",
+          "quote": "die Einfuhr von Gegenständen (Einfuhrumsatzsteuer).",
+          "emphasis": ["die Einfuhr von Gegenständen"],
+          "translation": "the import of goods (import VAT)."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 20% der Bemessungsgrundlage (§§ 4 und 5).",
+          "emphasis": ["20%"],
+          "translation": "The tax on every taxable turnover is 20% of the taxable amount (sections 4 and 5)."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.sunglasses].ratePct",
+          "equals": 20
+        }
+      ]
+    },
+    "AT.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "AT.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule AT.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "AT.eyewear.optical.goods": {
+      "label": "In Austria, the reduced rates on import apply only to the goods listed in Annexes 1, 2 and 3 of the VAT Act. Spectacle frames and spectacle lenses are not listed there, so the standard rate applies.",
+      "display": "Spectacle frames and spectacle lenses: standard rate; not among the goods listed in Annexes 1, 2 and 3 for the reduced rates",
+      "kind": "fact",
+      "mustQuote": [["Anlage 3"], ["Anlage 1"], ["Anlage 2"], ["unterliegenden Gegenstände"]],
+      "absences": [
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1",
+          "from": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2",
+          "from": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3",
+          "from": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["die Einfuhr der in Anlage 3 aufgezählten Gegenstände"],
+          "translation": "The tax is reduced to 4.9% for the supplies and the import of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 1 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 1 aufgezählten Gegenstände"],
+          "translation": "the supplies and the import of the goods listed in Annex 1;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände"],
+          "translation": "the supplies and the import of the goods named in Annex 2 items 1 to 9;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(b)",
+          "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände"],
+          "translation": "the import of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1 items 1–34",
+          "quote": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 10% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2 items 1–13",
+          "quote": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 13% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3 items 1–12",
+          "quote": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 4.9% tax rate"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses"
+        }
+      ]
+    },
+    "AT.eyewear.optical.rate": {
+      "label": "Austria charges VAT at 20% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "20%",
+      "kind": "fact",
+      "mustQuote": [["20%"], ["die Einfuhr von Gegenständen"]],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s1",
+          "pinpoint": "s 1(1) no 3",
+          "quote": "die Einfuhr von Gegenständen (Einfuhrumsatzsteuer).",
+          "emphasis": ["die Einfuhr von Gegenständen"],
+          "translation": "the import of goods (import VAT)."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 20% der Bemessungsgrundlage (§§ 4 und 5).",
+          "emphasis": ["20%"],
+          "translation": "The tax on every taxable turnover is 20% of the taxable amount (sections 4 and 5)."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.optical].ratePct",
+          "equals": 20
+        }
+      ]
+    },
+    "AT.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.optical].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "AT.eyewear.optical.match": {
+      "label": "Which quote lines rule AT.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 9001 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "AT.eyewear.contact-lenses.goods": {
+      "label": "In Austria, the reduced rates on import apply only to the goods listed in Annexes 1, 2 and 3 of the VAT Act. Contact lenses are not listed there, so the standard rate applies.",
+      "display": "Contact lenses: standard rate; not among the goods listed in Annexes 1, 2 and 3 for the reduced rates",
+      "kind": "fact",
+      "mustQuote": [["Anlage 3"], ["Anlage 1"], ["Anlage 2"], ["unterliegenden Gegenstände"]],
+      "absences": [
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1",
+          "from": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2",
+          "from": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3",
+          "from": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "to": "Im RIS seit",
+          "values": ["9001", "9003", "9004", "Brille", "Linse", "optisch"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1a)",
+          "quote": "Die Steuer ermäßigt sich auf 4,9% für die Lieferungen und die Einfuhr der in Anlage 3 aufgezählten Gegenstände.",
+          "emphasis": ["die Einfuhr der in Anlage 3 aufgezählten Gegenstände"],
+          "translation": "The tax is reduced to 4.9% for the supplies and the import of the goods listed in Annex 3."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(2) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 1 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 1 aufgezählten Gegenstände"],
+          "translation": "the supplies and the import of the goods listed in Annex 1;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(a)",
+          "quote": "die Lieferungen und die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 1 bis Z 9 genannten Gegenstände"],
+          "translation": "the supplies and the import of the goods named in Annex 2 items 1 to 9;"
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(3) no 1(b)",
+          "quote": "die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände;",
+          "emphasis": ["die Einfuhr der in der Anlage 2 Z 10 bis 13 aufgezählten Gegenstände"],
+          "translation": "the import of the goods listed in Annex 2 items 10 to 13;"
+        },
+        {
+          "sourceId": "at-ustg-annex1",
+          "pinpoint": "annex 1 items 1–34",
+          "quote": "Verzeichnis der dem Steuersatz von 10% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 10% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex2",
+          "pinpoint": "annex 2 items 1–13",
+          "quote": "Verzeichnis der dem Steuersatz von 13% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 13% tax rate"
+        },
+        {
+          "sourceId": "at-ustg-annex3",
+          "pinpoint": "annex 3 items 1–12",
+          "quote": "Verzeichnis der dem Steuersatz von 4,9% unterliegenden Gegenstände",
+          "emphasis": ["unterliegenden Gegenstände"],
+          "translation": "List of the goods subject to the 4.9% tax rate"
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        }
+      ]
+    },
+    "AT.eyewear.contact-lenses.rate": {
+      "label": "Austria charges VAT at 20% on every taxable turnover, and the import of goods is a taxable turnover (import VAT).",
+      "display": "20%",
+      "kind": "fact",
+      "mustQuote": [["20%"], ["die Einfuhr von Gegenständen"]],
+      "evidence": [
+        {
+          "sourceId": "at-ustg-s1",
+          "pinpoint": "s 1(1) no 3",
+          "quote": "die Einfuhr von Gegenständen (Einfuhrumsatzsteuer).",
+          "emphasis": ["die Einfuhr von Gegenständen"],
+          "translation": "the import of goods (import VAT)."
+        },
+        {
+          "sourceId": "at-ustg-s10",
+          "pinpoint": "s 10(1)",
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 20% der Bemessungsgrundlage (§§ 4 und 5).",
+          "emphasis": ["20%"],
+          "translation": "The tax on every taxable turnover is 20% of the taxable amount (sections 4 and 5)."
+        }
+      ],
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.contact-lenses].ratePct",
+          "equals": 20
+        }
+      ]
+    },
+    "AT.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=AT.eyewear.contact-lenses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "AT.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule AT.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their vertical or attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "AT.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

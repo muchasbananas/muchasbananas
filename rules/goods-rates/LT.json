@@ -1,0 +1,548 @@
+{
+  "country": "LT",
+  "rules": [
+    {
+      "id": "LT.eyewear.spectacles",
+      "goods": "spectacles that are reimbursed medical aids or technical aids for persons with disabilities",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LT.eyewear.spectacles.goods", "LT.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LT.eyewear.rx-sunglasses",
+      "goods": "prescription sunglasses that are reimbursed medical aids or technical aids for persons with disabilities",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"],
+            "isPrescription": [true]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LT.eyewear.rx-sunglasses.goods", "LT.eyewear.rx-sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LT.eyewear.optical",
+      "goods": "spectacle frames and spectacle lenses that are reimbursed medical aids or technical aids for persons with disabilities",
+      "hsPrefixes": ["9003", "900140", "900150"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only", "rx_lenses"]
+          }
+        ]
+      },
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LT.eyewear.optical.goods", "LT.eyewear.optical.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "LT.eyewear.contact-lenses",
+      "goods": "contact lenses that are reimbursed medical aids or technical aids for persons with disabilities",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["LT.eyewear.contact-lenses.goods", "LT.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "LT.eyewear.spectacles.goods",
+          "LT.eyewear.spectacles.rate",
+          "LT.eyewear.spectacles.quote",
+          "LT.eyewear.spectacles.match"
+        ],
+        [
+          "LT.eyewear.rx-sunglasses.goods",
+          "LT.eyewear.rx-sunglasses.rate",
+          "LT.eyewear.rx-sunglasses.quote",
+          "LT.eyewear.rx-sunglasses.match"
+        ],
+        [
+          "LT.eyewear.optical.goods",
+          "LT.eyewear.optical.rate",
+          "LT.eyewear.optical.quote",
+          "LT.eyewear.optical.match"
+        ],
+        [
+          "LT.eyewear.contact-lenses.goods",
+          "LT.eyewear.contact-lenses.rate",
+          "LT.eyewear.contact-lenses.quote",
+          "LT.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["LT.goods.scope"]
+    }
+  ],
+  "claims": {
+    "LT.eyewear.spectacles.goods": {
+      "label": "Lithuania's reduced rate covers medical aids whose acquisition costs are reimbursed under the Law on Health Insurance, and technical aids for persons with disabilities; imports under the special import VAT procedure pay the standard rate. Whether particular eyewear is such a medical aid or technical aid is the author's reading: the Act names no eyewear.",
+      "display": "Spectacles, if they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities, and are not imported under the special import VAT procedure for low-value consignments, which charges the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.spectacles].goods",
+          "equals": "spectacles that are reimbursed medical aids or technical aids for persons with disabilities"
+        },
+        {
+          "path": "rules[id=LT.eyewear.spectacles].condition",
+          "equals": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicinos pagalbos priemonėms"],
+        ["kompensuojamos"],
+        ["asmenų su negalia techninės pagalbos priemonėms"],
+        ["specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"],
+        ["vertė neviršija 150 eurų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 1 p.",
+          "quote": "1 ) vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams, kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka, taip pat nekompensuojamiesiems receptiniams vaistams, išskyrus šio straipsnio 5 dalyje nustatytus atvejus;",
+          "emphasis": [
+            "medicinos pagalbos priemonėms",
+            "kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka"
+          ],
+          "translation": "1) medicines, medical aids and foods for special medical purposes, where the costs of acquiring these goods are fully or partly reimbursed in accordance with the procedure laid down by the Law on Health Insurance of the Republic of Lithuania, and non-reimbursed prescription medicines, except in the cases laid down in paragraph 5 of this Article;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 2 p.",
+          "quote": "2 ) asmenų su negalia techninės pagalbos priemonėms ir jų remontui;",
+          "emphasis": ["asmenų su negalia techninės pagalbos priemonėms"],
+          "translation": "2) technical aids for persons with disabilities and their repair;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, goods imported under the special import VAT procedure are subject to the standard VAT rate."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "1 . Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": [
+            "siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų"
+          ],
+          "translation": "1. The provisions of this Section apply to imported goods (other than goods subject to excise duty) sent in consignments of an intrinsic value (of the goods themselves) not exceeding 150 euro, to which the import scheme referred to in the seventh Section of this Chapter does not apply."
+        }
+      ]
+    },
+    "LT.eyewear.spectacles.rate": {
+      "label": "Lithuania's reduced rate for these goods is 5%; it applies to imported goods, since only imported goods not listed in that paragraph are charged the standard rate (author's reading).",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.spectacles].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 procentų"], ["Importuojamoms prekėms"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "4 . Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["5 procentų"],
+          "translation": "4. The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "2 . Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+          "translation": "2. Imported goods not referred to in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article or in Chapter V of this Law are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "LT.eyewear.spectacles.quote": {
+      "label": "How the quote API treats spectacles that are reimbursed medical aids or technical aids for persons with disabilities.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.spectacles].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LT.eyewear.spectacles.match": {
+      "label": "Which quote lines rule LT.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LT.eyewear.rx-sunglasses.goods": {
+      "label": "Lithuania's reduced rate covers medical aids whose acquisition costs are reimbursed under the Law on Health Insurance, and technical aids for persons with disabilities; imports under the special import VAT procedure pay the standard rate. Whether particular eyewear is such a medical aid or technical aid is the author's reading: the Act names no eyewear.",
+      "display": "Prescription sunglasses, if they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities, and are not imported under the special import VAT procedure for low-value consignments, which charges the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.rx-sunglasses].goods",
+          "equals": "prescription sunglasses that are reimbursed medical aids or technical aids for persons with disabilities"
+        },
+        {
+          "path": "rules[id=LT.eyewear.rx-sunglasses].condition",
+          "equals": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicinos pagalbos priemonėms"],
+        ["kompensuojamos"],
+        ["asmenų su negalia techninės pagalbos priemonėms"],
+        ["specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"],
+        ["vertė neviršija 150 eurų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 1 p.",
+          "quote": "1 ) vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams, kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka, taip pat nekompensuojamiesiems receptiniams vaistams, išskyrus šio straipsnio 5 dalyje nustatytus atvejus;",
+          "emphasis": [
+            "medicinos pagalbos priemonėms",
+            "kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka"
+          ],
+          "translation": "1) medicines, medical aids and foods for special medical purposes, where the costs of acquiring these goods are fully or partly reimbursed in accordance with the procedure laid down by the Law on Health Insurance of the Republic of Lithuania, and non-reimbursed prescription medicines, except in the cases laid down in paragraph 5 of this Article;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 2 p.",
+          "quote": "2 ) asmenų su negalia techninės pagalbos priemonėms ir jų remontui;",
+          "emphasis": ["asmenų su negalia techninės pagalbos priemonėms"],
+          "translation": "2) technical aids for persons with disabilities and their repair;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, goods imported under the special import VAT procedure are subject to the standard VAT rate."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "1 . Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": [
+            "siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų"
+          ],
+          "translation": "1. The provisions of this Section apply to imported goods (other than goods subject to excise duty) sent in consignments of an intrinsic value (of the goods themselves) not exceeding 150 euro, to which the import scheme referred to in the seventh Section of this Chapter does not apply."
+        }
+      ]
+    },
+    "LT.eyewear.rx-sunglasses.rate": {
+      "label": "Lithuania's reduced rate for these goods is 5%; it applies to imported goods, since only imported goods not listed in that paragraph are charged the standard rate (author's reading).",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.rx-sunglasses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 procentų"], ["Importuojamoms prekėms"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "4 . Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["5 procentų"],
+          "translation": "4. The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "2 . Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+          "translation": "2. Imported goods not referred to in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article or in Chapter V of this Law are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "LT.eyewear.rx-sunglasses.quote": {
+      "label": "How the quote API treats prescription sunglasses that are reimbursed medical aids or technical aids for persons with disabilities.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.rx-sunglasses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LT.eyewear.rx-sunglasses.match": {
+      "label": "Which quote lines rule LT.eyewear.rx-sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses and isPrescription true. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LT.eyewear.optical.goods": {
+      "label": "Lithuania's reduced rate covers medical aids whose acquisition costs are reimbursed under the Law on Health Insurance, and technical aids for persons with disabilities; imports under the special import VAT procedure pay the standard rate. Whether particular eyewear is such a medical aid or technical aid is the author's reading: the Act names no eyewear.",
+      "display": "Spectacle frames and lenses, if they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities, and are not imported under the special import VAT procedure for low-value consignments, which charges the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.optical].goods",
+          "equals": "spectacle frames and spectacle lenses that are reimbursed medical aids or technical aids for persons with disabilities"
+        },
+        {
+          "path": "rules[id=LT.eyewear.optical].condition",
+          "equals": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicinos pagalbos priemonėms"],
+        ["kompensuojamos"],
+        ["asmenų su negalia techninės pagalbos priemonėms"],
+        ["specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"],
+        ["vertė neviršija 150 eurų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 1 p.",
+          "quote": "1 ) vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams, kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka, taip pat nekompensuojamiesiems receptiniams vaistams, išskyrus šio straipsnio 5 dalyje nustatytus atvejus;",
+          "emphasis": [
+            "medicinos pagalbos priemonėms",
+            "kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka"
+          ],
+          "translation": "1) medicines, medical aids and foods for special medical purposes, where the costs of acquiring these goods are fully or partly reimbursed in accordance with the procedure laid down by the Law on Health Insurance of the Republic of Lithuania, and non-reimbursed prescription medicines, except in the cases laid down in paragraph 5 of this Article;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 2 p.",
+          "quote": "2 ) asmenų su negalia techninės pagalbos priemonėms ir jų remontui;",
+          "emphasis": ["asmenų su negalia techninės pagalbos priemonėms"],
+          "translation": "2) technical aids for persons with disabilities and their repair;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, goods imported under the special import VAT procedure are subject to the standard VAT rate."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "1 . Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": [
+            "siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų"
+          ],
+          "translation": "1. The provisions of this Section apply to imported goods (other than goods subject to excise duty) sent in consignments of an intrinsic value (of the goods themselves) not exceeding 150 euro, to which the import scheme referred to in the seventh Section of this Chapter does not apply."
+        }
+      ]
+    },
+    "LT.eyewear.optical.rate": {
+      "label": "Lithuania's reduced rate for these goods is 5%; it applies to imported goods, since only imported goods not listed in that paragraph are charged the standard rate (author's reading).",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.optical].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 procentų"], ["Importuojamoms prekėms"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "4 . Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["5 procentų"],
+          "translation": "4. The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "2 . Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+          "translation": "2. Imported goods not referred to in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article or in Chapter V of this Law are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "LT.eyewear.optical.quote": {
+      "label": "How the quote API treats spectacle frames and spectacle lenses that are reimbursed medical aids or technical aids for persons with disabilities.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.optical].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LT.eyewear.optical.match": {
+      "label": "Which quote lines rule LT.eyewear.optical covers.",
+      "display": "Lines classified under HS 9003, HS 900140, HS 900150 that use the eyewear vertical with category frames_only or rx_lenses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LT.eyewear.contact-lenses.goods": {
+      "label": "Lithuania's reduced rate covers medical aids whose acquisition costs are reimbursed under the Law on Health Insurance, and technical aids for persons with disabilities; imports under the special import VAT procedure pay the standard rate. Whether particular eyewear is such a medical aid or technical aid is the author's reading: the Act names no eyewear.",
+      "display": "Contact lenses, if they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities, and are not imported under the special import VAT procedure for low-value consignments, which charges the standard rate",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.contact-lenses].goods",
+          "equals": "contact lenses that are reimbursed medical aids or technical aids for persons with disabilities"
+        },
+        {
+          "path": "rules[id=LT.eyewear.contact-lenses].condition",
+          "equals": "they are medical aids whose acquisition costs are fully or partly reimbursed under the Law on Health Insurance, or technical aids for persons with disabilities; and they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["medicinos pagalbos priemonėms"],
+        ["kompensuojamos"],
+        ["asmenų su negalia techninės pagalbos priemonėms"],
+        ["specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"],
+        ["vertė neviršija 150 eurų"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 1 p.",
+          "quote": "1 ) vaistams, medicinos pagalbos priemonėms ir specialiosios medicininės paskirties maisto produktams, kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka, taip pat nekompensuojamiesiems receptiniams vaistams, išskyrus šio straipsnio 5 dalyje nustatytus atvejus;",
+          "emphasis": [
+            "medicinos pagalbos priemonėms",
+            "kai šių prekių įsigijimo išlaidos visiškai ar iš dalies kompensuojamos Lietuvos Respublikos sveikatos draudimo įstatymo nustatyta tvarka"
+          ],
+          "translation": "1) medicines, medical aids and foods for special medical purposes, where the costs of acquiring these goods are fully or partly reimbursed in accordance with the procedure laid down by the Law on Health Insurance of the Republic of Lithuania, and non-reimbursed prescription medicines, except in the cases laid down in paragraph 5 of this Article;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d. 2 p.",
+          "quote": "2 ) asmenų su negalia techninės pagalbos priemonėms ir jų remontui;",
+          "emphasis": ["asmenų su negalia techninės pagalbos priemonėms"],
+          "translation": "2) technical aids for persons with disabilities and their repair;"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^19 str.",
+          "quote": "Neatsižvelgiant į šio Įstatymo 19 straipsnio nuostatas, prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas.",
+          "emphasis": [
+            "prekėms, kurios importuojamos taikant specialią importo PVM procedūrą, taikomas standartinis PVM tarifas"
+          ],
+          "translation": "Notwithstanding Article 19 of this Law, goods imported under the special import VAT procedure are subject to the standard VAT rate."
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "115^16 str. 1 d.",
+          "quote": "1 . Šio skirsnio nuostatos taikomos importuojamoms prekėms (i šskyrus akcizais apmokestinamas prekes), siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų ir kurioms netaikoma šio skyriaus septintajame skirsnyje nurodyta importuojamų prekių schema.",
+          "emphasis": [
+            "siunčiamoms siuntose, kurių savoji (pačių prekių) vertė neviršija 150 eurų"
+          ],
+          "translation": "1. The provisions of this Section apply to imported goods (other than goods subject to excise duty) sent in consignments of an intrinsic value (of the goods themselves) not exceeding 150 euro, to which the import scheme referred to in the seventh Section of this Chapter does not apply."
+        }
+      ]
+    },
+    "LT.eyewear.contact-lenses.rate": {
+      "label": "Lithuania's reduced rate for these goods is 5%; it applies to imported goods, since only imported goods not listed in that paragraph are charged the standard rate (author's reading).",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.contact-lenses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 procentų"], ["Importuojamoms prekėms"]],
+      "evidence": [
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 4 d.",
+          "quote": "4 . Lengvatinis 5 procentų PVM tarifas taikomas:",
+          "emphasis": ["5 procentų"],
+          "translation": "4. The reduced VAT rate of 5 per cent applies to:"
+        },
+        {
+          "sourceId": "lt-pvm-istatymas",
+          "pinpoint": "19 str. 2 d.",
+          "quote": "2 . Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse, šio straipsnio 5 dalies 2 ir 3 punktuose ir šio Įstatymo V skyriuje, taikomas standartinis PVM tarifas.",
+          "emphasis": ["Importuojamoms prekėms, nenurodytoms šio straipsnio 3 ir 4 dalyse"],
+          "translation": "2. Imported goods not referred to in paragraphs 3 and 4 of this Article, in points 2 and 3 of paragraph 5 of this Article or in Chapter V of this Law are subject to the standard VAT rate."
+        }
+      ]
+    },
+    "LT.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses that are reimbursed medical aids or technical aids for persons with disabilities.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=LT.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "LT.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule LT.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "LT.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

@@ -293,15 +293,21 @@ const screenshotUrl = (ref: EvidenceRef) => {
                     </p>
                   )}
                   <p class="space-x-3">
-                    <a href={viewerUrl(ref)} class="underline underline-offset-2">
-                      View the quote highlighted in the archived copy
-                    </a>
+                    {source.format === "pdf" ? (
+                      <a href={required(shot, `pdf source ${ref.sourceId} requires screenshot`)} target="_blank" rel="noreferrer" class="underline underline-offset-2">
+                        View the highlighted excerpt from the archived PDF
+                      </a>
+                    ) : (
+                      <a href={viewerUrl(ref)} class="underline underline-offset-2">
+                        View the quote highlighted in the archived copy
+                      </a>
+                    )}
                     <span class="text-[11px] text-muted-foreground">
                       fetched {longDate(snap.fetchedAt)}, SHA-256{" "}
-                      <a href={archivePath(snap.sha256)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
+                      <a href={archivePath(snap.sha256, source.format)} class="font-mono hover:underline">{snap.sha256.slice(0, 16)}…</a>
                     </span>
                   </p>
-                  {shot && (
+                  {shot && source.format !== "pdf" && (
                     <a href={shot} target="_blank" rel="noreferrer" class="underline underline-offset-2 text-muted-foreground">
                       Screenshot of the highlighted quote
                     </a>

@@ -53,6 +53,14 @@ export const EvidenceSourceSchema = z
       "lt",
       "nl",
       "fr",
+      "it",
+      "sv",
+      "da",
+      "fi",
+      "el",
+      "bg",
+      "mt",
+      "nb",
     ]),
     /**
      * How the archived bytes are read: "html" (visible text, see htmlToVisibleText), "json" (the
@@ -443,8 +451,11 @@ export const CapturesManifestSchema = z.object({
 });
 export type CapturesManifest = z.infer<typeof CapturesManifestSchema>;
 
-/** Classes the sources use for screen-reader-only duplicates of the visible text. */
-export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader"] as const;
+/**
+ * Classes the sources use for hidden duplicates of the visible text: screen-reader-only copies,
+ * and e-Sbírka's hidden glossary link after each defined term ("zboží" twice in the markup).
+ */
+export const HIDDEN_CLASSES = ["sr-only", "onlyScreenreader", "esbir-element-hidden"] as const;
 
 /**
  * An inline `display:none` hides an element from readers (the Israeli tariff book repeats each

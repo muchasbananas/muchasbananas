@@ -1,0 +1,671 @@
+{
+  "country": "SK",
+  "rules": [
+    {
+      "id": "SK.eyewear.spectacles",
+      "goods": "corrective spectacles",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["rx_spectacles", "reading_glasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["SK.eyewear.spectacles.goods", "SK.eyewear.spectacles.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SK.eyewear.sunglasses",
+      "goods": "sunglasses",
+      "hsPrefixes": ["9004"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["sunglasses"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["SK.eyewear.sunglasses.goods", "SK.eyewear.sunglasses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SK.eyewear.frames",
+      "goods": "spectacle frames",
+      "hsPrefixes": ["9003"],
+      "vertical": {
+        "id": "eyewear",
+        "anyOf": [
+          {
+            "category": ["frames_only"]
+          }
+        ]
+      },
+      "kind": "standard",
+      "ratePct": 23,
+      "claims": ["SK.eyewear.frames.goods", "SK.eyewear.frames.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SK.eyewear.lenses",
+      "goods": "spectacle lenses of glass or of other materials",
+      "hsPrefixes": ["900140", "900150"],
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["SK.eyewear.lenses.goods", "SK.eyewear.lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    },
+    {
+      "id": "SK.eyewear.contact-lenses",
+      "goods": "contact lenses",
+      "hsPrefixes": ["900130"],
+      "kind": "conditional",
+      "ratePct": 5,
+      "condition": "they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)",
+      "claims": ["SK.eyewear.contact-lenses.goods", "SK.eyewear.contact-lenses.rate"],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null
+    }
+  ],
+  "cards": [],
+  "tables": [
+    {
+      "id": "eyewear",
+      "title": "Eyewear",
+      "columns": [
+        "Goods",
+        "Rate on import",
+        "How the quote applies it",
+        "Goods codes the quote matches"
+      ],
+      "rows": [
+        [
+          "SK.eyewear.spectacles.goods",
+          "SK.eyewear.spectacles.rate",
+          "SK.eyewear.spectacles.quote",
+          "SK.eyewear.spectacles.match"
+        ],
+        [
+          "SK.eyewear.sunglasses.goods",
+          "SK.eyewear.sunglasses.rate",
+          "SK.eyewear.sunglasses.quote",
+          "SK.eyewear.sunglasses.match"
+        ],
+        [
+          "SK.eyewear.frames.goods",
+          "SK.eyewear.frames.rate",
+          "SK.eyewear.frames.quote",
+          "SK.eyewear.frames.match"
+        ],
+        [
+          "SK.eyewear.lenses.goods",
+          "SK.eyewear.lenses.rate",
+          "SK.eyewear.lenses.quote",
+          "SK.eyewear.lenses.match"
+        ],
+        [
+          "SK.eyewear.contact-lenses.goods",
+          "SK.eyewear.contact-lenses.rate",
+          "SK.eyewear.contact-lenses.quote",
+          "SK.eyewear.contact-lenses.match"
+        ]
+      ],
+      "notes": ["SK.goods.scope"]
+    }
+  ],
+  "claims": {
+    "SK.eyewear.spectacles.goods": {
+      "label": "In Slovakia, the reduced rates on imported goods apply to the goods listed in Annex 7 to the VAT Act. Corrective spectacles are not listed there, so the standard rate applies.",
+      "display": "Corrective spectacles: standard rate; not among the goods listed in Annex 7 for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.spectacles].goods",
+          "equals": "corrective spectacles"
+        }
+      ],
+      "mustQuote": [
+        ["tovary uvedené v prílohe č. 7 bode 1"],
+        ["tovary uvedené v prílohe č. 7 bodoch 2 a 3"],
+        ["Príloha č. 7 k zákonu č. 222/2004 Z. z."],
+        ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"]
+      ],
+      "absences": [
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "from": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "to": "1 ) Nariadenie Rady (EHS) č. 2658/87",
+          "values": ["9003", "9004", "Okuliare", "okuliare", "Slnečné", "slnečné", "Rámy", "rámy"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 2",
+          "quote": "(2) Znížená sadzba dane 19 % zo základu dane sa uplatňuje na a) tovary uvedené v prílohe č. 7 bode 1 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": ["tovary uvedené v prílohe č. 7 bode 1"],
+          "translation": "(2) The reduced rate of tax of 19% of the taxable amount applies to (a) the goods listed in Annex 7, point 1, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "emphasis": ["Príloha č. 7"],
+          "translation": "Annex 7 to Act No 222/2004 Coll."
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE",
+          "emphasis": ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"],
+          "translation": "LIST OF GOODS AT A REDUCED RATE OF TAX (the text layer of the PDF splits „ZNÍŽENOU”, reduced)"
+        }
+      ]
+    },
+    "SK.eyewear.spectacles.rate": {
+      "label": "Slovakia's standard rate of VAT on goods is 23%, and the import of goods is subject to VAT.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.spectacles].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 %"], ["dovoz tovaru do tuzemska"]],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 2 ods. 1 písm. d)",
+          "quote": "d) dovoz tovaru do tuzemska.",
+          "emphasis": ["dovoz tovaru do tuzemska"],
+          "translation": "(d) the import of goods into the domestic territory."
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 1",
+          "quote": "(1) Základná sadzba dane na tovary a služby je 23 % zo základu dane.",
+          "emphasis": ["23 %"],
+          "translation": "(1) The standard rate of tax on goods and services is 23% of the taxable amount."
+        }
+      ]
+    },
+    "SK.eyewear.spectacles.quote": {
+      "label": "How the quote API treats corrective spectacles.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.spectacles].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SK.eyewear.spectacles.match": {
+      "label": "Which quote lines rule SK.eyewear.spectacles covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category rx_spectacles or reading_glasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SK.eyewear.sunglasses.goods": {
+      "label": "In Slovakia, the reduced rates on imported goods apply to the goods listed in Annex 7 to the VAT Act. Sunglasses, including prescription sunglasses, are not listed there, so the standard rate applies.",
+      "display": "Sunglasses, including prescription sunglasses: standard rate; not among the goods listed in Annex 7 for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.sunglasses].goods",
+          "equals": "sunglasses"
+        }
+      ],
+      "mustQuote": [
+        ["tovary uvedené v prílohe č. 7 bode 1"],
+        ["tovary uvedené v prílohe č. 7 bodoch 2 a 3"],
+        ["Príloha č. 7 k zákonu č. 222/2004 Z. z."],
+        ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"]
+      ],
+      "absences": [
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "from": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "to": "1 ) Nariadenie Rady (EHS) č. 2658/87",
+          "values": ["9003", "9004", "Okuliare", "okuliare", "Slnečné", "slnečné", "Rámy", "rámy"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 2",
+          "quote": "(2) Znížená sadzba dane 19 % zo základu dane sa uplatňuje na a) tovary uvedené v prílohe č. 7 bode 1 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": ["tovary uvedené v prílohe č. 7 bode 1"],
+          "translation": "(2) The reduced rate of tax of 19% of the taxable amount applies to (a) the goods listed in Annex 7, point 1, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "emphasis": ["Príloha č. 7"],
+          "translation": "Annex 7 to Act No 222/2004 Coll."
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE",
+          "emphasis": ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"],
+          "translation": "LIST OF GOODS AT A REDUCED RATE OF TAX (the text layer of the PDF splits „ZNÍŽENOU”, reduced)"
+        }
+      ]
+    },
+    "SK.eyewear.sunglasses.rate": {
+      "label": "Slovakia's standard rate of VAT on goods is 23%, and the import of goods is subject to VAT.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.sunglasses].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 %"], ["dovoz tovaru do tuzemska"]],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 2 ods. 1 písm. d)",
+          "quote": "d) dovoz tovaru do tuzemska.",
+          "emphasis": ["dovoz tovaru do tuzemska"],
+          "translation": "(d) the import of goods into the domestic territory."
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 1",
+          "quote": "(1) Základná sadzba dane na tovary a služby je 23 % zo základu dane.",
+          "emphasis": ["23 %"],
+          "translation": "(1) The standard rate of tax on goods and services is 23% of the taxable amount."
+        }
+      ]
+    },
+    "SK.eyewear.sunglasses.quote": {
+      "label": "How the quote API treats sunglasses.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.sunglasses].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SK.eyewear.sunglasses.match": {
+      "label": "Which quote lines rule SK.eyewear.sunglasses covers.",
+      "display": "Lines classified under HS 9004 that use the eyewear vertical with category sunglasses. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SK.eyewear.frames.goods": {
+      "label": "In Slovakia, the reduced rates on imported goods apply to the goods listed in Annex 7 to the VAT Act. Spectacle frames are not listed there, so the standard rate applies.",
+      "display": "Spectacle frames: standard rate; not among the goods listed in Annex 7 for the reduced rates",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.frames].goods",
+          "equals": "spectacle frames"
+        }
+      ],
+      "mustQuote": [
+        ["tovary uvedené v prílohe č. 7 bode 1"],
+        ["tovary uvedené v prílohe č. 7 bodoch 2 a 3"],
+        ["Príloha č. 7 k zákonu č. 222/2004 Z. z."],
+        ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"]
+      ],
+      "absences": [
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "from": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "to": "1 ) Nariadenie Rady (EHS) č. 2658/87",
+          "values": ["9003", "9004", "Okuliare", "okuliare", "Slnečné", "slnečné", "Rámy", "rámy"]
+        }
+      ],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 2",
+          "quote": "(2) Znížená sadzba dane 19 % zo základu dane sa uplatňuje na a) tovary uvedené v prílohe č. 7 bode 1 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": ["tovary uvedené v prílohe č. 7 bode 1"],
+          "translation": "(2) The reduced rate of tax of 19% of the taxable amount applies to (a) the goods listed in Annex 7, point 1, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "Príloha č. 7 k zákonu č. 222/2004 Z. z.",
+          "emphasis": ["Príloha č. 7"],
+          "translation": "Annex 7 to Act No 222/2004 Coll."
+        },
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7",
+          "quote": "ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE",
+          "emphasis": ["ZOZNAM TOVAROV SO ZN ÍŽENOU SADZBOU DANE"],
+          "translation": "LIST OF GOODS AT A REDUCED RATE OF TAX (the text layer of the PDF splits „ZNÍŽENOU”, reduced)"
+        }
+      ]
+    },
+    "SK.eyewear.frames.rate": {
+      "label": "Slovakia's standard rate of VAT on goods is 23%, and the import of goods is subject to VAT.",
+      "display": "23%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.frames].ratePct",
+          "equals": 23
+        }
+      ],
+      "mustQuote": [["23 %"], ["dovoz tovaru do tuzemska"]],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 2 ods. 1 písm. d)",
+          "quote": "d) dovoz tovaru do tuzemska.",
+          "emphasis": ["dovoz tovaru do tuzemska"],
+          "translation": "(d) the import of goods into the domestic territory."
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 1",
+          "quote": "(1) Základná sadzba dane na tovary a služby je 23 % zo základu dane.",
+          "emphasis": ["23 %"],
+          "translation": "(1) The standard rate of tax on goods and services is 23% of the taxable amount."
+        }
+      ]
+    },
+    "SK.eyewear.frames.quote": {
+      "label": "How the quote API treats spectacle frames.",
+      "display": "Charges the standard rate",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.frames].kind",
+          "equals": "standard"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law."
+    },
+    "SK.eyewear.frames.match": {
+      "label": "Which quote lines rule SK.eyewear.frames covers.",
+      "display": "Lines classified under HS 9003 that use the eyewear vertical with category frames_only. Lines under these codes without those attributes get the rate as a warning only.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SK.eyewear.lenses.goods": {
+      "label": "Slovakia's Annex 7, point 3, lists these goods by tariff code at the 5% rate, except imported goods for which the tax is declared and paid under the special arrangement for low-value consignments (§ 68cb).",
+      "display": "Spectacle lenses of glass or of other materials (CN 9001 40 and 9001 50), unless imported under the special arrangement for low-value consignments (§ 68cb)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.lenses].goods",
+          "equals": "spectacle lenses of glass or of other materials"
+        },
+        {
+          "path": "rules[id=SK.eyewear.lenses].condition",
+          "equals": "they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["Okuliarové šošovky zo skla"],
+        ["Okuliarové šošovky z ostatných materiálov"],
+        ["okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"],
+        ["nepresahuje 150 eur"],
+        ["Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7 bod 3",
+          "quote": "9001 40 Okuliarové šošovky zo skla 9001 50 Okuliarové šošovky z ostatných materiálov",
+          "emphasis": ["Okuliarové šošovky zo skla", "Okuliarové šošovky z ostatných materiálov"],
+          "translation": "9001 40 Spectacle lenses of glass 9001 50 Spectacle lenses of other materials"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 68cb",
+          "quote": "§ 68cb Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru",
+          "emphasis": ["Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru"],
+          "translation": "§ 68cb Special arrangement for the declaration and payment of tax on the import of goods"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 68cb ods. 1",
+          "quote": "(1) Ak sa na tovar, ktorý nie je predmetom spotrebnej dane, dovážaný do tuzemska v zásielke, ktorej vlastná hodnota nepresahuje 150 eur, neuplatní osobitná úprava podľa § 68c , a odoslanie alebo preprava tohto tovaru skončí v tuzemsku, colný úrad na základe žiadosti povolí osobe, ktorá mu predkladá tovar na účet osoby, pre ktorú je tovar určený, uplatňovanie osobitnej úpravy podľa odsekov 4 až 9.",
+          "emphasis": ["v zásielke, ktorej vlastná hodnota nepresahuje 150 eur"],
+          "translation": "(1) Where goods not subject to excise duty, imported into the domestic territory in a consignment whose intrinsic value does not exceed EUR 150, are not covered by the special scheme under § 68c, and their dispatch or transport ends in the domestic territory, the customs office shall, on application, authorise the person presenting the goods to it on behalf of the person for whom the goods are intended to apply the special arrangement under paragraphs 4 to 9."
+        }
+      ]
+    },
+    "SK.eyewear.lenses.rate": {
+      "label": "Slovakia charges VAT at 5% on goods listed in Annex 7, points 2 and 3, to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.lenses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 %"], ["dovoz tovaru do tuzemska"]],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 2 ods. 1 písm. d)",
+          "quote": "d) dovoz tovaru do tuzemska.",
+          "emphasis": ["dovoz tovaru do tuzemska"],
+          "translation": "(d) the import of goods into the domestic territory."
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        }
+      ]
+    },
+    "SK.eyewear.lenses.quote": {
+      "label": "How the quote API treats spectacle lenses of glass or of other materials.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "SK.eyewear.lenses.match": {
+      "label": "Which quote lines rule SK.eyewear.lenses covers.",
+      "display": "Lines classified under HS 900140, HS 900150, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SK.eyewear.contact-lenses.goods": {
+      "label": "Slovakia's Annex 7, point 3, lists these goods by tariff code at the 5% rate, except imported goods for which the tax is declared and paid under the special arrangement for low-value consignments (§ 68cb).",
+      "display": "Contact lenses (CN 9001 30 00), unless imported under the special arrangement for low-value consignments (§ 68cb)",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.contact-lenses].goods",
+          "equals": "contact lenses"
+        },
+        {
+          "path": "rules[id=SK.eyewear.contact-lenses].condition",
+          "equals": "they are not imported under the special arrangements for declaration and payment of import VAT (consignments not exceeding EUR 150)"
+        }
+      ],
+      "mustQuote": [
+        ["Kontaktné šošovky"],
+        ["okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"],
+        ["nepresahuje 150 eur"],
+        ["Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru"]
+      ],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026-pdf",
+          "pinpoint": "príloha č. 7 bod 3",
+          "quote": "9001 30 00 Kontaktné šošovky",
+          "emphasis": ["Kontaktné šošovky"],
+          "translation": "9001 30 00 Contact lenses"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 68cb",
+          "quote": "§ 68cb Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru",
+          "emphasis": ["Osobitná úprava na priznávanie a platbu dane pri dovoze tovaru"],
+          "translation": "§ 68cb Special arrangement for the declaration and payment of tax on the import of goods"
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 68cb ods. 1",
+          "quote": "(1) Ak sa na tovar, ktorý nie je predmetom spotrebnej dane, dovážaný do tuzemska v zásielke, ktorej vlastná hodnota nepresahuje 150 eur, neuplatní osobitná úprava podľa § 68c , a odoslanie alebo preprava tohto tovaru skončí v tuzemsku, colný úrad na základe žiadosti povolí osobe, ktorá mu predkladá tovar na účet osoby, pre ktorú je tovar určený, uplatňovanie osobitnej úpravy podľa odsekov 4 až 9.",
+          "emphasis": ["v zásielke, ktorej vlastná hodnota nepresahuje 150 eur"],
+          "translation": "(1) Where goods not subject to excise duty, imported into the domestic territory in a consignment whose intrinsic value does not exceed EUR 150, are not covered by the special scheme under § 68c, and their dispatch or transport ends in the domestic territory, the customs office shall, on application, authorise the person presenting the goods to it on behalf of the person for whom the goods are intended to apply the special arrangement under paragraphs 4 to 9."
+        }
+      ]
+    },
+    "SK.eyewear.contact-lenses.rate": {
+      "label": "Slovakia charges VAT at 5% on goods listed in Annex 7, points 2 and 3, to the VAT Act, and the import of goods is subject to VAT.",
+      "display": "5%",
+      "kind": "fact",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.contact-lenses].ratePct",
+          "equals": 5
+        }
+      ],
+      "mustQuote": [["5 %"], ["dovoz tovaru do tuzemska"]],
+      "evidence": [
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 2 ods. 1 písm. d)",
+          "quote": "d) dovoz tovaru do tuzemska.",
+          "emphasis": ["dovoz tovaru do tuzemska"],
+          "translation": "(d) the import of goods into the domestic territory."
+        },
+        {
+          "sourceId": "sk-dph-2026",
+          "pinpoint": "§ 27 ods. 3",
+          "quote": "(3) Znížená sadzba dane 5 % zo základu dane sa uplatňuje na: a) tovary uvedené v prílohe č. 7 bodoch 2 a 3 okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb",
+          "emphasis": [
+            "5 %",
+            "tovary uvedené v prílohe č. 7 bodoch 2 a 3",
+            "okrem dovážaného tovaru, pri ktorom sa daň priznáva a platí podľa § 68cb"
+          ],
+          "translation": "(3) The reduced rate of tax of 5% of the taxable amount applies to: (a) the goods listed in Annex 7, points 2 and 3, except imported goods for which the tax is declared and paid under § 68cb"
+        }
+      ]
+    },
+    "SK.eyewear.contact-lenses.quote": {
+      "label": "How the quote API treats contact lenses.",
+      "display": "Charges the standard rate and warns that this rate may apply",
+      "kind": "policy",
+      "binds": [
+        {
+          "path": "rules[id=SK.eyewear.contact-lenses].kind",
+          "equals": "conditional"
+        }
+      ],
+      "policyNote": "How the Muchas Bananas quote API treats these goods, not a statement of law: it cannot verify the condition from a quote request, so it does not apply the lower rate."
+    },
+    "SK.eyewear.contact-lenses.match": {
+      "label": "Which quote lines rule SK.eyewear.contact-lenses covers.",
+      "display": "Lines classified under HS 900130, whatever their product attributes.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Muchas Bananas classification of the goods (HS codes and product attributes), not a statement of law."
+    },
+    "SK.goods.scope": {
+      "label": "Scope of this page.",
+      "display": "This page covers only the goods listed. Goods not listed are charged the standard rate by our quote API, which then warns that a reduced rate may apply where the country has reduced rates for imported goods.",
+      "kind": "policy",
+      "binds": [],
+      "policyNote": "Editorial scope of this page and behaviour of the Muchas Bananas quote API."
+    }
+  },
+  "omitted": []
+}

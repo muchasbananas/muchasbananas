@@ -7,33 +7,33 @@
       "finalUrl": "https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_37/BGBLA_2026_I_37.html"
     },
     "at-ustg-annex1": {
-      "path": "rules/evidence/snapshots/at-ustg-annex1-d543f734506b040a.html.gz",
-      "sha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/at-ustg-annex1-07ce2d36879242bf.html.gz",
+      "sha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=1"
     },
     "at-ustg-annex2": {
-      "path": "rules/evidence/snapshots/at-ustg-annex2-b403e99679fc56bb.html.gz",
-      "sha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/at-ustg-annex2-5aaa1bc39ac46d4b.html.gz",
+      "sha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=2"
     },
     "at-ustg-annex3": {
-      "path": "rules/evidence/snapshots/at-ustg-annex3-445114365c99ec42.html.gz",
-      "sha256": "445114365c99ec4242195def578a8690ebcbb4e3ab3cd9b01a2f687009382437",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/at-ustg-annex3-bece9e52875e8f42.html.gz",
+      "sha256": "bece9e52875e8f4251aadc91caddaf78fa939509994bf621958ce6f805f9a48c",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Anlage=3"
     },
     "at-ustg-s1": {
-      "path": "rules/evidence/snapshots/at-ustg-s1-d89f5915fab13e72.html.gz",
-      "sha256": "d89f5915fab13e723272e279263ab5f6d16d84fef7db0f85331f1b7a70fc35fc",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/at-ustg-s1-a5a6370f05faa129.html.gz",
+      "sha256": "a5a6370f05faa12960d437a1b60664a875cb03e55606cf5d1b0c08f61ded3b7f",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=1"
     },
     "at-ustg-s10": {
-      "path": "rules/evidence/snapshots/at-ustg-s10-bd42d9fe89c8bb71.html.gz",
-      "sha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/at-ustg-s10-d24a6bb4c2ed3e59.html.gz",
+      "sha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=10"
     },
     "at-ustg-s25b": {
@@ -59,6 +59,24 @@
       "sha256": "2719780ee7315f82b97094127fb9b74dda85677987f0213d2106847a7e03df24",
       "fetchedAt": "2026-12-05",
       "finalUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2021-06-30"
+    },
+    "be-ar20": {
+      "path": "rules/evidence/snapshots/be-ar20-3c38923374886715.html.gz",
+      "sha256": "3c389233748867156d24ed8f23dbdb441bbf9ceb03904f59f79791b4648f5ae1",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.minfin.fgov.be/myminfin-web/pages/public/fisconet/document/b38e1cae-8676-4324-9ef8-2ef04ffee07d"
+    },
+    "be-code-tva-art3": {
+      "path": "rules/evidence/snapshots/be-code-tva-art3-6ecc90cfc00ef44e.html.gz",
+      "sha256": "6ecc90cfc00ef44e9789edaff8c62433128a7b7eb27100441669c70f77f107d5",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.minfin.fgov.be/myminfin-web/pages/public/fisconet/compare/0d4dbaa6-8f28-4044-b582-79fb5171220d/0e7d19a2-eba4-4024-8717-7114866f8808/0e7d19a2-eba4-4024-8717-7114866f8808"
+    },
+    "bg-nra-dds": {
+      "path": "rules/evidence/snapshots/bg-nra-dds-f52802947082de7f.html.gz",
+      "sha256": "f52802947082de7ff83043333a66aa33832143a3b8d82d936f34d03d306680fc",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://nra.bg/wps/portal/nra/taxes/dds-v-balgariya"
     },
     "ca-cbsa-d17-4-0": {
       "path": "rules/evidence/snapshots/ca-cbsa-d17-4-0-794c2613f8cc8585.html.gz",
@@ -150,16 +168,52 @@
       "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2009/615/20250331/de/html/fedlex-data-admin-ch-eli-cc-2009-615-20250331-de-html-1.html"
     },
+    "ch-mwstv": {
+      "path": "rules/evidence/snapshots/ch-mwstv-83b2dfea80b58c81.html.gz",
+      "sha256": "83b2dfea80b58c81c253650967076c3de9bbab598d9d91b1c0cc582a458d392f",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2009/828/20261028/de/html/fedlex-data-admin-ch-eli-cc-2009-828-20261028-de-html.html"
+    },
+    "cz-dph-2026": {
+      "path": "rules/evidence/snapshots/cz-dph-2026-836957bfab6b839f.html.gz",
+      "sha256": "836957bfab6b839f195176012d707bb7535415b2172dfbe533217cbf178a4ded",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://e-sbirka.gov.cz/sb/2004/235/2026-01-01?zalozka=text"
+    },
     "de-ustg": {
       "path": "rules/evidence/snapshots/de-ustg-2f5503ed0450e84f.html.gz",
       "sha256": "2f5503ed0450e84fabb5df791e24bcbb662e5ec253f0438174e3a1d048d76c10",
-      "fetchedAt": "2026-12-09",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html"
     },
+    "dk-jv-d-a-5-1-5": {
+      "path": "rules/evidence/snapshots/dk-jv-d-a-5-1-5-b91327ea019be5a4.html.gz",
+      "sha256": "b91327ea019be5a402d4c9702659559625a61ddb4cba778d7ebf7439b152fbdf",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://info.skat.dk/data.aspx?oid=1946964"
+    },
+    "dk-momsloven": {
+      "path": "rules/evidence/snapshots/dk-momsloven-0033c411bfe057c5.html.gz",
+      "sha256": "0033c411bfe057c5bd1560c80dba6a451a1c2b56ac3dd774efe279af6a627490",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.retsinformation.dk/eli/lta/2024/209"
+    },
+    "ee-kms": {
+      "path": "rules/evidence/snapshots/ee-kms-7616c5007912c969.html.gz",
+      "sha256": "7616c5007912c969a0eab0fa8c6f1602bef64156d759f8ae0c382a7158a89a49",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.riigiteataja.ee/public-api/api/v1/akt/130062026129/blob-html"
+    },
+    "ee-som-63": {
+      "path": "rules/evidence/snapshots/ee-som-63-8528b3181a1f7ec4.html.gz",
+      "sha256": "8528b3181a1f7ec4e62cd26b6d34898b10e51a3646fca5d0cefa701b538420f8",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.riigiteataja.ee/public-api/api/v1/akt/129122021041/blob-html"
+    },
     "es-liva": {
-      "path": "rules/evidence/snapshots/es-liva-78e939fdafe14af6.html.gz",
-      "sha256": "78e939fdafe14af6521fff085bb44f240fb6071373126e1a609010d1bfb7c65d",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/es-liva-53e0e2a66a212269.html.gz",
+      "sha256": "53e0e2a66a212269b6ed973d5112a246187ed4d526eae2089bc8a4beffcf0c23",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
     },
     "eu-dec-2020-1109": {
@@ -450,137 +504,203 @@
       "fetchedAt": "2026-12-09",
       "finalUrl": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/335806/arvonlis%C3%A4verovelvollisen-opas/"
     },
+    "fr-bofip-champ-10-30": {
+      "path": "rules/evidence/snapshots/fr-bofip-champ-10-30-2c751a825c88afb0.html.gz",
+      "sha256": "2c751a825c88afb015b15c9ba33e735659689810220565b3a3249817f819650d",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://bofip.impots.gouv.fr/bofip/13495-PGP.html/identifiant=BOI-TVA-CHAMP-10-30-20230118"
+    },
+    "fr-bofip-liq-20": {
+      "path": "rules/evidence/snapshots/fr-bofip-liq-20-f2a469599b199879.html.gz",
+      "sha256": "f2a469599b199879a586699ee99837c25eb7a64edb8dbcff39a0955505bd25a3",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://bofip.impots.gouv.fr/bofip/1376-PGP.html/identifiant=BOI-TVA-LIQ-20-20140919"
+    },
+    "fr-bofip-liq-20-10": {
+      "path": "rules/evidence/snapshots/fr-bofip-liq-20-10-f8a8c89e689e8ee3.html.gz",
+      "sha256": "f8a8c89e689e8ee32140153236402b597519068f0ffd0415abc7f7fa75febfce",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://bofip.impots.gouv.fr/bofip/1438-PGP.html/identifiant=BOI-TVA-LIQ-20-10-20211222"
+    },
+    "fr-bofip-liq-30-10-50": {
+      "path": "rules/evidence/snapshots/fr-bofip-liq-30-10-50-ddec66c3f4487e1f.html.gz",
+      "sha256": "ddec66c3f4487e1fa2950348d0656bd356fefba7d20b4162c5a6e17223e05411",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://bofip.impots.gouv.fr/bofip/1724-PGP.html/identifiant=BOI-TVA-LIQ-30-10-50-20240619"
+    },
     "gb-ch-origin-protocol": {
       "path": "rules/evidence/snapshots/gb-ch-origin-protocol-04829b55df866041.pdf.gz",
       "sha256": "04829b55df8660413b66e885cebcd37fcd8f30657def592a69e16b8d7779de4c",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://assets.publishing.service.gov.uk/media/67f78e848b9b26024aef2fd7/TS_21.2025_Decision_Switzerland_Trade_Joint_Committee.pdf"
     },
     "gb-hmrc-7017": {
-      "path": "rules/evidence/snapshots/gb-hmrc-7017-73c7ac4146287e44.html.gz",
-      "sha256": "73c7ac4146287e448339de56a5df8613fbafaa82133b05b25f8cce6cf02fb1be",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/gb-hmrc-7017-ad63cc612fb49b92.html.gz",
+      "sha256": "ad63cc612fb49b9256c6b3c9d032a8362ed52aa3843617dd0ce204cca0185c8a",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.gov.uk/guidance/reliefs-from-vat-for-disabled-and-older-people-notice-7017"
     },
     "gb-hmrc-cds-apc-c": {
-      "path": "rules/evidence/snapshots/gb-hmrc-cds-apc-c-8752d9447b1a614c.html.gz",
-      "sha256": "8752d9447b1a614cc510c756707e4452432a36e24d5826e15c9190be46878d08",
-      "fetchedAt": "2026-12-09",
+      "path": "rules/evidence/snapshots/gb-hmrc-cds-apc-c-e8eae283071fea8b.html.gz",
+      "sha256": "e8eae283071fea8b21aa41900ee649799f708bb54a1609ae860c064a9a1882cc",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.gov.uk/government/publications/appendix-2-de-111-additional-procedure-codes-of-the-customs-declaration-service-cds/additional-procedure-code-c-series-appendix-2a"
     },
     "gb-tariff-9001402000": {
       "path": "rules/evidence/snapshots/gb-tariff-9001402000-e8ff7dc41cabc627.json.gz",
       "sha256": "e8ff7dc41cabc62778f8a9fe302fffb12e52f6c5beee9b15a2efb5e9e4371f53",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001402000?as_of=2026-12-05"
     },
     "gb-tariff-9001404100": {
       "path": "rules/evidence/snapshots/gb-tariff-9001404100-a06469c28b744a12.json.gz",
       "sha256": "a06469c28b744a126ec53a9a84afed5faa5652bfada5e4298b1f13f0de98c4d5",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001404100?as_of=2026-12-05"
     },
     "gb-tariff-9001404900": {
       "path": "rules/evidence/snapshots/gb-tariff-9001404900-e31b62231f1b421b.json.gz",
       "sha256": "e31b62231f1b421bd4ab4654e86373d67ee6a1d16836225b6c721f6497cb0689",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001404900?as_of=2026-12-05"
     },
     "gb-tariff-9001408000": {
       "path": "rules/evidence/snapshots/gb-tariff-9001408000-f2bfa691433096e7.json.gz",
       "sha256": "f2bfa691433096e71ca692f88c7807d1659d5b564557f76fd58563dbc32a1b7d",
-      "fetchedAt": "2026-12-09",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001408000?as_of=2026-12-09"
     },
     "gb-tariff-9001502000": {
       "path": "rules/evidence/snapshots/gb-tariff-9001502000-2b70d810c91eb482.json.gz",
       "sha256": "2b70d810c91eb482eb92c5944e1d9f2f6785052eb1d72bbaf8b0f963b6d64b20",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001502000?as_of=2026-12-05"
     },
     "gb-tariff-9001504190": {
       "path": "rules/evidence/snapshots/gb-tariff-9001504190-4b9da1b0781a4888.json.gz",
       "sha256": "4b9da1b0781a4888d029a56a2cc3818f054df133f5f6e75d263b2fa6443ad822",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001504190?as_of=2026-12-05"
     },
     "gb-tariff-9001504990": {
       "path": "rules/evidence/snapshots/gb-tariff-9001504990-bcbf095ce458e4d1.json.gz",
       "sha256": "bcbf095ce458e4d17c856279c30c6e95731925e8339bacca60997cd47eced955",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001504990?as_of=2026-12-05"
     },
     "gb-tariff-9001508090": {
       "path": "rules/evidence/snapshots/gb-tariff-9001508090-da3e30ed4adb7202.json.gz",
       "sha256": "da3e30ed4adb72025da105e9c5a1d50adc11d9223efc1755d7d25e72af598b30",
-      "fetchedAt": "2026-12-09",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9001508090?as_of=2026-12-09"
     },
     "gb-tariff-9003110000": {
       "path": "rules/evidence/snapshots/gb-tariff-9003110000-7649959e77b474a4.json.gz",
       "sha256": "7649959e77b474a4007baa4a74fdb5378f66bc2cf3824649f818dc2985074a00",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003110000?as_of=2026-12-05"
     },
     "gb-tariff-9003190040": {
       "path": "rules/evidence/snapshots/gb-tariff-9003190040-a32a991cd4245867.json.gz",
       "sha256": "a32a991cd4245867435c7f9605f38922a0bfc8acb4a94d9c2f2ce05e286300da",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003190040?as_of=2026-12-05"
     },
     "gb-tariff-9003190090": {
       "path": "rules/evidence/snapshots/gb-tariff-9003190090-4fbba499acf94815.json.gz",
       "sha256": "4fbba499acf94815412c3f3e98f139c9f3a311c0fb87ec56fdae32b62c7cfd2c",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003190090?as_of=2026-12-05"
     },
     "gb-tariff-9003900090": {
       "path": "rules/evidence/snapshots/gb-tariff-9003900090-19c64452c5ac586c.json.gz",
       "sha256": "19c64452c5ac586c1add7d7c6d0deba2653578fa3be98a8aeb24b564bc63801c",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9003900090?as_of=2026-12-05"
     },
     "gb-tariff-9004101000": {
       "path": "rules/evidence/snapshots/gb-tariff-9004101000-37fcf0c94753bd21.json.gz",
       "sha256": "37fcf0c94753bd21e5ccdf6a8be7af3169a7997a48b7dd025d957504a15b8489",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004101000?as_of=2026-12-05"
     },
     "gb-tariff-9004109100": {
       "path": "rules/evidence/snapshots/gb-tariff-9004109100-44576f8b27ec4aa7.json.gz",
       "sha256": "44576f8b27ec4aa7bf03893109440a23e2e6f2096fee72455a7df377d00a2b1d",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004109100?as_of=2026-12-05"
     },
     "gb-tariff-9004109900": {
       "path": "rules/evidence/snapshots/gb-tariff-9004109900-d0f4a5528ce7c17a.json.gz",
       "sha256": "d0f4a5528ce7c17afec5fb1107313d25fa732fe359e1bf69620900c362c3d416",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004109900?as_of=2026-12-05"
     },
     "gb-tariff-9004901000": {
       "path": "rules/evidence/snapshots/gb-tariff-9004901000-71560d744f4e5247.json.gz",
       "sha256": "71560d744f4e52470b9123d34d3f6feefe95a9bb55e2fa9d8e9b9aaae0b69b32",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004901000?as_of=2026-12-05"
     },
     "gb-tariff-9004909000": {
       "path": "rules/evidence/snapshots/gb-tariff-9004909000-40cd60d64c2bc5f5.json.gz",
       "sha256": "40cd60d64c2bc5f598100ab60f376d2f319aa7f9450f4a4ed603724af60057c5",
-      "fetchedAt": "2026-12-05",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.trade-tariff.service.gov.uk/uk/api/commodities/9004909000?as_of=2026-12-05"
     },
     "gb-vata-s2": {
-      "path": "rules/evidence/snapshots/gb-vata-s2-f1563345ca8cd2c4.html.gz",
-      "sha256": "f1563345ca8cd2c4f83c7704ac41a6701caf0ebb7a826c0df107aaee776dc103",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/gb-vata-s2-5e5fc8d8f7eb3112.html.gz",
+      "sha256": "5e5fc8d8f7eb311240e034782d4c7c8c2786c7edfc0c6c1ee6bd9d75739d13a4",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.legislation.gov.uk/ukpga/1994/23/section/2"
     },
     "gb-vata-sch8": {
-      "path": "rules/evidence/snapshots/gb-vata-sch8-f67ae647ba5a5a55.html.gz",
-      "sha256": "f67ae647ba5a5a55853866bc0fdb6f5208d6eb9bd6638e8b0ece7fa9a06fa321",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/gb-vata-sch8-af1c50c68552226d.html.gz",
+      "sha256": "af1c50c68552226dccb179f621c79263a3a0f446e8dbc6241c1cffb1e6c0883f",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://www.legislation.gov.uk/ukpga/1994/23/schedule/8"
+    },
+    "gr-kfpa": {
+      "path": "rules/evidence/snapshots/gr-kfpa-e6c0dbb5ee052e4f.pdf.gz",
+      "sha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://diavgeia.gov.gr/doc/%CE%A1%CE%A8%CE%A3%CE%A9%CE%97-%CE%91%CE%9F%CE%99"
+    },
+    "hr-nn-2020-138": {
+      "path": "rules/evidence/snapshots/hr-nn-2020-138-c347087f99223b17.html.gz",
+      "sha256": "c347087f99223b17c311fb64b81c8cd24f5c71907218c49015b4f258cece03e5",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://narodne-novine.nn.hr/clanci/sluzbeni/2020_12_138_2626.html"
+    },
+    "hr-nn-2022-113": {
+      "path": "rules/evidence/snapshots/hr-nn-2022-113-19d3de13bd67b0fd.html.gz",
+      "sha256": "19d3de13bd67b0fd38570b0b6ddc4bbd6571d974ef15961a39baf34417ce050d",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://narodne-novine.nn.hr/clanci/sluzbeni/2022_09_113_1660.html"
+    },
+    "hr-nn-2022-39": {
+      "path": "rules/evidence/snapshots/hr-nn-2022-39-9a1482781a576a41.html.gz",
+      "sha256": "9a1482781a576a412d538f30320f680d4874ae4094d308f2b8783686155e9e4e",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://narodne-novine.nn.hr/clanci/sluzbeni/2022_03_39_478.html"
+    },
+    "hr-nn-2024-152": {
+      "path": "rules/evidence/snapshots/hr-nn-2024-152-586617c25d13fe53.html.gz",
+      "sha256": "586617c25d13fe535f7c8a3f69398680764d0d2ea5959143b3c9d1ad1c474339",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://narodne-novine.nn.hr/clanci/sluzbeni/2024_12_152_2508.html"
+    },
+    "hu-afa": {
+      "path": "rules/evidence/snapshots/hu-afa-eb3d8e8c4bf61495.html.gz",
+      "sha256": "eb3d8e8c4bf61495c16a0409e2b0d4c3472b108bac3f184a4e76d9cbeec8631f",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00"
+    },
+    "ie-rev-contact-lenses": {
+      "path": "rules/evidence/snapshots/ie-rev-contact-lenses-7839b39a713c0249.html.gz",
+      "sha256": "7839b39a713c0249f5089a8189019a33820ae9ab11d282f7211834d8320f2480",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/C/contact-lenses-optical.aspx"
     },
     "ie-rev-optical": {
       "path": "rules/evidence/snapshots/ie-rev-optical-fd6b89dd369a32d1.html.gz",
@@ -702,22 +822,154 @@
       "fetchedAt": "2026-12-06",
       "finalUrl": "https://api.justice.gov.il/reshumot/resolver?path=akn%2Fil%2FofficialGazette%2FgeneralSL%2F11179%2Fheb%402024-02-28"
     },
+    "it-ade-risposta-264-2022": {
+      "path": "rules/evidence/snapshots/it-ade-risposta-264-2022-f6a9d676441937e8.pdf.gz",
+      "sha256": "f6a9d676441937e82894d2bf5dce3d3b7948cb079e43623e2972714528388584",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.agenziaentrate.gov.it/portale/documents/20143/4419962/Risposta_264_13.05.2022.pdf/90a6512c-928d-af32-078f-0f7e99a301d1"
+    },
+    "it-dpr633-art16": {
+      "path": "rules/evidence/snapshots/it-dpr633-art16-392b8a69b2b3a779.html.gz",
+      "sha256": "392b8a69b2b3a779a5b5e2f02be423fb1246114ded3276532b9cf7ca96f29cbe",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.normattiva.it/atto/caricaArticolo?art.versione=11&art.idGruppo=1&art.flagTipoArticolo=0&art.codiceRedazionale=072U0633&art.idArticolo=16&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1972-11-11&art.progressivo=0"
+    },
+    "it-dpr633-art69": {
+      "path": "rules/evidence/snapshots/it-dpr633-art69-8bca4ce8881f1b02.html.gz",
+      "sha256": "8bca4ce8881f1b02c47153163998bb40258061ca3cf1bdf5910b720ac177f28b",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.normattiva.it/atto/caricaArticolo?art.versione=7&art.idGruppo=6&art.flagTipoArticolo=0&art.codiceRedazionale=072U0633&art.idArticolo=69&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1972-11-11&art.progressivo=0"
+    },
+    "it-dpr633-art70-1": {
+      "path": "rules/evidence/snapshots/it-dpr633-art70-1-ed3563ca9873e540.html.gz",
+      "sha256": "ed3563ca9873e54053401e151bf6da551797b00c246c87f955a05361a1e96fa3",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.normattiva.it/atto/caricaArticolo?art.versione=1&art.idGruppo=6&art.flagTipoArticolo=0&art.codiceRedazionale=072U0633&art.idArticolo=70&art.idSottoArticolo=1&art.idSottoArticolo1=20&art.dataPubblicazioneGazzetta=1972-11-11&art.progressivo=0"
+    },
+    "it-dpr633-tab-a": {
+      "path": "rules/evidence/snapshots/it-dpr633-tab-a-2020d8b6efe206ab.html.gz",
+      "sha256": "2020d8b6efe206abdeab49c0449e774329359224fe6b834a550a2712264989bd",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.normattiva.it/atto/caricaArticolo?art.versione=81&art.idGruppo=12&art.flagTipoArticolo=1&art.codiceRedazionale=072U0633&art.idArticolo=1&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1972-11-11&art.progressivo=0"
+    },
     "lt-pvm-istatymas": {
       "path": "rules/evidence/snapshots/lt-pvm-istatymas-5ae90000e38add71.html.gz",
       "sha256": "5ae90000e38add71c40ba36e683d279cf43d39381c8f1f1b4c95e567b418252a",
       "fetchedAt": "2026-12-09",
       "finalUrl": "https://www.e-tar.lt/rs/actualedition/TAR.ED68997709F5/SyuwJSCZTS/"
     },
+    "lu-aed-generalites": {
+      "path": "rules/evidence/snapshots/lu-aed-generalites-700df125e72bef01.html.gz",
+      "sha256": "700df125e72bef01b219e929b60971d0e46dab911879a836901c3f745bf7f1fd",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://pfi.public.lu/fr/professionnel/tva/taxe-valeur-ajoutee/generalites.html"
+    },
+    "lu-aed-taux": {
+      "path": "rules/evidence/snapshots/lu-aed-taux-dffdbc4bc375b656.html.gz",
+      "sha256": "dffdbc4bc375b656e3380f19db964d365264b76f7b29269484b6c61db95e3b6a",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://pfi.public.lu/fr/professionnel/tva/taxe-valeur-ajoutee/taux-nationaux-applicables.html"
+    },
+    "lu-rgd-1991-taux": {
+      "path": "rules/evidence/snapshots/lu-rgd-1991-taux-5d364752bf3f99c3.html.gz",
+      "sha256": "5d364752bf3f99c31e5e8865dfbdd6a64957120a7123729549b6c76440e94b0f",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://legilux.public.lu/filestore/eli/etat/leg/rgd/1991/12/21/n3/jo/fr/html/eli-etat-leg-rgd-1991-12-21-n3-jo-fr-html.html"
+    },
+    "lv-pvn": {
+      "path": "rules/evidence/snapshots/lv-pvn-1fe462ef2922deec.html.gz",
+      "sha256": "1fe462ef2922deec5fda79571f603bad439674c38ff207d376cf74fd5f492652",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums"
+    },
+    "mt-tariff-9001300000": {
+      "path": "rules/evidence/snapshots/mt-tariff-9001300000-e1fa270d2a0259c9.html.gz",
+      "sha256": "e1fa270d2a0259c992cb8b1c2cb8aa9e32d15a3ea22d5411f04327907afa9bb4",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9001300000&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-tariff-9001404100": {
+      "path": "rules/evidence/snapshots/mt-tariff-9001404100-f7ca5b0c9da86b88.html.gz",
+      "sha256": "f7ca5b0c9da86b88cb369d6a6f2779ab3d683e2b8f08860f8de2ad39ba99145c",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9001404100&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-tariff-9001504190": {
+      "path": "rules/evidence/snapshots/mt-tariff-9001504190-83621f8125f5c358.html.gz",
+      "sha256": "83621f8125f5c35847facb95f5130c9b6f83a3386e501391186960cece63f77a",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9001504190&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-tariff-9003110000": {
+      "path": "rules/evidence/snapshots/mt-tariff-9003110000-23b44366981c1229.html.gz",
+      "sha256": "23b44366981c12297260227c12ae5d1340730835987347a106f96b9fa40a5802",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9003110000&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-tariff-9004101000": {
+      "path": "rules/evidence/snapshots/mt-tariff-9004101000-5242d88b3c20f125.html.gz",
+      "sha256": "5242d88b3c20f125a78c02d89ef5a040be84545ceea657c1daae08ce0bc0a6ab",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9004101000&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-tariff-9004909000": {
+      "path": "rules/evidence/snapshots/mt-tariff-9004909000-a8f1641f2e5f419d.html.gz",
+      "sha256": "a8f1641f2e5f419db00ea201cd2b776e19dafded90464f07b3227568ec255a0c",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://edapps.mtca.gov.mt/customs-ucc-portal/tariffBrowser/Measure?cnCode=9004909000&cssfile=tarbro&date=20261209&lang=EN&page=1&trade=0"
+    },
+    "mt-vat-act": {
+      "path": "rules/evidence/snapshots/mt-vat-act-3c69496e90119c46.pdf.gz",
+      "sha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://legislation.mt/getpdf/6ac352947b5e681a8405fbf4"
+    },
+    "nl-ubob": {
+      "path": "rules/evidence/snapshots/nl-ubob-7f5e09d51b1dcd6a.html.gz",
+      "sha256": "7f5e09d51b1dcd6a9ef60b0ea3bdd0c95a0aad43d95ecf01bef51c1aeaa2cf5f",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://wetten.overheid.nl/BWBR0002634/2026-04-01"
+    },
+    "nl-wob": {
+      "path": "rules/evidence/snapshots/nl-wob-a744b3e0bb7cc099.html.gz",
+      "sha256": "a744b3e0bb7cc09997731337bea6f8a2456f67a603c61b6d15dc038bac9494b1",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://wetten.overheid.nl/BWBR0002629/2026-01-01"
+    },
+    "no-mval": {
+      "path": "rules/evidence/snapshots/no-mval-7bf36cf351903df5.html.gz",
+      "sha256": "7bf36cf351903df5e0462a75cbf84c6561cb3a468ad7fed4fe12514225573694",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://lovdata.no/dokument/NL/lov/2009-06-19-58"
+    },
+    "no-stv-mva-2026": {
+      "path": "rules/evidence/snapshots/no-stv-mva-2026-59db4dc63862c8dd.html.gz",
+      "sha256": "59db4dc63862c8dd9b6a0edd90a2423baf6e8ea7f60c324335ecda8c12f834aa",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://lovdata.no/dokument/STV/forskrift/2025-12-18-2752"
+    },
+    "pl-vat-tj-2026": {
+      "path": "rules/evidence/snapshots/pl-vat-tj-2026-df1e1594382b430c.pdf.gz",
+      "sha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://dziennikustaw.gov.pl/D2026000126301.pdf"
+    },
     "pt-civa-18": {
-      "path": "rules/evidence/snapshots/pt-civa-18-e273b8b2ecdc5c2f.html.gz",
-      "sha256": "e273b8b2ecdc5c2f0a42361d934362ac7b42e8343a0447be7b37993ed9f4fa84",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/pt-civa-18-3339f696b1e4f6c5.html.gz",
+      "sha256": "3339f696b1e4f6c50b0879c3815d408e84c671eb6ca2fd4b8d13c7a0b2a529eb",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva18.aspx"
     },
+    "pt-civa-28": {
+      "path": "rules/evidence/snapshots/pt-civa-28-785d1450095470eb.html.gz",
+      "sha256": "785d1450095470eb4bb66ee00c412935c82a824f040924bc8ac5218ab49900e8",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva28.aspx"
+    },
     "pt-civa-listas": {
-      "path": "rules/evidence/snapshots/pt-civa-listas-543c13e12347f72e.html.gz",
-      "sha256": "543c13e12347f72e87eef192d439a6f26c055407392c4e2f465b59bc62768483",
-      "fetchedAt": "2026-12-05",
+      "path": "rules/evidence/snapshots/pt-civa-listas-beae66d3c4990242.html.gz",
+      "sha256": "beae66d3c4990242adc16da4628711b395b57a7f855bf016ca99e95664fa0ebd",
+      "fetchedAt": "2026-12-10",
       "finalUrl": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx"
     },
     "ro-codul-fiscal": {
@@ -738,11 +990,41 @@
       "fetchedAt": "2026-12-09",
       "finalUrl": "https://data.riksdagen.se/dokument/sfs-1994-1551.html"
     },
+    "se-ml": {
+      "path": "rules/evidence/snapshots/se-ml-afdab057be60aa54.html.gz",
+      "sha256": "afdab057be60aa5409fce6a829467e2cf6620d5608dc19b29ca2d2b807f655df",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/"
+    },
     "se-ml-2023-200": {
       "path": "rules/evidence/snapshots/se-ml-2023-200-464a99d6a4290dd9.html.gz",
       "sha256": "464a99d6a4290dd94b4c7d56a29dc6299d119c27ab66c62f8f304f32fcde7530",
       "fetchedAt": "2026-12-09",
       "finalUrl": "https://data.riksdagen.se/dokument/sfs-2023-200.html"
+    },
+    "si-pravilnik-zddv1": {
+      "path": "rules/evidence/snapshots/si-pravilnik-zddv1-18af2ffbb86753f6.html.gz",
+      "sha256": "18af2ffbb86753f6923ab8ed2fde5791c08489bf31a95c871ffd08e9fb1c0ee3",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://pisrs.si/pregledPredpisa?id=PRAV7542"
+    },
+    "si-zddv1": {
+      "path": "rules/evidence/snapshots/si-zddv1-49bba68836c5ebd0.html.gz",
+      "sha256": "49bba68836c5ebd0068705b14e69211de7f936be8d83371a00c552f78df0997f",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://pisrs.si/pregledPredpisa?id=ZAKO4701"
+    },
+    "sk-dph-2026": {
+      "path": "rules/evidence/snapshots/sk-dph-2026-36f744ae52d49bb4.html.gz",
+      "sha256": "36f744ae52d49bb459ea66e09daf4f16fccdb8122fd5b785c050dcbe96199f12",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://static.slov-lex.sk/static/SK/ZZ/2004/222/20260101.html"
+    },
+    "sk-dph-2026-pdf": {
+      "path": "rules/evidence/snapshots/sk-dph-2026-pdf-cabf7eda547edb81.pdf.gz",
+      "sha256": "cabf7eda547edb811289a51e4017035291f12173adf55e5f92feaa2d466bb5a0",
+      "fetchedAt": "2026-12-10",
+      "finalUrl": "https://static.slov-lex.sk/pdf/SK/ZZ/2004/222/ZZ_2004_222_20260101.pdf"
     },
     "us-cfr19-10-151": {
       "path": "rules/evidence/snapshots/us-cfr19-10-151-00cd124576861afc.html.gz",
@@ -1036,234 +1318,290 @@
       "sha256": "4ef87f87922e7a8ac3ece5eee224c2c44ceaf497dfb54505113094bba1141b06"
     },
     "at-ustg-annex1--01f25a5f356037": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/01f25a5f356037-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/01f25a5f356037-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "3bbefa802a5e97fe714d560ae78ea0ccf859a70581c68d2af47762ae3186e3a5"
     },
     "at-ustg-annex1--064d2ba7a6f92b": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/064d2ba7a6f92b-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/064d2ba7a6f92b-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "67cc174a27d589149933f5428ad47683231ac6b2790624b7ebe81b8574459107"
     },
     "at-ustg-annex1--069472055aa168": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/069472055aa168-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/069472055aa168-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "7d3cf279da6432d4f1a74d4e8c6da57545cc05bbc638a005bf77cc1e1ad04a03"
     },
     "at-ustg-annex1--0c702a07722515": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/0c702a07722515-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/0c702a07722515-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "b43bf8b7defe66a8d57e23116694f49aab3dd28e73ea7ee17097f10435a303ad"
     },
     "at-ustg-annex1--0ea73136107dde": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/0ea73136107dde-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/0ea73136107dde-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "1f3a7fe6efb05a4125c3daa7cad3b5fcd2dc904899465ceb3fca81396c134ab3"
     },
     "at-ustg-annex1--0f753defc33472": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/0f753defc33472-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/0f753defc33472-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "8c548f8af08353cf7ed4916128ad603f5d83fbe57da8fad8a152856d56d60d8b"
     },
-    "at-ustg-annex1--126d4a9c2cb7f8": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/126d4a9c2cb7f8-d543f734506b.png",
+    "at-ustg-annex1--10f2c3fde0ea65": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/10f2c3fde0ea65-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
+      "sha256": "3c61d7b2330eea8d87a86472e4d295985f3ef3fae42cf1d6bd64ef570f177018"
+    },
+    "at-ustg-annex1--126d4a9c2cb7f8": {
+      "path": "apps/web/public/evidence/at-ustg-annex1/126d4a9c2cb7f8-07ce2d368792.png",
+      "sourceId": "at-ustg-annex1",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "b7496a6bf54adf819f5a855170cabdb94ae52c6e313f0c4998f0595e45f7cfa2"
     },
     "at-ustg-annex1--1633a4dc5d4786": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/1633a4dc5d4786-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/1633a4dc5d4786-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "e029a5b901002e181ae379bdc7abb7bf108b3b149802e67ec4792098fd065136"
     },
     "at-ustg-annex1--174ba231e05f06": {
-      "path": "apps/web/public/evidence/at-ustg-annex1/174ba231e05f06-d543f734506b.png",
+      "path": "apps/web/public/evidence/at-ustg-annex1/174ba231e05f06-07ce2d368792.png",
       "sourceId": "at-ustg-annex1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d543f734506b040a70d92b208c267aa06e6fe3c96110e76141fd89505e9fbc8c",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "07ce2d36879242bfa0320de401670e62633b2d9f933e162c120de79e3675892b",
       "sha256": "4973e5a45574669a3a96b38ede60ef9ba280739bcc96124c10c5c2aa948be3e1"
     },
     "at-ustg-annex2--00f16443412d88": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/00f16443412d88-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/00f16443412d88-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "87ac604155855b6f53cd183be53b45b61d391024ffb27379ea45a05cba4eafaa"
     },
     "at-ustg-annex2--0489ba667ef8be": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/0489ba667ef8be-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/0489ba667ef8be-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "b18279cacf2d35f08cb350b5f35ab50106b685bda860e70f550d6608abc9b28d"
     },
     "at-ustg-annex2--0857d0c5270f97": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/0857d0c5270f97-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/0857d0c5270f97-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "d121d18677c67ea1cb8196c5d4bb448b3e05db0ba388d422f43bd416390ec0bf"
     },
     "at-ustg-annex2--08d2a8918a8c0b": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/08d2a8918a8c0b-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/08d2a8918a8c0b-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "e711e1055377bd0bfb3013517e315dc6aabef4d389a7df873cccdf06ada03620"
     },
     "at-ustg-annex2--147fe80c14abe5": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/147fe80c14abe5-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/147fe80c14abe5-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
-      "sha256": "530c35966e73eea28bb91e6879747d1dd53a8aafe1b00e9eadcf7fee9aed8ec1"
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
+      "sha256": "ca094c1c51d57cfef4022107d7181f51ec186b9ed77c9a676b0f8a6f0d7476e9"
+    },
+    "at-ustg-annex2--180d6b9dc99059": {
+      "path": "apps/web/public/evidence/at-ustg-annex2/180d6b9dc99059-5aaa1bc39ac4.png",
+      "sourceId": "at-ustg-annex2",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
+      "sha256": "ee1e6ce60f256bb83e715952cd1bb412c7fd2e8b7227c8b8b799c90b8b03b2dd"
     },
     "at-ustg-annex2--181bbd0167aa07": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/181bbd0167aa07-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/181bbd0167aa07-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
-      "sha256": "2ce7c63d07d1df12d2b480d4c56b20e26e09aef2ee06197c2c95b390ebe4677c"
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
+      "sha256": "3e6f3f96745d549437800238a82183226325db130ad1d27e8a0bc4f89d367479"
     },
     "at-ustg-annex2--1b46206a1edd69": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/1b46206a1edd69-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/1b46206a1edd69-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "8f6205b1f1fb15f7a3270e95a47b4986b49519bf302deb62598cc132d5c4772f"
     },
     "at-ustg-annex2--1f4c65b2f9e8dd": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/1f4c65b2f9e8dd-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/1f4c65b2f9e8dd-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
-      "sha256": "e08c807a23c35be66085809f59e5cc475044edf23519b345c44ae06b9f12cf23"
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
+      "sha256": "c701f31190862d29a65bd90db9eb68cab5d51abea60af96207db43dd077c07d8"
     },
     "at-ustg-annex2--1f5ad1556efd63": {
-      "path": "apps/web/public/evidence/at-ustg-annex2/1f5ad1556efd63-b403e99679fc.png",
+      "path": "apps/web/public/evidence/at-ustg-annex2/1f5ad1556efd63-5aaa1bc39ac4.png",
       "sourceId": "at-ustg-annex2",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "b403e99679fc56bb692b51e8380d442c219a35d41586e7bc86b8a062cbbf6aa4",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "5aaa1bc39ac46d4b427267a3e2f107de5f30e5243d9ab4237003c2368016b759",
       "sha256": "5a974bbaea7aaa783a48b29b3f5de9996b76f2e4ad16933e018b0d9abb52e9ad"
     },
     "at-ustg-annex3--1b8ff34252c4ba": {
-      "path": "apps/web/public/evidence/at-ustg-annex3/1b8ff34252c4ba-445114365c99.png",
+      "path": "apps/web/public/evidence/at-ustg-annex3/1b8ff34252c4ba-bece9e52875e.png",
       "sourceId": "at-ustg-annex3",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "445114365c99ec4242195def578a8690ebcbb4e3ab3cd9b01a2f687009382437",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "bece9e52875e8f4251aadc91caddaf78fa939509994bf621958ce6f805f9a48c",
       "sha256": "1ef301186c27a8194d4fd2911b7258cf925baefd763de770b9a40d5cb082ba15"
     },
-    "at-ustg-s1--14df8a8fde56b9": {
-      "path": "apps/web/public/evidence/at-ustg-s1/14df8a8fde56b9-d89f5915fab1.png",
+    "at-ustg-annex3--1dadcce170b0fa": {
+      "path": "apps/web/public/evidence/at-ustg-annex3/1dadcce170b0fa-bece9e52875e.png",
+      "sourceId": "at-ustg-annex3",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "bece9e52875e8f4251aadc91caddaf78fa939509994bf621958ce6f805f9a48c",
+      "sha256": "f564f5a94f9a53c0866e991404ef6676ab6b5173ed6b67e76275edb0c2165c8d"
+    },
+    "at-ustg-s1--0f9141fff359b8": {
+      "path": "apps/web/public/evidence/at-ustg-s1/0f9141fff359b8-a5a6370f05fa.png",
       "sourceId": "at-ustg-s1",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "d89f5915fab13e723272e279263ab5f6d16d84fef7db0f85331f1b7a70fc35fc",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "a5a6370f05faa12960d437a1b60664a875cb03e55606cf5d1b0c08f61ded3b7f",
+      "sha256": "b8ffcd3a737428031e6f6cc111d68270d6ebdd93e19b0620ad2c66daf0da980e"
+    },
+    "at-ustg-s1--14df8a8fde56b9": {
+      "path": "apps/web/public/evidence/at-ustg-s1/14df8a8fde56b9-a5a6370f05fa.png",
+      "sourceId": "at-ustg-s1",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "a5a6370f05faa12960d437a1b60664a875cb03e55606cf5d1b0c08f61ded3b7f",
       "sha256": "91fe037364f2d3262698fee86d841f3dbf6304d9e50d529f8d8c1b396b782ca1"
     },
     "at-ustg-s10--0082c0c50faca4": {
-      "path": "apps/web/public/evidence/at-ustg-s10/0082c0c50faca4-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/0082c0c50faca4-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "3a590b330a9674db28826b62dd44505c1b58018d49ceab4381d8d606640e6b9d"
     },
-    "at-ustg-s10--024046d5f55cb8": {
-      "path": "apps/web/public/evidence/at-ustg-s10/024046d5f55cb8-bd42d9fe89c8.png",
+    "at-ustg-s10--00e5c164ff5e29": {
+      "path": "apps/web/public/evidence/at-ustg-s10/00e5c164ff5e29-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
+      "sha256": "8dec6059fbc45c7e69c2200197880862f9caa3bd0aa0438f5e8141aad9cfc07b"
+    },
+    "at-ustg-s10--024046d5f55cb8": {
+      "path": "apps/web/public/evidence/at-ustg-s10/024046d5f55cb8-d24a6bb4c2ed.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "ea714eea317acbed2063e3ba66607e212d8aa169f2bf081d2c7bd3c7cccf4cd9"
     },
     "at-ustg-s10--0447178669d20d": {
-      "path": "apps/web/public/evidence/at-ustg-s10/0447178669d20d-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/0447178669d20d-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "852da6acf78f3728a319c6b4912fdcf05199bce160f799df3fd22a504a589eb2"
     },
     "at-ustg-s10--07f21336f7c79d": {
-      "path": "apps/web/public/evidence/at-ustg-s10/07f21336f7c79d-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/07f21336f7c79d-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "2c52b9b90d15a8a6b17da9052b472d5409e30128d6f8bfc5a3893ef5cff133ba"
     },
     "at-ustg-s10--094e30e02cc519": {
-      "path": "apps/web/public/evidence/at-ustg-s10/094e30e02cc519-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/094e30e02cc519-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "6a76c19a5a7d27939f8a7e53892d4109729ade855f33bc5e4abd3063540e419b"
     },
     "at-ustg-s10--0a345c7d58c4c4": {
-      "path": "apps/web/public/evidence/at-ustg-s10/0a345c7d58c4c4-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/0a345c7d58c4c4-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "4b4eb17c7186e0708e4986b37d220010eccc19b5eedb470de1adf2220970ea7e"
     },
     "at-ustg-s10--12b26b659f0f92": {
-      "path": "apps/web/public/evidence/at-ustg-s10/12b26b659f0f92-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/12b26b659f0f92-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "92fb38721a313edf3d0a6e46ed225597e958edb9b18c5bb7beb686417a22fd1a"
     },
     "at-ustg-s10--13f336a5ce57a4": {
-      "path": "apps/web/public/evidence/at-ustg-s10/13f336a5ce57a4-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/13f336a5ce57a4-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "986cfad3f021c1d12440e119ec9632bd0bbea103c43eaf96939a0f510457f40a"
     },
     "at-ustg-s10--156d9e10aac650": {
-      "path": "apps/web/public/evidence/at-ustg-s10/156d9e10aac650-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/156d9e10aac650-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "fe6af21739ce3d0684433c8d3a195ec2ab242404f47f9b4ef5511a364724719d"
     },
     "at-ustg-s10--15c4b58ffbc098": {
-      "path": "apps/web/public/evidence/at-ustg-s10/15c4b58ffbc098-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/15c4b58ffbc098-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "a1d4c3b91546804e27d4028a942c9300915ca5dc7a1e7d5eb7b847b52d922aae"
     },
     "at-ustg-s10--1761fb0928bd21": {
-      "path": "apps/web/public/evidence/at-ustg-s10/1761fb0928bd21-bd42d9fe89c8.png",
+      "path": "apps/web/public/evidence/at-ustg-s10/1761fb0928bd21-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "6c9ab1525bb0c9ac931ab31d01475449395b080b6e957a78796b914e54cf9148"
     },
-    "at-ustg-s10--1d7a74454840d4": {
-      "path": "apps/web/public/evidence/at-ustg-s10/1d7a74454840d4-bd42d9fe89c8.png",
+    "at-ustg-s10--18eef050c1bd30": {
+      "path": "apps/web/public/evidence/at-ustg-s10/18eef050c1bd30-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
+      "sha256": "d68af101c3ecf522a55dd064d9285f1284703dc4cc0f6b207220265da370422e"
+    },
+    "at-ustg-s10--1bb7c50ebd071f": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1bb7c50ebd071f-d24a6bb4c2ed.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
+      "sha256": "bcb187afffc8e8860a613244c3d3e838197b885f61a396302df2df7dc3473bbc"
+    },
+    "at-ustg-s10--1d7a74454840d4": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1d7a74454840d4-d24a6bb4c2ed.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "b18c35013025a989ae8fd7d5d757748efa392f6be12cf40083736bc220f61037"
     },
-    "at-ustg-s10--1f94456d56d4dc": {
-      "path": "apps/web/public/evidence/at-ustg-s10/1f94456d56d4dc-bd42d9fe89c8.png",
+    "at-ustg-s10--1d84560d4d8991": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1d84560d4d8991-d24a6bb4c2ed.png",
       "sourceId": "at-ustg-s10",
-      "capturedAt": "2026-12-05",
-      "snapshotSha256": "bd42d9fe89c8bb71652d6cec32ba996a6ee99bc83b00369edcbe879293343d44",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
+      "sha256": "a5f8c5045db96004e3463cf21ac4bd39fbee621e1dfec2412997c1df07e300f2"
+    },
+    "at-ustg-s10--1f94456d56d4dc": {
+      "path": "apps/web/public/evidence/at-ustg-s10/1f94456d56d4dc-d24a6bb4c2ed.png",
+      "sourceId": "at-ustg-s10",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "d24a6bb4c2ed3e5939732a7b84102ea62d00efca812911aef100a9cfc663fc43",
       "sha256": "e3744323cfb083cca916968762559f6e988b268dbf037362705977d6a3e311eb"
     },
     "at-ustg-s25b--16407691c9c5ab": {
@@ -1528,9 +1866,65 @@
     "gb-ch-origin-protocol--1d4afe9ee6a365": {
       "path": "apps/web/public/evidence/gb-ch-origin-protocol/1d4afe9ee6a365-04829b55df86.png",
       "sourceId": "gb-ch-origin-protocol",
-      "capturedAt": "2026-12-05",
+      "capturedAt": "2026-12-10",
       "snapshotSha256": "04829b55df8660413b66e885cebcd37fcd8f30657def592a69e16b8d7779de4c",
-      "sha256": "a67157014f4a51ae500d6033d916e64c796d0badc458c19cbde92f2f726b4302"
+      "sha256": "9fa9fcce39828f01188041d2f38108ef52e882436dcafec32425514629a3be4d"
+    },
+    "gr-kfpa--0215d4cac248fa": {
+      "path": "apps/web/public/evidence/gr-kfpa/0215d4cac248fa-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "51cfba2c36dda0ec188d124d732085379424ef8e4ab5f9e0773b514a404812c1"
+    },
+    "gr-kfpa--05f1e56f8b7b4a": {
+      "path": "apps/web/public/evidence/gr-kfpa/05f1e56f8b7b4a-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "106b91ab9974019b266c11d1035a84c31b8962f8f1eff1c324ef517b9e43e355"
+    },
+    "gr-kfpa--088485e980677c": {
+      "path": "apps/web/public/evidence/gr-kfpa/088485e980677c-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "35798411014dc49f64dbb5bde881e68785780abcb0ca6bada7555544d2f372a7"
+    },
+    "gr-kfpa--09996f6806cf8a": {
+      "path": "apps/web/public/evidence/gr-kfpa/09996f6806cf8a-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "ace32d83a50fd5e2af4f6b5b54341c1249b395f8df25557d599d08fd09946e60"
+    },
+    "gr-kfpa--161ab13e4781ca": {
+      "path": "apps/web/public/evidence/gr-kfpa/161ab13e4781ca-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "9c40ce8c9936de0ee10b9c7c67f28098b4d5af7221a75e28df483c0eff3bfce0"
+    },
+    "gr-kfpa--179e9e4793dc81": {
+      "path": "apps/web/public/evidence/gr-kfpa/179e9e4793dc81-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "e5c1c0a612c7b76a78d3744deda92b1bc3dd3a81c4023fb1d001444bf078c9e0"
+    },
+    "gr-kfpa--1986abacaeaaf7": {
+      "path": "apps/web/public/evidence/gr-kfpa/1986abacaeaaf7-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "8b9ac7e2617a06ac9dcc75754b038364e18c7c1f3fcd66ea91d3335b18637cb7"
+    },
+    "gr-kfpa--1a8c49561a20d7": {
+      "path": "apps/web/public/evidence/gr-kfpa/1a8c49561a20d7-e6c0dbb5ee05.png",
+      "sourceId": "gr-kfpa",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "e6c0dbb5ee052e4ff4e4351dd5e360ef783449e0fa641d8a649d73e740fa8bbd",
+      "sha256": "06f7eb85542e8249f620bb16066d5ccc49a52b6bf2d0164e88df0387c3eead7e"
     },
     "il-vat-law-1975--10b418024ce401": {
       "path": "apps/web/public/evidence/il-vat-law-1975/10b418024ce401-18e1d21d2093.png",
@@ -1545,6 +1939,139 @@
       "capturedAt": "2026-12-06",
       "snapshotSha256": "4dd764c71d37ae6ad7f6b30f1bb10dd082dfdaaf6a29e9bf27463c07f8fc1c2e",
       "sha256": "8e8aa0ea15ef4f8032bb885a3de4442ccb58464e5a4e16aae5eb6937cdd6b839"
+    },
+    "it-ade-risposta-264-2022--13d3ac9d74bf79": {
+      "path": "apps/web/public/evidence/it-ade-risposta-264-2022/13d3ac9d74bf79-f6a9d6764419.png",
+      "sourceId": "it-ade-risposta-264-2022",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "f6a9d676441937e82894d2bf5dce3d3b7948cb079e43623e2972714528388584",
+      "sha256": "c61e89ea93174d5c66a243d92d6b14999ba0e65f9d2bc365e47608ca08f78231"
+    },
+    "it-ade-risposta-264-2022--1c402f247f81f4": {
+      "path": "apps/web/public/evidence/it-ade-risposta-264-2022/1c402f247f81f4-f6a9d6764419.png",
+      "sourceId": "it-ade-risposta-264-2022",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "f6a9d676441937e82894d2bf5dce3d3b7948cb079e43623e2972714528388584",
+      "sha256": "d2346980a8e8cf2df734cedcff03a66f5d4f97ae0ec4159dd1ac47c664115959"
+    },
+    "mt-vat-act--05421d386bb8f8": {
+      "path": "apps/web/public/evidence/mt-vat-act/05421d386bb8f8-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "9966c12f821ea567c5557276c2dc20d5e2da0fe5bffc29c94ce4f16f9d4d0f6b"
+    },
+    "mt-vat-act--062fc2808afab1": {
+      "path": "apps/web/public/evidence/mt-vat-act/062fc2808afab1-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "f2c8a94712d0a4662c99799456cb0f74177d48cb3c32cc72f3c21230856d7803"
+    },
+    "mt-vat-act--0a2519ced64118": {
+      "path": "apps/web/public/evidence/mt-vat-act/0a2519ced64118-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "f263d461c4df35bacdde28b492df80167e3dded7e80cf23f0ee657da4f49e76e"
+    },
+    "mt-vat-act--15c583b63112e8": {
+      "path": "apps/web/public/evidence/mt-vat-act/15c583b63112e8-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "5ccd93b83130313f9280957ee8c39c23e30b48180a2d9877001f4c2fab673834"
+    },
+    "mt-vat-act--164d704a91b23e": {
+      "path": "apps/web/public/evidence/mt-vat-act/164d704a91b23e-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "0fea2a215d113d668a4e165ade5dd0612807141488744db6cedcad9b2a105fbf"
+    },
+    "mt-vat-act--1769efa12ba6d6": {
+      "path": "apps/web/public/evidence/mt-vat-act/1769efa12ba6d6-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "a4f801f05eded2f4a93bb5216d64c067636c1337416ba70fa10522816b5503e1"
+    },
+    "mt-vat-act--187c9e0d6146c9": {
+      "path": "apps/web/public/evidence/mt-vat-act/187c9e0d6146c9-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "07d7bcb82a813661e84e0808e75b93b38cea087de3a96d4369c4d19ea0001e0a"
+    },
+    "mt-vat-act--1f85f5aeff3003": {
+      "path": "apps/web/public/evidence/mt-vat-act/1f85f5aeff3003-3c69496e9011.png",
+      "sourceId": "mt-vat-act",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "3c69496e90119c46126e80f55b524a56b54a9a5fee36bb68aa5bc6d143d095ca",
+      "sha256": "c96c1b4fb1d247491444e985a98e49f992c74a76e34d97083ee43dc8d3454a20"
+    },
+    "pl-vat-tj-2026--00b0550ffbff5e": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/00b0550ffbff5e-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "e2716aa2b205efa26d4ad4ccff28fcbcad09d6ec73f2ecf82279f3d6e81e7e3b"
+    },
+    "pl-vat-tj-2026--02e538fbe6a8de": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/02e538fbe6a8de-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "255e783a7c6578c7cfa35f3eb1e52fffb1092d0b89fff76364202ad8547c54e7"
+    },
+    "pl-vat-tj-2026--06a49483033249": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/06a49483033249-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "3afe2022499247167a5384e400a97dba997532aabcb70dfc8d14c2ad19e2caf2"
+    },
+    "pl-vat-tj-2026--0b0a3b2ec59a39": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/0b0a3b2ec59a39-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "6d82b959ad67724ab3bd327c6f37dff586de31d884933834ce656822ece4377c"
+    },
+    "pl-vat-tj-2026--0bbb8839511a81": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/0bbb8839511a81-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "4742b05aa007a51f9d5b3d98bd15c63428c9f2b00970ecbfe9221f5df3610028"
+    },
+    "pl-vat-tj-2026--0fbb395b855d4d": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/0fbb395b855d4d-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "527c797223a442e4216f8bc0380eb08ff01fd7d1c6b327d3f08cb40e9da8bf31"
+    },
+    "pl-vat-tj-2026--14ec7b9ec4d505": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/14ec7b9ec4d505-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "0be3b8abf35534ceae04b16265511c0f5e1df28a1fc88b83a4c69fb780ce10b6"
+    },
+    "pl-vat-tj-2026--165cbb3a3ffadc": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/165cbb3a3ffadc-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "d5b4fcb84e93b4a13f4d8a313eb8e27bc839b949c2e961679a6f0c4ef0a16f20"
+    },
+    "pl-vat-tj-2026--1ca3bca53bf96a": {
+      "path": "apps/web/public/evidence/pl-vat-tj-2026/1ca3bca53bf96a-df1e1594382b.png",
+      "sourceId": "pl-vat-tj-2026",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "df1e1594382b430c4ae8b03004407249d0abd69678e6e6523fb438f083adaac0",
+      "sha256": "19ceacb550283f07b82b10503f34add887983449497a6993f2bed49b64855069"
     },
     "ro-hg-602-2025--0c7bee418b673b": {
       "path": "apps/web/public/evidence/ro-hg-602-2025/0c7bee418b673b-76c5c67832ac.png",
@@ -1573,6 +2100,34 @@
       "capturedAt": "2026-12-06",
       "snapshotSha256": "76c5c67832ac5bc114b2ebef4b73627831dc5630cd03e9fc9960c31b9c089e10",
       "sha256": "995355394d16567805b0bda1ec3501cfd8746ac8d771326f4cfbb18d775e48eb"
+    },
+    "sk-dph-2026-pdf--09cd172aed0c92": {
+      "path": "apps/web/public/evidence/sk-dph-2026-pdf/09cd172aed0c92-cabf7eda547e.png",
+      "sourceId": "sk-dph-2026-pdf",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "cabf7eda547edb811289a51e4017035291f12173adf55e5f92feaa2d466bb5a0",
+      "sha256": "19d477e880385a7ac1a01aef38e924d16ae36b4dde48d6aeffa4fcf19fdb7517"
+    },
+    "sk-dph-2026-pdf--19a6546204654c": {
+      "path": "apps/web/public/evidence/sk-dph-2026-pdf/19a6546204654c-cabf7eda547e.png",
+      "sourceId": "sk-dph-2026-pdf",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "cabf7eda547edb811289a51e4017035291f12173adf55e5f92feaa2d466bb5a0",
+      "sha256": "cbe741f90b35776765781d89a75d42684ec10cbbe92af5016df074a779256c88"
+    },
+    "sk-dph-2026-pdf--1be7d2b01fb367": {
+      "path": "apps/web/public/evidence/sk-dph-2026-pdf/1be7d2b01fb367-cabf7eda547e.png",
+      "sourceId": "sk-dph-2026-pdf",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "cabf7eda547edb811289a51e4017035291f12173adf55e5f92feaa2d466bb5a0",
+      "sha256": "889e0eec1f27aff39a5a2c7512d26653a0144b1069ded85c4b9577913b21b931"
+    },
+    "sk-dph-2026-pdf--1c05a3375106c6": {
+      "path": "apps/web/public/evidence/sk-dph-2026-pdf/1c05a3375106c6-cabf7eda547e.png",
+      "sourceId": "sk-dph-2026-pdf",
+      "capturedAt": "2026-12-10",
+      "snapshotSha256": "cabf7eda547edb811289a51e4017035291f12173adf55e5f92feaa2d466bb5a0",
+      "sha256": "ace54e8c45b18307194688a519d7382af0f18f447f0ca07c82c5e3307abc050a"
     },
     "us-hts-rev23-ch99--06023ec6bfce44": {
       "path": "apps/web/public/evidence/us-hts-rev23-ch99/06023ec6bfce44-294e4a2d5957.png",
